@@ -9,10 +9,10 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.prfinance.manager.v31'
+        applicationId 'com.prfinance.manager.version31'
         minSdk 23
         targetSdk 35
-        versionCode 1
+        versionCode 31
         versionName '3.1'
     }
 

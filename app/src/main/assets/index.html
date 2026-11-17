@@ -28,7 +28,18 @@ $("saveLoans").onclick=()=>{["home","personal","gold"].forEach(k=>data[k]=num(k)
 $("saveSip").onclick=()=>{data.sip=num("sip");save();alert("SIP saved.")};
 $("saveBudget").onclick=()=>{data.income=num("income");data.living=num("living");save();alert("Budget saved.")};
 $("ask").onclick=()=>{let bal=data.income-outflow(),q=$("question").value;$("answer").innerHTML=`<b>Your current snapshot</b><p>Income: ${money(data.income)}<br>Planned outflow: ${money(outflow())}<br>Remaining: ${money(bal)}</p><p>${bal<0?"Your planned commitments exceed income. Review optional spending and avoid increasing SIPs until cash flow is stable.":"You have a positive planned balance. Build an emergency reserve before increasing investments."}</p><p class="muted">For loan prepayment, compare the loan's effective interest rate, prepayment charges and your emergency-fund needs. This offline helper does not access live rates or provide personalized regulated advice.</p>`};
-$("export").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="PR-finance-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("export").onclick=()=>{
+ try {
+   const backup = JSON.stringify(data, null, 2);
+   if (window.Android && typeof Android.saveBackup === "function") {
+     Android.saveBackup(backup);
+   } else {
+     alert("Android backup service not available. Please install the updated APK.");
+   }
+ } catch(e) {
+   alert("Backup failed: " + e.message);
+ }
+};
 $("restore").onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d||!Array.isArray(d.transactions))throw Error();data={...defaults,...d};save();alert("Backup restored.")}catch(err){alert("Invalid PR backup file.")}};
 $("reset").onclick=()=>{if(confirm("Delete all PR Finance data stored on this device?")){data=JSON.parse(JSON.stringify(defaults));save();alert("App data reset.")}};
 function fill(){["income","living","home","personal","gold","sip"].forEach(k=>$(k).value=data[k])}fill();render();

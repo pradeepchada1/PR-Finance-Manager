@@ -1,46 +1,622 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#142b49"><title>PR Finance Manager</title><link rel="manifest" href="manifest.json"><style>
-:root{--navy:#142b49;--gold:#d9a94b;--bg:#f4f6fa;--card:#fff;--muted:#718096;--green:#16865d;--red:#c24141}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#172337;padding-bottom:78px}.top{background:var(--navy);color:#fff;padding:22px 18px 20px;border-radius:0 0 22px 22px}.brand{display:flex;align-items:center;gap:12px}.logo{background:var(--gold);color:var(--navy);font-weight:900;border-radius:12px;padding:10px 12px;font-size:20px}.sub{color:#c7d4e4;font-size:12px}.balance{font-size:30px;font-weight:750;margin:6px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.stat{background:#294363;padding:12px;border-radius:12px}.stat small{color:#d4e1ef;display:block}.stat b{font-size:18px}.wrap{padding:16px;max-width:700px;margin:auto}.nav{display:flex;overflow:auto;gap:7px;padding:12px 14px 4px;position:sticky;top:0;background:var(--bg);z-index:3}.nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:#e5eaf1;color:#20334e;font-weight:650;white-space:nowrap}.nav button.active,.btn.primary{background:var(--navy);color:white}.card{background:var(--card);padding:15px;border-radius:15px;margin:12px 0;box-shadow:0 2px 9px #142b4910}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted,small{color:var(--muted)}h2{font-size:19px;margin:12px 0}h3{font-size:15px;margin:0 0 8px}input,select,textarea{width:100%;padding:12px;border:1px solid #dce2ea;border-radius:10px;background:white;font:inherit;margin:5px 0 12px;color:#172337}label{font-size:13px;font-weight:650}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #edf0f4}.row:last-child{border:0}.green{color:var(--green)}.red{color:var(--red)}.bar{height:9px;background:#e8edf3;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:#269b73}.hidden{display:none}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e5eaf1;padding:10px;text-align:center;color:var(--muted);font-size:11px}.pill{font-size:11px;background:#edf2f7;border-radius:20px;padding:4px 8px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions>*{flex:1}button{cursor:pointer}
-</style></head><body>
-<header class="top"><div class="brand"><div class="logo">PR</div><div><b style="font-size:20px">PR Finance</b><div class="sub">Personal Wealth Manager · Offline</div></div><span style="margin-left:auto" class="pill">LOCAL ONLY</span></div><div style="margin-top:20px"><div class="sub">MONTHLY AVAILABLE BALANCE</div><div class="balance" id="balance">₹0</div><div class="sub">Calculated from your monthly plan</div></div><div class="stats"><div class="stat"><small>Monthly income</small><b id="incomeStat">₹88,000</b></div><div class="stat"><small>Monthly outflow</small><b id="outflowStat">₹97,222</b></div></div></header>
-<nav class="nav" id="nav"><button class="active" data-tab="dashboard">Dashboard</button><button data-tab="transactions">Transactions</button><button data-tab="loans">Loans</button><button data-tab="investments">Investments</button><button data-tab="assistant">AI Assistant</button><button data-tab="reports">Reports</button><button data-tab="settings">Settings</button></nav>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#142b49">
+<title>PR Finance Manager 2.0</title>
+<style>
+:root{--navy:#142b49;--gold:#d9a94b;--bg:#f3f5f9;--card:#fff;--muted:#718096;--green:#16865d;--red:#c24141;--line:#e6ebf1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px system-ui,Arial,sans-serif;color:#172337;padding-bottom:80px}
+header{background:linear-gradient(135deg,#142b49,#284c72);color:white;padding:20px 17px;border-radius:0 0 22px 22px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{background:var(--gold);color:var(--navy);font-weight:900;border-radius:12px;padding:10px;font-size:20px}
+.sub{color:#c7d4e4;font-size:12px}
+.version{margin-left:auto;font-size:10px;border:1px solid #8193a8;border-radius:20px;padding:5px}
+.balance-label{margin-top:20px;color:#c7d4e4;font-size:11px}
+.balance{font-size:30px;font-weight:800;margin:5px 0}
+.stats,.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.stat{background:#294363;padding:12px;border-radius:12px}
+.stat small{color:#d4e1ef;display:block;font-size:11px}
+.stat b{font-size:18px}
+.wrap{padding:14px;max-width:760px;margin:auto}
+.page{display:none}.page.active{display:block}
+.nav{display:flex;overflow-x:auto;gap:6px;padding:10px 7px;background:var(--bg);position:sticky;top:0;z-index:4}
+.nav button{border:0;border-radius:10px;padding:10px 12px;background:#e5eaf1;color:#20334e;font-weight:650;white-space:nowrap;font-size:12px}
+.nav button.active{background:var(--navy);color:white}
+.card{background:var(--card);padding:15px;border-radius:15px;margin:11px 0;box-shadow:0 2px 9px #142b4910}
+.metric{background:#f8fafc;padding:12px;border-radius:11px;border:1px solid var(--line);min-width:0}
+.metric small{display:block;color:var(--muted);font-size:11px}
+.metric strong{font-size:17px;display:block;margin-top:6px;overflow-wrap:anywhere}
+h2{font-size:19px;margin:12px 0}
+h3{font-size:15px;margin:0 0 9px}
+small,.muted{color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.green{color:var(--green)}.red{color:var(--red)}
+button{cursor:pointer}
+.btn{border:0;border-radius:10px;padding:10px 13px;background:#e5eaf1;color:#20334e;font-weight:700;font-size:12px}
+.btn.primary{background:var(--navy);color:white}
+.btn.danger{background:#fff0f0;color:var(--red)}
+.btn.full{width:100%}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+input,select{width:100%;padding:11px;border:1px solid #dce2ea;border-radius:10px;background:white;font:inherit;font-size:14px;margin:5px 0 12px;color:#172337}
+label{font-size:12px;font-weight:700;color:#536176}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hidden{display:none!important}
+.pill{font-size:10px;background:#edf2f7;border-radius:20px;padding:4px 8px;color:#526176}
+.bar{height:9px;background:#e8edf3;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:var(--gold)}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+.notice{background:#fff8e8;border:1px solid #f1dfb4;padding:11px;border-radius:10px;font-size:12px;color:#755b22;line-height:1.5}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);padding:9px 5px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;z-index:5}
+.bottom button{background:transparent;border:0;color:#68778b;font-size:10px}
+.bottom button span{display:block;font-size:18px;margin-bottom:3px}
+.bottom button.active{color:var(--navy);font-weight:800}
+canvas{width:100%;height:210px}
+@media(max-width:380px){.metric strong{font-size:15px}.formgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">PR</div>
+  <div><b style="font-size:19px">PR Finance</b><div class="sub">Personal Wealth Manager</div></div>
+  <span class="version">VERSION 2.0</span>
+ </div>
+ <div class="balance-label">MONTHLY AVAILABLE BALANCE</div>
+ <div class="balance" id="topBalance">₹0</div>
+ <div class="sub">Based on recorded monthly income and outflows</div>
+ <div class="stats">
+  <div class="stat"><small>Monthly income</small><b id="topIncome">₹0</b></div>
+  <div class="stat"><small>Monthly outflow</small><b id="topOutflow">₹0</b></div>
+ </div>
+</header>
+
+<nav class="nav">
+ <button class="active" data-tab="dashboard" onclick="openTab('dashboard')">Dashboard</button>
+ <button data-tab="transactions" onclick="openTab('transactions')">Transactions</button>
+ <button data-tab="loans" onclick="openTab('loans')">Loans</button>
+ <button data-tab="investments" onclick="openTab('investments')">Investments</button>
+ <button data-tab="budget" onclick="openTab('budget')">Budget</button>
+ <button data-tab="goals" onclick="openTab('goals')">Goals</button>
+ <button data-tab="reports" onclick="openTab('reports')">Reports</button>
+ <button data-tab="assistant" onclick="openTab('assistant')">Assistant</button>
+ <button data-tab="settings" onclick="openTab('settings')">Settings</button>
+</nav>
+
 <main class="wrap">
-<section id="dashboard" class="page"><h2>Financial overview</h2><div class="grid"><div class="card"><small>Income</small><h2 id="dIncome">₹88,000</h2></div><div class="card"><small>Total outflow</small><h2 id="dOutflow">₹97,222</h2></div><div class="card"><small>Loan payments</small><h2 id="dLoans">₹62,222</h2></div><div class="card"><small>Monthly SIP</small><h2 id="dSip">₹10,000</h2></div></div><div class="card"><h3>Monthly cash flow</h3><div class="row"><span>Income used</span><b id="used">110%</b></div><div class="bar"><span id="usedBar" style="width:100%"></span></div><h3 style="margin-top:15px" id="health">Review your budget</h3><p class="muted" id="healthText">Your planned outflow is higher than income.</p></div><div class="card"><h3>Recent activity</h3><div id="recent"></div></div></section>
-<section id="transactions" class="page hidden"><h2>Transactions</h2><div class="card"><h3>Add transaction</h3><label>Description</label><input id="txName" placeholder="e.g. Groceries"><label>Amount (₹)</label><input id="txAmount" type="number" min="1" placeholder="Amount"><label>Type</label><select id="txType"><option>Expense</option><option>Income</option><option>Investment</option></select><button class="btn primary" id="addTx">Add transaction</button></div><div class="card"><h3>Transaction history</h3><div id="txList"></div></div></section>
-<section id="loans" class="page hidden"><h2>Loan tracker</h2><div class="card"><h3>Monthly repayments (₹)</h3><label>Home loan EMI</label><input id="home" type="number"><label>Personal loan EMI</label><input id="personal" type="number"><label>Gold loan interest</label><input id="gold" type="number"><button class="btn primary" id="saveLoans">Save loan payments</button></div><div class="card"><h3>Loan details</h3><p class="muted">Add balances and interest details in a future release. This version tracks monthly payments only.</p><div id="loanTotal"></div></div></section>
-<section id="investments" class="page hidden"><h2>Investments</h2><div class="card"><h3>Monthly SIP contribution (₹)</h3><input id="sip" type="number"><button class="btn primary" id="saveSip">Save SIP</button></div><div class="card"><h3>Portfolio tracker</h3><p class="muted">Mutual funds, ETFs, index funds and stocks portfolio valuations will be added in a later release. No market data is fetched; the app stays offline.</p></div></section>
-<section id="assistant" class="page hidden"><h2>Finance helper</h2><div class="card"><p class="muted">Offline budgeting helper. This is not a connected generative AI service.</p><label>Choose a question</label><select id="question"><option>How can I improve monthly savings?</option><option>Should I prepay my personal loan?</option><option>How much can I invest monthly?</option><option>Review my monthly budget.</option></select><button class="btn primary" id="ask">Get analysis</button><div id="answer" style="margin-top:14px"></div></div></section>
-<section id="reports" class="page hidden"><h2>Reports</h2><div class="card"><h3>Monthly outflow breakdown</h3><div id="breakdown"></div></div><div class="card"><h3>Export your data</h3><p class="muted">Download a local JSON backup to your phone.</p><button class="btn primary" id="export">Export backup</button><label style="display:block;margin-top:15px">Restore from backup</label><input type="file" id="restore" accept="application/json"></div></section>
-<section id="settings" class="page hidden"><h2>Settings</h2><div class="card"><h3>Monthly budget (₹)</h3><label>Income</label><input id="income" type="number"><label>Household expenses</label><input id="living" type="number"><button class="btn primary" id="saveBudget">Save budget</button></div><div class="card"><h3>Privacy & storage</h3><p><b>Local-only storage enabled.</b></p><p class="muted">Your data stays in this app's private storage on this device. No login, cloud sync, analytics or external financial connections. Uninstalling the app or clearing its data can erase records. Export backups regularly.</p><button class="btn" id="reset">Reset all app data</button></div></section>
-</main><div class="bottom">PR Finance Manager · Your data stays on this device</div>
+
+<section id="dashboard" class="page active">
+ <h2>Financial overview</h2>
+ <div class="grid">
+  <div class="metric"><small>Monthly income</small><strong class="green" id="dIncome">₹0</strong></div>
+  <div class="metric"><small>Recorded expenses</small><strong class="red" id="dExpenses">₹0</strong></div>
+  <div class="metric"><small>Investments</small><strong id="dInvestments">₹0</strong></div>
+  <div class="metric"><small>Loan payments</small><strong id="dLoans">₹0</strong></div>
+ </div>
+ <div class="card">
+  <h3>Monthly cash flow</h3>
+  <div class="row"><span>Income</span><b id="cashIncome">₹0</b></div>
+  <div class="row"><span>Expenses</span><b id="cashExpenses">₹0</b></div>
+  <div class="row"><span>Investments</span><b id="cashInvestments">₹0</b></div>
+  <div class="row"><b>Available balance</b><b id="cashBalance">₹0</b></div>
+ </div>
+ <div class="card">
+  <h3>Budget health</h3>
+  <div class="row"><span>Outflow compared with income</span><b id="usageText">0%</b></div>
+  <div class="bar"><span id="usageBar" style="width:0%"></span></div>
+  <p class="muted" id="healthText"></p>
+ </div>
+ <div class="card">
+  <h3>Quick actions</h3>
+  <div class="actions">
+   <button class="btn primary" onclick="openTab('transactions');newTransaction()">+ Transaction</button>
+   <button class="btn" onclick="openTab('loans')">Loan tracker</button>
+   <button class="btn" onclick="openTab('investments')">Investments</button>
+  </div>
+ </div>
+ <div class="card"><h3>Recent transactions</h3><div id="recentList"></div></div>
+ <div class="notice">Your old dashboard showed ₹95,222 monthly expenses. The six transactions provided do not fully reconcile with that figure. This version uses the individual records you confirmed. Add any missing transactions when identified.</div>
+</section>
+
+<section id="transactions" class="page">
+ <div class="row"><h2>Transactions</h2><button class="btn primary" onclick="newTransaction()">+ Add</button></div>
+ <div class="card">
+  <label>Search</label><input id="txSearch" placeholder="Search transactions..." oninput="renderTransactions()">
+  <label>Filter</label>
+  <select id="txFilter" onchange="renderTransactions()"><option value="All">All transactions</option><option>Expense</option><option>Income</option><option>Investment</option></select>
+  <div id="txList"></div>
+ </div>
+ <div class="card hidden" id="txForm">
+  <h3 id="txFormHeading">Add transaction</h3>
+  <input type="hidden" id="txId">
+  <label>Description</label><input id="txName" placeholder="e.g. Electricity bill">
+  <div class="formgrid">
+   <div><label>Amount (₹)</label><input id="txAmount" type="number" min="0" step="0.01"></div>
+   <div><label>Type</label><select id="txType"><option>Expense</option><option>Income</option><option>Investment</option></select></div>
+  </div>
+  <label>Category</label><input id="txCategory" placeholder="e.g. Household">
+  <label>Date</label><input id="txDate" type="date">
+  <div class="actions"><button class="btn primary" onclick="saveTransaction()">Save</button><button class="btn" onclick="closeTxForm()">Cancel</button></div>
+ </div>
+</section>
+
+<section id="loans" class="page">
+ <h2>Loan tracker</h2>
+ <div class="card">
+  <h3>Monthly repayments</h3>
+  <div id="loanPayments"></div>
+  <div class="row"><b>Total monthly loan outflow</b><b id="loanTotal">₹0</b></div>
+ </div>
+ <div class="card">
+  <h3>Outstanding loan balances</h3>
+  <p class="muted">Enter actual balances and interest rates. Zero means not entered yet.</p>
+  <div id="loanBalances"></div>
+ </div>
+ <div class="card">
+  <h3>Edit loan details</h3>
+  <label>Select loan</label>
+  <select id="loanName" onchange="loadLoanForm()"><option>Home loan</option><option>Personal loan</option><option>Gold loan</option></select>
+  <label>Outstanding balance (₹)</label><input id="loanBalance" type="number" min="0">
+  <label>Annual interest rate (%)</label><input id="loanRate" type="number" min="0" step="0.01">
+  <label>Monthly payment / interest (₹)</label><input id="loanPayment" type="number" min="0">
+  <button class="btn primary full" onclick="saveLoan()">Save loan details</button>
+ </div>
+</section>
+
+<section id="investments" class="page">
+ <h2>Investments</h2>
+ <div class="grid">
+  <div class="metric"><small>Monthly SIP</small><strong id="sipTotal">₹0</strong></div>
+  <div class="metric"><small>Investment records</small><strong id="sipCount">0</strong></div>
+ </div>
+ <div class="card"><h3>SIP records</h3><div id="sipList"></div></div>
+ <div class="card">
+  <h3>Add investment</h3>
+  <label>Investment name</label><input id="sipName" placeholder="e.g. Index fund SIP">
+  <label>Monthly amount (₹)</label><input id="sipAmount" type="number" min="0">
+  <label>Investment type</label>
+  <select id="sipType"><option>Mutual Fund</option><option>ETF</option><option>Index Fund</option><option>Stocks</option><option>Other</option></select>
+  <button class="btn primary full" onclick="saveSip()">Save investment</button>
+ </div>
+ <div class="card">
+  <h3>Portfolio value</h3>
+  <label>Current portfolio value (₹)</label><input id="portfolioValue" type="number" min="0">
+  <button class="btn full" onclick="savePortfolio()">Save portfolio value</button>
+  <div class="row"><span>Recorded value</span><b id="portfolioView">Not entered</b></div>
+ </div>
+</section>
+
+<section id="budget" class="page">
+ <h2>Monthly budget</h2>
+ <div class="card">
+  <h3>Set your budget</h3>
+  <label>Monthly expense limit (₹)</label><input id="budgetLimit" type="number" min="0">
+  <button class="btn primary full" onclick="saveBudget()">Save budget</button>
+ </div>
+ <div class="card">
+  <h3>Budget usage</h3>
+  <div class="row"><span>Recorded expenses</span><b id="budgetSpent">₹0</b></div>
+  <div class="row"><span>Budget limit</span><b id="budgetAmount">Not set</b></div>
+  <div class="bar"><span id="budgetBar" style="width:0%"></span></div>
+  <p id="budgetStatus" class="muted"></p>
+ </div>
+</section>
+
+<section id="goals" class="page">
+ <div class="row"><h2>Financial goals</h2><button class="btn primary" onclick="showGoalForm()">+ Add goal</button></div>
+ <div class="card"><div id="goalList"></div></div>
+ <div class="card hidden" id="goalForm">
+  <h3>Add financial goal</h3>
+  <label>Goal name</label><input id="goalName" placeholder="e.g. Emergency fund">
+  <label>Target amount (₹)</label><input id="goalTarget" type="number" min="1">
+  <label>Already saved (₹)</label><input id="goalSaved" type="number" min="0">
+  <div class="actions"><button class="btn primary" onclick="saveGoal()">Save goal</button><button class="btn" onclick="hideGoalForm()">Cancel</button></div>
+ </div>
+</section>
+
+<section id="reports" class="page">
+ <h2>Financial reports</h2>
+ <div class="card"><h3>Recorded monthly cash flow</h3><canvas id="chart" width="600" height="240"></canvas><div id="reportNumbers"></div></div>
+ <div class="card"><h3>Expense categories</h3><div id="categoryReport"></div></div>
+</section>
+
+<section id="assistant" class="page">
+ <h2>Finance assistant</h2>
+ <div class="card">
+  <p class="muted">Offline budgeting helper using your saved figures. It does not connect to the internet or provide regulated financial advice.</p>
+  <label>Choose a question</label>
+  <select id="assistantQuestion">
+   <option>Review my monthly budget</option>
+   <option>How much can I save?</option>
+   <option>How much are my loan payments?</option>
+   <option>How much do I invest?</option>
+   <option>Should I increase my SIP?</option>
+   <option>Should I prepay my personal loan?</option>
+  </select>
+  <button class="btn primary full" onclick="askAssistant()">Get analysis</button>
+  <div id="assistantAnswer" class="notice" style="margin-top:14px">Choose a question to see your financial summary.</div>
+ </div>
+</section>
+
+<section id="settings" class="page">
+ <h2>Settings & backup</h2>
+ <div class="card">
+  <h3>Monthly income</h3>
+  <label>Income (₹)</label><input id="incomeInput" type="number" min="0">
+  <button class="btn primary full" onclick="saveIncome()">Save income</button>
+ </div>
+ <div class="card">
+  <h3>Backup and restore</h3>
+  <p class="muted">Export a JSON backup to Downloads. Restore a backup made by this app.</p>
+  <button class="btn primary full" onclick="exportBackup()">Export backup</button>
+  <label style="display:block;margin-top:15px">Select backup file</label>
+  <input type="file" id="restoreFile" accept=".json,application/json">
+  <button class="btn full" onclick="restoreBackup()">Restore backup</button>
+ </div>
+ <div class="card">
+  <h3>Privacy and storage</h3>
+  <div class="row"><span>Storage</span><b class="green">Offline / Local</b></div>
+  <div class="row"><span>Cloud login</span><b>No</b></div>
+  <p class="muted">Your information stays on this phone. Uninstalling the app or clearing its data may erase records. Keep regular backups.</p>
+ </div>
+ <div class="card">
+  <h3>Reset app data</h3>
+  <p class="muted">This deletes records stored in this version. Export a backup first.</p>
+  <button class="btn danger full" onclick="resetData()">Reset all app data</button>
+ </div>
+ <div class="card"><div class="row"><span>Application</span><b>PR Finance Manager 2.0</b></div></div>
+</section>
+
+</main>
+
+<nav class="bottom">
+ <button class="active" data-bottom="dashboard" onclick="openTab('dashboard')"><span>⌂</span>Home</button>
+ <button data-bottom="transactions" onclick="openTab('transactions')"><span>⇄</span>Activity</button>
+ <button data-bottom="loans" onclick="openTab('loans')"><span>▤</span>Loans</button>
+ <button data-bottom="investments" onclick="openTab('investments')"><span>↗</span>Invest</button>
+ <button data-bottom="settings" onclick="openTab('settings')"><span>⚙</span>More</button>
+</nav>
+
 <script>
-const defaults={income:88000,living:25000,home:46525,personal:10697,gold:5000,sip:10000,transactions:[{name:"Household expenses",amount:25000,type:"Expense"},{name:"Home loan EMI",amount:46525,type:"Expense"},{name:"Personal loan EMI",amount:10697,type:"Expense"},{name:"Gold loan interest",amount:5000,type:"Expense"},{name:"Mutual fund SIP",amount:10000,type:"Investment"}]};
-let data;try{data=JSON.parse(localStorage.getItem("pr_finance_data"))||structuredClone(defaults)}catch(e){data=JSON.parse(JSON.stringify(defaults))}
-const $=id=>document.getElementById(id),money=n=>"₹"+Math.round(Number(n)||0).toLocaleString("en-IN"),num=id=>Math.max(0,Number($(id).value)||0);
-function save(){localStorage.setItem("pr_finance_data",JSON.stringify(data));render()}
-function outflow(){return data.living+data.home+data.personal+data.gold+data.sip}
-function render(){let total=outflow(),bal=data.income-total,loan=data.home+data.personal+data.gold;["incomeStat","dIncome"].forEach(id=>$(id).textContent=money(data.income));["outflowStat","dOutflow"].forEach(id=>$(id).textContent=money(total));$("balance").textContent=money(bal);$("balance").className="balance "+(bal<0?"red":"");$("dLoans").textContent=money(loan);$("dSip").textContent=money(data.sip);$("used").textContent=(data.income?Math.round(total/data.income*100):0)+"%";$("usedBar").style.width=Math.min(100,data.income?total/data.income*100:0)+"%";$("health").textContent=bal>=0?"Positive cash flow":"Review your budget";$("healthText").textContent=bal>=0?"Your plan leaves "+money(bal)+" after planned outflows.":"Your planned outflow exceeds income by "+money(-bal)+". Review expenses and obligations.";let list=data.transactions.slice().reverse().slice(0,5);$("recent").innerHTML=list.map(t=>`<div class="row"><span>${esc(t.name)}<br><small>${esc(t.type)}</small></span><b class="${t.type==="Income"?"green":""}">${t.type==="Income"?"+":"−"}${money(t.amount)}</b></div>`).join("")||"No transactions yet";$("txList").innerHTML=data.transactions.slice().reverse().map((t,i)=>`<div class="row"><span>${esc(t.name)}<br><small>${esc(t.type)}</small></span><b>${money(t.amount)}</b><button class="btn" data-del="${data.transactions.length-1-i}">×</button></div>`).join("");$("loanTotal").textContent="Monthly loan outflow: "+money(loan);$("breakdown").innerHTML=[["Household",data.living],["Home loan",data.home],["Personal loan",data.personal],["Gold loan interest",data.gold],["SIP",data.sip]].map(([n,v])=>`<div class="row"><span>${n}</span><b>${money(v)}</b></div><div class="bar"><span style="width:${total?100*v/total:0}%"></span></div>`).join("");}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("hidden",p.id!==b.dataset.tab));});
-$("addTx").onclick=()=>{let name=$("txName").value.trim(),amount=Number($("txAmount").value),type=$("txType").value;if(!name||amount<=0)return alert("Enter a description and a valid amount.");data.transactions.push({name,amount,type});$("txName").value=$("txAmount").value="";save()};
-$("txList").onclick=e=>{let i=e.target.dataset.del;if(i!==undefined){data.transactions.splice(Number(i),1);save()}};
-$("saveLoans").onclick=()=>{["home","personal","gold"].forEach(k=>data[k]=num(k));save();alert("Loan payments saved on this device.")};
-$("saveSip").onclick=()=>{data.sip=num("sip");save();alert("SIP saved.")};
-$("saveBudget").onclick=()=>{data.income=num("income");data.living=num("living");save();alert("Budget saved.")};
-$("ask").onclick=()=>{let bal=data.income-outflow(),q=$("question").value;$("answer").innerHTML=`<b>Your current snapshot</b><p>Income: ${money(data.income)}<br>Planned outflow: ${money(outflow())}<br>Remaining: ${money(bal)}</p><p>${bal<0?"Your planned commitments exceed income. Review optional spending and avoid increasing SIPs until cash flow is stable.":"You have a positive planned balance. Build an emergency reserve before increasing investments."}</p><p class="muted">For loan prepayment, compare the loan's effective interest rate, prepayment charges and your emergency-fund needs. This offline helper does not access live rates or provide personalized regulated advice.</p>`};
-$("export").onclick=()=>{
- try {
-   const backup = JSON.stringify(data, null, 2);
-   if (window.Android && typeof Android.saveBackup === "function") {
-     Android.saveBackup(backup);
-   } else {
-     alert("Android backup service not available. Please install the updated APK.");
-   }
- } catch(e) {
-   alert("Backup failed: " + e.message);
- }
+"use strict";
+
+const KEY="pr_finance_data";
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=x=>JSON.parse(JSON.stringify(x));
+
+const defaults={
+ schemaVersion:2,
+ income:88000,
+ budget:0,
+ portfolioValue:0,
+ legacyDashboardExpense:95222,
+ transactions:[
+  {id:"t1",name:"Act Fibernet",amount:648,type:"Expense",date:today(),category:"Utilities"},
+  {id:"t2",name:"Credit Card Bill",amount:5000,type:"Expense",date:today(),category:"Credit card"},
+  {id:"t3",name:"Mutual Funds",amount:3000,type:"Investment",date:today(),category:"Investment"},
+  {id:"t4",name:"Personal loan EMI",amount:10697,type:"Expense",date:today(),category:"Loan EMI"},
+  {id:"t5",name:"Home loan EMI",amount:46525,type:"Expense",date:today(),category:"Loan EMI"},
+  {id:"t6",name:"Household expenses",amount:25000,type:"Expense",date:today(),category:"Household"}
+ ],
+ loans:[
+  {name:"Home loan",balance:0,rate:0,payment:46525},
+  {name:"Personal loan",balance:0,rate:0,payment:10697},
+  {name:"Gold loan",balance:0,rate:0,payment:5000}
+ ],
+ investments:[
+  {id:"s1",name:"Mutual Funds SIP",amount:3000,type:"Mutual Fund"}
+ ],
+ goals:[]
 };
-$("restore").onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d||!Array.isArray(d.transactions))throw Error();data={...defaults,...d};save();alert("Backup restored.")}catch(err){alert("Invalid PR backup file.")}};
-$("reset").onclick=()=>{if(confirm("Delete all PR Finance data stored on this device?")){data=JSON.parse(JSON.stringify(defaults));save();alert("App data reset.")}};
-function fill(){["income","living","home","personal","gold","sip"].forEach(k=>$(k).value=data[k])}fill();render();
-</script></body></html>
+
+let data;
+
+function loadData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY)||"null");
+  data=saved&&typeof saved==="object"?{...clone(defaults),...saved}:clone(defaults);
+  if(!Array.isArray(data.transactions))data.transactions=clone(defaults.transactions);
+  if(!Array.isArray(data.loans))data.loans=clone(defaults.loans);
+  if(!Array.isArray(data.investments))data.investments=clone(defaults.investments);
+  if(!Array.isArray(data.goals))data.goals=[];
+ }catch(e){data=clone(defaults)}
+ saveData();
+}
+
+function saveData(){localStorage.setItem(KEY,JSON.stringify(data))}
+
+function escapeHTML(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function totals(){
+ const expenses=data.transactions.filter(x=>x.type==="Expense").reduce((a,x)=>a+Number(x.amount||0),0);
+ const investments=data.transactions.filter(x=>x.type==="Investment").reduce((a,x)=>a+Number(x.amount||0),0);
+ const extraIncome=data.transactions.filter(x=>x.type==="Income").reduce((a,x)=>a+Number(x.amount||0),0);
+ const income=Number(data.income||0)+extraIncome;
+ return {expenses,investments,income,outflow:expenses+investments,balance:income-expenses-investments};
+}
+
+function loanTotal(){return data.loans.reduce((a,l)=>a+Number(l.payment||0),0)}
+
+function openTab(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+ document.querySelectorAll(".bottom button").forEach(b=>b.classList.toggle("active",b.dataset.bottom===id));
+ renderAll();
+ window.scrollTo(0,0);
+}
+
+function renderDashboard(){
+ const t=totals();
+ $("topBalance").textContent=money(t.balance);
+ $("topBalance").className="balance "+(t.balance<0?"red":"");
+ $("topIncome").textContent=money(t.income);
+ $("topOutflow").textContent=money(t.outflow);
+ $("dIncome").textContent=money(t.income);
+ $("dExpenses").textContent=money(t.expenses);
+ $("dInvestments").textContent=money(t.investments);
+ $("dLoans").textContent=money(loanTotal());
+ $("cashIncome").textContent=money(t.income);
+ $("cashExpenses").textContent=money(t.expenses);
+ $("cashInvestments").textContent=money(t.investments);
+ $("cashBalance").textContent=money(t.balance);
+ $("cashBalance").className=t.balance<0?"red":"green";
+ const percent=t.income>0?Math.round(t.outflow/t.income*100):0;
+ $("usageText").textContent=percent+"%";
+ $("usageBar").style.width=Math.min(100,percent)+"%";
+ $("healthText").textContent=t.balance<0?"Recorded expenses and investments exceed income by "+money(-t.balance)+".":"Recorded balance is "+money(t.balance)+".";
+ const recent=data.transactions.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,5);
+ $("recentList").innerHTML=recent.length?recent.map(x=>`
+ <div class="row"><span>${escapeHTML(x.name)}<br><small>${escapeHTML(x.date||"")} · ${escapeHTML(x.type)}</small></span><b class="${x.type==="Income"?"green":x.type==="Expense"?"red":""}">${money(x.amount)}</b></div>`).join(""):'<div class="empty">No transactions yet.</div>';
+}
+
+function renderTransactions(){
+ const q=$("txSearch").value.toLowerCase();
+ const filter=$("txFilter").value;
+ const list=data.transactions.filter(x=>(filter==="All"||x.type===filter)&&(String(x.name).toLowerCase().includes(q)||String(x.category||"").toLowerCase().includes(q))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ $("txList").innerHTML=list.length?list.map(x=>`
+ <div class="item">
+ <div class="row"><span><b>${escapeHTML(x.name)}</b><br><small>${escapeHTML(x.date||"")} · ${escapeHTML(x.category||x.type)}</small></span><b class="${x.type==="Income"?"green":x.type==="Expense"?"red":""}">${money(x.amount)}</b></div>
+ <div class="actions"><button class="btn" onclick="editTransaction('${x.id}')">Edit</button><button class="btn danger" onclick="deleteTransaction('${x.id}')">Delete</button></div>
+ </div>`).join(""):'<div class="empty">No matching transactions.</div>';
+}
+
+function newTransaction(){
+ $("txForm").classList.remove("hidden");
+ $("txFormHeading").textContent="Add transaction";
+ $("txId").value="";$("txName").value="";$("txAmount").value="";
+ $("txType").value="Expense";$("txCategory").value="";$("txDate").value=today();
+ $("txForm").scrollIntoView({behavior:"smooth"});
+}
+
+function closeTxForm(){$("txForm").classList.add("hidden")}
+
+function editTransaction(id){
+ const x=data.transactions.find(t=>t.id===id);if(!x)return;
+ $("txForm").classList.remove("hidden");
+ $("txFormHeading").textContent="Edit transaction";
+ $("txId").value=x.id;$("txName").value=x.name;$("txAmount").value=x.amount;
+ $("txType").value=x.type;$("txCategory").value=x.category||"";
+ $("txDate").value=x.date||today();
+ $("txForm").scrollIntoView({behavior:"smooth"});
+}
+
+function saveTransaction(){
+ const id=$("txId").value,name=$("txName").value.trim(),amount=Number($("txAmount").value);
+ if(!name||!Number.isFinite(amount)||amount<=0){alert("Enter a name and valid amount.");return}
+ const item={id:id||uid(),name,amount,type:$("txType").value,category:$("txCategory").value.trim(),date:$("txDate").value||today()};
+ const i=data.transactions.findIndex(x=>x.id===id);
+ if(i>=0)data.transactions[i]=item;else data.transactions.push(item);
+ saveData();closeTxForm();renderAll();alert("Transaction saved.");
+}
+
+function deleteTransaction(id){
+ if(!confirm("Delete this transaction?"))return;
+ data.transactions=data.transactions.filter(x=>x.id!==id);
+ saveData();renderAll();
+}
+
+function renderLoans(){
+ $("loanPayments").innerHTML=data.loans.map(l=>`<div class="row"><span>${escapeHTML(l.name)}<br><small>Monthly payment / interest</small></span><b>${money(l.payment)}</b></div>`).join("");
+ $("loanTotal").textContent=money(loanTotal());
+ $("loanBalances").innerHTML=data.loans.map(l=>`<div class="item"><div class="row"><b>${escapeHTML(l.name)}</b><b>${l.balance>0?money(l.balance):"Not entered"}</b></div><small>Interest: ${l.rate>0?l.rate+"% p.a.":"Not entered"}</small></div>`).join("");
+ loadLoanForm();
+}
+
+function loadLoanForm(){
+ const l=data.loans.find(x=>x.name===$("loanName").value);if(!l)return;
+ $("loanBalance").value=l.balance||"";
+ $("loanRate").value=l.rate||"";
+ $("loanPayment").value=l.payment||"";
+}
+
+function saveLoan(){
+ const l=data.loans.find(x=>x.name===$("loanName").value);if(!l)return;
+ l.balance=Math.max(0,Number($("loanBalance").value)||0);
+ l.rate=Math.max(0,Number($("loanRate").value)||0);
+ l.payment=Math.max(0,Number($("loanPayment").value)||0);
+ saveData();renderAll();alert("Loan details saved.");
+}
+
+function renderInvestments(){
+ const total=data.investments.reduce((a,x)=>a+Number(x.amount||0),0);
+ $("sipTotal").textContent=money(total);$("sipCount").textContent=data.investments.length;
+ $("portfolioView").textContent=data.portfolioValue>0?money(data.portfolioValue):"Not entered";
+ $("sipList").innerHTML=data.investments.length?data.investments.map(x=>`<div class="item"><div class="row"><span><b>${escapeHTML(x.name)}</b><br><small>${escapeHTML(x.type)}</small></span><b>${money(x.amount)}/month</b></div><button class="btn danger" onclick="deleteSip('${x.id}')">Delete</button></div>`).join(""):'<div class="empty">No SIP records.</div>';
+}
+
+function saveSip(){
+ const name=$("sipName").value.trim(),amount=Number($("sipAmount").value);
+ if(!name||!Number.isFinite(amount)||amount<=0){alert("Enter an investment name and valid amount.");return}
+ data.investments.push({id:uid(),name,amount,type:$("sipType").value});
+ $("sipName").value="";$("sipAmount").value="";
+ saveData();renderAll();alert("Investment saved.");
+}
+
+function deleteSip(id){
+ if(!confirm("Delete this investment?"))return;
+ data.investments=data.investments.filter(x=>x.id!==id);saveData();renderAll();
+}
+
+function savePortfolio(){
+ data.portfolioValue=Math.max(0,Number($("portfolioValue").value)||0);
+ saveData();renderAll();alert("Portfolio value saved.");
+}
+
+function renderBudget(){
+ const t=totals(),percent=data.budget?Math.round(t.expenses/data.budget*100):0;
+ $("budgetLimit").value=data.budget||"";
+ $("budgetSpent").textContent=money(t.expenses);
+ $("budgetAmount").textContent=data.budget?money(data.budget):"Not set";
+ $("budgetBar").style.width=Math.min(100,percent)+"%";
+ $("budgetStatus").textContent=!data.budget?"Set a monthly budget to track expenses.":percent>100?"Budget exceeded by "+money(t.expenses-data.budget):"Remaining budget: "+money(data.budget-t.expenses);
+}
+
+function saveBudget(){
+ data.budget=Math.max(0,Number($("budgetLimit").value)||0);
+ saveData();renderAll();alert("Budget saved.");
+}
+
+function showGoalForm(){
+ $("goalForm").classList.remove("hidden");
+ $("goalName").value="";$("goalTarget").value="";$("goalSaved").value="";
+}
+
+function hideGoalForm(){$("goalForm").classList.add("hidden")}
+
+function saveGoal(){
+ const name=$("goalName").value.trim(),target=Number($("goalTarget").value),saved=Number($("goalSaved").value)||0;
+ if(!name||target<=0||saved<0){alert("Enter a goal name and valid target.");return}
+ data.goals.push({id:uid(),name,target,saved});
+ saveData();hideGoalForm();renderAll();
+}
+
+function renderGoals(){
+ $("goalList").innerHTML=data.goals.length?data.goals.map(g=>{
+ const pct=Math.min(100,Math.round(g.saved/g.target*100));
+ return `<div class="item"><div class="row"><b>${escapeHTML(g.name)}</b><b>${pct}%</b></div><div class="bar"><span style="width:${pct}%"></span></div><small>${money(g.saved)} saved of ${money(g.target)}</small><div class="actions"><button class="btn" onclick="updateGoal('${g.id}')">Update savings</button><button class="btn danger" onclick="deleteGoal('${g.id}')">Delete</button></div></div>`;
+ }).join(""):'<div class="empty">No goals yet. Add your first financial goal.</div>';
+}
+
+function updateGoal(id){
+ const g=data.goals.find(x=>x.id===id);if(!g)return;
+ const value=prompt("Enter total amount saved so far (₹):",g.saved);
+ if(value===null)return;
+ const n=Number(value);if(!Number.isFinite(n)||n<0){alert("Enter a valid amount.");return}
+ g.saved=n;saveData();renderAll();
+}
+
+function deleteGoal(id){
+ if(!confirm("Delete this goal?"))return;
+ data.goals=data.goals.filter(x=>x.id!==id);saveData();renderAll();
+}
+
+function renderReports(){
+ const t=totals();
+ $("reportNumbers").innerHTML=`<div class="row"><span>Income</span><b>${money(t.income)}</b></div><div class="row"><span>Expenses</span><b>${money(t.expenses)}</b></div><div class="row"><span>Investments</span><b>${money(t.investments)}</b></div><div class="row"><b>Balance</b><b>${money(t.balance)}</b></div>`;
+ const cats={};
+ data.transactions.filter(x=>x.type==="Expense").forEach(x=>{const c=x.category||"Other";cats[c]=(cats[c]||0)+Number(x.amount||0)});
+ $("categoryReport").innerHTML=Object.keys(cats).length?Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row"><span>${escapeHTML(k)}</span><b>${money(v)}</b></div>`).join(""):'<div class="empty">No expense categories.</div>';
+ drawChart(t);
+}
+
+function drawChart(t){
+ const c=$("chart"),ctx=c.getContext("2d");
+ const w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+ const vals=[t.income,t.expenses,t.investments];
+ const labels=["Income","Expenses","Investments"];
+ const max=Math.max(...vals,1);
+ const colors=["#16865d","#c24141","#d9a94b"];
+ vals.forEach((v,i)=>{
+  const x=65+i*180,bh=(v/max)*145;
+  ctx.fillStyle=colors[i];ctx.fillRect(x,h-42-bh,75,bh);
+  ctx.fillStyle="#172337";ctx.font="13px Arial";ctx.textAlign="center";
+  ctx.fillText(labels[i],x+37,h-19);
+  ctx.fillText(money(v),x+37,h-48-bh);
+ });
+}
+
+function askAssistant(){
+ const t=totals(),q=$("assistantQuestion").value;
+ let answer="";
+ if(q==="Review my monthly budget")answer=`Your monthly income is ${money(t.income)}. Recorded outflow is ${money(t.outflow)}. Remaining balance is ${money(t.balance)}.`;
+ else if(q==="How much can I save?")answer=`Based on recorded income and expenses, your monthly balance is ${money(t.balance)}. This is before any expenses not entered in the app.`;
+ else if(q==="How much are my loan payments?")answer=`Your monthly loan outflow is ${money(loanTotal())}.`;
+ else if(q==="How much do I invest?")answer=`Your recorded monthly SIP total is ${money(data.investments.reduce((a,x)=>a+Number(x.amount||0),0))}.`;
+ else if(q==="Should I increase my SIP?")answer=t.balance<0?"Your recorded cash flow is negative. Avoid increasing SIPs until essential expenses, debt payments and emergency savings are under control.":"Consider your emergency fund and high-interest debt before increasing your SIP.";
+ else answer="Compare the personal loan interest rate with your expected investment returns, check prepayment charges, and preserve an adequate emergency fund before deciding.";
+ $("assistantAnswer").textContent=answer+" This offline assistant uses only your entered figures and is not regulated financial advice.";
+}
+
+function saveIncome(){
+ data.income=Math.max(0,Number($("incomeInput").value)||0);
+ saveData();renderAll();alert("Income saved.");
+}
+
+function exportBackup(){
+ const backup=JSON.stringify({...data,backupVersion:2,backupDate:new Date().toISOString()},null,2);
+ if(window.Android&&typeof Android.saveBackup==="function"){
+  Android.saveBackup(backup);
+  return;
+ }
+ try{
+  const blob=new Blob([backup],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="PR-Finance-Manager-Backup.json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  alert("If the file did not download, use the Android backup bridge in the installed app.");
+ }catch(e){alert("Backup failed: "+e.message)}
+}
+
+function restoreBackup(){
+ const file=$("restoreFile").files[0];
+ if(!file){alert("Please select a backup file first.");return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const restored=JSON.parse(reader.result);
+   if(!restored||!Array.isArray(restored.transactions)||!Array.isArray(restored.loans)||!Array.isArray(restored.investments))throw Error("Invalid backup structure");
+   if(!confirm("Restore this backup? Your current version 2.0 records will be replaced."))return;
+   data={...clone(defaults),...restored};
+   saveData();renderAll();alert("Backup restored successfully.");
+  }catch(e){alert("Invalid or incompatible backup file. "+e.message)}
+ };
+ reader.readAsText(file);
+}
+
+function resetData(){
+ if(!confirm("Delete all data in PR Finance Manager 2.0? Export a backup first."))return;
+ if(!confirm("Are you absolutely sure? This cannot be undone."))return;
+ data=clone(defaults);saveData();renderAll();alert("Version 2.0 data reset.");
+}
+
+function renderAll(){
+ renderDashboard();
+ renderTransactions();
+ renderLoans();
+ renderInvestments();
+ renderBudget();
+ renderGoals();
+ renderReports();
+ $("incomeInput").value=data.income||0;
+ $("portfolioValue").value=data.portfolioValue||"";
+}
+
+loadData();
+renderAll();
+</script>
+</body>
+</html>

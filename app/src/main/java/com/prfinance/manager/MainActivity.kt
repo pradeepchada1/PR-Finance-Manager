@@ -1,6 +1,9 @@
 
 package com.prfinance.manager
 
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
 import android.app.Activity
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -156,10 +159,16 @@ class MainActivity : FragmentActivity() {
         }
 
         webView.addJavascriptInterface(
-            DownloadBridge(),
-            "Android"
-        )
+    DownloadBridge(),
+    "Android"
+)
 
+webView.addJavascriptInterface(
+    PaymentBridge(),
+    "OneFinNotifications"
+)
+
+PaymentNotificationReceiver.createChannel(this)
         setContentView(webView)
 
         webView.loadUrl(
@@ -196,7 +205,51 @@ class MainActivity : FragmentActivity() {
             super.onBackPressed()
         }
     }
+inner class PaymentBridge {
 
+    @JavascriptInterface
+    fun scheduleNotification(
+        id: Int,
+        title: String,
+        message: String,
+        triggerAtMillis: Long
+    ) {
+        if (triggerAtMillis <= System.currentTimeMillis()) {
+            return
+        }
+
+        PaymentNotificationReceiver.schedule(
+            this@MainActivity,
+            id,
+            title,
+            message,
+            triggerAtMillis
+        )
+    }
+
+    @JavascriptInterface
+    fun cancelNotification(id: Int) {
+        val intent = Intent(
+            this@MainActivity,
+            PaymentNotificationReceiver::class.java
+        )
+
+        val pendingIntent = PendingIntent.getBroadcast(
+            this@MainActivity,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val alarmManager = getSystemService(
+            Context.ALARM_SERVICE
+        ) as AlarmManager
+
+        alarmManager.cancel(pendingIntent)
+        pendingIntent.cancel()
+    }
+}
     inner class DownloadBridge {
 
         @JavascriptInterface

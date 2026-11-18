@@ -232,7 +232,11 @@ canvas{width:100%;height:170px}
    <div><label>Bill Due Date</label><input id="ccDate" type="date"></div>
    <div><label>Reward Points</label><input id="ccPoints" type="number"></div>
   </div>
-  <button class="btn" onclick="addCard()">Save Card</button>
+  <button class="btn" id="txSaveButton" onclick="addTransaction()">Save Transaction</button>
+
+<button class="btn" id="txCancelButton" onclick="cancelTransactionEdit()" style="display:none">
+Cancel Edit
+</button>
  </div>
  <div class="card"><h3>Your Cards</h3><div id="cardList"></div></div>
 </section>
@@ -426,17 +430,115 @@ function drawChart(inc,exp,inv){
 function safe(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+let editingTransactionId = null;
+
 function addTransaction(){
- const name=val("txName").trim(),amount=num("txAmount");
- if(!name||!amount)return alert("Enter a description and valid amount.");
- data.transactions.unshift({id:uid(),name,amount,type:val("txType"),
- category:val("txCategory"),date:val("txDate")||today()});
- el("txName").value="";el("txAmount").value="";
- save();alert("Transaction saved.");
+ const name=val("txName").trim();
+ const amount=num("txAmount");
+
+ if(!name||!amount)
+   return alert("Enter a description and valid amount.");
+
+ const record={
+   name,
+   amount,
+   type:val("txType"),
+   category:val("txCategory"),
+   date:val("txDate")||today()
+ };
+
+ if(editingTransactionId){
+   const existing=data.transactions.find(
+     t=>String(t.id)===String(editingTransactionId)
+   );
+
+   if(!existing){
+     editingTransactionId=null;
+     return alert("Transaction not found.");
+   }
+
+   Object.assign(existing,record);
+   editingTransactionId=null;
+   alert("Transaction updated.");
+ }else{
+   data.transactions.unshift({
+     id:uid(),
+     ...record
+   });
+   alert("Transaction saved.");
+ }
+
+ el("txName").value="";
+ el("txAmount").value="";
+ el("txDate").value=today();
+
+ if(el("txSaveButton"))
+   el("txSaveButton").textContent="Save Transaction";
+
+ if(el("txCancelButton"))
+   el("txCancelButton").style.display="none";
+
+ save();
+}
+function cancelTransactionEdit(){
+ editingTransactionId=null;
+
+ el("txName").value="";
+ el("txAmount").value="";
+ el("txDate").value=today();
+
+ el("txSaveButton").textContent="Save Transaction";
+ el("txCancelButton").style.display="none";
+
+ render();
+ }
+function editTransaction(id){
+ const t=data.transactions.find(
+   x=>String(x.id)===String(id)
+ );
+
+ if(!t)return alert("Transaction not found.");
+
+ editingTransactionId=String(id);
+
+ el("txName").value=t.name||"";
+ el("txAmount").value=t.amount||"";
+ el("txType").value=t.type||"expense";
+ el("txCategory").value=t.category||"";
+ el("txDate").value=t.date||today();
+
+ if(el("txSaveButton"))
+   el("txSaveButton").textContent="Update Transaction";
+
+ if(el("txCancelButton"))
+   el("txCancelButton").style.display="inline-block";
+
+ showPage("transactions");
+
+ window.scrollTo(0,0);
 }
 function renderTransactions(){
- el("txList").innerHTML=data.transactions.length?data.transactions.map(t=>
- `<div class="list-item"><div class="row"><b>${safe(t.name)}</b><b class="${t.type==="Income"?"green":t.type==="Expense"?"red":"gold"}">${money(t.amount)}</b></div><div class="row muted"><span>${safe(t.category)} • ${safe(t.date)}</span><button class="btn danger small" onclick="deleteItem('transactions','${t.id}')">Delete</button></div></div>`).join(""):"<div class='empty'>No transactions yet</div>";
+ const list=el("txList");
+
+ if(!data.transactions.length){
+   list.innerHTML='<p class="muted">No transactions yet.</p>';
+   return;
+ }
+
+ list.innerHTML=data.transactions.map(t=>`
+   <div class="item">
+     <div>
+       <strong>${safe(t.name)}</strong>
+       <small>${safe(t.category||"Other")} • ${safe(t.date||"")}</small>
+     </div>
+     <div>
+       <strong>${money(t.amount)}</strong>
+       <small>${safe(t.type)}</small>
+       <button class="btn" onclick="editTransaction('${t.id}')">Edit</button>
+       <button class="btn danger" onclick="deleteItem('transactions','${t.id}')">Delete</button>
+     </div>
+   </div>
+ `).join("");
 }
 function saveLoan(){
  const name=val("loanName").trim(),balance=num("loanBalance"),rate=num("loanRate"),payment=num("loanPayment");

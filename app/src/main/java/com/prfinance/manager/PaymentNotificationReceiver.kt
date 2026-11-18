@@ -1,18 +1,17 @@
 package com.prfinance.manager
 
 import android.app.AlarmManager
-import android.content.BroadcastReceiver as AndroidBroadcastReceiver
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.BroadcastReceiver as AndroidBroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.BroadcastReceiver
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
-class PaymentNotificationReceiver : AndroidBroadcastReceiver() {
+class PaymentNotificationReceiver : BroadcastReceiver() {
 
     companion object {
         private const val CHANNEL_ID = "one_fin_payments"

@@ -80,7 +80,7 @@ class MainActivity : FragmentActivity() {
         )
 
         promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("PR Finance Manager")
+            .setTitle("One Fin Secure")
             .setSubtitle("Verify your identity to access your finances")
             .setAllowedAuthenticators(
                 BiometricManager.Authenticators.BIOMETRIC_WEAK or

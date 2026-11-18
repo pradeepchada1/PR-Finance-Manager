@@ -16,8 +16,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 
-class MainActivity : Activity() {
+class MainActivity : FragmentActivity() {
 
     private lateinit var webView: WebView
     private lateinit var biometricPrompt: BiometricPrompt
@@ -39,7 +40,6 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setupBiometricPrompt()
         authenticateUser()
     }
@@ -71,12 +71,7 @@ class MainActivity : Activity() {
                         Toast.LENGTH_LONG
                     ).show()
 
-                    if (
-                        errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
-                        errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON
-                    ) {
-                        finish()
-                    }
+                    finish()
                 }
 
                 override fun onAuthenticationFailed() {
@@ -102,12 +97,11 @@ class MainActivity : Activity() {
     }
 
     private fun authenticateUser() {
-        val manager = BiometricManager.from(this)
-
-        val result = manager.canAuthenticate(
+        val authenticators =
             BiometricManager.Authenticators.BIOMETRIC_WEAK or
             BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        )
+
+        val result = BiometricManager.from(this).canAuthenticate(authenticators)
 
         if (result == BiometricManager.BIOMETRIC_SUCCESS) {
             biometricPrompt.authenticate(promptInfo)
@@ -155,6 +149,7 @@ class MainActivity : Activity() {
         webView.loadUrl("file:///android_asset/index.html")
     }
 
+    @Suppress("DEPRECATION")
     override fun onBackPressed() {
         if (::webView.isInitialized && webView.canGoBack()) {
             webView.goBack()

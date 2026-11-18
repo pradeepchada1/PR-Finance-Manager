@@ -1,6 +1,9 @@
 
 package com.prfinance.manager
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -174,6 +177,17 @@ PaymentNotificationReceiver.createChannel(this)
         webView.loadUrl(
             "file:///android_asset/index.html"
         )
+        if (Build.VERSION.SDK_INT >= 33) {
+    if (
+        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+        != PackageManager.PERMISSION_GRANTED
+    ) {
+        requestPermissions(
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            2001
+        )
+    }
+        }
     }
 
     @Suppress("DEPRECATION")

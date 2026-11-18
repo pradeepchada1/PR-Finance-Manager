@@ -12,7 +12,6 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.MediaStore
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -24,22 +23,16 @@ class MainActivity : FragmentActivity() {
     private lateinit var biometricPrompt: BiometricPrompt
     private lateinit var promptInfo: BiometricPrompt.PromptInfo
 
-    private var fileCallback: android.webkit.ValueCallback<Array<Uri>>? = null
+    private var fileCallback:
+        android.webkit.ValueCallback<Array<Uri>>? = null
 
-    private val filePicker =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val uris = if (result.resultCode == Activity.RESULT_OK) {
-                result.data?.data?.let { arrayOf(it) }
-            } else {
-                null
-            }
-
-            fileCallback?.onReceiveValue(uris)
-            fileCallback = null
-        }
+    companion object {
+        private const val FILE_PICKER_REQUEST = 1001
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setupBiometricPrompt()
         authenticateUser()
     }
@@ -101,7 +94,8 @@ class MainActivity : FragmentActivity() {
             BiometricManager.Authenticators.BIOMETRIC_WEAK or
             BiometricManager.Authenticators.DEVICE_CREDENTIAL
 
-        val result = BiometricManager.from(this).canAuthenticate(authenticators)
+        val result = BiometricManager.from(this)
+            .canAuthenticate(authenticators)
 
         if (result == BiometricManager.BIOMETRIC_SUCCESS) {
             biometricPrompt.authenticate(promptInfo)
@@ -111,6 +105,7 @@ class MainActivity : FragmentActivity() {
                 "Set up a screen lock or biometric security on your phone first.",
                 Toast.LENGTH_LONG
             ).show()
+
             finish()
         }
     }
@@ -125,11 +120,13 @@ class MainActivity : FragmentActivity() {
         webView.webViewClient = WebViewClient()
 
         webView.webChromeClient = object : WebChromeClient() {
+
             override fun onShowFileChooser(
                 view: WebView?,
                 callback: android.webkit.ValueCallback<Array<Uri>>?,
                 params: FileChooserParams?
             ): Boolean {
+
                 fileCallback?.onReceiveValue(null)
                 fileCallback = callback
 
@@ -138,15 +135,57 @@ class MainActivity : FragmentActivity() {
                     type = "application/json"
                 }
 
-                filePicker.launch(intent)
+                try {
+                    startActivityForResult(
+                        intent,
+                        FILE_PICKER_REQUEST
+                    )
+                } catch (e: Exception) {
+                    fileCallback?.onReceiveValue(null)
+                    fileCallback = null
+
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Unable to open file picker",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+
                 return true
             }
         }
 
-        webView.addJavascriptInterface(DownloadBridge(), "Android")
+        webView.addJavascriptInterface(
+            DownloadBridge(),
+            "Android"
+        )
 
         setContentView(webView)
-        webView.loadUrl("file:///android_asset/index.html")
+
+        webView.loadUrl(
+            "file:///android_asset/index.html"
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == FILE_PICKER_REQUEST) {
+
+            val uris = if (resultCode == Activity.RESULT_OK) {
+                data?.data?.let { arrayOf(it) }
+            } else {
+                null
+            }
+
+            fileCallback?.onReceiveValue(uris)
+            fileCallback = null
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -162,17 +201,23 @@ class MainActivity : FragmentActivity() {
 
         @JavascriptInterface
         fun saveBackup(content: String) {
+
             try {
                 val values = ContentValues().apply {
                     put(
                         MediaStore.Downloads.DISPLAY_NAME,
                         "PR-Finance-Manager-Backup.json"
                     )
+
                     put(
                         MediaStore.Downloads.MIME_TYPE,
                         "application/json"
                     )
-                    put(MediaStore.Downloads.IS_PENDING, 1)
+
+                    put(
+                        MediaStore.Downloads.IS_PENDING,
+                        1
+                    )
                 }
 
                 val uri = contentResolver.insert(
@@ -185,8 +230,18 @@ class MainActivity : FragmentActivity() {
                 } ?: throw Exception("Could not write backup")
 
                 values.clear()
-                values.put(MediaStore.Downloads.IS_PENDING, 0)
-                contentResolver.update(uri, values, null, null)
+
+                values.put(
+                    MediaStore.Downloads.IS_PENDING,
+                    0
+                )
+
+                contentResolver.update(
+                    uri,
+                    values,
+                    null,
+                    null
+                )
 
                 runOnUiThread {
                     Toast.makeText(
@@ -197,6 +252,7 @@ class MainActivity : FragmentActivity() {
                 }
 
             } catch (e: Exception) {
+
                 runOnUiThread {
                     Toast.makeText(
                         this@MainActivity,

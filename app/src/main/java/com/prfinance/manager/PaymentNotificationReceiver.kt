@@ -1,7 +1,7 @@
 package com.prfinance.manager
 
 import android.app.AlarmManager
-import android.app.BroadcastReceiver
+import android.content.BroadcastReceiver as AndroidBroadcastReceiver
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent

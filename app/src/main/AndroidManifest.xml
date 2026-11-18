@@ -10,6 +10,11 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
 
+            <receiver
+    android:name=".PaymentNotificationReceiver"
+    android:enabled="true"
+    android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">

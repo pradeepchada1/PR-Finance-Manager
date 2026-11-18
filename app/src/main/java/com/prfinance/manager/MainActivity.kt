@@ -1,7 +1,7 @@
 
 package com.prfinance.manager
 
-import android.app.Activity
+import androidx.fragment.app.FragmentActivity
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -17,7 +17,7 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 
-class MainActivity : Activity() {
+class MainActivity : FragmentActivity() {
 
     private lateinit var webView: WebView
     private lateinit var biometricPrompt: BiometricPrompt

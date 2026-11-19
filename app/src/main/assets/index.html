@@ -540,33 +540,55 @@ function renderTransactions(){
    </div>
  `).join("");
 }
- function scheduleLoanReminder(loan){
+ 
+function scheduleLoanReminder(loan){
  if(!window.OneFinNotifications)return;
 
  let hash=0;
  for(let i=0;i<loan.id.length;i++){
   hash=((hash<<5)-hash+loan.id.charCodeAt(i))|0;
  }
- const notificationId=(hash&0x7fffffff)||1;
 
- OneFinNotifications.cancelNotification(notificationId);
+ const baseId=(hash&0x3fffffff)||1;
+ const reminderId=baseId*2;
+ const dueId=baseId*2+1;
+
+ // Cancel previous reminders
+ OneFinNotifications.cancelNotification(reminderId);
+ OneFinNotifications.cancelNotification(dueId);
 
  if(!loan.dueDate)return;
 
+ // EMI due date at 9:00 AM
  const due=new Date(loan.dueDate+"T09:00:00");
- due.setDate(due.getDate()-2);
 
- const trigger=due.getTime();
+ // First reminder: 2 days before
+ const twoDaysBefore=new Date(due);
+ twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
 
- if(trigger<=Date.now())return;
-
- OneFinNotifications.scheduleNotification(
-  notificationId,
-  "One Fin EMI Reminder",
-  loan.name+" EMI of ₹"+Number(loan.payment).toLocaleString("en-IN")+" is due in 2 days.",
-  trigger
- );
+ if(twoDaysBefore.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   reminderId,
+   "One Fin EMI Reminder",
+   loan.name+" EMI of ₹"+
+   Number(loan.payment).toLocaleString("en-IN")+
+   " is due in 2 days.",
+   twoDaysBefore.getTime()
+  );
  }
+
+ // Second reminder: on EMI due date
+ if(due.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   dueId,
+   "One Fin EMI Due Today",
+   loan.name+" EMI of ₹"+
+   Number(loan.payment).toLocaleString("en-IN")+
+   " is due today. Please ensure sufficient bank balance.",
+   due.getTime()
+  );
+ }
+}
 function saveLoan(){
  const name=val("loanName").trim();
  const balance=num("loanBalance");

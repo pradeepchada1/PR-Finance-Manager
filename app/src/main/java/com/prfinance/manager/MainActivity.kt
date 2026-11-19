@@ -123,7 +123,26 @@ class MainActivity : FragmentActivity() {
         webView.settings.domStorageEnabled = true
         webView.settings.allowFileAccess = true
 
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+
+    override fun onPageFinished(
+        view: WebView?,
+        url: String?
+    ) {
+        super.onPageFinished(view, url)
+
+        if (
+            Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                2001
+            )
+        }
+    }
+        }
 
         webView.webChromeClient = object : WebChromeClient() {
 
@@ -177,18 +196,6 @@ PaymentNotificationReceiver.createChannel(this)
         webView.loadUrl(
             "file:///android_asset/index.html"
         )
-        if (Build.VERSION.SDK_INT >= 33) {
-    if (
-        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-        != PackageManager.PERMISSION_GRANTED
-    ) {
-        requestPermissions(
-            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-            2001
-        )
-    }
-        }
-    }
 
     @Suppress("DEPRECATION")
     override fun onActivityResult(

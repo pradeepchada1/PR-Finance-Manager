@@ -1131,10 +1131,31 @@ function renderReports(){
     </div>`:
    "<div class='empty'>No expense data for this month</div>");
 
- el("healthReport").textContent=
-  "Financial health indicator: "+
-  el("health").textContent+
-  ". This is a simple estimate, not a credit score or professional financial assessment.";
+ const healthScore=parseInt(el("health").textContent)||0;
+
+const healthRating=
+ healthScore>=80?"Excellent":
+ healthScore>=65?"Good":
+ healthScore>=50?"Fair":
+ healthScore>=35?"Needs Improvement":
+ "Poor";
+
+el("healthReport").innerHTML=`
+ <div class="row">
+  <span>Financial Health Score</span>
+  <b>${healthScore}/100</b>
+ </div>
+ <div class="row">
+  <span>Rating</span>
+  <b>${healthRating}</b>
+ </div>
+ <p class="muted">
+  Based on monthly cash flow, EMI burden,
+  regular expenses and investment contribution.
+  This is an indicative financial wellness score,
+  not a credit score or professional financial assessment.
+ </p>
+`;
 }
 function renderReminders(){
  let items=[];

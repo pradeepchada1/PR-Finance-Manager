@@ -1056,10 +1056,38 @@ function renderReminders(){
  el("reminderList").innerHTML=items.join("")||
   "<div class='empty'>Add loan, card, or bill due dates to see them here.</div>";
   }
+function cancelBillReminder(bill){
+ if(!window.OneFinNotifications||!bill.id)return;
+
+ let hash=0;
+ const key="bill-"+bill.id;
+
+ for(let i=0;i<key.length;i++){
+  hash=((hash<<5)-hash+key.charCodeAt(i))|0;
+ }
+
+ const baseId=(hash&0x3fffffff)||1;
+
+ OneFinNotifications.cancelNotification(baseId*2);
+ OneFinNotifications.cancelNotification(baseId*2+1);
+}
+
 function deleteItem(group,id){
  if(!confirm("Delete this record?"))return;
- data[group]=data[group].filter(x=>x.id!==id);save();
-}
+
+ if(group==="bills"){
+  const bill=data.bills.find(
+   x=>String(x.id)===String(id)
+  );
+  if(bill)cancelBillReminder(bill);
+ }
+
+ data[group]=data[group].filter(
+  x=>String(x.id)!==String(id)
+ );
+
+ save();
+ }
 function saveIncome(){
  data.income=num("settingIncome");save();alert("Income updated.");
 }

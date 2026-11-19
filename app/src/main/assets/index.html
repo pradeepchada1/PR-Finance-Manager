@@ -18,18 +18,6 @@ body{margin:0;background:var(--navy);color:var(--white);
 font-family:Arial,sans-serif;padding-bottom:82px}
 button,input,select{font:inherit}
 button{cursor:pointer}
-#splash{
-position:fixed;inset:0;z-index:1000;background:
-radial-gradient(circle at 50% 40%,#173d70,#071a38 65%);
-display:flex;align-items:center;justify-content:center;
-flex-direction:column;text-align:center;padding:25px;
-transition:opacity .6s}
-.logo{font-size:76px;color:var(--gold);text-shadow:0 0 25px #e9b94f}
-.loader{height:8px;width:80%;max-width:260px;background:#344966;
-border-radius:20px;margin-top:55px;overflow:hidden}
-.loader div{height:100%;width:0;background:var(--gold);
-animation:load 1.8s ease forwards}
-@keyframes load{to{width:100%}}
 header{position:sticky;top:0;z-index:20;background:#091e3e;
 padding:15px;display:flex;align-items:center;justify-content:space-between;
 border-bottom:1px solid var(--border)}

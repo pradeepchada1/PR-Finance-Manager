@@ -834,6 +834,147 @@ function renderCards(){
  </div>`
  ).join(""):"<div class='empty'>No credit cards added</div>";
 }
+ 
+let editingBillId = null;
+
+function saveBill(){
+ const name=val("billName").trim();
+ const amount=num("billAmount");
+ const date=val("billDate");
+
+ if(!name)return alert("Enter bill name.");
+ if(!amount)return alert("Enter a valid bill amount.");
+ if(!date)return alert("Select bill due date.");
+
+ const record={name,amount,date};
+
+ if(editingBillId){
+  const bill=data.bills.find(
+   b=>String(b.id)===String(editingBillId)
+  );
+
+  if(!bill){
+   editingBillId=null;
+   return alert("Bill not found.");
+  }
+
+  Object.assign(bill,record);
+  editingBillId=null;
+  alert("Bill updated.");
+ }else{
+  data.bills.push({
+   id:uid(),
+   ...record
+  });
+  alert("Bill saved.");
+ }
+
+ el("billName").value="";
+ el("billAmount").value="";
+ el("billDate").value="";
+
+ el("billSaveButton").textContent="Save Bill";
+ el("billCancelButton").style.display="none";
+
+ save();
+}
+
+function editBill(id){
+ const b=data.bills.find(
+  x=>String(x.id)===String(id)
+ );
+
+ if(!b)return alert("Bill not found.");
+
+ editingBillId=String(id);
+
+ el("billName").value=b.name||"";
+ el("billAmount").value=b.amount||0;
+ el("billDate").value=b.date||"";
+
+ el("billSaveButton").textContent="Update Bill";
+ el("billCancelButton").style.display="inline-block";
+
+ showPage("bills");
+}
+
+function cancelBillEdit(){
+ editingBillId=null;
+
+ el("billName").value="";
+ el("billAmount").value="";
+ el("billDate").value="";
+
+ el("billSaveButton").textContent="Save Bill";
+ el("billCancelButton").style.display="none";
+}
+
+function renderBills(){
+ el("billList").innerHTML=data.bills.length?
+ data.bills.map(b=>`
+  <div class="list-item">
+   <div class="row">
+    <b>${safe(b.name)}</b>
+    <b>${money(b.amount)}</b>
+   </div>
+   <div class="muted">Due date: ${safe(b.date||"Not entered")}</div>
+   <div class="actions">
+    <button class="btn secondary small"
+     onclick="editBill('${b.id}')">Edit</button>
+    <button class="btn danger small"
+     onclick="deleteItem('bills','${b.id}')">Delete</button>
+   </div>
+  </div>
+ `).join(""):
+ "<div class='empty'>No bills added yet</div>";
+}
+function scheduleBillReminder(bill){
+ if(!window.OneFinNotifications||!bill.id)return;
+
+ let hash=0;
+ const key="bill-"+bill.id;
+
+ for(let i=0;i<key.length;i++){
+  hash=((hash<<5)-hash+key.charCodeAt(i))|0;
+ }
+
+ const baseId=(hash&0x3fffffff)||1;
+ const reminderId=baseId*2;
+ const dueId=baseId*2+1;
+
+ OneFinNotifications.cancelNotification(reminderId);
+ OneFinNotifications.cancelNotification(dueId);
+
+ if(!bill.date)return;
+
+ const due=new Date(bill.date+"T09:00:00");
+
+ const twoDaysBefore=new Date(due);
+ twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
+
+ if(twoDaysBefore.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   reminderId,
+   "One Fin Bill Reminder",
+   bill.name+" bill of ₹"+
+   Number(bill.amount).toLocaleString("en-IN")+
+   " is due in 2 days.",
+   twoDaysBefore.getTime()
+  );
+ }
+
+ if(due.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   dueId,
+   "One Fin Bill Due Today",
+   bill.name+" bill of ₹"+
+   Number(bill.amount).toLocaleString("en-IN")+
+   " is due today.",
+   due.getTime()
+  );
+ }
+}
+
 function saveBudget(){
  const category=val("budgetCategory"),amount=num("budgetAmount");
  if(!amount)return alert("Enter a budget amount.");

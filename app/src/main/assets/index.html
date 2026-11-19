@@ -593,7 +593,10 @@ function saveLoan(){
  else data.loans.push(item);
 
  save();
+ scheduleLoanReminder(item);
+
  alert("Loan saved.");
+}
 }
 function renderLoans(){
  el("loanList").innerHTML=data.loans.length?data.loans.map(l=>

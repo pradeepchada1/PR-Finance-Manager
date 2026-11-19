@@ -242,7 +242,32 @@ canvas{width:100%;height:170px}
  </div>
  <div class="card"><h3>Your Cards</h3><div id="cardList"></div></div>
 </section>
+<section id="bills" class="page">
+ <h2>Bills Manager</h2>
 
+ <div class="card">
+  <h3>Add Bill</h3>
+
+  <label>Bill Name</label>
+  <input id="billName" placeholder="Electricity Bill">
+
+  <label>Bill Amount (₹)</label>
+  <input id="billAmount" type="number">
+
+  <label>Due Date</label>
+  <input id="billDate" type="date">
+
+  <button class="btn" id="billSaveButton" onclick="saveBill()">Save Bill</button>
+
+  <button class="btn secondary" id="billCancelButton"
+   onclick="cancelBillEdit()" style="display:none">Cancel</button>
+ </div>
+
+ <div class="card">
+  <h3>Your Bills</h3>
+  <div id="billList"></div>
+ </div>
+</section>
 <section id="budget" class="page">
  <h2>Monthly Budget Planner</h2>
  <div class="card">

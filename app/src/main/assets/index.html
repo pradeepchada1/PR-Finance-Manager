@@ -205,7 +205,22 @@ canvas{width:100%;height:170px}
  #dashboard .quick-action small{display:none}
  #dashboard .overview-card,#dashboard .quick-card{margin-top:6px;margin-bottom:6px}
 }
-
+/* Keep Monthly Overview chart perfectly circular */
+#dashboard .overview-chart-wrap{
+ position:relative;
+ width:min(100%,190px);
+ aspect-ratio:1 / 1;
+ height:auto;
+ min-width:0;
+ margin-inline:auto;
+}
+#dashboard #chart{
+ display:block;
+ width:100%;
+ height:auto !important;
+ max-height:none !important;
+ aspect-ratio:1 / 1;
+}
 </style>
 </head>
 <body>
@@ -1785,18 +1800,3 @@ function askAssistant(question) {
 </script>
 </body>
 </html>
-
-/* Keep the Monthly Overview donut perfectly circular on every screen */
-#dashboard .overview-chart-wrap{
- width:min(100%,190px);
- aspect-ratio:1 / 1;
- height:auto;
- margin-inline:auto;
-}
-#dashboard #chart{
- display:block;
- width:100%;
- height:100%;
- max-height:none;
- aspect-ratio:1 / 1;
-}

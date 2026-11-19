@@ -366,11 +366,12 @@ const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const defaults={
  schemaVersion:3,income:0,transactions:[],loans:[],investments:[],
- cards:[],budgets:[],goals:[],created:today()
+ cards:[],bills:[],budgets:[],goals:[],created:today()
 };
 let data;
 try{data=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}
 catch(e){data=JSON.parse(JSON.stringify(defaults))}
+ if(!Array.isArray(data.bills))data.bills=[];
 function save(){
  localStorage.setItem(KEY,JSON.stringify(data));
  render();

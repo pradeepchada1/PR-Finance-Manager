@@ -422,7 +422,11 @@ function totalInvested(){return data.investments.reduce((s,i)=>s+Number(i.amount
 function totalPortfolio(){return data.investments.reduce((s,i)=>s+Number(i.current||0),0)}
 function assets(){return totalPortfolio()}
 function render(){
- const inc=sum("Income"),exp=sum("Expense"),inv=sum("Investment");
+ const inc=sum("Income"),inv=sum("Investment");
+const loanEmis=data.loans.reduce(
+ (total,loan)=>total+Number(loan.payment||0),0
+);
+const exp=sum("Expense")+loanEmis;
  const debt=totalLoans();
  const net=assets()-debt;
  el("assets").textContent=money(assets());

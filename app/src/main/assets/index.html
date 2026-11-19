@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,6 +87,54 @@ td,th{text-align:left;padding:10px 5px;border-bottom:1px solid var(--border)}
 canvas{width:100%;height:170px}
 .notice{font-size:12px;color:var(--muted);line-height:1.6}
 .empty{text-align:center;color:var(--muted);padding:20px}
+
+ /* Premium Monthly Overview */
+.overview-card{background:linear-gradient(145deg,#10294d,#0b2142);
+ border:1px solid #355477;overflow:hidden}
+.overview-income{background:linear-gradient(110deg,#173d61,#10294d);
+ border:1px solid #3b6287;border-radius:14px;padding:14px;margin:4px 0 16px}
+.overview-income small{color:#b9c9df;font-size:12px}
+.overview-income strong{display:block;color:var(--green);font-size:25px;margin-top:6px}
+.overview-layout{display:grid;grid-template-columns:minmax(130px, .9fr) minmax(0,1.1fr);
+ align-items:center;gap:12px}
+.overview-chart-wrap{position:relative;min-width:0}
+#chart{display:block;width:100%;height:auto;max-height:190px}
+.overview-center{position:absolute;inset:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.overview-center strong{font-size:15px;color:#fff}
+.overview-center small{font-size:10px;color:var(--muted);margin-top:3px}
+.overview-legend{display:grid;gap:11px}
+.overview-legend-item{display:flex;align-items:flex-start;gap:8px;font-size:12px}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;margin-top:3px}
+.overview-legend-item span{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+.overview-legend-item b{font-size:13px;overflow-wrap:anywhere}
+.overview-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+ margin-top:16px}
+.overview-metric{background:#0a1e3b;border:1px solid #294568;border-radius:12px;padding:10px;min-width:0}
+.overview-metric small{display:block;color:var(--muted);font-size:10px}
+.overview-metric strong{display:block;font-size:13px;margin-top:7px;overflow-wrap:anywhere}
+.quick-card{background:linear-gradient(145deg,#10294d,#0a1d39);
+ border:1px solid #355477}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quick-action{min-height:82px;width:100%;display:flex;align-items:center;gap:10px;
+ text-align:left;padding:12px;border-radius:14px;border:1px solid #3b5878;
+ background:linear-gradient(145deg,#1a3b62,#10294d);color:#fff;
+ box-shadow:0 5px 13px #0003;transition:transform .15s,border-color .15s}
+.quick-action:active{transform:scale(.97);border-color:var(--gold)}
+.quick-icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;
+ display:flex;align-items:center;justify-content:center;font-size:19px;
+ color:#17233b;background:linear-gradient(145deg,#ffdf91,#d9a632)}
+.quick-action strong{display:block;font-size:12px;line-height:1.3}
+.quick-action small{display:block;color:#b5c5db;font-size:10px;margin-top:5px}
+@media(max-width:360px){
+ .overview-layout{grid-template-columns:1fr 1.1fr;gap:6px}
+ .overview-foot{gap:5px}
+ .overview-metric{padding:8px}
+ .overview-metric strong{font-size:11px}
+ .quick-action{padding:9px;gap:7px}
+ .quick-icon{width:31px;height:31px;flex-basis:31px}
+}
+
 @media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -128,10 +175,41 @@ canvas{width:100%;height:170px}
   <div class="stat"><small>Monthly Expenses</small><strong id="expenses">₹0</strong></div>
   <div class="stat"><small>Monthly Balance</small><strong id="balance">₹0</strong></div>
  </div>
- <div class="card">
+ <div class="card overview-card">
   <div class="row"><h3>Monthly Overview</h3><span class="pill" id="monthLabel"></span></div>
-  <canvas id="chart" width="600" height="190"></canvas>
-  <div class="row muted"><span>Income</span><span class="green">Expenses</span><span class="gold">Investments</span></div>
+  <div class="overview-income">
+   <small>Total Monthly Income</small>
+   <strong id="overviewIncome">₹0</strong>
+  </div>
+  <div class="overview-layout">
+   <div class="overview-chart-wrap">
+    <canvas id="chart" width="320" height="320"></canvas>
+    <div class="overview-center">
+     <strong id="overviewCenter">₹0</strong>
+     <small id="overviewCenterLabel">Remaining</small>
+    </div>
+   </div>
+   <div class="overview-legend">
+    <div class="overview-legend-item">
+     <i class="legend-dot" style="background:#55aaff"></i>
+     <div><span>Expenses</span><b class="red" id="overviewExpenses">₹0</b></div>
+    </div>
+    <div class="overview-legend-item">
+     <i class="legend-dot" style="background:#e9b94f"></i>
+     <div><span>Investments</span><b class="gold" id="overviewInvestments">₹0</b></div>
+    </div>
+    <div class="overview-legend-item">
+     <i class="legend-dot" style="background:#32d69a"></i>
+     <div><span>Remaining Balance</span><b class="green" id="overviewRemaining">₹0</b></div>
+    </div>
+   </div>
+  </div>
+  <div class="overview-foot">
+   <div
+    class="overview-metric"><small>Income</small><strong class="green" id="overviewIncomeSmall">₹0</strong></div>
+   <div class="overview-metric"><small>Expenses</small><strong class="red" id="overviewExpensesSmall">₹0</strong></div>
+   <div class="overview-metric"><small>Investments</small><strong class="gold" id="overviewInvestmentsSmall">₹0</strong></div>
+  </div>
  </div>
  <div class="card">
   <div class="row"><h3>Loans Overview</h3><button class="btn small secondary" onclick="showPage('loans')">View all</button></div>
@@ -142,19 +220,29 @@ canvas{width:100%;height:170px}
   <div class="row"><div><small class="muted">Invested amount</small><div class="big" id="invested">₹0</div></div>
   <div><small class="muted">Current value</small><div class="big" id="portfolio">₹0</div></div></div>
  </div>
- <div class="card">
-  <h3>Quick Actions</h3>
-  <div class="actions">
-   <button class="btn" onclick="showPage('transactions')">＋ Transaction</button>
-   <button class="btn secondary" onclick="showPage('loans')">Loan Manager</button>
-   <button class="btn secondary" onclick="showPage('cards')">Credit Cards</button>
-   <button class="btn secondary" onclick="showPage('bills')">Bills Manager</button>
-   <button class="btn secondary" onclick="showPage('reports')">Reports</button>
+ <div class="card quick-card">
+  <div class="row"><h3>Quick Actions</h3><span class="pill">Shortcuts</span></div>
+  <div class="quick-grid">
+   <button class="quick-action" onclick="showPage('transactions')">
+    <span class="quick-icon">＋</span><span><strong>Transaction</strong><small>Add income or expense</small></span>
+   </button>
+   <button class="quick-action" onclick="showPage('loans')">
+    <span class="quick-icon">▤</span><span><strong>Loan Manager</strong><small>Track loans and EMIs</small></span>
+   </button>
+   <button class="quick-action" onclick="showPage('cards')">
+    <span class="quick-icon">▣</span><span><strong>Credit Cards</strong><small>Manage card payments</small></span>
+   </button>
+   <button class="quick-action" onclick="showPage('bills')">
+    <span class="quick-icon">▧</span><span><strong>Bills Manager</strong><small>Track upcoming bills</small></span>
+   </button>
+   <button class="quick-action" onclick="showPage('reports')">
+    <span class="quick-icon">▥</span><span><strong>Reports</strong><small>Review your finances</small></span>
+   </button>
   </div>
  </div>
 </section>
 
-<section id="transactions" class="page">
+ <section id="transactions" class="page">
  <h2>Transactions</h2>
  <div class="card">
   <h3>Add Transaction</h3>
@@ -205,9 +293,9 @@ canvas{width:100%;height:170px}
   <button class="btn" onclick="calculateLoan()">Calculate</button>
   <div id="loanResult" class="notice"></div>
  </div>
-</section>
+ </section>
 
-<section id="investments" class="page">
+ <section id="investments" class="page">
  <h2>Investment Portfolio</h2>
  <div class="grid">
   <div class="stat"><small>Total Invested</small><strong id="invTotal">₹0</strong></div>
@@ -266,7 +354,7 @@ canvas{width:100%;height:170px}
    onclick="cancelBillEdit()" style="display:none">Cancel</button>
  </div>
 
- <div class="card">
+  <div class="card">
   <h3>Your Bills</h3>
   <div id="billList"></div>
  </div>
@@ -338,9 +426,9 @@ canvas{width:100%;height:170px}
       Ask Assistant
     </button>
   </div>
-</div>
+ </div>
 
-<section id="reports" class="page">
+ <section id="reports" class="page">
  <h2>Financial Reports</h2>
  <div class="card"><h3>Cash Flow Summary</h3><div id="reportSummary"></div></div>
  <div class="card"><h3>Expense Categories</h3><div id="categoryReport"></div></div>
@@ -451,6 +539,16 @@ const exp=sum("Expense")+loanEmis;
  el("invested").textContent=money(totalInvested());
  el("portfolio").textContent=money(totalPortfolio());
  el("monthLabel").textContent=new Date().toLocaleString("en-IN",{month:"short",year:"numeric"});
+ el("overviewIncome").textContent=money(data.income+inc);
+ el("overviewIncomeSmall").textContent=money(data.income+inc);
+ el("overviewExpenses").textContent=money(exp);
+ el("overviewExpensesSmall").textContent=money(exp);
+ el("overviewInvestments").textContent=money(inv);
+ el("overviewInvestmentsSmall").textContent=money(inv);
+ const remainingBalance=data.income+inc-exp-inv;
+ el("overviewRemaining").textContent=money(remainingBalance);
+ el("overviewCenter").textContent=money(remainingBalance);
+ el("overviewCenterLabel").textContent=remainingBalance<0?"Deficit":"Remaining";
  const monthlyIncome=data.income+inc;
 const regularExpenses=sum("Expense");
 
@@ -511,15 +609,41 @@ const score=Math.max(0,Math.min(100,
  if(el("settingName"))el("settingName").value=data.userName||"";
 }
 function drawChart(inc,exp,inv){
- const c=el("chart"),ctx=c.getContext("2d");
- ctx.clearRect(0,0,c.width,c.height);
- const vals=[data.income+inc,exp,inv],max=Math.max(1,...vals)*1.15;
- const colors=["#32d69a","#55aaff","#e9b94f"];
- vals.forEach((v,i)=>{
-  const h=(v/max)*135,x=85+i*155;
-  ctx.fillStyle=colors[i];ctx.fillRect(x,165-h,65,h);
-  ctx.fillStyle="#ffffff";ctx.font="15px Arial";
-  ctx.fillText(["Income","Expenses","Investments"][i],x-10,185);
+ const c=el("chart");
+ const ctx=c.getContext("2d");
+ const income=Math.max(0,Number(data.income||0)+Number(inc||0));
+ const expenses=Math.max(0,Number(exp||0));
+ const investments=Math.max(0,Number(inv||0));
+ const remaining=income-expenses-investments;
+
+ // The donut allocates income across expenses, investments and
+ // remaining balance. If spending exceeds income, show the outflows.
+ const parts=[
+  {value:expenses,color:"#55aaff"},
+  {value:investments,color:"#e9b94f"},
+  {value:Math.max(0,remaining),color:"#32d69a"}
+ ];
+ let total=parts.reduce((s,p)=>s+p.value,0);
+ if(total<=0){
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.beginPath();
+  ctx.arc(160,160,112,0,Math.PI*2);
+  ctx.strokeStyle="#294568";
+  ctx.lineWidth=30;
+  ctx.stroke();
+  return;
+ }
+ let angle=-Math.PI/2;
+ parts.forEach(part=>{
+  if(part.value<=0)return;
+  const next=angle+(part.value/total)*Math.PI*2;
+  ctx.beginPath();
+  ctx.arc(160,160,112,angle,next);
+  ctx.strokeStyle=part.color;
+  ctx.lineWidth=30;
+  ctx.lineCap="butt";
+  ctx.stroke();
+  angle=next;
  });
 }
 function safe(s){
@@ -634,9 +758,9 @@ function renderTransactions(){
      </div>
    </div>
  `).join("");
-}
- 
-function scheduleLoanReminder(loan){
+ }
+
+ function scheduleLoanReminder(loan){
  if(!window.OneFinNotifications)return;
 
  let hash=0;
@@ -780,7 +904,7 @@ function calculateLoan(){
   interest+=cost;balance=Math.max(0,balance+cost-paid);months++;
  }
  el("loanResult").innerHTML=`Estimated payoff: <b>${months} months</b><br>Estimated total interest from now: <b>${money(interest)}</b><br><span class="muted">Illustrative estimate; actual lender schedules may differ.</span>`;
-}
+ }
 function addInvestment(){
  const name=val("invName").trim(),amount=num("invAmount"),current=num("invCurrent");
  if(!name||!amount)return alert("Enter name and invested amount.");
@@ -963,9 +1087,9 @@ function editBill(id){
  el("billCancelButton").style.display="inline-block";
 
  showPage("bills");
-}
+ }
 
-function cancelBillEdit(){
+ function cancelBillEdit(){
  editingBillId=null;
 
  el("billName").value="";
@@ -1170,8 +1294,8 @@ el("healthReport").innerHTML=`
   not a credit score or professional financial assessment.
  </p>
 `;
-}
-function renderReminders(){
+   }
+ function renderReminders(){
  let items=[];
 
  data.loans.forEach(l=>{
@@ -1567,9 +1691,9 @@ function askAssistant(question) {
 
   output.innerText = answer;
   input.value = "";
-}
- 
-// Floating Finance Assistant button
+ }
+
+ // Floating Finance Assistant button
 (function () {
   const assistantButton = document.createElement("button");
 
@@ -1591,3 +1715,5 @@ function askAssistant(question) {
 </script>
 </body>
 </html>
+ 
+ 

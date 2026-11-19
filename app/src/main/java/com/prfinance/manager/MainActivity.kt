@@ -116,116 +116,84 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    private fun openFinanceApp() {
-        webView = WebView(this)
+private fun openFinanceApp() {
+    webView = WebView(this)
 
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-        webView.settings.allowFileAccess = true
+    webView.settings.javaScriptEnabled = true
+    webView.settings.domStorageEnabled = true
+    webView.settings.allowFileAccess = true
 
-        webView.webViewClient = object : WebViewClient() {
+    webView.webViewClient = object : WebViewClient() {
 
-    override fun onPageFinished(
-        view: WebView?,
-        url: String?
-    ) {
-        super.onPageFinished(view, url)
-
-        if (
-            Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-            != PackageManager.PERMISSION_GRANTED
+        override fun onPageFinished(
+            view: WebView?,
+            url: String?
         ) {
-            requestPermissions(
-                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                2001
-            )
+            super.onPageFinished(view, url)
+
+            if (
+                Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    2001
+                )
+            }
         }
     }
-        }
 
-        webView.webChromeClient = object : WebChromeClient() {
+    webView.webChromeClient = object : WebChromeClient() {
 
-            override fun onShowFileChooser(
-                view: WebView?,
-                callback: android.webkit.ValueCallback<Array<Uri>>?,
-                params: FileChooserParams?
-            ): Boolean {
+        override fun onShowFileChooser(
+            view: WebView?,
+            callback: android.webkit.ValueCallback<Array<Uri>>?,
+            params: FileChooserParams?
+        ): Boolean {
 
+            fileCallback?.onReceiveValue(null)
+            fileCallback = callback
+
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "application/json"
+            }
+
+            try {
+                startActivityForResult(intent, FILE_PICKER_REQUEST)
+            } catch (e: Exception) {
                 fileCallback?.onReceiveValue(null)
-                fileCallback = callback
+                fileCallback = null
 
-                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "application/json"
-                }
-
-                try {
-                    startActivityForResult(
-                        intent,
-                        FILE_PICKER_REQUEST
-                    )
-                } catch (e: Exception) {
-                    fileCallback?.onReceiveValue(null)
-                    fileCallback = null
-
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Unable to open file picker",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-
-                return true
-            }
-        }
-
-        webView.addJavascriptInterface(
-    DownloadBridge(),
-    "Android"
-)
-
-webView.addJavascriptInterface(
-    PaymentBridge(),
-    "OneFinNotifications"
-)
-
-PaymentNotificationReceiver.createChannel(this)
-        setContentView(webView)
-
-        webView.loadUrl(
-            "file:///android_asset/index.html"
-        )
-
-    @Suppress("DEPRECATION")
-    override fun onActivityResult(
-        requestCode: Int,
-        resultCode: Int,
-        data: Intent?
-    ) {
-        super.onActivityResult(requestCode, resultCode, data)
-
-        if (requestCode == FILE_PICKER_REQUEST) {
-
-            val uris = if (resultCode == Activity.RESULT_OK) {
-                data?.data?.let { arrayOf(it) }
-            } else {
-                null
+                Toast.makeText(
+                    this@MainActivity,
+                    "Unable to open file picker",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
 
-            fileCallback?.onReceiveValue(uris)
-            fileCallback = null
+            return true
         }
     }
 
-    @Suppress("DEPRECATION")
-    override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
-        }
-    }
+    webView.addJavascriptInterface(
+        DownloadBridge(),
+        "Android"
+    )
+
+    webView.addJavascriptInterface(
+        PaymentBridge(),
+        "OneFinNotifications"
+    )
+
+    PaymentNotificationReceiver.createChannel(this)
+
+    setContentView(webView)
+
+    webView.loadUrl("file:///android_asset/index.html")
+}
+
 inner class PaymentBridge {
 
     @JavascriptInterface

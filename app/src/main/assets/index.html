@@ -1237,6 +1237,18 @@ function deleteItem(group,id){
 
  save();
  }
+ function saveName(){
+ const name=val("settingName").trim();
+
+ if(!name){
+  return alert("Please enter your name.");
+ }
+
+ data.userName=name;
+ save();
+
+ alert("Name updated successfully.");
+ }
 function saveIncome(){
  data.income=num("settingIncome");save();alert("Income updated.");
 }

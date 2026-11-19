@@ -1487,10 +1487,6 @@ function resetData(){
  data=JSON.parse(JSON.stringify(defaults));save();alert("Version 3.0 data reset.");
 }
 el("txDate").value=today();
-setTimeout(()=>{
- const s=el("splash");s.style.opacity="0";
- setTimeout(()=>s.remove(),650);
-},2100);
 render();
  
 // ======================================

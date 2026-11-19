@@ -1020,7 +1020,6 @@ function renderReminders(){
  data.loans.forEach(l=>{
   if(l.payment){
    scheduleLoanReminder(l);
-
    items.push(
     `<div class="list-item row">
       <span>${safe(l.name)} payment</span>
@@ -1030,9 +1029,8 @@ function renderReminders(){
   }
  });
 
-  data.cards.forEach(c=>{
+ data.cards.forEach(c=>{
   scheduleCardReminder(c);
-
   if(c.date){
    items.push(
     `<div class="list-item row">
@@ -1043,8 +1041,20 @@ function renderReminders(){
   }
  });
 
+ data.bills.forEach(b=>{
+  scheduleBillReminder(b);
+  if(b.date){
+   items.push(
+    `<div class="list-item row">
+      <span>${safe(b.name)} • ${safe(b.date)}</span>
+      <b>${money(b.amount)}</b>
+    </div>`
+   );
+  }
+ });
+
  el("reminderList").innerHTML=items.join("")||
-  "<div class='empty'>Add loan or card payment dates to see them here.</div>";
+  "<div class='empty'>Add loan, card, or bill due dates to see them here.</div>";
   }
 function deleteItem(group,id){
  if(!confirm("Delete this record?"))return;

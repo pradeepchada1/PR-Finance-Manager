@@ -1,1 +1,1633 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071a38">
+<title>One Fin</title>
+<style>
+:root{
+--navy:#071a38;--panel:#10294d;--panel2:#17365f;
+--gold:#e9b94f;--gold2:#ffd879;--white:#f5f7fc;
+--muted:#a9b8ce;--green:#32d69a;--red:#ff667b;
+--blue:#55aaff;--border:#294568;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--white);
+font-family:Arial,sans-serif;padding-bottom:82px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+#splash{
+position:fixed;inset:0;z-index:1000;background:
+radial-gradient(circle at 50% 40%,#173d70,#071a38 65%);
+display:flex;align-items:center;justify-content:center;
+flex-direction:column;text-align:center;padding:25px;
+transition:opacity .6s}
+.logo{font-size:76px;color:var(--gold);text-shadow:0 0 25px #e9b94f}
+.splash-title{font-family:Georgia,serif;font-size:34px;font-weight:bold}
+.splash-title span{color:var(--gold)}
+.splash-sub{color:var(--gold2);letter-spacing:3px;margin-top:15px}
+.splash-tag{color:#d7e1f2;margin-top:45px;line-height:1.7}
+.loader{height:8px;width:80%;max-width:260px;background:#344966;
+border-radius:20px;margin-top:55px;overflow:hidden}
+.loader div{height:100%;width:0;background:var(--gold);
+animation:load 1.8s ease forwards}
+@keyframes load{to{width:100%}}
+header{position:sticky;top:0;z-index:20;background:#091e3e;
+padding:15px;display:flex;align-items:center;justify-content:space-between;
+border-bottom:1px solid var(--border)}
+header h2{font-size:18px;margin:0}
+header h2 span{color:var(--gold)}
+.header-actions button{background:none;border:0;color:white;font-size:21px}
+main{padding:15px;max-width:850px;margin:auto}
+.page{display:none}.page.active{display:block}
+.welcome{display:flex;justify-content:space-between;align-items:center;
+gap:10px;margin:8px 0 18px}
+.welcome h3{margin:0 0 5px}.welcome p{margin:0;color:var(--gold);font-size:12px}
+.health{background:#203d54;border:1px solid #397d68;border-radius:12px;
+padding:10px;text-align:center;font-size:12px}
+.health strong{display:block;color:var(--green);font-size:22px;margin-top:5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--border);
+border-radius:15px;padding:14px;min-width:0}
+.stat small{color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:20px;margin-top:9px;overflow-wrap:anywhere}
+.green{color:var(--green)!important}.red{color:var(--red)!important}
+.gold{color:var(--gold)!important}
+.card{background:var(--panel);border:1px solid var(--border);
+border-radius:16px;padding:15px;margin:13px 0}
+.card h3{margin:0 0 14px;font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--muted);font-size:12px}
+.big{font-size:24px;font-weight:bold}
+.btn{background:var(--gold);color:#14213a;border:0;border-radius:10px;
+padding:11px 15px;font-weight:bold}
+.btn.secondary{background:var(--panel2);color:white;border:1px solid var(--border)}
+.btn.danger{background:#742b3b;color:white}
+.btn.small{padding:7px 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input,select{background:#091f40;color:white;border:1px solid var(--border);
+border-radius:9px;padding:12px;width:100%;margin:5px 0 12px;min-width:0}
+label{font-size:12px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.list-item{padding:12px 0;border-bottom:1px solid var(--border)}
+.list-item:last-child{border:0}
+.pill{font-size:11px;border-radius:20px;padding:5px 8px;background:#243e60}
+.barline{height:12px;background:#233b5b;border-radius:10px;overflow:hidden;margin:8px 0}
+.barline div{height:100%;background:var(--gold);border-radius:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#091e3e;
+border-top:1px solid var(--border);display:flex;justify-content:space-around;
+z-index:30;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--muted);font-size:10px;
+display:flex;flex-direction:column;align-items:center;gap:4px}
+nav button b{font-size:20px}
+nav button.active{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{text-align:left;padding:10px 5px;border-bottom:1px solid var(--border)}
+canvas{width:100%;height:170px}
+.notice{font-size:12px;color:var(--muted);line-height:1.6}
+.empty{text-align:center;color:var(--muted);padding:20px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+/* Classic Premium dashboard refinement */
+#dashboard .stat{padding:11px 12px;border-radius:13px}
+#dashboard .stat strong{font-size:18px;margin-top:6px}
+#dashboard .card{box-shadow:0 5px 16px #0002;border-color:#365779}
+#dashboard .card h3{letter-spacing:.1px}
+#dashboard #chart{display:block;width:190px;height:190px;max-width:100%;aspect-ratio:1/1;margin:4px auto 10px}
+#dashboard .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dashboard .actions .btn{min-height:48px;padding:9px 8px;font-size:12px;border-radius:12px}
+#dashboard .actions .btn:first-child{background:linear-gradient(135deg,#ffdf8a,#e9b94f)}
+#dashboard .welcome{margin-bottom:13px}
+#dashboard .health{border-radius:13px}
+@media(max-width:599px){
+ main{padding:11px}
+ #dashboard .grid{gap:7px}
+ #dashboard .stat{padding:10px}
+ #dashboard .stat small{font-size:10px}
+ #dashboard .stat strong{font-size:16px}
+ #dashboard .card{padding:12px;margin:9px 0;border-radius:14px}
+ #dashboard .card h3{font-size:14px;margin-bottom:10px}
+ #dashboard .actions{gap:7px}
+ #dashboard .actions .btn{min-height:44px;font-size:11px}
+}
+
+</style>
+</head>
+<body>
+
+<div id="splash">
+ <div class="logo">1↗</div>
+ <div class="splash-title">One <span>Fin</span></div>
+ <div class="splash-sub">PLAN • TRACK • GROW</div>
+ <div class="splash-tag">Your Complete<br>Personal Finance Companion</div>
+ <div class="loader"><div></div></div>
+ <p class="muted">Building your financial future...</p>
+</div>
+
+<header>
+ <h2>One Fin <span>3.0</span></h2>
+ <div class="header-actions">
+  <button onclick="showPage('reminders')">♧</button>
+  <button onclick="showPage('settings')">⚙</button>
+ </div>
+</header>
+
+<main>
+
+<section id="dashboard" class="page active">
+ <div class="welcome">
+  <div>
+ <h3 id="welcomeMessage">Welcome back!</h3>
+ <p>Build Wealth • Achieve Dreams</p>
+  </div>
+  <div class="health">Financial Health<strong id="health">--</strong></div>
+ </div>
+ <div class="grid">
+  <div class="stat"><small>Total Assets</small><strong id="assets">₹0</strong></div>
+  <div class="stat"><small>Total Liabilities</small><strong id="liabilities">₹0</strong></div>
+  <div class="stat"><small>Net Worth</small><strong id="networth">₹0</strong></div>
+  <div class="stat"><small>Monthly Income</small><strong id="income">₹0</strong></div>
+  <div class="stat"><small>Monthly Expenses</small><strong id="expenses">₹0</strong></div>
+  <div class="stat"><small>Monthly Balance</small><strong id="balance">₹0</strong></div>
+ </div>
+ <div class="card">
+  <div class="row"><h3>Monthly Overview</h3><span class="pill" id="monthLabel"></span></div>
+  <canvas id="chart" width="190" height="190"></canvas>
+  <div class="row muted"><span>Income</span><span class="green">Expenses</span><span class="gold">Investments</span></div>
+ </div>
+ <div class="card">
+  <h3>Quick Actions</h3>
+  <div class="actions">
+   <button class="btn" onclick="showPage('transactions')">＋ Transaction</button>
+   <button class="btn secondary" onclick="showPage('loans')">Loan Manager</button>
+   <button class="btn secondary" onclick="showPage('cards')">Credit Cards</button>
+   <button class="btn secondary" onclick="showPage('bills')">Bills Manager</button>
+   <button class="btn secondary" onclick="showPage('reports')">Reports</button>
+  </div>
+ </div>
+ <div class="card">
+  <div class="row"><h3>Loans Overview</h3><button class="btn small secondary" onclick="showPage('loans')">View all</button></div>
+  <div id="loanSummary"></div>
+ </div>
+ <div class="card">
+  <div class="row"><h3>Investments</h3><button class="btn small secondary" onclick="showPage('investments')">Details</button></div>
+  <div class="row"><div><small class="muted">Invested amount</small><div class="big" id="invested">₹0</div></div>
+  <div><small class="muted">Current value</small><div class="big" id="portfolio">₹0</div></div></div>
+ </div>
+ </section>
+
+<section id="transactions" class="page">
+ <h2>Transactions</h2>
+ <div class="card">
+  <h3>Add Transaction</h3>
+  <label>Description</label><input id="txName" placeholder="e.g. Groceries">
+  <div class="formgrid">
+   <div><label>Amount (₹)</label><input id="txAmount" type="number" min="0"></div>
+   <div><label>Type</label><select id="txType"><option>Expense</option><option>Income</option><option>Investment</option></select></div>
+  </div>
+  <div class="formgrid">
+   <div><label>Category</label><select id="txCategory">
+    <option>Household</option><option>Food</option><option>Travel</option>
+    <option>Utilities</option><option>Loan EMI</option><option>Insurance</option>
+    <option>Investment</option><option>Shopping</option><option>Other</option>
+   </select></div>
+   <div><label>Date</label><input id="txDate" type="date"></div>
+  </div>
+  <button class="btn" onclick="addTransaction()">Save Transaction</button>
+ </div>
+ <div class="card"><h3>Transaction History</h3><div id="txList"></div></div>
+</section>
+
+<section id="loans" class="page">
+ <h2>Advanced Loan Manager</h2>
+ <div class="card">
+  <h3>Add or Update Loan</h3>
+  <label>Loan Name</label><input id="loanName" placeholder="Home loan">
+  <div class="formgrid">
+   <div><label>Outstanding Balance (₹)</label><input id="loanBalance" type="number"></div>
+   <div><label>Annual Interest (%)</label><input id="loanRate" type="number" step=".01"></div>
+  </div>
+  <div class="formgrid">
+   <div><label>Monthly Payment (₹)</label><input id="loanPayment" type="number"></div>
+   <div><label>Remaining Months</label><input id="loanMonths" type="number"></div>
+   <div>
+  <label>Next EMI Due Date</label>
+  <input id="loanDueDate" type="date">
+   </div>
+  </div>
+  <button class="btn" onclick="saveLoan()">Save Loan</button>
+ </div>
+ <div class="card"><h3>Your Loans</h3><div id="loanList"></div></div>
+ <div class="card">
+  <h3>Loan Prepayment Calculator</h3>
+  <label>Outstanding Balance (₹)</label><input id="calcBalance" type="number">
+  <label>Annual Interest Rate (%)</label><input id="calcRate" type="number" step=".01">
+  <label>Monthly EMI (₹)</label><input id="calcEMI" type="number">
+  <label>Extra Monthly Prepayment (₹)</label><input id="calcExtra" type="number" value="0">
+  <button class="btn" onclick="calculateLoan()">Calculate</button>
+  <div id="loanResult" class="notice"></div>
+ </div>
+</section>
+
+<section id="investments" class="page">
+ <h2>Investment Portfolio</h2>
+ <div class="grid">
+  <div class="stat"><small>Total Invested</small><strong id="invTotal">₹0</strong></div>
+  <div class="stat"><small>Current Value</small><strong id="invValue">₹0</strong></div>
+  <div class="stat"><small>Profit / Loss</small><strong id="invProfit">₹0</strong></div>
+ </div>
+ <div class="card">
+  <h3>Add Investment</h3>
+  <label>Investment Name</label><input id="invName" placeholder="Mutual fund SIP">
+  <div class="formgrid">
+   <div><label>Invested Amount (₹)</label><input id="invAmount" type="number"></div>
+   <div><label>Current Value (₹)</label><input id="invCurrent" type="number"></div>
+  </div>
+  <label>Investment Type</label><select id="invType"><option>Mutual Fund</option><option>ETF</option><option>Stocks</option><option>Gold</option><option>Fixed Deposit</option><option>Other</option></select>
+  <button class="btn" onclick="addInvestment()">Save Investment</button>
+ </div>
+ <div class="card"><h3>Portfolio Details</h3><div id="invList"></div></div>
+</section>
+
+<section id="cards" class="page">
+ <h2>Credit Card Manager</h2>
+ <div class="card">
+  <h3>Add Credit Card</h3>
+  <label>Card Name</label><input id="ccName" placeholder="ICICI Credit Card">
+  <div class="formgrid">
+   <div><label>Credit Limit (₹)</label><input id="ccLimit" type="number"></div>
+   <div><label>Outstanding (₹)</label><input id="ccDue" type="number"></div>
+  </div>
+  <div class="formgrid">
+   <div><label>Bill Due Date</label><input id="ccDate" type="date"></div>
+   <div><label>Reward Points</label><input id="ccPoints" type="number"></div>
+  </div>
+<button class="btn" id="ccSaveButton" onclick="addCard()">Save Credit Card</button>
+<button class="btn secondary" id="ccCancelButton" onclick="cancelCardEdit()" style="display:none">Cancel</button>
+ </div>
+ <div class="card"><h3>Your Cards</h3><div id="cardList"></div></div>
+</section>
+<section id="bills" class="page">
+ <h2>Bills Manager</h2>
+
+ <div class="card">
+  <h3>Add Bill</h3>
+
+  <label>Bill Name</label>
+  <input id="billName" placeholder="Electricity Bill">
+
+  <label>Bill Amount (₹)</label>
+  <input id="billAmount" type="number">
+
+  <label>Due Date</label>
+  <input id="billDate" type="date">
+
+  <button class="btn" id="billSaveButton" onclick="saveBill()">Save Bill</button>
+
+  <button class="btn secondary" id="billCancelButton"
+   onclick="cancelBillEdit()" style="display:none">Cancel</button>
+ </div>
+
+ <div class="card">
+  <h3>Your Bills</h3>
+  <div id="billList"></div>
+ </div>
+</section>
+<section id="budget" class="page">
+ <h2>Monthly Budget Planner</h2>
+ <div class="card">
+  <h3>Set Category Budget</h3>
+  <label>Category</label><select id="budgetCategory">
+   <option>Household</option><option>Food</option><option>Travel</option>
+   <option>Utilities</option><option>Shopping</option><option>Other</option>
+  </select>
+  <label>Monthly Limit (₹)</label><input id="budgetAmount" type="number">
+  <button class="btn" onclick="saveBudget()">Save Budget</button>
+ </div>
+ <div class="card"><h3>Budget Progress</h3><div id="budgetList"></div></div>
+</section>
+
+<section id="goals" class="page">
+ <h2>Financial Goals</h2>
+ <div class="card">
+  <h3>Create Goal</h3>
+  <label>Goal Name</label><input id="goalName" placeholder="Emergency fund">
+  <div class="formgrid">
+   <div><label>Target Amount (₹)</label><input id="goalTarget" type="number"></div>
+   <div><label>Current Savings (₹)</label><input id="goalSaved" type="number"></div>
+  </div>
+  <label>Target Date</label><input id="goalDate" type="date">
+  <button class="btn" onclick="addGoal()">Save Goal</button>
+ </div>
+ <div class="card"><h3>Your Goals</h3><div id="goalList"></div></div>
+</section>
+ 
+<div class="page" id="assistant">
+  <h2 style="color:#e9b94f;">🤖 Finance Assistant</h2>
+  <p style="color:#a9b8ce;">
+    Ask questions about your saved financial records.
+    Works offline.
+  </p>
+
+  <div style="background:#10294d;padding:15px;border-radius:12px;">
+    <div id="assistantQuickQuestions">
+      <button onclick="askAssistant('Give me my financial summary')">Financial Summary</button>
+      <button onclick="askAssistant('How much are my expenses this month?')">Monthly Expenses</button>
+      <button onclick="askAssistant('Show my loan details')">My Loans</button>
+      <button onclick="askAssistant('Show my investment details')">My Investments</button>
+      <button onclick="askAssistant('Show my net worth')">Net Worth</button>
+    </div>
+
+    <div id="assistantAnswer"
+      style="background:#071a38;color:#f5f7fc;padding:14px;
+      border-radius:10px;margin-top:15px;min-height:100px;
+      white-space:pre-wrap;">
+      Hello! I'm your offline Finance Assistant.
+      Ask me about your income, expenses, loans and investments.
+    </div>
+
+    <input id="assistantQuestion"
+      type="text"
+      placeholder="Ask your finance question..."
+      style="width:100%;box-sizing:border-box;padding:13px;
+      margin-top:15px;border-radius:8px;border:1px solid #294568;
+      background:#071a38;color:white;">
+
+    <button onclick="askAssistant()"
+      style="width:100%;padding:13px;margin-top:10px;
+      background:#e9b94f;color:#071a38;font-weight:bold;
+      border:0;border-radius:8px;">
+      Ask Assistant
+    </button>
+  </div>
+</div>
+
+<section id="reports" class="page">
+ <h2>Financial Reports</h2>
+ <div class="card"><h3>Cash Flow Summary</h3><div id="reportSummary"></div></div>
+ <div class="card"><h3>Expense Categories</h3><div id="categoryReport"></div></div>
+ <div class="card"><h3>Financial Health</h3><div id="healthReport"></div></div>
+</section>
+
+<section id="reminders" class="page">
+ <h2>Payment Reminders</h2>
+ <div class="card">
+  <p>Track upcoming loan, credit card, and bill payments.</p>
+  <div id="reminderList"></div>
+  <p class="notice">Notifications are scheduled for 9:00 AM, two days before and on the due date. Android battery optimization or device settings may delay notifications.</p>
+ </div>
+</section>
+
+<section id="settings" class="page">
+ <h2>Settings & Backup</h2>
+ <div class="card">
+  <h3>Monthly Income</h3>
+  <label>Income (₹)</label><input id="settingIncome" type="number">
+  <button class="btn" onclick="saveIncome()">Save Income</button>
+ </div>
+ <div class="card">
+  <h3>Personalisation</h3>
+  <label>Your Name</label>
+  <input id="settingName" type="text" placeholder="Enter your name">
+  <button class="btn" onclick="saveName()">Save Name</button>
+ </div>
+ <div class="card">
+  <h3>Data Management</h3>
+  <button class="btn" onclick="exportBackup()">Export Backup</button>
+  <p class="muted">Save a JSON copy of your financial records.</p>
+  <label>Restore backup JSON</label><input type="file" id="restoreFile" accept=".json,application/json">
+  <button class="btn secondary" onclick="restoreBackup()">Restore Backup</button>
+ </div>
+ <div class="card">
+  <h3>Application</h3>
+  <p class="notice">One Fin 3.0<br>Offline-first personal finance manager.<br>Your records are stored locally on this device.</p>
+  <button class="btn danger" onclick="resetData()">Reset Version 3.0 Data</button>
+  <p class="notice">Reset only affects Version 3.0. Export a backup first. It does not erase Version 2.0.</p>
+ </div>
+</section>
+
+</main>
+
+<nav>
+ <button class="active" onclick="showPage('dashboard',this)"><b>⌂</b>Home</button>
+ <button onclick="showPage('transactions',this)"><b>⇄</b>Transactions</button>
+ <button onclick="showPage('reports',this)"><b>▥</b>Reports</button>
+ <button onclick="showPage('goals',this)"><b>◎</b>Planning</button>
+ <button onclick="showPage('settings',this)"><b>⚙</b>Settings</button>
+</nav>
+
+<script>
+const KEY="pr_finance_data_v3";
+const today=()=>new Date().toISOString().slice(0,10);
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:0});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const defaults={
+ schemaVersion:3,income:0,transactions:[],loans:[],investments:[],
+ cards:[],bills:[],budgets:[],goals:[],created:today()
+};
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}
+catch(e){data=JSON.parse(JSON.stringify(defaults))}
+ if(!Array.isArray(data.bills))data.bills=[];
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+function el(id){return document.getElementById(id)}
+function val(id){return el(id).value}
+function num(id){return Math.max(0,Number(val(id)||0))}
+function showPage(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ el(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ render();
+ window.scrollTo(0,0);
+}
+function sum(type){
+ return data.transactions.filter(t=>t.type===type&&t.date?.slice(0,7)===today().slice(0,7))
+ .reduce((s,t)=>s+Number(t.amount),0);
+}
+function totalLoans(){return data.loans.reduce((s,l)=>s+Number(l.balance||0),0)}
+function totalInvested(){return data.investments.reduce((s,i)=>s+Number(i.amount||0),0)}
+function totalPortfolio(){return data.investments.reduce((s,i)=>s+Number(i.current||0),0)}
+function assets(){return totalPortfolio()}
+function render(){
+  const userName=(data.userName||"").trim();
+
+ el("welcomeMessage").textContent=
+  userName?"Welcome back, "+userName+"!":"Welcome back!";
+ const inc=sum("Income"),inv=sum("Investment");
+const loanEmis=data.loans.reduce(
+ (total,loan)=>total+Number(loan.payment||0),0
+);
+const exp=sum("Expense")+loanEmis;
+ const debt=totalLoans();
+ const net=assets()-debt;
+ el("assets").textContent=money(assets());
+ el("liabilities").textContent=money(debt);
+ el("networth").textContent=money(net);
+ el("income").textContent=money(data.income+inc);
+ el("expenses").textContent=money(exp);
+ el("balance").textContent=money(data.income+inc-exp-inv);
+ el("invested").textContent=money(totalInvested());
+ el("portfolio").textContent=money(totalPortfolio());
+ el("monthLabel").textContent=new Date().toLocaleString("en-IN",{month:"short",year:"numeric"});
+ const monthlyIncome=data.income+inc;
+const regularExpenses=sum("Expense");
+
+const monthlyEMI=data.loans.reduce(
+ (total,loan)=>total+Number(loan.payment||0),0
+);
+
+const cashRemaining=
+ monthlyIncome-regularExpenses-monthlyEMI-inv;
+
+const cashRate=monthlyIncome>0?
+ cashRemaining/monthlyIncome:0;
+
+const emiRate=monthlyIncome>0?
+ monthlyEMI/monthlyIncome:1;
+
+const expenseRate=monthlyIncome>0?
+ regularExpenses/monthlyIncome:1;
+
+const investmentRate=monthlyIncome>0?
+ inv/monthlyIncome:0;
+
+const cashScore=monthlyIncome<=0?0:
+ cashRate>=0.30?35:
+ cashRate>=0.20?30:
+ cashRate>=0.10?24:
+ cashRate>=0?18:
+ cashRate>=-0.10?8:0;
+
+const emiScore=monthlyIncome<=0?0:
+ emiRate<=0.20?30:
+ emiRate<=0.30?24:
+ emiRate<=0.40?16:
+ emiRate<=0.50?8:0;
+
+const expenseScore=monthlyIncome<=0?0:
+ expenseRate<=0.30?20:
+ expenseRate<=0.50?16:
+ expenseRate<=0.70?10:
+ expenseRate<=0.90?5:0;
+
+const investmentScore=monthlyIncome<=0?0:
+ investmentRate>=0.20?15:
+ investmentRate>=0.10?12:
+ investmentRate>=0.05?8:
+ investmentRate>0?5:0;
+
+const score=Math.max(0,Math.min(100,
+ Math.round(cashScore+emiScore+expenseScore+investmentScore)
+));
+ el("health").textContent=score+"/100";
+ drawChart(inc,exp,inv);
+ el("loanSummary").innerHTML=data.loans.length?data.loans.map(l=>
+ `<div class="list-item row"><span>${safe(l.name)}</span><b>${money(l.balance)}</b></div>`).join(""):"<div class='empty'>No loans entered yet</div>";
+ renderTransactions();renderLoans();renderInvestments();renderCards();
+ renderBills();renderBudgets();renderGoals();renderReports();renderReminders();
+ if(el("settingIncome"))el("settingIncome").value=data.income;
+ if(el("settingName"))el("settingName").value=data.userName||"";
+}
+function drawChart(inc,exp,inv){
+ const c=el("chart"),ctx=c.getContext("2d");
+ const size=190,center=size/2,outer=78,inner=48;
+ c.width=size;c.height=size;
+ ctx.clearRect(0,0,size,size);
+ const vals=[data.income+inc,exp,inv].map(v=>Math.max(0,Number(v)||0));
+ const total=vals.reduce((a,b)=>a+b,0);
+ const colors=["#32d69a","#55aaff","#e9b94f"];
+ if(total<=0){
+  ctx.beginPath();ctx.arc(center,center,outer,0,Math.PI*2);
+  ctx.strokeStyle="#294568";ctx.lineWidth=outer-inner;ctx.stroke();
+ }else{
+  let angle=-Math.PI/2;
+  vals.forEach((value,i)=>{
+   if(value<=0)return;
+   const next=angle+(value/total)*Math.PI*2;
+   ctx.beginPath();ctx.arc(center,center,(outer+inner)/2,angle,next);
+   ctx.strokeStyle=colors[i];ctx.lineWidth=outer-inner;
+   ctx.lineCap="butt";ctx.stroke();
+   angle=next;
+  });
+ }
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillStyle="#f5f7fc";ctx.font="bold 16px Arial";
+ ctx.fillText("Monthly",center,center-7);
+ ctx.fillStyle="#a9b8ce";ctx.font="11px Arial";
+ ctx.fillText("Overview",center,center+12);
+}
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+let editingTransactionId = null;
+
+function addTransaction(){
+ const name=val("txName").trim();
+ const amount=num("txAmount");
+
+ if(!name||!amount)
+   return alert("Enter a description and valid amount.");
+
+ const record={
+   name,
+   amount,
+   type:val("txType"),
+   category:val("txCategory"),
+   date:val("txDate")||today()
+ };
+
+ if(editingTransactionId){
+   const existing=data.transactions.find(
+     t=>String(t.id)===String(editingTransactionId)
+   );
+
+   if(!existing){
+     editingTransactionId=null;
+     return alert("Transaction not found.");
+   }
+
+   Object.assign(existing,record);
+   editingTransactionId=null;
+   alert("Transaction updated.");
+ }else{
+   data.transactions.unshift({
+     id:uid(),
+     ...record
+   });
+   alert("Transaction saved.");
+ }
+
+ el("txName").value="";
+ el("txAmount").value="";
+ el("txDate").value=today();
+
+ if(el("txSaveButton"))
+   el("txSaveButton").textContent="Save Transaction";
+
+ if(el("txCancelButton"))
+   el("txCancelButton").style.display="none";
+
+ save();
+}
+function cancelTransactionEdit(){
+ editingTransactionId=null;
+
+ el("txName").value="";
+ el("txAmount").value="";
+ el("txDate").value=today();
+
+ el("txSaveButton").textContent="Save Transaction";
+ el("txCancelButton").style.display="none";
+
+ render();
+ }
+function editTransaction(id){
+ const t=data.transactions.find(
+   x=>String(x.id)===String(id)
+ );
+
+ if(!t)return alert("Transaction not found.");
+
+ editingTransactionId=String(id);
+
+ el("txName").value=t.name||"";
+ el("txAmount").value=t.amount||"";
+ el("txType").value=t.type||"expense";
+ el("txCategory").value=t.category||"";
+ el("txDate").value=t.date||today();
+
+ if(el("txSaveButton"))
+   el("txSaveButton").textContent="Update Transaction";
+
+ if(el("txCancelButton"))
+   el("txCancelButton").style.display="inline-block";
+
+ showPage("transactions");
+
+ window.scrollTo(0,0);
+}
+function renderTransactions(){
+ const list=el("txList");
+
+ if(!data.transactions.length){
+   list.innerHTML='<p class="muted">No transactions yet.</p>';
+   return;
+ }
+
+ list.innerHTML=data.transactions.map(t=>`
+   <div class="item">
+     <div>
+       <strong>${safe(t.name)}</strong>
+       <small>${safe(t.category||"Other")} • ${safe(t.date||"")}</small>
+     </div>
+     <div>
+       <strong>${money(t.amount)}</strong>
+       <small>${safe(t.type)}</small>
+       <button class="btn" onclick="editTransaction('${t.id}')">Edit</button>
+       <button class="btn danger" onclick="deleteItem('transactions','${t.id}')">Delete</button>
+     </div>
+   </div>
+ `).join("");
+}
+ 
+function scheduleLoanReminder(loan){
+ if(!window.OneFinNotifications)return;
+
+ let hash=0;
+ for(let i=0;i<loan.id.length;i++){
+  hash=((hash<<5)-hash+loan.id.charCodeAt(i))|0;
+ }
+
+ const baseId=(hash&0x3fffffff)||1;
+ const reminderId=baseId*2;
+ const dueId=baseId*2+1;
+
+ // Cancel previous reminders
+ OneFinNotifications.cancelNotification(reminderId);
+ OneFinNotifications.cancelNotification(dueId);
+
+ if(!loan.dueDate)return;
+
+ // EMI due date at 9:00 AM
+ const due=new Date(loan.dueDate+"T09:00:00");
+
+ // First reminder: 2 days before
+ const twoDaysBefore=new Date(due);
+ twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
+
+ if(twoDaysBefore.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   reminderId,
+   "One Fin EMI Reminder",
+   loan.name+" EMI of ₹"+
+   Number(loan.payment).toLocaleString("en-IN")+
+   " is due in 2 days.",
+   twoDaysBefore.getTime()
+  );
+ }
+
+ // Second reminder: on EMI due date
+ if(due.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   dueId,
+   "One Fin EMI Due Today",
+   loan.name+" EMI of ₹"+
+   Number(loan.payment).toLocaleString("en-IN")+
+   " is due today. Please ensure sufficient bank balance.",
+   due.getTime()
+  );
+ }
+}
+function scheduleCardReminder(card){
+ if(!window.OneFinNotifications)return;
+ if(!card.id)return;
+
+ let hash=0;
+ for(let i=0;i<card.id.length;i++){
+  hash=((hash<<5)-hash+card.id.charCodeAt(i))|0;
+ }
+
+ const baseId=(hash&0x3fffffff)||1;
+ const reminderId=baseId*2;
+ const dueId=baseId*2+1;
+
+ OneFinNotifications.cancelNotification(reminderId);
+ OneFinNotifications.cancelNotification(dueId);
+
+ if(!card.date)return;
+
+ const due=new Date(card.date+"T09:00:00");
+
+ const twoDaysBefore=new Date(due);
+ twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
+
+ if(twoDaysBefore.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   reminderId,
+   "One Fin Credit Card Reminder",
+   card.name+" credit card payment of ₹"+
+   Number(card.due).toLocaleString("en-IN")+
+   " is due in 2 days.",
+   twoDaysBefore.getTime()
+  );
+ }
+
+ if(due.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   dueId,
+   "One Fin Credit Card Payment Due Today",
+   card.name+" payment of ₹"+
+   Number(card.due).toLocaleString("en-IN")+
+   " is due today.",
+   due.getTime()
+  );
+ }
+}
+function saveLoan(){
+ const name=val("loanName").trim();
+ const balance=num("loanBalance");
+ const rate=num("loanRate");
+ const payment=num("loanPayment");
+
+ if(!name)return alert("Enter loan name.");
+
+ const old=data.loans.find(
+  l=>l.name.toLowerCase()===name.toLowerCase()
+ );
+
+ const item={
+  id:old?.id||uid(),
+  name,
+  balance,
+  rate,
+  payment,
+  months:num("loanMonths"),
+  dueDate:val("loanDueDate")||old?.dueDate||""
+ };
+
+ if(old)Object.assign(old,item);
+ else data.loans.push(item);
+
+ save();
+ scheduleLoanReminder(item);
+
+ alert("Loan saved.");
+}
+function renderLoans(){
+ el("loanList").innerHTML=data.loans.length?data.loans.map(l=>
+ `<div class="list-item"><div class="row"><b>${safe(l.name)}</b><b>${money(l.balance)}</b></div><div class="muted">Rate: ${l.rate}% • Monthly payment: ${money(l.payment)} • ${l.months||"—"} months</div><div class="actions"><button class="btn secondary small" onclick="editLoan('${l.id}')">Edit</button><button class="btn danger small" onclick="deleteItem('loans','${l.id}')">Delete</button></div></div>`).join(""):"<div class='empty'>No loans entered yet</div>";
+}
+function editLoan(id){
+ const l=data.loans.find(x=>x.id===id);if(!l)return;
+ ["loanName","loanBalance","loanRate","loanPayment","loanMonths","loanDueDate"].forEach((k,i)=>el(k).value=[l.name,l.balance,l.rate,l.payment,l.months,l.dueDate||""][i]);
+}
+function calculateLoan(){
+ let balance=num("calcBalance"),rate=num("calcRate")/1200;
+ let emi=num("calcEMI")+num("calcExtra");
+ if(!balance||!emi)return alert("Enter balance and monthly EMI.");
+ if(rate>0&&emi<=balance*rate)return el("loanResult").textContent="EMI does not cover monthly interest. Increase your payment.";
+ let months=0,interest=0;
+ while(balance>0&&months<1200){
+  let cost=balance*rate;
+  if(emi<=cost&&rate>0)break;
+  let paid=Math.min(balance+cost,emi);
+  interest+=cost;balance=Math.max(0,balance+cost-paid);months++;
+ }
+ el("loanResult").innerHTML=`Estimated payoff: <b>${months} months</b><br>Estimated total interest from now: <b>${money(interest)}</b><br><span class="muted">Illustrative estimate; actual lender schedules may differ.</span>`;
+}
+function addInvestment(){
+ const name=val("invName").trim(),amount=num("invAmount"),current=num("invCurrent");
+ if(!name||!amount)return alert("Enter name and invested amount.");
+ data.investments.push({id:uid(),name,amount,current,type:val("invType")});
+ save();alert("Investment saved.");
+}
+function renderInvestments(){
+ const profit=totalPortfolio()-totalInvested();
+ el("invTotal").textContent=money(totalInvested());
+ el("invValue").textContent=money(totalPortfolio());
+ el("invProfit").textContent=money(profit);
+ el("invProfit").className=profit>=0?"green":"red";
+ el("invList").innerHTML=data.investments.length?data.investments.map(i=>
+ `<div class="list-item"><div class="row"><b>${safe(i.name)}</b><b>${money(i.current)}</b></div><div class="muted">${safe(i.type)} • Invested ${money(i.amount)}</div><button class="btn danger small" onclick="deleteItem('investments','${i.id}')">Delete</button></div>`).join(""):"<div class='empty'>No investments added</div>";
+}
+
+let editingCardId = null;
+
+function addCard(){
+ const name=val("ccName").trim();
+
+ if(!name)return alert("Enter card name.");
+
+ const record={
+  name,
+  limit:num("ccLimit"),
+  due:num("ccDue"),
+  date:val("ccDate"),
+  points:num("ccPoints")
+ };
+
+ if(editingCardId){
+  const card=data.cards.find(
+   c=>String(c.id)===String(editingCardId)
+  );
+
+  if(!card){
+   editingCardId=null;
+   return alert("Credit card not found.");
+  }
+
+  Object.assign(card,record);
+  editingCardId=null;
+  alert("Credit card updated.");
+ }else{
+  data.cards.push({
+   id:uid(),
+   ...record
+  });
+  alert("Credit card saved.");
+ }
+
+ el("ccName").value="";
+ el("ccLimit").value="";
+ el("ccDue").value="";
+ el("ccDate").value="";
+ el("ccPoints").value="";
+
+ el("ccSaveButton").textContent="Save Credit Card";
+ el("ccCancelButton").style.display="none";
+
+ save();
+}
+
+function editCard(id){
+ const c=data.cards.find(
+  x=>String(x.id)===String(id)
+ );
+
+ if(!c)return alert("Credit card not found.");
+
+ editingCardId=String(id);
+
+ el("ccName").value=c.name||"";
+ el("ccLimit").value=c.limit||0;
+ el("ccDue").value=c.due||0;
+ el("ccDate").value=c.date||"";
+ el("ccPoints").value=c.points||0;
+
+ el("ccSaveButton").textContent="Update Credit Card";
+ el("ccCancelButton").style.display="inline-block";
+
+ showPage("cards");
+ window.scrollTo(0,0);
+}
+
+function cancelCardEdit(){
+ editingCardId=null;
+
+ el("ccName").value="";
+ el("ccLimit").value="";
+ el("ccDue").value="";
+ el("ccDate").value="";
+ el("ccPoints").value="";
+
+ el("ccSaveButton").textContent="Save Credit Card";
+ el("ccCancelButton").style.display="none";
+}
+
+function renderCards(){
+ el("cardList").innerHTML=data.cards.length?
+ data.cards.map(c=>
+ `<div class="list-item">
+  <b>${safe(c.name)}</b>
+  <div class="row">
+   <span class="muted">Outstanding</span>
+   <b>${money(c.due)}</b>
+  </div>
+  <div class="row muted">
+   <span>Limit ${money(c.limit)}</span>
+   <span>Points ${c.points||0}</span>
+  </div>
+  <div class="muted">Due: ${safe(c.date||"Not entered")}</div>
+  <div class="actions">
+   <button class="btn secondary small" onclick="editCard('${c.id}')">Edit</button>
+   <button class="btn danger small" onclick="deleteItem('cards','${c.id}')">Delete</button>
+  </div>
+ </div>`
+ ).join(""):"<div class='empty'>No credit cards added</div>";
+}
+ 
+let editingBillId = null;
+
+function saveBill(){
+ const name=val("billName").trim();
+ const amount=num("billAmount");
+ const date=val("billDate");
+
+ if(!name)return alert("Enter bill name.");
+ if(!amount)return alert("Enter a valid bill amount.");
+ if(!date)return alert("Select bill due date.");
+
+ const record={name,amount,date};
+
+ if(editingBillId){
+  const bill=data.bills.find(
+   b=>String(b.id)===String(editingBillId)
+  );
+
+  if(!bill){
+   editingBillId=null;
+   return alert("Bill not found.");
+  }
+
+  Object.assign(bill,record);
+  editingBillId=null;
+  alert("Bill updated.");
+ }else{
+  data.bills.push({
+   id:uid(),
+   ...record
+  });
+  alert("Bill saved.");
+ }
+
+ el("billName").value="";
+ el("billAmount").value="";
+ el("billDate").value="";
+
+ el("billSaveButton").textContent="Save Bill";
+ el("billCancelButton").style.display="none";
+
+ save();
+}
+
+function editBill(id){
+ const b=data.bills.find(
+  x=>String(x.id)===String(id)
+ );
+
+ if(!b)return alert("Bill not found.");
+
+ editingBillId=String(id);
+
+ el("billName").value=b.name||"";
+ el("billAmount").value=b.amount||0;
+ el("billDate").value=b.date||"";
+
+ el("billSaveButton").textContent="Update Bill";
+ el("billCancelButton").style.display="inline-block";
+
+ showPage("bills");
+}
+
+function cancelBillEdit(){
+ editingBillId=null;
+
+ el("billName").value="";
+ el("billAmount").value="";
+ el("billDate").value="";
+
+ el("billSaveButton").textContent="Save Bill";
+ el("billCancelButton").style.display="none";
+}
+
+function renderBills(){
+ el("billList").innerHTML=data.bills.length?
+ data.bills.map(b=>`
+  <div class="list-item">
+   <div class="row">
+    <b>${safe(b.name)}</b>
+    <b>${money(b.amount)}</b>
+   </div>
+   <div class="muted">Due date: ${safe(b.date||"Not entered")}</div>
+   <div class="actions">
+    <button class="btn secondary small"
+     onclick="editBill('${b.id}')">Edit</button>
+    <button class="btn danger small"
+     onclick="deleteItem('bills','${b.id}')">Delete</button>
+   </div>
+  </div>
+ `).join(""):
+ "<div class='empty'>No bills added yet</div>";
+}
+function scheduleBillReminder(bill){
+ if(!window.OneFinNotifications||!bill.id)return;
+
+ let hash=0;
+ const key="bill-"+bill.id;
+
+ for(let i=0;i<key.length;i++){
+  hash=((hash<<5)-hash+key.charCodeAt(i))|0;
+ }
+
+ const baseId=(hash&0x3fffffff)||1;
+ const reminderId=baseId*2;
+ const dueId=baseId*2+1;
+
+ OneFinNotifications.cancelNotification(reminderId);
+ OneFinNotifications.cancelNotification(dueId);
+
+ if(!bill.date)return;
+
+ const due=new Date(bill.date+"T09:00:00");
+
+ const twoDaysBefore=new Date(due);
+ twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
+
+ if(twoDaysBefore.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   reminderId,
+   "One Fin Bill Reminder",
+   bill.name+" bill of ₹"+
+   Number(bill.amount).toLocaleString("en-IN")+
+   " is due in 2 days.",
+   twoDaysBefore.getTime()
+  );
+ }
+
+ if(due.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   dueId,
+   "One Fin Bill Due Today",
+   bill.name+" bill of ₹"+
+   Number(bill.amount).toLocaleString("en-IN")+
+   " is due today.",
+   due.getTime()
+  );
+ }
+}
+
+function saveBudget(){
+ const category=val("budgetCategory"),amount=num("budgetAmount");
+ if(!amount)return alert("Enter a budget amount.");
+ let b=data.budgets.find(x=>x.category===category);
+ if(b)b.amount=amount;else data.budgets.push({id:uid(),category,amount});
+ save();alert("Budget saved.");
+}
+function renderBudgets(){
+ el("budgetList").innerHTML=data.budgets.length?data.budgets.map(b=>{
+  const spent=data.transactions.filter(t=>t.type==="Expense"&&t.category===b.category&&t.date?.slice(0,7)===today().slice(0,7)).reduce((s,t)=>s+t.amount,0);
+  const pct=Math.min(100,spent/b.amount*100);
+  return `<div class="list-item"><div class="row"><b>${safe(b.category)}</b><span>${money(spent)} / ${money(b.amount)}</span></div><div class="barline"><div style="width:${pct}%"></div></div><div class="muted">${Math.round(pct)}% used</div></div>`;
+ }).join(""):"<div class='empty'>No budgets created</div>";
+}
+function addGoal(){
+ const name=val("goalName").trim(),target=num("goalTarget");
+ if(!name||!target)return alert("Enter goal name and target.");
+ data.goals.push({id:uid(),name,target,saved:num("goalSaved"),date:val("goalDate")});
+ save();alert("Goal saved.");
+}
+function renderGoals(){
+ el("goalList").innerHTML=data.goals.length?data.goals.map(g=>{
+ const pct=Math.min(100,g.saved/g.target*100);
+ return `<div class="list-item"><div class="row"><b>${safe(g.name)}</b><b>${Math.round(pct)}%</b></div><div>${money(g.saved)} / ${money(g.target)}</div><div class="barline"><div style="width:${pct}%"></div></div><div class="muted">Target date: ${safe(g.date||"Not entered")}</div><button class="btn secondary small" onclick="updateGoal('${g.id}')">Update savings</button> <button class="btn danger small" onclick="deleteItem('goals','${g.id}')">Delete</button></div>`;
+ }).join(""):"<div class='empty'>No goals created</div>";
+}
+function updateGoal(id){
+ const g=data.goals.find(x=>x.id===id);if(!g)return;
+ const v=prompt("Enter updated total savings",g.saved);
+ if(v===null||!Number.isFinite(Number(v))||Number(v)<0)return;
+ g.saved=Number(v);save();
+}
+
+function renderReports(){
+ const inc=data.income+sum("Income");
+
+ const regularExpenses=sum("Expense");
+
+ const loanEmis=data.loans.reduce(
+  (total,loan)=>total+Number(loan.payment||0),0
+ );
+
+ const exp=regularExpenses+loanEmis;
+ const inv=sum("Investment");
+
+ el("reportSummary").innerHTML=`
+  <div class="row">
+   <span>Income</span>
+   <b class="green">${money(inc)}</b>
+  </div>
+  <div class="row">
+   <span>Regular Expenses</span>
+   <b class="red">${money(regularExpenses)}</b>
+  </div>
+  <div class="row">
+   <span>Loan EMIs</span>
+   <b class="red">${money(loanEmis)}</b>
+  </div>
+  <div class="row">
+   <span>Total Expenses</span>
+   <b class="red">${money(exp)}</b>
+  </div>
+  <div class="row">
+   <span>Investments</span>
+   <b class="gold">${money(inv)}</b>
+  </div>
+  <div class="row">
+   <span>Net monthly cash balance</span>
+   <b>${money(inc-exp-inv)}</b>
+  </div>
+ `;
+
+ const cats={};
+
+ data.transactions
+  .filter(t=>
+   t.type==="Expense"&&
+   t.date?.slice(0,7)===today().slice(0,7)
+  )
+  .forEach(t=>{
+   cats[t.category]=(cats[t.category]||0)+Number(t.amount||0);
+  });
+
+ el("categoryReport").innerHTML=
+  Object.keys(cats).length?
+  Object.entries(cats).map(([k,v])=>
+   `<div class="row list-item">
+     <span>${safe(k)}</span>
+     <b>${money(v)}</b>
+    </div>`
+  ).join("")+
+  (loanEmis?
+   `<div class="row list-item">
+     <span>Loan EMIs</span>
+     <b>${money(loanEmis)}</b>
+    </div>`:""):
+  (loanEmis?
+   `<div class="row list-item">
+     <span>Loan EMIs</span>
+     <b>${money(loanEmis)}</b>
+    </div>`:
+   "<div class='empty'>No expense data for this month</div>");
+
+ const healthScore=parseInt(el("health").textContent)||0;
+
+const healthRating=
+ healthScore>=80?"Excellent":
+ healthScore>=65?"Good":
+ healthScore>=50?"Fair":
+ healthScore>=35?"Needs Improvement":
+ "Poor";
+
+el("healthReport").innerHTML=`
+ <div class="row">
+  <span>Financial Health Score</span>
+  <b>${healthScore}/100</b>
+ </div>
+ <div class="row">
+  <span>Rating</span>
+  <b>${healthRating}</b>
+ </div>
+ <p class="muted">
+  Based on monthly cash flow, EMI burden,
+  regular expenses and investment contribution.
+  This is an indicative financial wellness score,
+  not a credit score or professional financial assessment.
+ </p>
+`;
+}
+function renderReminders(){
+ let items=[];
+
+ data.loans.forEach(l=>{
+  if(l.payment){
+   scheduleLoanReminder(l);
+   items.push(
+    `<div class="list-item row">
+      <span>${safe(l.name)} payment</span>
+      <b>${money(l.payment)}/month</b>
+    </div>`
+   );
+  }
+ });
+
+ data.cards.forEach(c=>{
+  scheduleCardReminder(c);
+  if(c.date){
+   items.push(
+    `<div class="list-item row">
+      <span>${safe(c.name)} • ${safe(c.date)}</span>
+      <b>${money(c.due)}</b>
+    </div>`
+   );
+  }
+ });
+
+ data.bills.forEach(b=>{
+  scheduleBillReminder(b);
+  if(b.date){
+   items.push(
+    `<div class="list-item row">
+      <span>${safe(b.name)} • ${safe(b.date)}</span>
+      <b>${money(b.amount)}</b>
+    </div>`
+   );
+  }
+ });
+
+ el("reminderList").innerHTML=items.join("")||
+  "<div class='empty'>Add loan, card, or bill due dates to see them here.</div>";
+  }
+function cancelBillReminder(bill){
+ if(!window.OneFinNotifications||!bill.id)return;
+
+ let hash=0;
+ const key="bill-"+bill.id;
+
+ for(let i=0;i<key.length;i++){
+  hash=((hash<<5)-hash+key.charCodeAt(i))|0;
+ }
+
+ const baseId=(hash&0x3fffffff)||1;
+
+ OneFinNotifications.cancelNotification(baseId*2);
+ OneFinNotifications.cancelNotification(baseId*2+1);
+}
+
+function deleteItem(group,id){
+ if(!confirm("Delete this record?"))return;
+
+ if(group==="bills"){
+  const bill=data.bills.find(
+   x=>String(x.id)===String(id)
+  );
+  if(bill)cancelBillReminder(bill);
+ }
+
+ data[group]=data[group].filter(
+  x=>String(x.id)!==String(id)
+ );
+
+ save();
+ }
+ function saveName(){
+ const name=val("settingName").trim();
+
+ if(!name){
+  return alert("Please enter your name.");
+ }
+
+ data.userName=name;
+ save();
+
+ alert("Name updated successfully.");
+ }
+function saveIncome(){
+ data.income=num("settingIncome");save();alert("Income updated.");
+}
+function exportBackup(){
+ const content=JSON.stringify(data,null,2);
+ if(window.Android&&Android.saveBackup){Android.saveBackup(content);return}
+ const blob=new Blob([content],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="One-Fin-3-Backup.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function restoreBackup(){
+ const file=el("restoreFile").files[0];if(!file)return alert("Select a backup JSON file first.");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const incoming=JSON.parse(reader.result);
+   if(!incoming||!Array.isArray(incoming.transactions)||!Array.isArray(incoming.loans))throw Error("Invalid backup format");
+   if(!confirm("Replace Version 3.0 data with this backup? Export current data first if needed."))return;
+   data={...JSON.parse(JSON.stringify(defaults)),...incoming,schemaVersion:3};
+   save();alert("Backup restored.");
+  }catch(e){alert("Could not restore this file: "+e.message)}
+ };
+ reader.readAsText(file);
+}
+function resetData(){
+ if(!confirm("This permanently clears Version 3.0 data on this device. Export a backup first. Continue?"))return;
+ data=JSON.parse(JSON.stringify(defaults));save();alert("Version 3.0 data reset.");
+}
+el("txDate").value=today();
+setTimeout(()=>{
+ const s=el("splash");s.style.opacity="0";
+ setTimeout(()=>s.remove(),650);
+},2100);
+render();
+ 
+// ======================================
+// ONE FIN - OFFLINE ASSISTANT
+// ======================================
+
+function askAssistant(question) {
+  const input = document.getElementById("assistantQuestion");
+  const output = document.getElementById("assistantAnswer");
+
+  question = (question || input.value || "").trim().toLowerCase();
+
+  if (!question) {
+    output.innerText = "Please enter a question.";
+    return;
+  }
+
+  const formatMoney = value =>
+    "₹" + Number(value || 0).toLocaleString("en-IN", {
+      maximumFractionDigits: 2
+    });
+
+  const transactions = Array.isArray(data.transactions)
+    ? data.transactions : [];
+
+  const loans = Array.isArray(data.loans) ? data.loans : [];
+  const investments = Array.isArray(data.investments)
+    ? data.investments : [];
+  const cards = Array.isArray(data.cards) ? data.cards : [];
+  const budgets = Array.isArray(data.budgets) ? data.budgets : [];
+  const goals = Array.isArray(data.goals) ? data.goals : [];
+
+  const month = new Date().toISOString().slice(0, 7);
+
+  const monthlyTransactions = transactions.filter(t =>
+    String(t.date || "").startsWith(month)
+  );
+
+  const monthlyExpenses = monthlyTransactions
+    .filter(t => String(t.type).toLowerCase() === "expense")
+    .reduce((total, t) => total + Number(t.amount || 0), 0);
+
+  const monthlyRecordedIncome = monthlyTransactions
+    .filter(t => String(t.type).toLowerCase() === "income")
+    .reduce((total, t) => total + Number(t.amount || 0), 0);
+
+  const monthlyIncome = Number(data.income || 0) +
+    monthlyRecordedIncome;
+
+  const loanBalance = loans.reduce(
+    (total, item) => total + Number(item.balance || 0), 0
+  );
+
+  const totalEMI = loans.reduce(
+    (total, item) => total + Number(item.payment || 0), 0
+  );
+
+  const investmentCost = investments.reduce(
+    (total, item) => total + Number(item.amount || 0), 0
+  );
+
+  const investmentValue = investments.reduce(
+    (total, item) => total + Number(
+      item.current === undefined ? item.amount : item.current
+    ), 0
+  );
+
+  const investmentProfit = investmentValue - investmentCost;
+
+  const netWorth = investmentValue - loanBalance;
+
+  const moneyText = value => formatMoney(value);
+
+  let answer = "";
+
+  if (
+    question.includes("summary") ||
+    question.includes("financial report") ||
+    question.includes("overall")
+  ) {
+    answer =
+      "YOUR FINANCIAL SUMMARY\n\n" +
+      "Configured monthly income: " + moneyText(data.income) + "\n" +
+      "Recorded income this month: " + moneyText(monthlyRecordedIncome) + "\n" +
+      "Expenses this month: " + moneyText(monthlyExpenses) + "\n" +
+      "Loan outstanding: " + moneyText(loanBalance) + "\n" +
+      "Monthly EMI total: " + moneyText(totalEMI) + "\n" +
+      "Investment cost: " + moneyText(investmentCost) + "\n" +
+      "Investment value: " + moneyText(investmentValue) + "\n" +
+      "Investment profit/loss: " + moneyText(investmentProfit) + "\n" +
+      "Estimated net worth: " + moneyText(netWorth) +
+      "\n\nNet worth here means investment value minus recorded loan balances. Other assets and liabilities are not included.";
+  }
+
+  else if (
+    question.includes("expense") ||
+    question.includes("spending")
+  ) {
+    const categories = {};
+
+    monthlyTransactions
+      .filter(t => String(t.type).toLowerCase() === "expense")
+      .forEach(t => {
+        const category = t.category || "Other";
+        categories[category] =
+          (categories[category] || 0) + Number(t.amount || 0);
+      });
+
+    answer = "EXPENSES THIS MONTH\n\nTotal: " +
+      moneyText(monthlyExpenses) + "\n\n";
+
+    Object.keys(categories).forEach(category => {
+      answer += category + ": " +
+        moneyText(categories[category]) + "\n";
+    });
+
+    if (!Object.keys(categories).length) {
+      answer += "No expenses recorded this month.";
+    }
+  }
+
+  else if (
+    question.includes("income") ||
+    question.includes("salary")
+  ) {
+    answer =
+      "INCOME DETAILS\n\n" +
+      "Configured monthly income: " + moneyText(data.income) + "\n" +
+      "Recorded income this month: " +
+      moneyText(monthlyRecordedIncome) + "\n\n" +
+      "These are shown separately. Do not add them together if your recorded income transactions already include the configured salary.";
+  }
+
+  else if (
+    question.includes("loan") ||
+    question.includes("emi") ||
+    question.includes("debt")
+  ) {
+    answer = "LOAN DETAILS\n\n";
+
+    if (!loans.length) {
+      answer += "No loans recorded.";
+    } else {
+      loans.forEach(loan => {
+        answer +=
+          "Name: " + (loan.name || "Loan") + "\n" +
+          "Outstanding: " + moneyText(loan.balance) + "\n" +
+          "Interest rate: " + (loan.rate || 0) + "%\n" +
+          "Monthly payment: " + moneyText(loan.payment) + "\n\n";
+      });
+
+      answer += "Total outstanding: " + moneyText(loanBalance) +
+        "\nTotal monthly EMI: " + moneyText(totalEMI);
+    }
+  }
+
+  else if (
+    question.includes("investment") ||
+    question.includes("portfolio") ||
+    question.includes("profit") ||
+    question.includes("loss")
+  ) {
+    answer = "INVESTMENT DETAILS\n\n";
+
+    if (!investments.length) {
+      answer += "No investments recorded.";
+    } else {
+      investments.forEach(item => {
+        const currentValue = Number(
+          item.current === undefined ? item.amount : item.current
+        );
+
+        answer +=
+          "Name: " + (item.name || "Investment") + "\n" +
+          "Invested: " + moneyText(item.amount) + "\n" +
+          "Current value: " + moneyText(currentValue) + "\n" +
+          "Profit/Loss: " +
+          moneyText(currentValue - Number(item.amount || 0)) + "\n\n";
+      });
+
+      answer +=
+        "Total invested: " + moneyText(investmentCost) + "\n" +
+        "Current value: " + moneyText(investmentValue) + "\n" +
+        "Total profit/loss: " + moneyText(investmentProfit);
+    }
+  }
+
+  else if (
+    question.includes("budget")
+  ) {
+    answer = "YOUR BUDGETS\n\n";
+
+    if (!budgets.length) {
+      answer += "No budgets recorded.";
+    } else {
+      budgets.forEach(item => {
+        answer +=
+          (item.category || "Category") + ": " +
+          moneyText(item.amount) + "\n";
+      });
+    }
+  }
+
+  else if (
+    question.includes("goal") ||
+    question.includes("target")
+  ) {
+    answer = "YOUR FINANCIAL GOALS\n\n";
+
+    if (!goals.length) {
+      answer += "No goals recorded.";
+    } else {
+      goals.forEach(goal => {
+        const target = Number(goal.target || 0);
+        const saved = Number(goal.saved || 0);
+        const progress = target > 0
+          ? Math.min(100, saved / target * 100)
+          : 0;
+
+        answer +=
+          (goal.name || "Goal") + "\n" +
+          "Target: " + moneyText(target) + "\n" +
+          "Saved: " + moneyText(saved) + "\n" +
+          "Progress: " + progress.toFixed(1) + "%\n\n";
+      });
+    }
+  }
+
+  else if (
+    question.includes("card") ||
+    question.includes("credit")
+  ) {
+    answer = "CREDIT CARD DETAILS\n\n";
+
+    if (!cards.length) {
+      answer += "No credit cards recorded.";
+    } else {
+      cards.forEach(card => {
+        answer +=
+          "Card: " + (card.name || "Card") + "\n" +
+          "Credit limit: " + moneyText(card.limit) + "\n" +
+          "Due amount: " + moneyText(card.due) + "\n" +
+          "Due date: " + (card.date || "Not entered") + "\n\n";
+      });
+    }
+  }
+
+  else if (
+    question.includes("net worth") ||
+    question.includes("wealth")
+  ) {
+    answer =
+      "ESTIMATED NET WORTH\n\n" +
+      "Investment value: " + moneyText(investmentValue) + "\n" +
+      "Recorded loan balances: " + moneyText(loanBalance) + "\n" +
+      "Estimated net worth: " + moneyText(netWorth) +
+      "\n\nThis estimate excludes property, bank balances, cash and other assets or liabilities not recorded in the app.";
+  }
+
+  else {
+    answer =
+      "I can answer questions about:\n\n" +
+      "1. Financial summary\n" +
+      "2. Monthly expenses\n" +
+      "3. Income\n" +
+      "4. Loans and EMI\n" +
+      "5. Investments and profit/loss\n" +
+      "6. Budgets\n" +
+      "7. Financial goals\n" +
+      "8. Credit cards\n" +
+      "9. Net worth\n\n" +
+      "Please ask one of these questions.";
+  }
+
+  output.innerText = answer;
+  input.value = "";
+}
+ 
+// Floating Finance Assistant button
+(function () {
+  const assistantButton = document.createElement("button");
+
+  assistantButton.innerText = "🤖 Assistant";
+  assistantButton.type = "button";
+
+  assistantButton.style.cssText =
+    "position:fixed;bottom:85px;right:15px;z-index:9999;" +
+    "background:#e9b94f;color:#071a38;padding:13px 18px;" +
+    "border:0;border-radius:30px;font-weight:bold;" +
+    "font-size:14px;box-shadow:0 3px 12px #0008;";
+
+  assistantButton.onclick = function () {
+    showPage("assistant", this);
+  };
+
+  document.body.appendChild(assistantButton);
+})();
+</script>
+</body>
+</html>

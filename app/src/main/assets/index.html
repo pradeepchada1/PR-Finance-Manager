@@ -1011,12 +1011,81 @@ function updateGoal(id){
  if(v===null||!Number.isFinite(Number(v))||Number(v)<0)return;
  g.saved=Number(v);save();
 }
+
 function renderReports(){
- const inc=data.income+sum("Income"),exp=sum("Expense"),inv=sum("Investment");
- el("reportSummary").innerHTML=`<div class="row"><span>Income</span><b class="green">${money(inc)}</b></div><div class="row"><span>Expenses</span><b class="red">${money(exp)}</b></div><div class="row"><span>Investments</span><b class="gold">${money(inv)}</b></div><div class="row"><span>Net monthly cash balance</span><b>${money(inc-exp-inv)}</b></div>`;
- const cats={};data.transactions.filter(t=>t.type==="Expense"&&t.date?.slice(0,7)===today().slice(0,7)).forEach(t=>cats[t.category]=(cats[t.category]||0)+t.amount);
- el("categoryReport").innerHTML=Object.keys(cats).length?Object.entries(cats).map(([k,v])=>`<div class="row list-item"><span>${safe(k)}</span><b>${money(v)}</b></div>`).join(""):"<div class='empty'>No expense data for this month</div>";
- el("healthReport").textContent="Financial health indicator: "+el("health").textContent+". This is a simple estimate, not a credit score or professional financial assessment.";
+ const inc=data.income+sum("Income");
+
+ const regularExpenses=sum("Expense");
+
+ const loanEmis=data.loans.reduce(
+  (total,loan)=>total+Number(loan.payment||0),0
+ );
+
+ const exp=regularExpenses+loanEmis;
+ const inv=sum("Investment");
+
+ el("reportSummary").innerHTML=`
+  <div class="row">
+   <span>Income</span>
+   <b class="green">${money(inc)}</b>
+  </div>
+  <div class="row">
+   <span>Regular Expenses</span>
+   <b class="red">${money(regularExpenses)}</b>
+  </div>
+  <div class="row">
+   <span>Loan EMIs</span>
+   <b class="red">${money(loanEmis)}</b>
+  </div>
+  <div class="row">
+   <span>Total Expenses</span>
+   <b class="red">${money(exp)}</b>
+  </div>
+  <div class="row">
+   <span>Investments</span>
+   <b class="gold">${money(inv)}</b>
+  </div>
+  <div class="row">
+   <span>Net monthly cash balance</span>
+   <b>${money(inc-exp-inv)}</b>
+  </div>
+ `;
+
+ const cats={};
+
+ data.transactions
+  .filter(t=>
+   t.type==="Expense"&&
+   t.date?.slice(0,7)===today().slice(0,7)
+  )
+  .forEach(t=>{
+   cats[t.category]=(cats[t.category]||0)+Number(t.amount||0);
+  });
+
+ el("categoryReport").innerHTML=
+  Object.keys(cats).length?
+  Object.entries(cats).map(([k,v])=>
+   `<div class="row list-item">
+     <span>${safe(k)}</span>
+     <b>${money(v)}</b>
+    </div>`
+  ).join("")+
+  (loanEmis?
+   `<div class="row list-item">
+     <span>Loan EMIs</span>
+     <b>${money(loanEmis)}</b>
+    </div>`:""):
+  (loanEmis?
+   `<div class="row list-item">
+     <span>Loan EMIs</span>
+     <b>${money(loanEmis)}</b>
+    </div>`:
+   "<div class='empty'>No expense data for this month</div>");
+
+ el("healthReport").textContent=
+  "Financial health indicator: "+
+  el("health").textContent+
+  ". This is a simple estimate, not a credit score or professional financial assessment.";
 }
 function renderReminders(){
  let items=[];

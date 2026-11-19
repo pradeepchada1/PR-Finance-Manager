@@ -501,6 +501,7 @@ const score=Math.max(0,Math.min(100,
  renderTransactions();renderLoans();renderInvestments();renderCards();
  renderBills();renderBudgets();renderGoals();renderReports();renderReminders();
  if(el("settingIncome"))el("settingIncome").value=data.income;
+ if(el("settingName"))el("settingName").value=data.userName||"";
 }
 function drawChart(inc,exp,inv){
  const c=el("chart"),ctx=c.getContext("2d");

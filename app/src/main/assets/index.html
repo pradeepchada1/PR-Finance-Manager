@@ -540,6 +540,33 @@ function renderTransactions(){
    </div>
  `).join("");
 }
+ function scheduleLoanReminder(loan){
+ if(!window.OneFinNotifications)return;
+
+ let hash=0;
+ for(let i=0;i<loan.id.length;i++){
+  hash=((hash<<5)-hash+loan.id.charCodeAt(i))|0;
+ }
+ const notificationId=(hash&0x7fffffff)||1;
+
+ OneFinNotifications.cancelNotification(notificationId);
+
+ if(!loan.dueDate)return;
+
+ const due=new Date(loan.dueDate+"T09:00:00");
+ due.setDate(due.getDate()-2);
+
+ const trigger=due.getTime();
+
+ if(trigger<=Date.now())return;
+
+ OneFinNotifications.scheduleNotification(
+  notificationId,
+  "One Fin EMI Reminder",
+  loan.name+" EMI of ₹"+Number(loan.payment).toLocaleString("en-IN")+" is due in 2 days.",
+  trigger
+ );
+ }
 function saveLoan(){
  const name=val("loanName").trim();
  const balance=num("loanBalance");

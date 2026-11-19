@@ -541,12 +541,32 @@ function renderTransactions(){
  `).join("");
 }
 function saveLoan(){
- const name=val("loanName").trim(),balance=num("loanBalance"),rate=num("loanRate"),payment=num("loanPayment");
+ const name=val("loanName").trim();
+ const balance=num("loanBalance");
+ const rate=num("loanRate");
+ const payment=num("loanPayment");
+
  if(!name)return alert("Enter loan name.");
- const old=data.loans.find(l=>l.name.toLowerCase()===name.toLowerCase());
- const item={id:old?.id||uid(),name,balance,rate,payment,months:num("loanMonths")};
- if(old)Object.assign(old,item);else data.loans.push(item);
- save();alert("Loan saved.");
+
+ const old=data.loans.find(
+  l=>l.name.toLowerCase()===name.toLowerCase()
+ );
+
+ const item={
+  id:old?.id||uid(),
+  name,
+  balance,
+  rate,
+  payment,
+  months:num("loanMonths"),
+  dueDate:val("loanDueDate")||old?.dueDate||""
+ };
+
+ if(old)Object.assign(old,item);
+ else data.loans.push(item);
+
+ save();
+ alert("Loan saved.");
 }
 function renderLoans(){
  el("loanList").innerHTML=data.loans.length?data.loans.map(l=>

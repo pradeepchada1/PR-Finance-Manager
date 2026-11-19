@@ -574,8 +574,7 @@ function renderLoans(){
 }
 function editLoan(id){
  const l=data.loans.find(x=>x.id===id);if(!l)return;
- ["loanName","loanBalance","loanRate","loanPayment","loanMonths"].forEach((k,i)=>el(k).value=[l.name,l.balance,l.rate,l.payment,l.months][i]);
- window.scrollTo(0,0);
+ ["loanName","loanBalance","loanRate","loanPayment","loanMonths","loanDueDate"].forEach((k,i)=>el(k).value=[l.name,l.balance,l.rate,l.payment,l.months,l.dueDate||""][i]);
 }
 function calculateLoan(){
  let balance=num("calcBalance"),rate=num("calcRate")/1200;

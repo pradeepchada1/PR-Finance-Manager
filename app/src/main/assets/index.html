@@ -236,7 +236,8 @@ canvas{width:100%;height:170px}
    <div><label>Bill Due Date</label><input id="ccDate" type="date"></div>
    <div><label>Reward Points</label><input id="ccPoints" type="number"></div>
   </div>
-<button class="btn" onclick="addCard()">Save Credit Card</button>
+<button class="btn" id="ccSaveButton" onclick="addCard()">Save Credit Card</button>
+<button class="btn secondary" id="ccCancelButton" onclick="cancelCardEdit()" style="display:none">Cancel</button>
  </div>
  <div class="card"><h3>Your Cards</h3><div id="cardList"></div></div>
 </section>
@@ -589,6 +590,51 @@ function scheduleLoanReminder(loan){
   );
  }
 }
+function scheduleCardReminder(card){
+ if(!window.OneFinNotifications)return;
+ if(!card.id)return;
+
+ let hash=0;
+ for(let i=0;i<card.id.length;i++){
+  hash=((hash<<5)-hash+card.id.charCodeAt(i))|0;
+ }
+
+ const baseId=(hash&0x3fffffff)||1;
+ const reminderId=baseId*2;
+ const dueId=baseId*2+1;
+
+ OneFinNotifications.cancelNotification(reminderId);
+ OneFinNotifications.cancelNotification(dueId);
+
+ if(!card.date)return;
+
+ const due=new Date(card.date+"T09:00:00");
+
+ const twoDaysBefore=new Date(due);
+ twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
+
+ if(twoDaysBefore.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   reminderId,
+   "One Fin Credit Card Reminder",
+   card.name+" credit card payment of ₹"+
+   Number(card.due).toLocaleString("en-IN")+
+   " is due in 2 days.",
+   twoDaysBefore.getTime()
+  );
+ }
+
+ if(due.getTime()>Date.now()){
+  OneFinNotifications.scheduleNotification(
+   dueId,
+   "One Fin Credit Card Payment Due Today",
+   card.name+" payment of ₹"+
+   Number(card.due).toLocaleString("en-IN")+
+   " is due today.",
+   due.getTime()
+  );
+ }
+}
 function saveLoan(){
  const name=val("loanName").trim();
  const balance=num("loanBalance");
@@ -656,14 +702,110 @@ function renderInvestments(){
  el("invList").innerHTML=data.investments.length?data.investments.map(i=>
  `<div class="list-item"><div class="row"><b>${safe(i.name)}</b><b>${money(i.current)}</b></div><div class="muted">${safe(i.type)} • Invested ${money(i.amount)}</div><button class="btn danger small" onclick="deleteItem('investments','${i.id}')">Delete</button></div>`).join(""):"<div class='empty'>No investments added</div>";
 }
+
+let editingCardId = null;
+
 function addCard(){
- const name=val("ccName").trim();if(!name)return alert("Enter card name.");
- data.cards.push({id:uid(),name,limit:num("ccLimit"),due:num("ccDue"),date:val("ccDate"),points:num("ccPoints")});
- save();alert("Card saved.");
+ const name=val("ccName").trim();
+
+ if(!name)return alert("Enter card name.");
+
+ const record={
+  name,
+  limit:num("ccLimit"),
+  due:num("ccDue"),
+  date:val("ccDate"),
+  points:num("ccPoints")
+ };
+
+ if(editingCardId){
+  const card=data.cards.find(
+   c=>String(c.id)===String(editingCardId)
+  );
+
+  if(!card){
+   editingCardId=null;
+   return alert("Credit card not found.");
+  }
+
+  Object.assign(card,record);
+  editingCardId=null;
+  alert("Credit card updated.");
+ }else{
+  data.cards.push({
+   id:uid(),
+   ...record
+  });
+  alert("Credit card saved.");
+ }
+
+ el("ccName").value="";
+ el("ccLimit").value="";
+ el("ccDue").value="";
+ el("ccDate").value="";
+ el("ccPoints").value="";
+
+ el("ccSaveButton").textContent="Save Credit Card";
+ el("ccCancelButton").style.display="none";
+
+ save();
 }
+
+function editCard(id){
+ const c=data.cards.find(
+  x=>String(x.id)===String(id)
+ );
+
+ if(!c)return alert("Credit card not found.");
+
+ editingCardId=String(id);
+
+ el("ccName").value=c.name||"";
+ el("ccLimit").value=c.limit||0;
+ el("ccDue").value=c.due||0;
+ el("ccDate").value=c.date||"";
+ el("ccPoints").value=c.points||0;
+
+ el("ccSaveButton").textContent="Update Credit Card";
+ el("ccCancelButton").style.display="inline-block";
+
+ showPage("cards");
+ window.scrollTo(0,0);
+}
+
+function cancelCardEdit(){
+ editingCardId=null;
+
+ el("ccName").value="";
+ el("ccLimit").value="";
+ el("ccDue").value="";
+ el("ccDate").value="";
+ el("ccPoints").value="";
+
+ el("ccSaveButton").textContent="Save Credit Card";
+ el("ccCancelButton").style.display="none";
+}
+
 function renderCards(){
- el("cardList").innerHTML=data.cards.length?data.cards.map(c=>
- `<div class="list-item"><b>${safe(c.name)}</b><div class="row"><span class="muted">Outstanding</span><b>${money(c.due)}</b></div><div class="row muted"><span>Limit ${money(c.limit)}</span><span>Points ${c.points}</span></div><div class="muted">Due: ${safe(c.date||"Not entered")}</div><button class="btn danger small" onclick="deleteItem('cards','${c.id}')">Delete</button></div>`).join(""):"<div class='empty'>No credit cards added</div>";
+ el("cardList").innerHTML=data.cards.length?
+ data.cards.map(c=>
+ `<div class="list-item">
+  <b>${safe(c.name)}</b>
+  <div class="row">
+   <span class="muted">Outstanding</span>
+   <b>${money(c.due)}</b>
+  </div>
+  <div class="row muted">
+   <span>Limit ${money(c.limit)}</span>
+   <span>Points ${c.points||0}</span>
+  </div>
+  <div class="muted">Due: ${safe(c.date||"Not entered")}</div>
+  <div class="actions">
+   <button class="btn secondary small" onclick="editCard('${c.id}')">Edit</button>
+   <button class="btn danger small" onclick="deleteItem('cards','${c.id}')">Delete</button>
+  </div>
+ </div>`
+ ).join(""):"<div class='empty'>No credit cards added</div>";
 }
 function saveBudget(){
  const category=val("budgetCategory"),amount=num("budgetAmount");

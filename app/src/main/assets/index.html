@@ -438,7 +438,56 @@ const exp=sum("Expense")+loanEmis;
  el("invested").textContent=money(totalInvested());
  el("portfolio").textContent=money(totalPortfolio());
  el("monthLabel").textContent=new Date().toLocaleString("en-IN",{month:"short",year:"numeric"});
- const score=Math.max(0,Math.min(100,Math.round(50+(net/(Math.max(1,assets()+debt)))*50)));
+ const monthlyIncome=data.income+inc;
+const regularExpenses=sum("Expense");
+
+const monthlyEMI=data.loans.reduce(
+ (total,loan)=>total+Number(loan.payment||0),0
+);
+
+const cashRemaining=
+ monthlyIncome-regularExpenses-monthlyEMI-inv;
+
+const cashRate=monthlyIncome>0?
+ cashRemaining/monthlyIncome:0;
+
+const emiRate=monthlyIncome>0?
+ monthlyEMI/monthlyIncome:1;
+
+const expenseRate=monthlyIncome>0?
+ regularExpenses/monthlyIncome:1;
+
+const investmentRate=monthlyIncome>0?
+ inv/monthlyIncome:0;
+
+const cashScore=monthlyIncome<=0?0:
+ cashRate>=0.30?35:
+ cashRate>=0.20?30:
+ cashRate>=0.10?24:
+ cashRate>=0?18:
+ cashRate>=-0.10?8:0;
+
+const emiScore=monthlyIncome<=0?0:
+ emiRate<=0.20?30:
+ emiRate<=0.30?24:
+ emiRate<=0.40?16:
+ emiRate<=0.50?8:0;
+
+const expenseScore=monthlyIncome<=0?0:
+ expenseRate<=0.30?20:
+ expenseRate<=0.50?16:
+ expenseRate<=0.70?10:
+ expenseRate<=0.90?5:0;
+
+const investmentScore=monthlyIncome<=0?0:
+ investmentRate>=0.20?15:
+ investmentRate>=0.10?12:
+ investmentRate>=0.05?8:
+ investmentRate>0?5:0;
+
+const score=Math.max(0,Math.min(100,
+ Math.round(cashScore+emiScore+expenseScore+investmentScore)
+));
  el("health").textContent=score+"/100";
  drawChart(inc,exp,inv);
  el("loanSummary").innerHTML=data.loans.length?data.loans.map(l=>

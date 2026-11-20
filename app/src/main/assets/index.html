@@ -1138,21 +1138,24 @@ function scheduleInvestmentSip(investment) {
 
     const amountText = money(investment.sipAmount);
 
-    OneFinNotifications.scheduleMonthlyNotification(
-        ids.before,
-        "Upcoming SIP Payment",
-        investment.name + ": SIP of " + amountText +
-            " is due in 2 days.",
-        firstBefore.getTime()
-    );
+    
+OneFinNotifications.scheduleMonthlyNotification(
+    ids.before,
+    "Upcoming SIP Payment",
+    investment.name + ": SIP of " + amountText +
+        " is due in 2 days.",
+    firstBefore.getTime(),
+    -2
+);
 
-    OneFinNotifications.scheduleMonthlyNotification(
-        ids.due,
-        "SIP Payment Due Today",
-        investment.name + ": Monthly SIP of " + amountText +
-            " is due today.",
-        firstDue.getTime()
-    );
+OneFinNotifications.scheduleMonthlyNotification(
+    ids.due,
+    "SIP Payment Due Today",
+    investment.name + ": Monthly SIP of " + amountText +
+        " is due today.",
+    firstDue.getTime(),
+    0
+);
 }
 
 function toggleSipFields() {

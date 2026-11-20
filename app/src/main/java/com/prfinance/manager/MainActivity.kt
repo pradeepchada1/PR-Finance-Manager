@@ -1,3 +1,4 @@
+
 package com.prfinance.manager
 
 import android.Manifest
@@ -167,9 +168,6 @@ class MainActivity : FragmentActivity() {
 
     private fun openFinanceApp() {
 
-        // Keep the existing WebView and financial data
-        // when the user authenticates again.
-
         if (::webView.isInitialized) {
             return
         }
@@ -197,7 +195,7 @@ class MainActivity : FragmentActivity() {
             override fun onShowFileChooser(
                 view: WebView?,
                 callback: ValueCallback<Array<Uri>>?,
-                params: FileChooserParams?
+                params: WebChromeClient.FileChooserParams?
             ): Boolean {
 
                 fileCallback?.onReceiveValue(null)
@@ -320,6 +318,38 @@ class MainActivity : FragmentActivity() {
 
             alarmManager.cancel(pendingIntent)
             pendingIntent.cancel()
+        }
+
+        // Schedule recurring monthly SIP reminder.
+        @JavascriptInterface
+        fun scheduleMonthlyNotification(
+            id: Int,
+            title: String,
+            message: String,
+            triggerAtMillis: Long
+        ) {
+
+            if (triggerAtMillis <= System.currentTimeMillis()) {
+                return
+            }
+
+            PaymentNotificationReceiver.scheduleMonthly(
+                this@MainActivity,
+                id,
+                title,
+                message,
+                triggerAtMillis
+            )
+        }
+
+        // Cancel recurring monthly SIP reminder.
+        @JavascriptInterface
+        fun cancelMonthlyNotification(id: Int) {
+
+            PaymentNotificationReceiver.cancelMonthly(
+                this@MainActivity,
+                id
+            )
         }
     }
 

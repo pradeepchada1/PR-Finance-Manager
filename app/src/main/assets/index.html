@@ -1762,6 +1762,7 @@ el("healthReport").innerHTML=`
  </p>
 `;
 }
+
 function renderReminders(){
  let items=[];
 
@@ -1801,9 +1802,65 @@ function renderReminders(){
   }
  });
 
- el("reminderList").innerHTML=items.join("")||
-  "<div class='empty'>Add loan, card, or bill due dates to see them here.</div>";
+ // Mutual Fund SIP reminders
+ data.investments.forEach(i=>{
+  if(
+   i.type !== "Mutual Fund" ||
+   !i.sipEnabled ||
+   !i.sipDate
+  ) return;
+
+  const parts=i.sipDate.split("-").map(Number);
+  if(parts.length!==3 || parts.some(n=>!n)) return;
+
+  const [baseYear,baseMonth,originalDay]=parts;
+  const today=new Date();
+  today.setHours(0,0,0,0);
+
+  let monthsPassed=Math.max(
+   0,
+   (today.getFullYear()-baseYear)*12+
+   today.getMonth()-(baseMonth-1)
+  );
+
+  let nextDate;
+
+  while(true){
+   const monthIndex=(baseMonth-1)+monthsPassed;
+   const year=baseYear+Math.floor(monthIndex/12);
+   const month=monthIndex%12;
+   const lastDay=new Date(year,month+1,0).getDate();
+
+   nextDate=new Date(
+    year,
+    month,
+    Math.min(originalDay,lastDay)
+   );
+
+   if(nextDate>=today) break;
+   monthsPassed++;
   }
+
+  const displayDate=nextDate.toLocaleDateString("en-IN",{
+   day:"2-digit",
+   month:"short",
+   year:"numeric"
+  });
+
+  items.push(
+   `<div class="list-item row">
+     <span>
+      ${safe(i.name)} • SIP • ${displayDate}
+     </span>
+     <b>${money(i.sipAmount)}</b>
+    </div>`
+  );
+ });
+
+ el("reminderList").innerHTML=items.join("")||
+  "<div class='empty'>Add loan, card, bill, or SIP details to see reminders here.</div>";
+}
+
 function cancelBillReminder(bill){
  if(!window.OneFinNotifications||!bill.id)return;
 

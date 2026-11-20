@@ -1103,6 +1103,8 @@ function addMonthsClamped(date, months) {
 }
 
 function scheduleInvestmentSip(investment) {
+
+function scheduleInvestmentSip(investment) {
     cancelInvestmentSipReminders(investment.id);
 
     if (
@@ -1122,56 +1124,74 @@ function scheduleInvestmentSip(investment) {
 
     if (parts.length !== 3 || parts.some(n => !n)) return;
 
-    const [year, month, day] = parts;
+    const [baseYear, baseMonth, originalDay] = parts;
 
-    const dueDate = new Date(year, month - 1, day, 9, 0, 0, 0);
+    function sipDateForMonth(monthOffset) {
+        const absoluteMonth = baseMonth - 1 + monthOffset;
+        const year = baseYear + Math.floor(absoluteMonth / 12);
+        const month = ((absoluteMonth % 12) + 12) % 12;
+
+        const lastDay = new Date(year, month + 1, 0).getDate();
+
+        return new Date(
+            year,
+            month,
+            Math.min(originalDay, lastDay),
+            9, 0, 0, 0
+        );
+    }
+
+    const initialDate = sipDateForMonth(0);
 
     if (
-        dueDate.getFullYear() !== year ||
-        dueDate.getMonth() !== month - 1 ||
-        dueDate.getDate() !== day
+        initialDate.getFullYear() !== baseYear ||
+        initialDate.getMonth() !== baseMonth - 1 ||
+        initialDate.getDate() !== originalDay
     ) {
         return;
     }
 
-    const beforeDate = new Date(dueDate);
-    beforeDate.setDate(beforeDate.getDate() - 2);
-
     const now = new Date();
 
-    let firstBefore = beforeDate;
-    let firstDue = dueDate;
-
-    while (firstBefore <= now) {
-        firstBefore = addMonthsClamped(firstBefore, 1);
-    }
+    let monthsAhead = 0;
+    let firstDue = sipDateForMonth(monthsAhead);
 
     while (firstDue <= now) {
-        firstDue = addMonthsClamped(firstDue, 1);
+        monthsAhead++;
+        firstDue = sipDateForMonth(monthsAhead);
+    }
+
+    // Two days before the next upcoming SIP.
+    let firstBefore = new Date(firstDue);
+    firstBefore.setDate(firstBefore.getDate() - 2);
+
+    // If this month's advance reminder has passed,
+    // start the advance reminder from the following month.
+    if (firstBefore <= now) {
+        firstBefore = sipDateForMonth(monthsAhead + 1);
+        firstBefore.setDate(firstBefore.getDate() - 2);
     }
 
     const ids = investmentReminderIds(investment.id);
-
     const amountText = money(investment.sipAmount);
 
-    
-OneFinNotifications.scheduleMonthlyNotification(
-    ids.before,
-    "Upcoming SIP Payment",
-    investment.name + ": SIP of " + amountText +
-        " is due in 2 days.",
-    firstBefore.getTime(),
-    -2
-);
+    OneFinNotifications.scheduleMonthlyNotification(
+        ids.before,
+        "Upcoming SIP Payment",
+        investment.name + ": SIP of " + amountText +
+            " is due in 2 days.",
+        firstBefore.getTime(),
+        -2
+    );
 
-OneFinNotifications.scheduleMonthlyNotification(
-    ids.due,
-    "SIP Payment Due Today",
-    investment.name + ": Monthly SIP of " + amountText +
-        " is due today.",
-    firstDue.getTime(),
-    0
-);
+    OneFinNotifications.scheduleMonthlyNotification(
+        ids.due,
+        "SIP Payment Due Today",
+        investment.name + ": Monthly SIP of " + amountText +
+            " is due today.",
+        firstDue.getTime(),
+        0
+    );
 }
 
 function toggleSipFields() {

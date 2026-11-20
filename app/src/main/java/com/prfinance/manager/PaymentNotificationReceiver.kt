@@ -71,7 +71,6 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             )
         }
 
-        // Existing one-time EMI, card and bill reminders.
         fun schedule(
             context: Context,
             notificationId: Int,
@@ -89,23 +88,46 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             )
         }
 
-        // Schedule a recurring monthly SIP reminder.
         fun scheduleMonthly(
             context: Context,
             notificationId: Int,
             title: String,
             message: String,
-            firstTriggerAtMillis: Long
+            firstTriggerAtMillis: Long,
+            offsetDays: Int
         ) {
             val prefs = context.getSharedPreferences(
                 PREFS,
                 Context.MODE_PRIVATE
             )
 
+            // Recover the original SIP due day from this reminder date.
+            val dueCalendar = Calendar.getInstance().apply {
+                timeInMillis = firstTriggerAtMillis
+                add(Calendar.DAY_OF_MONTH, -offsetDays)
+            }
+
+            val triggerCalendar = Calendar.getInstance().apply {
+                timeInMillis = firstTriggerAtMillis
+            }
+
             prefs.edit()
                 .putLong("${notificationId}_time", firstTriggerAtMillis)
                 .putString("${notificationId}_title", title)
                 .putString("${notificationId}_message", message)
+                .putInt(
+                    "${notificationId}_due_day",
+                    dueCalendar.get(Calendar.DAY_OF_MONTH)
+                )
+                .putInt("${notificationId}_offset", offsetDays)
+                .putInt(
+                    "${notificationId}_hour",
+                    triggerCalendar.get(Calendar.HOUR_OF_DAY)
+                )
+                .putInt(
+                    "${notificationId}_minute",
+                    triggerCalendar.get(Calendar.MINUTE)
+                )
                 .apply()
 
             setAlarm(
@@ -118,7 +140,6 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             )
         }
 
-        // Cancel a recurring SIP reminder.
         fun cancelMonthly(
             context: Context,
             notificationId: Int
@@ -132,11 +153,13 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             )
 
             val title = prefs.getString(
-                "${notificationId}_title", "One Fin SIP Reminder"
+                "${notificationId}_title",
+                "One Fin SIP Reminder"
             ) ?: "One Fin SIP Reminder"
 
             val message = prefs.getString(
-                "${notificationId}_message", "Your SIP payment is due."
+                "${notificationId}_message",
+                "Your SIP payment is due."
             ) ?: "Your SIP payment is due."
 
             val pendingIntent = createPendingIntent(
@@ -154,23 +177,55 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
                 .remove("${notificationId}_time")
                 .remove("${notificationId}_title")
                 .remove("${notificationId}_message")
+                .remove("${notificationId}_due_day")
+                .remove("${notificationId}_offset")
+                .remove("${notificationId}_hour")
+                .remove("${notificationId}_minute")
                 .apply()
         }
 
-        // Calculate the next monthly occurrence.
-        private fun nextFutureMonthlyTime(previousTime: Long): Long {
+        private fun nextMonthlyTime(
+            dueDay: Int,
+            offsetDays: Int,
+            hour: Int,
+            minute: Int,
+            afterMillis: Long
+        ): Long {
             val calendar = Calendar.getInstance().apply {
-                timeInMillis = previousTime
+                timeInMillis = afterMillis
+                set(Calendar.DAY_OF_MONTH, 1)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
             }
 
-            do {
-                calendar.add(Calendar.MONTH, 1)
-            } while (calendar.timeInMillis <= System.currentTimeMillis())
+            while (true) {
+                val candidate = Calendar.getInstance().apply {
+                    timeInMillis = calendar.timeInMillis
 
-            return calendar.timeInMillis
+                    val lastDay = getActualMaximum(Calendar.DAY_OF_MONTH)
+
+                    set(
+                        Calendar.DAY_OF_MONTH,
+                        dueDay.coerceIn(1, lastDay)
+                    )
+                    set(Calendar.HOUR_OF_DAY, hour)
+                    set(Calendar.MINUTE, minute)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+
+                    add(Calendar.DAY_OF_MONTH, offsetDays)
+                }
+
+                if (candidate.timeInMillis > afterMillis) {
+                    return candidate.timeInMillis
+                }
+
+                calendar.add(Calendar.MONTH, 1)
+            }
         }
 
-        // Restore monthly SIP reminders after phone restart.
         fun restoreMonthlyAlarms(context: Context) {
             val prefs = context.getSharedPreferences(
                 PREFS,
@@ -183,18 +238,37 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
                 val id = key.removeSuffix("_time").toIntOrNull() ?: continue
 
                 val title = prefs.getString(
-                    "${id}_title", "One Fin SIP Reminder"
+                    "${id}_title",
+                    "One Fin SIP Reminder"
                 ) ?: "One Fin SIP Reminder"
 
                 val message = prefs.getString(
-                    "${id}_message", "Your SIP payment is due."
+                    "${id}_message",
+                    "Your SIP payment is due."
                 ) ?: "Your SIP payment is due."
+
+                val dueDay = prefs.getInt(
+                    "${id}_due_day",
+                    Calendar.getInstance().apply {
+                        timeInMillis = value
+                    }.get(Calendar.DAY_OF_MONTH)
+                )
+
+                val offsetDays = prefs.getInt("${id}_offset", 0)
+                val hour = prefs.getInt("${id}_hour", 9)
+                val minute = prefs.getInt("${id}_minute", 0)
 
                 val scheduledTime =
                     if (value > System.currentTimeMillis()) {
                         value
                     } else {
-                        nextFutureMonthlyTime(value)
+                        nextMonthlyTime(
+                            dueDay,
+                            offsetDays,
+                            hour,
+                            minute,
+                            System.currentTimeMillis()
+                        )
                     }
 
                 prefs.edit()
@@ -264,18 +338,32 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             // Notification permission has not been granted.
         }
 
-        // Schedule the next monthly occurrence after notification fires.
         if (isMonthly) {
             val prefs = context.getSharedPreferences(
                 PREFS,
                 Context.MODE_PRIVATE
             )
 
-            val nextTime = nextFutureMonthlyTime(
-                intent.getLongExtra(
-                    "trigger_at",
-                    System.currentTimeMillis()
-                )
+            val dueDay = prefs.getInt(
+                "${id}_due_day",
+                Calendar.getInstance().apply {
+                    timeInMillis = intent.getLongExtra(
+                        "trigger_at",
+                        System.currentTimeMillis()
+                    )
+                }.get(Calendar.DAY_OF_MONTH)
+            )
+
+            val offsetDays = prefs.getInt("${id}_offset", 0)
+            val hour = prefs.getInt("${id}_hour", 9)
+            val minute = prefs.getInt("${id}_minute", 0)
+
+            val nextTime = nextMonthlyTime(
+                dueDay,
+                offsetDays,
+                hour,
+                minute,
+                System.currentTimeMillis()
             )
 
             prefs.edit()

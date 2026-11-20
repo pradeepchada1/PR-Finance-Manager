@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -229,6 +230,25 @@ class MainActivity : FragmentActivity() {
 
                 return true
             }
+
+            // Display JavaScript errors for troubleshooting.
+            override fun onConsoleMessage(
+                consoleMessage: ConsoleMessage
+            ): Boolean {
+
+                val error =
+                    "${consoleMessage.message()} (Line ${consoleMessage.lineNumber()})"
+
+                runOnUiThread {
+                    Toast.makeText(
+                        this@MainActivity,
+                        error,
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+
+                return true
+            }
         }
 
         webView.addJavascriptInterface(
@@ -320,7 +340,6 @@ class MainActivity : FragmentActivity() {
             pendingIntent.cancel()
         }
 
-        // Schedule recurring monthly SIP reminder.
         @JavascriptInterface
         fun scheduleMonthlyNotification(
             id: Int,
@@ -344,7 +363,6 @@ class MainActivity : FragmentActivity() {
             )
         }
 
-        // Cancel recurring monthly SIP reminder.
         @JavascriptInterface
         fun cancelMonthlyNotification(id: Int) {
 

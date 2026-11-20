@@ -270,35 +270,53 @@ canvas{width:100%;height:170px}
    <div class="overview-metric"><small>Investments</small><strong class="gold" id="overviewInvestmentsSmall">₹0</strong></div>
   </div>
  </div>
- <div class="card quick-card">
-  <div class="row"><h3>Quick Actions</h3><span class="pill">Shortcuts</span></div>
+ 
+<div class="card quick-card">
+  <div class="row">
+   <h3>Quick Actions</h3>
+   <span class="pill">Shortcuts</span>
+  </div>
+
   <div class="quick-grid">
    <button class="quick-action" onclick="showPage('transactions')">
-    <span class="quick-icon">＋</span><span><strong>Transaction</strong><small>Add income or expense</small></span>
+    <span class="quick-icon">＋</span>
+    <span><strong>Transaction</strong><small>Add income or expense</small></span>
    </button>
+
    <button class="quick-action" onclick="showPage('loans')">
-    <span class="quick-icon">▤</span><span><strong>Loan Manager</strong><small>Track loans and EMIs</small></span>
+    <span class="quick-icon">▤</span>
+    <span><strong>Loan Manager</strong><small>Track loans and EMIs</small></span>
    </button>
+
    <button class="quick-action" onclick="showPage('cards')">
-    <span class="quick-icon">▣</span><span><strong>Credit Cards</strong><small>Manage card payments</small></span>
+    <span class="quick-icon">▣</span>
+    <span><strong>Credit Cards</strong><small>Manage card payments</small></span>
    </button>
+
    <button class="quick-action" onclick="showPage('bills')">
-    <span class="quick-icon">▧</span><span><strong>Bills Manager</strong><small>Track upcoming bills</small></span>
+    <span class="quick-icon">▧</span>
+    <span><strong>Bills Manager</strong><small>Track upcoming bills</small></span>
    </button>
+
+   <button class="quick-action" onclick="showPage('investments')">
+    <span class="quick-icon">↗</span>
+    <span><strong>Investments</strong><small>Manage your portfolio</small></span>
+   </button>
+
    <button class="quick-action" onclick="showPage('reports')">
-    <span class="quick-icon">▥</span><span><strong>Reports</strong><small>Review your finances</small></span>
+    <span class="quick-icon">▥</span>
+    <span><strong>Reports</strong><small>Review your finances</small></span>
    </button>
   </div>
- </div>
- <div class="card">
-  <div class="row"><h3>Loans Overview</h3><button class="btn small secondary" onclick="showPage('loans')">View all</button></div>
+</div>
+
+<div class="card">
+  <div class="row">
+   <h3>Loans Overview</h3>
+   <button class="btn small secondary" onclick="showPage('loans')">View all</button>
+  </div>
   <div id="loanSummary"></div>
- </div>
- <div class="card">
-  <div class="row"><h3>Investments</h3><button class="btn small secondary" onclick="showPage('investments')">Details</button></div>
-  <div class="row"><div><small class="muted">Invested amount</small><div class="big" id="invested">₹0</div></div>
-  <div><small class="muted">Current value</small><div class="big" id="portfolio">₹0</div></div></div>
- </div>
+</div>
 
 </section>
 

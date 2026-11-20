@@ -1043,23 +1043,333 @@ function calculateLoan(){
  }
  el("loanResult").innerHTML=`Estimated payoff: <b>${months} months</b><br>Estimated total interest from now: <b>${money(interest)}</b><br><span class="muted">Illustrative estimate; actual lender schedules may differ.</span>`;
 }
-function addInvestment(){
- const name=val("invName").trim(),amount=num("invAmount"),current=num("invCurrent");
- if(!name||!amount)return alert("Enter name and invested amount.");
- data.investments.push({id:uid(),name,amount,current,type:val("invType")});
- save();alert("Investment saved.");
+
+function investmentReminderIds(investmentId) {
+    function hashText(text) {
+        let hash = 0;
+        for (let i = 0; i < text.length; i++) {
+            hash = (hash * 31 + text.charCodeAt(i)) | 0;
+        }
+        return 1000000000 + (hash >>> 0) % 1000000000;
+    }
+
+    return {
+        before: hashText("sip-before-" + investmentId),
+        due: hashText("sip-due-" + investmentId)
+    };
 }
-function renderInvestments(){
- const profit=totalPortfolio()-totalInvested();
- el("invTotal").textContent=money(totalInvested());
- el("invValue").textContent=money(totalPortfolio());
- el("invProfit").textContent=money(profit);
- el("invProfit").className=profit>=0?"green":"red";
- el("invList").innerHTML=data.investments.length?data.investments.map(i=>
- `<div class="list-item"><div class="row"><b>${safe(i.name)}</b><b>${money(i.current)}</b></div><div class="muted">${safe(i.type)} • Invested ${money(i.amount)}</div><button class="btn danger small" onclick="deleteItem('investments','${i.id}')">Delete</button></div>`).join(""):"<div class='empty'>No investments added</div>";
+
+function cancelInvestmentSipReminders(investmentId) {
+    if (typeof OneFinNotifications === "undefined") return;
+
+    const ids = investmentReminderIds(investmentId);
+
+    OneFinNotifications.cancelMonthlyNotification(ids.before);
+    OneFinNotifications.cancelMonthlyNotification(ids.due);
+}
+
+function addMonthsClamped(date, months) {
+    const year = date.getFullYear();
+    const month = date.getMonth() + months;
+    const day = date.getDate();
+
+    const lastDay = new Date(year, month + 1, 0).getDate();
+
+    return new Date(
+        year,
+        month,
+        Math.min(day, lastDay),
+        date.getHours(),
+        date.getMinutes(),
+        0,
+        0
+    );
+}
+
+function scheduleInvestmentSip(investment) {
+    cancelInvestmentSipReminders(investment.id);
+
+    if (
+        !investment.sipEnabled ||
+        investment.type !== "Mutual Fund" ||
+        !investment.sipDate ||
+        !investment.sipAmount
+    ) {
+        return;
+    }
+
+    if (typeof OneFinNotifications === "undefined") {
+        return;
+    }
+
+    const parts = investment.sipDate.split("-").map(Number);
+
+    if (parts.length !== 3 || parts.some(n => !n)) return;
+
+    const [year, month, day] = parts;
+
+    const dueDate = new Date(year, month - 1, day, 9, 0, 0, 0);
+
+    if (
+        dueDate.getFullYear() !== year ||
+        dueDate.getMonth() !== month - 1 ||
+        dueDate.getDate() !== day
+    ) {
+        return;
+    }
+
+    const beforeDate = new Date(dueDate);
+    beforeDate.setDate(beforeDate.getDate() - 2);
+
+    const now = new Date();
+
+    let firstBefore = beforeDate;
+    let firstDue = dueDate;
+
+    while (firstBefore <= now) {
+        firstBefore = addMonthsClamped(firstBefore, 1);
+    }
+
+    while (firstDue <= now) {
+        firstDue = addMonthsClamped(firstDue, 1);
+    }
+
+    const ids = investmentReminderIds(investment.id);
+
+    const amountText = money(investment.sipAmount);
+
+    OneFinNotifications.scheduleMonthlyNotification(
+        ids.before,
+        "Upcoming SIP Payment",
+        investment.name + ": SIP of " + amountText +
+            " is due in 2 days.",
+        firstBefore.getTime()
+    );
+
+    OneFinNotifications.scheduleMonthlyNotification(
+        ids.due,
+        "SIP Payment Due Today",
+        investment.name + ": Monthly SIP of " + amountText +
+            " is due today.",
+        firstDue.getTime()
+    );
+}
+
+function toggleSipFields() {
+    const isMutualFund = val("invType") === "Mutual Fund";
+    const fields = el("sipFields");
+
+    if (fields) {
+        fields.style.display = isMutualFund ? "block" : "none";
+    }
+
+    if (!isMutualFund) {
+        const enabled = el("invSipEnabled");
+        if (enabled) enabled.checked = false;
+    }
+
+    toggleSipInputs();
+}
+
+function toggleSipInputs() {
+    const enabled = el("invSipEnabled");
+    const inputs = el("sipInputs");
+
+    if (inputs) {
+        inputs.style.display =
+            val("invType") === "Mutual Fund" &&
+            enabled &&
+            enabled.checked
+                ? "block"
+                : "none";
+    }
+}
+
+function resetInvestmentForm() {
+    editingInvestmentId = null;
+
+    el("invName").value = "";
+    el("invAmount").value = "";
+    el("invCurrent").value = "";
+    el("invType").value = "Mutual Fund";
+
+    el("invSipEnabled").checked = false;
+    el("invSipAmount").value = "";
+    el("invSipDate").value = "";
+
+    el("investmentFormTitle").textContent = "Add Investment";
+    el("investmentSaveBtn").textContent = "Save Investment";
+    el("investmentCancelBtn").style.display = "none";
+
+    toggleSipFields();
+}
+
+function cancelInvestmentEdit() {
+    resetInvestmentForm();
+}
+
+function addInvestment() {
+    const name = val("invName").trim();
+    const amount = num("invAmount");
+    const current = num("invCurrent");
+    const type = val("invType");
+
+    const sipEnabled =
+        type === "Mutual Fund" &&
+        el("invSipEnabled").checked;
+
+    const sipAmount = num("invSipAmount");
+    const sipDate = val("invSipDate");
+
+    if (!name || amount <= 0) {
+        return alert("Enter investment name and invested amount.");
+    }
+
+    if (sipEnabled && (!sipAmount || sipAmount <= 0 || !sipDate)) {
+        return alert("Enter the monthly SIP amount and next SIP date.");
+    }
+
+    let investment;
+
+    if (editingInvestmentId) {
+        investment = data.investments.find(
+            i => i.id === editingInvestmentId
+        );
+
+        if (!investment) {
+            alert("Investment not found.");
+            resetInvestmentForm();
+            return;
+        }
+
+        Object.assign(investment, {
+            name,
+            amount,
+            current,
+            type,
+            sipEnabled,
+            sipAmount: sipEnabled ? sipAmount : 0,
+            sipDate: sipEnabled ? sipDate : ""
+        });
+
+    } else {
+        investment = {
+            id: uid(),
+            name,
+            amount,
+            current,
+            type,
+            sipEnabled,
+            sipAmount: sipEnabled ? sipAmount : 0,
+            sipDate: sipEnabled ? sipDate : ""
+        };
+
+        data.investments.push(investment);
+    }
+
+    scheduleInvestmentSip(investment);
+
+    const message = editingInvestmentId
+        ? "Investment updated successfully."
+        : "Investment saved successfully.";
+
+    resetInvestmentForm();
+    save();
+
+    alert(message);
+}
+
+function editInvestment(id) {
+    const investment = data.investments.find(i => i.id === id);
+
+    if (!investment) {
+        return alert("Investment not found.");
+    }
+
+    editingInvestmentId = id;
+
+    el("invName").value = investment.name || "";
+    el("invAmount").value = investment.amount || "";
+    el("invCurrent").value = investment.current || "";
+    el("invType").value = investment.type || "Mutual Fund";
+
+    el("invSipEnabled").checked = !!investment.sipEnabled;
+    el("invSipAmount").value = investment.sipAmount || "";
+    el("invSipDate").value = investment.sipDate || "";
+
+    el("investmentFormTitle").textContent = "Edit Investment";
+    el("investmentSaveBtn").textContent = "Update Investment";
+    el("investmentCancelBtn").style.display = "block";
+
+    toggleSipFields();
+
+    document.getElementById("investments").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+function deleteInvestment(id) {
+    if (!confirm("Delete this investment?")) return;
+
+    cancelInvestmentSipReminders(id);
+
+    data.investments = data.investments.filter(
+        i => i.id !== id
+    );
+
+    if (editingInvestmentId === id) {
+        resetInvestmentForm();
+    }
+
+    save();
+}
+
+function renderInvestments() {
+    const profit = totalPortfolio() - totalInvested();
+
+    el("invTotal").textContent = money(totalInvested());
+    el("invValue").textContent = money(totalPortfolio());
+    el("invProfit").textContent = money(profit);
+    el("invProfit").className = profit >= 0 ? "green" : "red";
+
+    el("invList").innerHTML = data.investments.length
+        ? data.investments.map(i => `
+            <div class="list-item">
+                <div class="row">
+                    <b>${safe(i.name)}</b>
+                    <b>${money(i.current)}</b>
+                </div>
+
+                <div class="muted">
+                    ${safe(i.type)} • Invested ${money(i.amount)}
+                </div>
+
+                ${i.sipEnabled ? `
+                    <div class="muted">
+                        Monthly SIP: ${money(i.sipAmount)}
+                        • Next date: ${safe(i.sipDate || "")}
+                    </div>
+                ` : ""}
+
+                <div class="row" style="margin-top:10px">
+                    <button class="btn small secondary"
+                        onclick="editInvestment('${i.id}')">
+                        Edit
+                    </button>
+
+                    <button class="btn danger small"
+                        onclick="deleteInvestment('${i.id}')">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        `).join("")
+        : "<div class='empty'>No investments added</div>";
 }
 
 let editingCardId = null;
+ let editingInvestmentId = null;
 
 function addCard(){
  const name=val("ccName").trim();

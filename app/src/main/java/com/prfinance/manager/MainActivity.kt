@@ -326,7 +326,8 @@ class MainActivity : FragmentActivity() {
             id: Int,
             title: String,
             message: String,
-            triggerAtMillis: Long
+            triggerAtMillis: Long,
+            offsetDays: Int
         ) {
 
             if (triggerAtMillis <= System.currentTimeMillis()) {
@@ -338,7 +339,8 @@ class MainActivity : FragmentActivity() {
                 id,
                 title,
                 message,
-                triggerAtMillis
+                triggerAtMillis,
+                offsetDays
             )
         }
 

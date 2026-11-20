@@ -1,9 +1,9 @@
-
 package com.prfinance.manager
 
 import android.Manifest
 import android.app.Activity
 import android.app.AlarmManager
+import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.ContentValues
 import android.content.Context
@@ -32,8 +32,14 @@ class MainActivity : FragmentActivity() {
 
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
+    private var hasAuthenticated = false
+    private var isAuthenticating = false
+    private var needsReauthentication = false
+    private var notificationPermissionRequested = false
+
     companion object {
         private const val FILE_PICKER_REQUEST = 1001
+        private const val NOTIFICATION_PERMISSION_REQUEST = 2001
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +49,34 @@ class MainActivity : FragmentActivity() {
         authenticateUser()
     }
 
+    override fun onStart() {
+        super.onStart()
+
+        if (
+            hasAuthenticated &&
+            needsReauthentication &&
+            !isAuthenticating &&
+            !isFinishing
+        ) {
+            needsReauthentication = false
+            authenticateUser()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+
+        if (
+            hasAuthenticated &&
+            !isAuthenticating &&
+            !isFinishing
+        ) {
+            needsReauthentication = true
+        }
+    }
+
     private fun setupBiometricPrompt() {
+
         val executor = ContextCompat.getMainExecutor(this)
 
         biometricPrompt = BiometricPrompt(
@@ -55,6 +88,11 @@ class MainActivity : FragmentActivity() {
                     result: BiometricPrompt.AuthenticationResult
                 ) {
                     super.onAuthenticationSucceeded(result)
+
+                    isAuthenticating = false
+                    hasAuthenticated = true
+                    needsReauthentication = false
+
                     openFinanceApp()
                 }
 
@@ -63,6 +101,8 @@ class MainActivity : FragmentActivity() {
                     errString: CharSequence
                 ) {
                     super.onAuthenticationError(errorCode, errString)
+
+                    isAuthenticating = false
 
                     Toast.makeText(
                         this@MainActivity,
@@ -87,25 +127,34 @@ class MainActivity : FragmentActivity() {
 
         promptInfo = BiometricPrompt.PromptInfo.Builder()
             .setTitle("One Fin Secure")
-            .setSubtitle("Verify your identity to access your finances")
+            .setSubtitle(
+                "Verify your identity to access your finances"
+            )
             .setAllowedAuthenticators(
                 BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
             )
             .build()
     }
 
     private fun authenticateUser() {
+
+        if (isAuthenticating) return
+
         val authenticators =
             BiometricManager.Authenticators.BIOMETRIC_WEAK or
-            BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                BiometricManager.Authenticators.DEVICE_CREDENTIAL
 
         val result = BiometricManager.from(this)
             .canAuthenticate(authenticators)
 
         if (result == BiometricManager.BIOMETRIC_SUCCESS) {
+
+            isAuthenticating = true
             biometricPrompt.authenticate(promptInfo)
+
         } else {
+
             Toast.makeText(
                 this,
                 "Set up a screen lock or biometric security on your phone first.",
@@ -117,6 +166,14 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun openFinanceApp() {
+
+        // Keep the existing WebView and financial data
+        // when the user authenticates again.
+
+        if (::webView.isInitialized) {
+            return
+        }
+
         webView = WebView(this)
 
         webView.settings.javaScriptEnabled = true
@@ -131,16 +188,7 @@ class MainActivity : FragmentActivity() {
             ) {
                 super.onPageFinished(view, url)
 
-                if (
-                    Build.VERSION.SDK_INT >= 33 &&
-                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-                        != PackageManager.PERMISSION_GRANTED
-                ) {
-                    requestPermissions(
-                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                        2001
-                    )
-                }
+                requestNotificationPermissionIfNeeded()
             }
         }
 
@@ -155,17 +203,22 @@ class MainActivity : FragmentActivity() {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = callback
 
-                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                val intent = Intent(
+                    Intent.ACTION_OPEN_DOCUMENT
+                ).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "application/json"
                 }
 
                 try {
+
                     startActivityForResult(
                         intent,
                         FILE_PICKER_REQUEST
                     )
+
                 } catch (e: Exception) {
+
                     fileCallback?.onReceiveValue(null)
                     fileCallback = null
 
@@ -194,7 +247,32 @@ class MainActivity : FragmentActivity() {
 
         setContentView(webView)
 
-        webView.loadUrl("file:///android_asset/index.html")
+        webView.loadUrl(
+            "file:///android_asset/index.html"
+        )
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+
+        if (Build.VERSION.SDK_INT >= 33) {
+
+            if (
+                checkSelfPermission(
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED &&
+                !notificationPermissionRequested
+            ) {
+
+                notificationPermissionRequested = true
+
+                requestPermissions(
+                    arrayOf(
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ),
+                    NOTIFICATION_PERMISSION_REQUEST
+                )
+            }
+        }
     }
 
     inner class PaymentBridge {
@@ -206,6 +284,7 @@ class MainActivity : FragmentActivity() {
             message: String,
             triggerAtMillis: Long
         ) {
+
             if (triggerAtMillis <= System.currentTimeMillis()) {
                 return
             }
@@ -221,6 +300,7 @@ class MainActivity : FragmentActivity() {
 
         @JavascriptInterface
         fun cancelNotification(id: Int) {
+
             val intent = Intent(
                 this@MainActivity,
                 PaymentNotificationReceiver::class.java
@@ -247,8 +327,11 @@ class MainActivity : FragmentActivity() {
 
         @JavascriptInterface
         fun saveBackup(content: String) {
+
             try {
+
                 val values = ContentValues().apply {
+
                     put(
                         MediaStore.Downloads.DISPLAY_NAME,
                         "PR-Finance-Manager-Backup.json"
@@ -268,11 +351,17 @@ class MainActivity : FragmentActivity() {
                 val uri = contentResolver.insert(
                     MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                     values
-                ) ?: throw Exception("Could not create backup")
+                ) ?: throw Exception(
+                    "Could not create backup"
+                )
 
                 contentResolver.openOutputStream(uri)?.use {
-                    it.write(content.toByteArray(Charsets.UTF_8))
-                } ?: throw Exception("Could not write backup")
+                    it.write(
+                        content.toByteArray(Charsets.UTF_8)
+                    )
+                } ?: throw Exception(
+                    "Could not write backup"
+                )
 
                 values.clear()
 
@@ -289,6 +378,7 @@ class MainActivity : FragmentActivity() {
                 )
 
                 runOnUiThread {
+
                     Toast.makeText(
                         this@MainActivity,
                         "Backup saved in Downloads",
@@ -297,7 +387,9 @@ class MainActivity : FragmentActivity() {
                 }
 
             } catch (e: Exception) {
+
                 runOnUiThread {
+
                     Toast.makeText(
                         this@MainActivity,
                         "Backup failed: ${e.message}",
@@ -308,14 +400,20 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    @Deprecated("Deprecated in Android API")
     override fun onActivityResult(
         requestCode: Int,
         resultCode: Int,
         data: Intent?
     ) {
-        super.onActivityResult(requestCode, resultCode, data)
+        super.onActivityResult(
+            requestCode,
+            resultCode,
+            data
+        )
 
         if (requestCode == FILE_PICKER_REQUEST) {
+
             val selectedUri =
                 if (resultCode == Activity.RESULT_OK) {
                     data?.data
@@ -333,5 +431,35 @@ class MainActivity : FragmentActivity() {
 
             fileCallback = null
         }
+    }
+
+    @Deprecated("Deprecated in Android API")
+    override fun onBackPressed() {
+
+        if (::webView.isInitialized && webView.canGoBack()) {
+
+            webView.goBack()
+
+        } else {
+
+            AlertDialog.Builder(this)
+                .setTitle("Exit One Fin?")
+                .setMessage(
+                    "Are you sure you want to exit One Fin?"
+                )
+                .setPositiveButton("Exit") { _, _ ->
+                    finish()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
+    }
+
+    override fun onDestroy() {
+
+        fileCallback?.onReceiveValue(null)
+        fileCallback = null
+
+        super.onDestroy()
     }
 }

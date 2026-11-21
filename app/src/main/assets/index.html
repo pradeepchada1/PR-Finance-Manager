@@ -205,6 +205,38 @@ canvas{width:100%;height:170px}
  max-height:none !important;
  aspect-ratio:1 / 1;
 }
+
+/* OneFin AI Feature Buttons */
+#oneFinAIFeatures button{
+  min-height:62px;
+  padding:11px 8px;
+  border-radius:12px;
+  border:1px solid #49698c;
+  background:linear-gradient(145deg,#1a3b62,#10294d);
+  color:var(--white);
+  font-size:12px;
+  font-weight:700;
+  box-shadow:0 4px 12px #0003;
+  transition:transform .15s,border-color .15s;
+}
+
+#oneFinAIFeatures button:active{
+  transform:scale(.97);
+  border-color:var(--gold);
+}
+
+@media(max-width:360px){
+  #oneFinAIFeatures{
+    gap:7px;
+  }
+
+  #oneFinAIFeatures button{
+    min-height:56px;
+    font-size:11px;
+    padding:8px 5px;
+  }
+}
+
  
 </style>
 </head>

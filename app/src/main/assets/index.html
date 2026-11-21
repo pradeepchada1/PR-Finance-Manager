@@ -1917,17 +1917,50 @@ function exportBackup(){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function restoreBackup(){
- const file=el("restoreFile").files[0];if(!file)return alert("Select a backup JSON file first.");
+ const file=el("restoreFile").files[0];
+ if(!file)return alert("Select a backup JSON file first.");
+
  const reader=new FileReader();
+
  reader.onload=()=>{
   try{
    const incoming=JSON.parse(reader.result);
-   if(!incoming||!Array.isArray(incoming.transactions)||!Array.isArray(incoming.loans))throw Error("Invalid backup format");
+
+   if(!incoming||!Array.isArray(incoming.transactions)||!Array.isArray(incoming.loans))
+    throw Error("Invalid backup format");
+
    if(!confirm("Replace Version 3.0 data with this backup? Export current data first if needed."))return;
-   data={...JSON.parse(JSON.stringify(defaults)),...incoming,schemaVersion:3};
-   save();alert("Backup restored.");
-  }catch(e){alert("Could not restore this file: "+e.message)}
+
+   // Cancel reminders belonging to current investments
+   if(Array.isArray(data.investments)){
+    data.investments.forEach(investment=>{
+     cancelInvestmentSipReminders(investment.id);
+    });
+   }
+
+   // Restore backup
+   data={
+    ...JSON.parse(JSON.stringify(defaults)),
+    ...incoming,
+    schemaVersion:3
+   };
+
+   save();
+
+   // Schedule reminders from restored investments
+   if(Array.isArray(data.investments)){
+    data.investments.forEach(investment=>{
+     scheduleInvestmentSip(investment);
+    });
+   }
+
+   alert("Backup restored.");
+
+  }catch(e){
+   alert("Could not restore this file: "+e.message);
+  }
  };
+
  reader.readAsText(file);
 }
 function resetData(){

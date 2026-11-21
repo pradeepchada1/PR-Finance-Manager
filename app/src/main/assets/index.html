@@ -687,6 +687,9 @@ function showPage(id,button,fromBack=false){
  }
 
  targetPage.classList.add("active");
+ if(id === "transactions" && !editingTransactionId){
+  updateTransactionCategories();
+ }
 
  document.querySelectorAll("nav button").forEach(b=>{
    b.classList.remove("active");

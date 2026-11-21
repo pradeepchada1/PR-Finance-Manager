@@ -33,6 +33,7 @@ class MainActivity : FragmentActivity() {
     private lateinit var promptInfo: BiometricPrompt.PromptInfo
 
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var lastDashboardBackPressTime = 0L
 
     private var hasAuthenticated = false
     private var isAuthenticating = false
@@ -485,6 +486,7 @@ fun scheduleMonthlyNotification(
     }
 
     
+
 @Deprecated("Deprecated in Android API")
 override fun onBackPressed() {
 
@@ -493,32 +495,79 @@ override fun onBackPressed() {
         return
     }
 
-    webView.evaluateJavascript(
-        "(document.querySelector('.page.active')?.id || 'dashboard')"
-    ) { result ->
+    val script = """
+        (function() {
+            const currentPage =
+                document.querySelector('.page.active')?.id || 'dashboard';
 
-        if (result != "\"dashboard\"" && result != "null") {
+            let history = [];
 
-            // Return to the main Dashboard.
-            webView.evaluateJavascript(
-                "showPage('dashboard')",
-                null
-            )
+            try {
+                history = JSON.parse(
+                    sessionStorage.getItem('oneFinPageHistory') || '[]'
+                );
 
-        } else if (webView.canGoBack()) {
+                if (!Array.isArray(history)) history = [];
+            } catch(e) {
+                history = [];
+            }
 
-            webView.goBack()
+            while (history.length > 0) {
+                const previousPage = history.pop();
 
-        } else {
+                const page = document.getElementById(previousPage);
 
-            AlertDialog.Builder(this)
-                .setTitle("Exit One Fin?")
-                .setMessage("Are you sure you want to exit One Fin?")
-                .setPositiveButton("Exit") { _, _ ->
-                    finish()
+                if (page && page.classList.contains('page')) {
+                    sessionStorage.setItem(
+                        'oneFinPageHistory',
+                        JSON.stringify(history)
+                    );
+
+                    showPage(previousPage, null, true);
+                    return 'navigated';
                 }
-                .setNegativeButton("Cancel", null)
-                .show()
+            }
+
+            sessionStorage.setItem(
+                'oneFinPageHistory',
+                JSON.stringify([])
+            );
+
+            if (currentPage !== 'dashboard') {
+                showPage('dashboard', null, true);
+                return 'returned_dashboard';
+            }
+
+            return 'at_dashboard';
+        })();
+    """.trimIndent()
+
+    webView.evaluateJavascript(script) { result ->
+
+        if (result == "\"navigated\"" ||
+            result == "\"returned_dashboard\"") {
+
+            lastDashboardBackPressTime = 0L
+
+        } else if (result == "\"at_dashboard\"") {
+
+            val currentTime = System.currentTimeMillis()
+
+            if (currentTime - lastDashboardBackPressTime < 2000L &&
+                lastDashboardBackPressTime != 0L) {
+
+                finish()
+
+            } else {
+
+                lastDashboardBackPressTime = currentTime
+
+                Toast.makeText(
+                    this,
+                    "Press Back again to exit One Fin",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 }

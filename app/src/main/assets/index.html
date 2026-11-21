@@ -1100,6 +1100,7 @@ function scheduleInvestmentSip(investment) {
     }
 
     const parts = investment.sipDate.split("-").map(Number);
+    const originalDueDay = Number(parts[2]);
 
     if (parts.length !== 3 || parts.some(n => !n)) return;
 
@@ -1155,22 +1156,22 @@ function scheduleInvestmentSip(investment) {
     const amountText = money(investment.sipAmount);
 
     OneFinNotifications.scheduleMonthlyNotification(
-        ids.before,
-        "Upcoming SIP Payment",
-        investment.name + ": SIP of " + amountText +
-            " is due in 2 days.",
-        firstBefore.getTime(),
-        -2
-    );
+    ids.before,
+    "Upcoming SIP Payment",
+    investment.name + ": SIP of " + amountText + " is due in 2 days.",
+    firstBefore.getTime(),
+    -2,
+    originalDueDay
+);
 
     OneFinNotifications.scheduleMonthlyNotification(
-        ids.due,
-        "SIP Payment Due Today",
-        investment.name + ": Monthly SIP of " + amountText +
-            " is due today.",
-        firstDue.getTime(),
-        0
-    );
+    ids.due,
+    "SIP Payment Due Today",
+    investment.name + ": Monthly SIP of " + amountText + " is due today.",
+    firstDue.getTime(),
+    0,
+    originalDueDay
+);
 }
 
 function toggleSipFields() {

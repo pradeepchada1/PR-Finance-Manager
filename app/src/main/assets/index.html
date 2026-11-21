@@ -1061,6 +1061,12 @@ function oneFinAIGetLastConversation() {
 
 function oneFinAIShowLastConversation() {
   const output = document.getElementById("assistantAnswer");
+
+  if (!output) {
+    console.error("OneFin AI: assistantAnswer element not found.");
+    return;
+  }
+
   const previous = oneFinAIGetLastConversation();
 
   if (!previous) {
@@ -1082,11 +1088,16 @@ function oneFinAIClearMemory() {
   if (!confirmed) return;
 
   oneFinAI.conversation = [];
- localStorage.removeItem("oneFinAI_conversation");
 
-  document.getElementById("assistantAnswer").innerText =
-    "Conversation memory cleared.\nYour financial records are safe.";
-}
+  localStorage.removeItem("oneFinAI_conversation");
+
+  const output = document.getElementById("assistantAnswer");
+
+  if (output) {
+    output.innerText =
+      "Conversation memory cleared.\nYour financial records are safe.";
+  }
+     }
  // ======================================
 // ONEFIN AI - FOLLOW-UP UNDERSTANDING
 // ======================================

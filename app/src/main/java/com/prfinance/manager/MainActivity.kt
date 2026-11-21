@@ -54,7 +54,14 @@ class MainActivity : FragmentActivity() {
         this,
         object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                handleAppBackPress()
+
+    Toast.makeText(
+        this@MainActivity,
+        "One Fin Back Handler Activated",
+        Toast.LENGTH_SHORT
+    ).show()
+
+    handleAppBackPress()
             }
         }
     )

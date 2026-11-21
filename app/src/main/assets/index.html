@@ -998,10 +998,53 @@ function oneFinAIAddMemory(question, answer) {
     time: Date.now()
   });
 
-  // Keep only the latest 20 conversation entries.
   if (oneFinAI.conversation.length > 20) {
     oneFinAI.conversation.shift();
   }
+}
+
+function oneFinAIGetLastConversation() {
+  if (!oneFinAI.conversation.length) {
+    return null;
+  }
+
+  return oneFinAI.conversation[
+    oneFinAI.conversation.length - 1
+  ];
+}
+ // ======================================
+// ONEFIN AI - FOLLOW-UP UNDERSTANDING
+// ======================================
+
+function oneFinAIResolveFollowUp(question) {
+  const current = oneFinAINormalize(question);
+
+  const followUpPatterns = [
+    "what about",
+    "and what about",
+    "show more",
+    "more details",
+    "explain more",
+    "what is the total",
+    "how much is remaining",
+    "tell me more",
+    "its details",
+    "their details",
+    "that one",
+    "this one"
+  ];
+
+  const isFollowUp = followUpPatterns.some(pattern =>
+    current.includes(pattern)
+  );
+
+  if (!isFollowUp) return question;
+
+  const previous = oneFinAIGetLastConversation();
+
+  if (!previous) return question;
+
+  return previous.question + " " + question;
 }
 
 const transactionCategories = {

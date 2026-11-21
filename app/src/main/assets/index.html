@@ -2654,9 +2654,20 @@ const languagePatterns = [
   [/निवेश/g, "investments"],
   [/मुनाफा|लाभ|नुकसान/g, "profit loss"],
   [/बजट/g, "budget"],
-  [/लक्ष्य/g, "goals"]
-];
+    [/लक्ष्य/g, "goals"],
 
+  // Financial summary
+  [/సారాంశం|మొత్తం వివరాలు/g, "summary"],
+  [/वित्तीय सारांश|कुल विवरण/g, "summary"],
+
+  // Credit cards
+  [/క్రెడిట్ కార్డు|కార్డులు/g, "credit card"],
+  [/क्रेडिट कार्ड|कार्ड/g, "credit card"],
+
+  // Net worth
+  [/నికర విలువ|మొత్తం ఆస్తులు/g, "net worth"],
+  [/कुल संपत्ति|नेट वर्थ/g, "net worth"]
+];
 languagePatterns.forEach(([pattern, replacement]) => {
   question = question.replace(pattern, replacement);
 });

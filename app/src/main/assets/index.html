@@ -2511,10 +2511,11 @@ function searchAssistantRecords(question) {
       const searchableWords = searchableText.split(/\s+/);
 
       const matchedWords = words.filter(word =>
-        searchableWords.some(recordWord =>
-          recordWord.includes(word)
-        )
-      );
+  searchableWords.some(recordWord =>
+    recordWord === word ||
+    recordWord.startsWith(word)
+  )
+);
 
       if (matchedWords.length > 0) {
         results.push({

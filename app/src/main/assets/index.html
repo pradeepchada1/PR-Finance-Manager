@@ -1029,11 +1029,21 @@ function oneFinAIAddMemory(question, answer) {
     time: Date.now()
   });
 
+  // Keep only the latest 20 conversations.
   if (oneFinAI.conversation.length > 20) {
     oneFinAI.conversation.shift();
   }
-}
 
+  // Save conversation history locally.
+  try {
+    localStorage.setItem(
+      "oneFinAI_conversation",
+      JSON.stringify(oneFinAI.conversation)
+    );
+  } catch (error) {
+    console.warn("OneFin AI memory could not be saved:", error);
+  }
+}
 function oneFinAIGetLastConversation() {
   if (!oneFinAI.conversation.length) {
     return null;
@@ -1070,6 +1080,7 @@ function oneFinAIClearMemory() {
   if (!confirmed) return;
 
   oneFinAI.conversation = [];
+ localStorage.removeItem("oneFinAI_conversation");
 
   document.getElementById("assistantAnswer").innerText =
     "Conversation memory cleared.\nYour financial records are safe.";

@@ -483,10 +483,28 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    @Deprecated("Deprecated in Android API")
-    override fun onBackPressed() {
+    
+@Deprecated("Deprecated in Android API")
+override fun onBackPressed() {
 
-        if (::webView.isInitialized && webView.canGoBack()) {
+    if (!::webView.isInitialized) {
+        super.onBackPressed()
+        return
+    }
+
+    webView.evaluateJavascript(
+        "(document.querySelector('.page.active')?.id || 'dashboard')"
+    ) { result ->
+
+        if (result != "\"dashboard\"" && result != "null") {
+
+            // Return to the main Dashboard.
+            webView.evaluateJavascript(
+                "showPage('dashboard')",
+                null
+            )
+
+        } else if (webView.canGoBack()) {
 
             webView.goBack()
 
@@ -494,9 +512,7 @@ class MainActivity : FragmentActivity() {
 
             AlertDialog.Builder(this)
                 .setTitle("Exit One Fin?")
-                .setMessage(
-                    "Are you sure you want to exit One Fin?"
-                )
+                .setMessage("Are you sure you want to exit One Fin?")
                 .setPositiveButton("Exit") { _, _ ->
                     finish()
                 }
@@ -504,6 +520,7 @@ class MainActivity : FragmentActivity() {
                 .show()
         }
     }
+}
 
     override fun onDestroy() {
 

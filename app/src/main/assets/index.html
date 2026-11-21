@@ -640,14 +640,60 @@ function save(){
 function el(id){return document.getElementById(id)}
 function val(id){return el(id).value}
 function num(id){return Math.max(0,Number(val(id)||0))}
-function showPage(id,button){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- el(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
+
+function showPage(id,button,fromBack=false){
+
+ const currentPage =
+   document.querySelector(".page.active")?.id || "dashboard";
+
+ // Save the previous page when navigating normally.
+ if(!fromBack && currentPage !== id){
+
+   let history = [];
+
+   try{
+     history = JSON.parse(
+       sessionStorage.getItem("oneFinPageHistory") || "[]"
+     );
+
+     if(!Array.isArray(history)) history = [];
+
+   }catch(e){
+     history = [];
+   }
+
+   history.push(currentPage);
+
+   sessionStorage.setItem(
+     "oneFinPageHistory",
+     JSON.stringify(history)
+   );
+ }
+
+ // Open the requested page.
+ document.querySelectorAll(".page").forEach(p=>{
+   p.classList.remove("active");
+ });
+
+ const targetPage = el(id);
+
+ if(!targetPage){
+   console.error("Page not found:",id);
+   return;
+ }
+
+ targetPage.classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>{
+   b.classList.remove("active");
+ });
+
+ if(button) button.classList.add("active");
+
  render();
  window.scrollTo(0,0);
 }
+
 function sum(type){
  return data.transactions.filter(t=>t.type===type&&t.date?.slice(0,7)===today().slice(0,7))
  .reduce((s,t)=>s+Number(t.amount),0);

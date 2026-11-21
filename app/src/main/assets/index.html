@@ -925,13 +925,26 @@ let editingTransactionId = null;
 // ======================================
 
 const oneFinAI = {
-  language: "en", // en = English, te = Telugu, hi = Hindi
-  conversation: JSON.parse(
-  localStorage.getItem("oneFinAI_conversation") || "[]"
-),
+  language: "en",
+  conversation: [],
   lastIntent: "",
   privacyMode: false
 };
+
+// Safely load saved conversation memory.
+try {
+  const savedMemory = JSON.parse(
+    localStorage.getItem("oneFinAI_conversation") || "[]"
+  );
+
+  oneFinAI.conversation = Array.isArray(savedMemory)
+    ? savedMemory.slice(-20)
+    : [];
+
+} catch (error) {
+  console.warn("OneFin AI: Saved conversation memory could not be loaded.");
+  oneFinAI.conversation = [];
+}
 
 function oneFinAIFormatMoney(value) {
   return "₹" + Number(value || 0).toLocaleString("en-IN", {

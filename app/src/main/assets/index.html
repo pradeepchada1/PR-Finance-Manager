@@ -891,7 +891,43 @@ function safe(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 let editingTransactionId = null;
- 
+ // ======================================
+// ONEFIN AI - LOCAL INTELLIGENCE FOUNDATION
+// ======================================
+
+const oneFinAI = {
+  language: "en", // en = English, te = Telugu, hi = Hindi
+  conversation: [],
+  lastIntent: "",
+  privacyMode: false
+};
+
+function oneFinAIFormatMoney(value) {
+  return "₹" + Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2
+  });
+}
+
+function oneFinAINormalize(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[^\w\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function oneFinAIAddMemory(question, answer) {
+  oneFinAI.conversation.push({
+    question: String(question || ""),
+    answer: String(answer || ""),
+    time: Date.now()
+  });
+
+  // Keep only the latest 20 conversation entries.
+  if (oneFinAI.conversation.length > 20) {
+    oneFinAI.conversation.shift();
+  }
+}
 
 const transactionCategories = {
   Expense: [

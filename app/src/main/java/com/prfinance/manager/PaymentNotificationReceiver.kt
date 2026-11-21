@@ -89,55 +89,50 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
         }
 
         fun scheduleMonthly(
-            context: Context,
-            notificationId: Int,
-            title: String,
-            message: String,
-            firstTriggerAtMillis: Long,
-            offsetDays: Int
-        ) {
-            val prefs = context.getSharedPreferences(
-                PREFS,
-                Context.MODE_PRIVATE
-            )
+    context: Context,
+    notificationId: Int,
+    title: String,
+    message: String,
+    firstTriggerAtMillis: Long,
+    offsetDays: Int,
+    originalDueDay: Int
+) {
+    val prefs = context.getSharedPreferences(
+        PREFS,
+        Context.MODE_PRIVATE
+    )
 
-            // Recover the original SIP due day from this reminder date.
-            val dueCalendar = Calendar.getInstance().apply {
-                timeInMillis = firstTriggerAtMillis
-                add(Calendar.DAY_OF_MONTH, -offsetDays)
-            }
+    val triggerCalendar = Calendar.getInstance().apply {
+        timeInMillis = firstTriggerAtMillis
+    }
 
-            val triggerCalendar = Calendar.getInstance().apply {
-                timeInMillis = firstTriggerAtMillis
-            }
+    prefs.edit()
+        .putLong("${notificationId}_time", firstTriggerAtMillis)
+        .putString("${notificationId}_title", title)
+        .putString("${notificationId}_message", message)
+        .putInt(
+            "${notificationId}_due_day",
+            originalDueDay.coerceIn(1, 31)
+        )
+        .putInt("${notificationId}_offset", offsetDays)
+        .putInt(
+            "${notificationId}_hour",
+            triggerCalendar.get(Calendar.HOUR_OF_DAY)
+        )
+        .putInt(
+            "${notificationId}_minute",
+            triggerCalendar.get(Calendar.MINUTE)
+        )
+        .apply()
 
-            prefs.edit()
-                .putLong("${notificationId}_time", firstTriggerAtMillis)
-                .putString("${notificationId}_title", title)
-                .putString("${notificationId}_message", message)
-                .putInt(
-                    "${notificationId}_due_day",
-                    dueCalendar.get(Calendar.DAY_OF_MONTH)
-                )
-                .putInt("${notificationId}_offset", offsetDays)
-                .putInt(
-                    "${notificationId}_hour",
-                    triggerCalendar.get(Calendar.HOUR_OF_DAY)
-                )
-                .putInt(
-                    "${notificationId}_minute",
-                    triggerCalendar.get(Calendar.MINUTE)
-                )
-                .apply()
-
-            setAlarm(
-                context,
-                notificationId,
-                title,
-                message,
-                firstTriggerAtMillis,
-                true
-            )
+    setAlarm(
+        context,
+        notificationId,
+        title,
+        message,
+        firstTriggerAtMillis,
+        true
+    )
         }
 
         fun cancelMonthly(

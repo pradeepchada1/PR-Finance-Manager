@@ -2862,7 +2862,7 @@ else
     question.includes("emi") ||
     question.includes("debt")
   ) {
-    answer = "LOAN DETAILS\n\n";
+    answer = oneFinAITranslate("loans") + "\n\n";
 
     if (!loans.length) {
       answer += "No loans recorded.";

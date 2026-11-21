@@ -2075,9 +2075,117 @@ function resetData(){
  alert("Version 3.0 data reset.");
  }
  
+
 // ======================================
-// ONE FIN - OFFLINE ASSISTANT
+// ONE FIN - OFFLINE RECORD SEARCH ENGINE
 // ======================================
+
+function searchAssistantRecords(question) {
+
+  const normalize = value =>
+    String(value || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").trim();
+
+  const ignoredWords = [
+    "show", "find", "search", "get", "give", "tell",
+    "what", "which", "where", "when", "how", "much",
+    "my", "me", "the", "a", "an", "is", "are",
+    "was", "were", "do", "does", "did", "for",
+    "in", "on", "of", "to", "and", "please",
+    "can", "you", "have", "has", "all", "details",
+    "list", "about", "record", "records", "transaction",
+    "transactions"
+  ];
+
+  const words = normalize(question)
+    .split(/\s+/)
+    .filter(word => word.length > 1 && !ignoredWords.includes(word));
+
+  if (!words.length) return null;
+
+  const collections = [
+    { name: "Transactions", items: data.transactions || [] },
+    { name: "Loans", items: data.loans || [] },
+    { name: "Investments", items: data.investments || [] },
+    { name: "Credit Cards", items: data.cards || [] },
+    { name: "Budgets", items: data.budgets || [] },
+    { name: "Financial Goals", items: data.goals || [] }
+  ];
+
+  const results = [];
+
+  collections.forEach(collection => {
+
+    collection.items.forEach(item => {
+
+      const searchableText = normalize([
+        item.name,
+        item.category,
+        item.type,
+        item.description,
+        item.merchant,
+        item.note,
+        item.notes
+      ].join(" "));
+
+      const matchedWords = words.filter(word =>
+        searchableText.includes(word)
+      );
+
+      if (matchedWords.length > 0) {
+        results.push({
+          collection: collection.name,
+          item: item,
+          score: matchedWords.length
+        });
+      }
+
+    });
+
+  });
+
+  results.sort((a, b) => b.score - a.score);
+
+  if (!results.length) {
+    return null;
+  }
+
+  const money = value =>
+    "₹" + Number(value || 0).toLocaleString("en-IN", {
+      maximumFractionDigits: 2
+    });
+
+  let answer = "SEARCH RESULTS\n\n";
+
+  results.slice(0, 10).forEach((result, index) => {
+
+    const item = result.item;
+
+    answer += (index + 1) + ". " + result.collection + "\n";
+
+    answer += "Name: " +
+      (item.name || item.category || item.type || "Record") + "\n";
+
+    if (item.amount !== undefined)
+      answer += "Amount: " + money(item.amount) + "\n";
+
+    if (item.balance !== undefined)
+      answer += "Outstanding: " + money(item.balance) + "\n";
+
+    if (item.current !== undefined)
+      answer += "Current value: " + money(item.current) + "\n";
+
+    if (item.date)
+      answer += "Date: " + item.date + "\n";
+
+    answer += "\n";
+
+  });
+
+  answer += "Found " + results.length +
+    " matching records in your saved financial data.";
+
+  return answer;
+}
 
 function askAssistant(question) {
   const input = document.getElementById("assistantQuestion");

@@ -21,6 +21,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -46,10 +47,19 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    super.onCreate(savedInstanceState)
 
-        setupBiometricPrompt()
-        authenticateUser()
+    onBackPressedDispatcher.addCallback(
+        this,
+        object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleAppBackPress()
+            }
+        }
+    )
+
+    setupBiometricPrompt()
+    authenticateUser()
     }
 
     override fun onStart() {
@@ -484,14 +494,11 @@ fun scheduleMonthlyNotification(
             fileCallback = null
         }
     }
-
     
-
-@Deprecated("Deprecated in Android API")
-override fun onBackPressed() {
+private fun handleAppBackPress() {
 
     if (!::webView.isInitialized) {
-        super.onBackPressed()
+        finish()
         return
     }
 
@@ -514,7 +521,6 @@ override fun onBackPressed() {
 
             while (history.length > 0) {
                 const previousPage = history.pop();
-
                 const page = document.getElementById(previousPage);
 
                 if (page && page.classList.contains('page')) {
@@ -544,20 +550,21 @@ override fun onBackPressed() {
 
     webView.evaluateJavascript(script) { result ->
 
-        if (result == "\"navigated\"" ||
-            result == "\"returned_dashboard\"") {
-
+        if (
+            result == "\"navigated\"" ||
+            result == "\"returned_dashboard\""
+        ) {
             lastDashboardBackPressTime = 0L
 
         } else if (result == "\"at_dashboard\"") {
 
             val currentTime = System.currentTimeMillis()
 
-            if (currentTime - lastDashboardBackPressTime < 2000L &&
-                lastDashboardBackPressTime != 0L) {
-
+            if (
+                lastDashboardBackPressTime != 0L &&
+                currentTime - lastDashboardBackPressTime < 2000L
+            ) {
                 finish()
-
             } else {
 
                 lastDashboardBackPressTime = currentTime
@@ -571,7 +578,6 @@ override fun onBackPressed() {
         }
     }
 }
-
     override fun onDestroy() {
 
         fileCallback?.onReceiveValue(null)

@@ -2805,7 +2805,7 @@ else
     question.includes("overall")
   ) {
     answer =
-      "YOUR FINANCIAL SUMMARY\n\n" +
+      oneFinAITranslate("summary") + "\n\n" +
       "Configured monthly income: " + moneyText(data.income) + "\n" +
       "Recorded income this month: " + moneyText(monthlyRecordedIncome) + "\n" +
       "Expenses this month: " + moneyText(monthlyExpenses) + "\n" +

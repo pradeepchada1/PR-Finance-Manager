@@ -2478,7 +2478,11 @@ function askAssistant(question) {
   const input = document.getElementById("assistantQuestion");
   const output = document.getElementById("assistantAnswer");
 
-  question = (question || input.value || "").trim().toLowerCase();
+  question = (question || input.value || "").trim();
+
+oneFinAISelectLanguage(question);
+
+question = question.toLowerCase();
 
   if (!question) {
     output.innerText = "Please enter a question.";

@@ -1042,6 +1042,37 @@ function oneFinAIGetLastConversation() {
   ];
 }
  // ======================================
+// ONEFIN AI - CONVERSATION MEMORY CONTROLS
+// ======================================
+
+function oneFinAIShowLastConversation() {
+  const output = document.getElementById("assistantAnswer");
+  const previous = oneFinAIGetLastConversation();
+
+  if (!previous) {
+    output.innerText = "No previous conversation found.";
+    return;
+  }
+
+  output.innerText =
+    "🧠 RECENT CONVERSATION\n\n" +
+    "You asked:\n" + previous.question +
+    "\n\nOneFin AI answered:\n" + previous.answer;
+}
+
+function oneFinAIClearMemory() {
+  const confirmed = confirm(
+    "Clear OneFin AI conversation memory? Your financial records will not be affected."
+  );
+
+  if (!confirmed) return;
+
+  oneFinAI.conversation = [];
+
+  document.getElementById("assistantAnswer").innerText =
+    "Conversation memory cleared.\nYour financial records are safe.";
+}
+ // ======================================
 // ONEFIN AI - FOLLOW-UP UNDERSTANDING
 // ======================================
 

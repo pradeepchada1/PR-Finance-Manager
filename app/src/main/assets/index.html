@@ -1936,6 +1936,12 @@ function resetData(){
 }
 el("txDate").value=today();
 render();
+// Schedule SIP reminders for all existing investments on app startup
+ if (Array.isArray(data.investments)) {
+    data.investments.forEach(investment => {
+        scheduleInvestmentSip(investment);
+    });
+}
  
 // ======================================
 // ONE FIN - OFFLINE ASSISTANT

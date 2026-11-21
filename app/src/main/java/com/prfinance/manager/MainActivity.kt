@@ -503,9 +503,6 @@ fun scheduleMonthlyNotification(
     }
     
 private fun handleAppBackPress() {
-
-private fun handleAppBackPress() {
-
     if (!::webView.isInitialized) {
         finish()
         return

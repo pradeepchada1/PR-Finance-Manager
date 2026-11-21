@@ -957,6 +957,8 @@ function oneFinAIDetectLanguage(text) {
 
   return oneFinAI.language || "en";
 }
+
+function oneFinAINormalize(text) {
   return String(text || "")
     .toLowerCase()
     .replace(/[^\w\s]/g, " ")

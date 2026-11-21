@@ -832,6 +832,77 @@ function safe(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 let editingTransactionId = null;
+ 
+
+const transactionCategories = {
+  Expense: [
+    "Household",
+    "Food",
+    "Fuel",
+    "Transportation",
+    "Utilities",
+    "Rent",
+    "Loan EMI",
+    "Insurance",
+    "Medical",
+    "Shopping",
+    "Education",
+    "Travel",
+    "Entertainment",
+    "Personal Care",
+    "Other"
+  ],
+
+  Income: [
+    "Salary",
+    "Business Income",
+    "Rental Income",
+    "Pension",
+    "Other"
+  ],
+
+  Investment: [
+    "Mutual Funds",
+    "Stocks",
+    "ETFs",
+    "Fixed Deposits (FD)",
+    "Recurring Deposits (RD)",
+    "PPF",
+    "EPF / VPF",
+    "NPS",
+    "Gold",
+    "Bonds & Debentures",
+    "Real Estate",
+    "Other Investments"
+  ]
+};
+
+function updateTransactionCategories(selectedCategory = "") {
+  const type = el("txType").value;
+  const categorySelect = el("txCategory");
+
+  const categories = transactionCategories[type] || [];
+
+  categorySelect.innerHTML = "";
+
+  categories.forEach(category => {
+    categorySelect.add(new Option(category, category));
+  });
+
+  // Preserve an older saved category while editing.
+  if (
+    selectedCategory &&
+    !categories.includes(selectedCategory)
+  ) {
+    categorySelect.add(
+      new Option("Existing: " + selectedCategory, selectedCategory)
+    );
+  }
+
+  if (selectedCategory) {
+    categorySelect.value = selectedCategory;
+  }
+}
 
 function addTransaction(){
  const name=val("txName").trim();

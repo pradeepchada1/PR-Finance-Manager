@@ -2175,7 +2175,17 @@ function searchAssistantRecords(question) {
       answer += "Current value: " + money(item.current) + "\n";
 
     if (item.date)
-      answer += "Date: " + item.date + "\n";
+  answer += "Date: " + item.date + "\n";
+
+if (item.category)
+  answer += "Category: " + item.category + "\n";
+
+if (item.type)
+  answer += "Type: " + item.type + "\n";
+
+if (item.note || item.notes || item.description)
+  answer += "Notes: " +
+    (item.note || item.notes || item.description) + "\n";
 
     answer += "\n";
 

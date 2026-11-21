@@ -1972,30 +1972,48 @@ function exportBackup(){
  a.href=url;a.download="One-Fin-3-Backup.json";a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
 function restoreBackup(){
- const file=el("restoreFile").files[0];
- if(!file)return alert("Select a backup JSON file first.");
 
- const reader=new FileReader();
+ const fileInput = el("restoreFile");
+ const file = fileInput.files[0];
 
- reader.onload=()=>{
+ if(!file){
+  alert("Select a backup JSON file first.");
+  return;
+ }
+
+ const reader = new FileReader();
+
+ reader.onload = ()=>{
+
   try{
-   const incoming=JSON.parse(reader.result);
 
-   if(!incoming||!Array.isArray(incoming.transactions)||!Array.isArray(incoming.loans))
+   const incoming = JSON.parse(reader.result);
+
+   if(
+    !incoming ||
+    !Array.isArray(incoming.transactions) ||
+    !Array.isArray(incoming.loans)
+   ){
     throw Error("Invalid backup format");
+   }
 
-   if(!confirm("Replace Version 3.0 data with this backup? Export current data first if needed."))return;
+   if(!confirm(
+    "Replace Version 3.0 data with this backup? Export current data first if needed."
+   )){
+    return;
+   }
 
-   // Cancel reminders belonging to current investments
+   // Cancel reminders belonging to current investments.
    if(Array.isArray(data.investments)){
     data.investments.forEach(investment=>{
      cancelInvestmentSipReminders(investment.id);
     });
    }
 
-   // Restore backup
-   data={
+   // Restore backup.
+   data = {
     ...JSON.parse(JSON.stringify(defaults)),
     ...incoming,
     schemaVersion:3
@@ -2003,21 +2021,42 @@ function restoreBackup(){
 
    save();
 
-   // Schedule reminders from restored investments
+   // Schedule reminders from restored investments.
    if(Array.isArray(data.investments)){
     data.investments.forEach(investment=>{
      scheduleInvestmentSip(investment);
     });
    }
 
-   alert("Backup restored.");
+   alert("Backup restored successfully.");
 
   }catch(e){
+
    alert("Could not restore this file: "+e.message);
+
+  }finally{
+
+   fileInput.value = "";
+
   }
  };
 
+ reader.onerror = ()=>{
+
+  fileInput.value = "";
+  alert("Unable to read the selected file. Please try again.");
+
+ };
+
+ reader.onabort = ()=>{
+
+  fileInput.value = "";
+  alert("File reading was cancelled.");
+
+ };
+
  reader.readAsText(file);
+
 }
 function resetData(){
  if(!confirm("This permanently clears Version 3.0 data on this device. Export a backup first. Continue?"))return;

@@ -1120,6 +1120,7 @@ function oneFinAIResolveFollowUp(question) {
   const current = oneFinAINormalize(question);
 
   const followUpPatterns = [
+    // English
     "what about",
     "and what about",
     "show more",
@@ -1131,11 +1132,27 @@ function oneFinAIResolveFollowUp(question) {
     "its details",
     "their details",
     "that one",
-    "this one"
+    "this one",
+
+    // Telugu
+    "ఇంకా వివరాలు",
+    "మరిన్ని వివరాలు",
+    "మొత్తం ఎంత",
+    "ఇంకా చెప్పు",
+    "దాని వివరాలు",
+    "అది ఎంత",
+
+    // Hindi
+    "और बताओ",
+    "और जानकारी",
+    "कुल कितना",
+    "इसके बारे में",
+    "उसका विवरण",
+    "और विवरण"
   ];
 
   const isFollowUp = followUpPatterns.some(pattern =>
-    current.includes(pattern)
+    current.includes(oneFinAINormalize(pattern))
   );
 
   if (!isFollowUp) return question;
@@ -1146,49 +1163,6 @@ function oneFinAIResolveFollowUp(question) {
 
   return previous.question + " " + question;
 }
-
-const transactionCategories = {
-  Expense: [
-    "Household",
-    "Food",
-    "Fuel",
-    "Transportation",
-    "Utilities",
-    "Rent",
-    "Loan EMI",
-    "Insurance",
-    "Medical",
-    "Shopping",
-    "Education",
-    "Travel",
-    "Entertainment",
-    "Personal Care",
-    "Other"
-  ],
-
-  Income: [
-    "Salary",
-    "Business Income",
-    "Rental Income",
-    "Pension",
-    "Other"
-  ],
-
-  Investment: [
-    "Mutual Funds",
-    "Stocks",
-    "ETFs",
-    "Fixed Deposits (FD)",
-    "Recurring Deposits (RD)",
-    "PPF",
-    "EPF / VPF",
-    "NPS",
-    "Gold",
-    "Bonds & Debentures",
-    "Real Estate",
-    "Other Investments"
-  ]
-};
 
 function updateTransactionCategories(selectedCategory = "") {
   const type = el("txType").value;

@@ -2633,7 +2633,7 @@ const originalQuestion = question;
 
 question = oneFinAIResolveFollowUp(question).toLowerCase();
   if (!question) {
-    output.innerText = "Please enter a question.";
+    output.innerText = oneFinAITranslate("enterQuestion");
     return;
   }
 

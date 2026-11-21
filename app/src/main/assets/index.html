@@ -2547,7 +2547,11 @@ function searchAssistantRecords(question) {
 
   const expenseTotal = matchingExpenses.reduce(
     (total, result) =>
-      total + Number(result.item.amount || 0),
+      total + (
+  Number.isFinite(Number(result.item.amount))
+    ? Number(result.item.amount)
+    : 0
+),
     0
   );
 

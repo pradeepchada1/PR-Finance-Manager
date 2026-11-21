@@ -926,7 +926,9 @@ let editingTransactionId = null;
 
 const oneFinAI = {
   language: "en", // en = English, te = Telugu, hi = Hindi
-  conversation: [],
+  conversation: JSON.parse(
+  localStorage.getItem("oneFinAI_conversation") || "[]"
+),
   lastIntent: "",
   privacyMode: false
 };

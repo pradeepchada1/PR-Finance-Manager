@@ -1965,16 +1965,20 @@ function restoreBackup(){
 }
 function resetData(){
  if(!confirm("This permanently clears Version 3.0 data on this device. Export a backup first. Continue?"))return;
- data=JSON.parse(JSON.stringify(defaults));save();alert("Version 3.0 data reset.");
-}
-el("txDate").value=today();
-render();
-// Schedule SIP reminders for all existing investments on app startup
- if (Array.isArray(data.investments)) {
-    data.investments.forEach(investment => {
-        scheduleInvestmentSip(investment);
-    });
-}
+
+ // Cancel all existing SIP reminders
+ if(Array.isArray(data.investments)){
+  data.investments.forEach(investment=>{
+   cancelInvestmentSipReminders(investment.id);
+  });
+ }
+
+ // Reset financial data
+ data=JSON.parse(JSON.stringify(defaults));
+
+ save();
+ alert("Version 3.0 data reset.");
+ }
  
 // ======================================
 // ONE FIN - OFFLINE ASSISTANT

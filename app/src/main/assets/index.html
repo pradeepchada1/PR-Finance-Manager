@@ -2497,6 +2497,7 @@ function searchAssistantRecords(question) {
   collections.forEach(collection => {
 
     collection.items.forEach(item => {
+  if (!item || typeof item !== "object") return;
 
       const searchableText = normalize([
         item.name,

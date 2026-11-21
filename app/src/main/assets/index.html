@@ -2659,6 +2659,94 @@ question = oneFinAIResolveFollowUp(question).toLowerCase();
   const investmentProfit = investmentValue - investmentCost;
 
   const netWorth = investmentValue - loanBalance;
+ // ======================================
+// ONEFIN AI - SMART FINANCIAL INSIGHTS
+// ======================================
+
+const smartInsights = [];
+
+const configuredIncome = Number(data.income || 0);
+
+// 1. Expense analysis
+if (configuredIncome > 0) {
+  const expenseRatio =
+    (monthlyExpenses / configuredIncome) * 100;
+
+  if (expenseRatio > 80) {
+    smartInsights.push(
+      "⚠️ Your recorded expenses are above 80% of your configured monthly income."
+    );
+  } else if (expenseRatio > 50) {
+    smartInsights.push(
+      "💡 Your recorded expenses are above 50% of your configured monthly income."
+    );
+  } else {
+    smartInsights.push(
+      "✅ Your recorded expenses are within 50% of your configured monthly income."
+    );
+  }
+}
+
+// 2. EMI burden analysis
+if (configuredIncome > 0 && totalEMI > 0) {
+  const emiRatio = (totalEMI / configuredIncome) * 100;
+
+  if (emiRatio > 40) {
+    smartInsights.push(
+      "⚠️ Your recorded monthly EMI burden is above 40% of configured income."
+    );
+  } else if (emiRatio > 30) {
+    smartInsights.push(
+      "💡 Your recorded EMI burden is between 30% and 40% of configured income."
+    );
+  } else {
+    smartInsights.push(
+      "✅ Your recorded EMI burden is below 30% of configured income."
+    );
+  }
+}
+
+// 3. Investment performance
+if (investmentCost > 0) {
+  const investmentReturn =
+    (investmentProfit / investmentCost) * 100;
+
+  smartInsights.push(
+    "📈 Investment performance: " +
+    investmentReturn.toFixed(2) + "% based on saved values."
+  );
+}
+
+// 4. Loan analysis
+if (loanBalance > 0) {
+  smartInsights.push(
+    "🏦 Your recorded outstanding loan balance is " +
+    moneyText(loanBalance) + "."
+  );
+}
+
+// 5. Missing financial information
+if (!configuredIncome) {
+  smartInsights.push(
+    "ℹ️ Add your configured monthly income to receive income-based insights."
+  );
+}
+
+if (!transactions.length) {
+  smartInsights.push(
+    "ℹ️ Add transactions to receive spending insights."
+  );
+}
+
+if (
+  !loans.length &&
+  !investments.length &&
+  !transactions.length
+) {
+  smartInsights.push(
+    "Start adding your financial records to unlock more insights."
+  );
+   }
 
   const moneyText = value => formatMoney(value);
 

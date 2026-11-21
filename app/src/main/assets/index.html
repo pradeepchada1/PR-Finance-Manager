@@ -2832,7 +2832,7 @@ else
           (categories[category] || 0) + Number(t.amount || 0);
       });
 
-    answer = "EXPENSES THIS MONTH\n\nTotal: " +
+    answer = oneFinAITranslate("expenses") + "\n\nTotal: " +
       moneyText(monthlyExpenses) + "\n\n";
 
     Object.keys(categories).forEach(category => {

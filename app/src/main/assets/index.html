@@ -2446,10 +2446,12 @@ function resetData(){
 function searchAssistantRecords(question) {
 
   const normalize = value =>
-    String(value || "")
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, " ")
-      .trim();
+  String(value || "")
+    .toLowerCase()
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
   const ignoredWords = [
     "show", "find", "search", "get", "give", "tell",

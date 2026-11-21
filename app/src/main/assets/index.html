@@ -1271,7 +1271,7 @@ function addInvestment() {
             sipDate: sipEnabled ? sipDate : ""
         });
 
-    } else {
+        } else {
         investment = {
             id: uid(),
             name,
@@ -1284,6 +1284,16 @@ function addInvestment() {
         };
 
         data.investments.push(investment);
+
+        // Automatically record the initial investment contribution.
+        data.transactions.unshift({
+            id: uid(),
+            name: name + " - Investment",
+            amount: amount,
+            type: "Investment",
+            category: "Investment",
+            date: today()
+        });
     }
 
     scheduleInvestmentSip(investment);

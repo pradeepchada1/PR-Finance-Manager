@@ -341,27 +341,28 @@ class MainActivity : FragmentActivity() {
         }
 
         @JavascriptInterface
-        fun scheduleMonthlyNotification(
-            id: Int,
-            title: String,
-            message: String,
-            triggerAtMillis: Long,
-            offsetDays: Int
-        ) {
+fun scheduleMonthlyNotification(
+    id: Int,
+    title: String,
+    message: String,
+    triggerAtMillis: Long,
+    offsetDays: Int,
+    originalDueDay: Int
+) {
+    if (triggerAtMillis <= System.currentTimeMillis()) {
+        return
+    }
 
-            if (triggerAtMillis <= System.currentTimeMillis()) {
-                return
-            }
-
-            PaymentNotificationReceiver.scheduleMonthly(
-                this@MainActivity,
-                id,
-                title,
-                message,
-                triggerAtMillis,
-                offsetDays
-            )
-        }
+    PaymentNotificationReceiver.scheduleMonthly(
+        this@MainActivity,
+        id,
+        title,
+        message,
+        triggerAtMillis,
+        offsetDays,
+        originalDueDay
+    )
+}
 
         @JavascriptInterface
         fun cancelMonthlyNotification(id: Int) {

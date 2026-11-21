@@ -2886,7 +2886,7 @@ else
     question.includes("profit") ||
     question.includes("loss")
   ) {
-    answer = "INVESTMENT DETAILS\n\n";
+    answer = oneFinAITranslate("investments") + "\n\n";
 
     if (!investments.length) {
       answer += "No investments recorded.";

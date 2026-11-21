@@ -35,6 +35,7 @@ class MainActivity : FragmentActivity() {
 
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var lastDashboardBackPressTime = 0L
+    private var isPickingFile = false
 
     private var hasAuthenticated = false
     private var isAuthenticating = false
@@ -67,9 +68,10 @@ class MainActivity : FragmentActivity() {
 
         if (
             hasAuthenticated &&
-            needsReauthentication &&
-            !isAuthenticating &&
-            !isFinishing
+needsReauthentication &&
+!isAuthenticating &&
+!isPickingFile &&
+!isFinishing
         ) {
             needsReauthentication = false
             authenticateUser()
@@ -81,8 +83,9 @@ class MainActivity : FragmentActivity() {
 
         if (
             hasAuthenticated &&
-            !isAuthenticating &&
-            !isFinishing
+!isAuthenticating &&
+!isPickingFile &&
+!isFinishing
         ) {
             needsReauthentication = true
         }
@@ -211,7 +214,8 @@ class MainActivity : FragmentActivity() {
             ): Boolean {
 
                 fileCallback?.onReceiveValue(null)
-                fileCallback = callback
+fileCallback = callback
+isPickingFile = true
 
                 val intent = Intent(
                     Intent.ACTION_OPEN_DOCUMENT
@@ -230,7 +234,8 @@ class MainActivity : FragmentActivity() {
                 } catch (e: Exception) {
 
                     fileCallback?.onReceiveValue(null)
-                    fileCallback = null
+fileCallback = null
+isPickingFile = false
 
                     Toast.makeText(
                         this@MainActivity,
@@ -476,22 +481,24 @@ fun scheduleMonthlyNotification(
 
         if (requestCode == FILE_PICKER_REQUEST) {
 
-            val selectedUri =
-                if (resultCode == Activity.RESULT_OK) {
-                    data?.data
-                } else {
-                    null
-                }
+    val selectedUri =
+        if (resultCode == Activity.RESULT_OK) {
+            data?.data
+        } else {
+            null
+        }
 
-            fileCallback?.onReceiveValue(
-                if (selectedUri != null) {
-                    arrayOf(selectedUri)
-                } else {
-                    null
-                }
-            )
+    isPickingFile = false
 
-            fileCallback = null
+    fileCallback?.onReceiveValue(
+        if (selectedUri != null) {
+            arrayOf(selectedUri)
+        } else {
+            null
+        }
+    )
+
+    fileCallback = null
         }
     }
     

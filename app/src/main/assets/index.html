@@ -2752,6 +2752,22 @@ if (
 
   let answer = "";
 
+ if (
+  question.includes("smart insight") ||
+  question.includes("financial insight")
+) {
+  answer = "💡 ONEFIN AI - SMART FINANCIAL INSIGHTS\n\n";
+
+  if (smartInsights.length) {
+    smartInsights.forEach((insight, index) => {
+      answer += (index + 1) + ". " + insight + "\n\n";
+    });
+  } else {
+    answer += "Add more financial records to generate insights.";
+  }
+}
+
+else
   if (
     question.includes("summary") ||
     question.includes("financial report") ||

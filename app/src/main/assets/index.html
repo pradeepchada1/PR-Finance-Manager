@@ -2993,14 +2993,15 @@ else {
     answer = searchResult;
   } else {
     answer =
-      "I couldn't find matching information in your saved records.\n\n" +
-      "Try searching with a specific name, category, " +
-      "transaction, loan or investment.\n\n" +
-      "Examples:\n" +
-      "- Show my grocery transactions\n" +
-      "- Find my electricity expenses\n" +
-      "- Search my mutual fund records\n" +
-      "- Find transactions for a specific month";
+  oneFinAITranslate("noRecords") +
+  "\n\n" +
+  "Try searching with a specific name, category, " +
+  "transaction, loan or investment.\n\n" +
+  "Examples:\n" +
+  "- Show my grocery transactions\n" +
+  "- Find my electricity expenses\n" +
+  "- Search my mutual fund records\n" +
+  "- Find transactions for a specific month";
   }
 }
 // Save this conversation in OneFin AI local memory.

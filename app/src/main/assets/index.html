@@ -2149,12 +2149,110 @@ function searchAssistantRecords(question) {
     return null;
   }
 
+
+function searchAssistantRecords(question) {
+
+  const normalize = value =>
+    String(value || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .trim();
+
+  const ignoredWords = [
+    "show", "find", "search", "get", "give", "tell",
+    "what", "which", "where", "when", "how", "much",
+    "my", "me", "the", "a", "an", "is", "are",
+    "was", "were", "do", "does", "did", "for",
+    "in", "on", "of", "to", "and", "please",
+    "can", "you", "have", "has", "all", "details",
+    "list", "about", "record", "records",
+    "transaction", "transactions",
+    "spend", "spent", "spending", "expense", "expenses",
+    "amount", "total", "cost", "paid", "pay", "money"
+  ];
+
+  const words = normalize(question)
+    .split(/\s+/)
+    .filter(word =>
+      word.length > 1 && !ignoredWords.includes(word)
+    );
+
+  if (!words.length) return null;
+
+  const collections = [
+    { name: "Transactions", items: data.transactions || [] },
+    { name: "Loans", items: data.loans || [] },
+    { name: "Investments", items: data.investments || [] },
+    { name: "Credit Cards", items: data.cards || [] },
+    { name: "Budgets", items: data.budgets || [] },
+    { name: "Financial Goals", items: data.goals || [] }
+  ];
+
+  const results = [];
+
+  collections.forEach(collection => {
+
+    collection.items.forEach(item => {
+
+      const searchableText = normalize([
+        item.name,
+        item.category,
+        item.type,
+        item.description,
+        item.merchant,
+        item.note,
+        item.notes
+      ].join(" "));
+
+      const searchableWords = searchableText.split(/\s+/);
+
+      const matchedWords = words.filter(word =>
+        searchableWords.some(recordWord =>
+          recordWord.includes(word)
+        )
+      );
+
+      if (matchedWords.length > 0) {
+        results.push({
+          collection: collection.name,
+          item: item,
+          score: matchedWords.length
+        });
+      }
+
+    });
+
+  });
+
+  if (!results.length) return null;
+
+  results.sort((a, b) => b.score - a.score);
+
   const money = value =>
     "₹" + Number(value || 0).toLocaleString("en-IN", {
       maximumFractionDigits: 2
     });
 
+  // Calculate total matching expense transactions.
+  const matchingExpenses = results.filter(result =>
+    result.collection === "Transactions" &&
+    String(result.item.type || "").toLowerCase() === "expense"
+  );
+
+  const expenseTotal = matchingExpenses.reduce(
+    (total, result) =>
+      total + Number(result.item.amount || 0),
+    0
+  );
+
   let answer = "SEARCH RESULTS\n\n";
+
+  if (matchingExpenses.length > 0) {
+    answer +=
+      "EXPENSE SUMMARY\n" +
+      "Matching transactions: " + matchingExpenses.length + "\n" +
+      "Total amount spent: " + money(expenseTotal) + "\n\n";
+  }
 
   results.slice(0, 10).forEach((result, index) => {
 
@@ -2175,24 +2273,27 @@ function searchAssistantRecords(question) {
       answer += "Current value: " + money(item.current) + "\n";
 
     if (item.date)
-  answer += "Date: " + item.date + "\n";
+      answer += "Date: " + item.date + "\n";
 
-if (item.category)
-  answer += "Category: " + item.category + "\n";
+    if (item.category)
+      answer += "Category: " + item.category + "\n";
 
-if (item.type)
-  answer += "Type: " + item.type + "\n";
+    if (item.type)
+      answer += "Type: " + item.type + "\n";
 
-if (item.note || item.notes || item.description)
-  answer += "Notes: " +
-    (item.note || item.notes || item.description) + "\n";
+    if (item.note || item.notes || item.description)
+      answer += "Notes: " +
+        (item.note || item.notes || item.description) + "\n";
 
     answer += "\n";
-
   });
 
   answer += "Found " + results.length +
     " matching records in your saved financial data.";
+
+  if (results.length > 10) {
+    answer += "\nShowing the first 10 records.";
+  }
 
   return answer;
 }

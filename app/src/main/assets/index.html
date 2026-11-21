@@ -2525,8 +2525,9 @@ function askAssistant(question) {
 
 oneFinAISelectLanguage(question);
 
-question = question.toLowerCase();
+const originalQuestion = question;
 
+question = oneFinAIResolveFollowUp(question).toLowerCase();
   if (!question) {
     output.innerText = "Please enter a question.";
     return;

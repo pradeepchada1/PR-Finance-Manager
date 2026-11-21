@@ -2440,20 +2440,26 @@ function askAssistant(question) {
       "\n\nThis estimate excludes property, bank balances, cash and other assets or liabilities not recorded in the app.";
   }
 
-  else {
+  
+else {
+
+  // Search actual saved financial records
+  const searchResult = searchAssistantRecords(question);
+
+  if(searchResult){
+    answer = searchResult;
+  } else {
     answer =
-      "I can answer questions about:\n\n" +
-      "1. Financial summary\n" +
-      "2. Monthly expenses\n" +
-      "3. Income\n" +
-      "4. Loans and EMI\n" +
-      "5. Investments and profit/loss\n" +
-      "6. Budgets\n" +
-      "7. Financial goals\n" +
-      "8. Credit cards\n" +
-      "9. Net worth\n\n" +
-      "Please ask one of these questions.";
+      "I couldn't find matching information in your saved records.\n\n" +
+      "Try searching with a specific name, category, " +
+      "transaction, loan or investment.\n\n" +
+      "Examples:\n" +
+      "- Show my grocery transactions\n" +
+      "- Find my electricity expenses\n" +
+      "- Search my mutual fund records\n" +
+      "- Find transactions for a specific month";
   }
+}
 
   output.innerText = answer;
   input.value = "";

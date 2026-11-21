@@ -54,13 +54,6 @@ class MainActivity : FragmentActivity() {
         this,
         object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-
-    Toast.makeText(
-        this@MainActivity,
-        "One Fin Back Handler Activated",
-        Toast.LENGTH_SHORT
-    ).show()
-
     handleAppBackPress()
             }
         }
@@ -511,6 +504,8 @@ fun scheduleMonthlyNotification(
     
 private fun handleAppBackPress() {
 
+private fun handleAppBackPress() {
+
     if (!::webView.isInitialized) {
         finish()
         return
@@ -521,39 +516,8 @@ private fun handleAppBackPress() {
             const currentPage =
                 document.querySelector('.page.active')?.id || 'dashboard';
 
-            let history = [];
-
-            try {
-                history = JSON.parse(
-                    sessionStorage.getItem('oneFinPageHistory') || '[]'
-                );
-
-                if (!Array.isArray(history)) history = [];
-            } catch(e) {
-                history = [];
-            }
-
-            while (history.length > 0) {
-                const previousPage = history.pop();
-                const page = document.getElementById(previousPage);
-
-                if (page && page.classList.contains('page')) {
-                    sessionStorage.setItem(
-                        'oneFinPageHistory',
-                        JSON.stringify(history)
-                    );
-
-                    showPage(previousPage, null, true);
-                    return 'navigated';
-                }
-            }
-
-            sessionStorage.setItem(
-                'oneFinPageHistory',
-                JSON.stringify([])
-            );
-
             if (currentPage !== 'dashboard') {
+                sessionStorage.setItem('oneFinPageHistory', '[]');
                 showPage('dashboard', null, true);
                 return 'returned_dashboard';
             }
@@ -564,10 +528,7 @@ private fun handleAppBackPress() {
 
     webView.evaluateJavascript(script) { result ->
 
-        if (
-            result == "\"navigated\"" ||
-            result == "\"returned_dashboard\""
-        ) {
+        if (result == "\"returned_dashboard\"") {
             lastDashboardBackPressTime = 0L
 
         } else if (result == "\"at_dashboard\"") {
@@ -580,7 +541,6 @@ private fun handleAppBackPress() {
             ) {
                 finish()
             } else {
-
                 lastDashboardBackPressTime = currentTime
 
                 Toast.makeText(

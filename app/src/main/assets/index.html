@@ -909,6 +909,23 @@ function oneFinAIFormatMoney(value) {
 }
 
 function oneFinAINormalize(text) {
+ // ======================================
+// ONEFIN AI - LANGUAGE DETECTION
+// ======================================
+
+function oneFinAIDetectLanguage(text) {
+  const value = String(text || "");
+
+  if (/[\u0C00-\u0C7F]/.test(value)) {
+    return "te";
+  }
+
+  if (/[\u0900-\u097F]/.test(value)) {
+    return "hi";
+  }
+
+  return oneFinAI.language || "en";
+}
   return String(text || "")
     .toLowerCase()
     .replace(/[^\w\s]/g, " ")

@@ -966,7 +966,11 @@ function oneFinAINormalize(text) {
 }
 // Automatically select the language of each question.
 function oneFinAISelectLanguage(question) {
- // ======================================
+  oneFinAI.language = oneFinAIDetectLanguage(question);
+  return oneFinAI.language;
+}
+
+// ======================================
 // ONEFIN AI - MULTILINGUAL RESPONSES
 // ======================================
 
@@ -1019,6 +1023,7 @@ function oneFinAITranslate(key) {
 
   return oneFinAIText[key]?.[language] ||
     oneFinAIText[key]?.en || "";
+   }
 }
   oneFinAI.language = oneFinAIDetectLanguage(question);
   return oneFinAI.language;

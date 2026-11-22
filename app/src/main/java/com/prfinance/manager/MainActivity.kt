@@ -153,7 +153,7 @@ class MainActivity : FragmentActivity() {
         )
 
         promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("Unlock One Fin")
+            .setTitle("Unlock Fin UniQ")
             .setSubtitle(
                 "Verify your identity to access your finances"
             )
@@ -412,7 +412,7 @@ fun scheduleMonthlyNotification(
 
                     put(
                         MediaStore.Downloads.DISPLAY_NAME,
-                        "One-Fin-Backup.json"
+                        "Fin-UniQ-Backup.json"
                     )
 
                     put(

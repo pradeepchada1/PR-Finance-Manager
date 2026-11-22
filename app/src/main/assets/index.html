@@ -1163,6 +1163,48 @@ function oneFinAIResolveFollowUp(question) {
 
   return previous.question + " " + question;
 }
+ const transactionCategories = {
+  expense: [
+    "Household",
+    "Food",
+    "Fuel",
+    "Transportation",
+    "Utilities",
+    "Rent",
+    "Loan EMI",
+    "Insurance",
+    "Medical",
+    "Shopping",
+    "Education",
+    "Travel",
+    "Entertainment",
+    "Personal Care",
+    "Other"
+  ],
+
+  income: [
+    "Salary",
+    "Business Income",
+    "Rental Income",
+    "Pension",
+    "Other"
+  ],
+
+  investment: [
+    "Mutual Funds",
+    "Stocks",
+    "ETFs",
+    "Fixed Deposits (FD)",
+    "Recurring Deposits (RD)",
+    "PPF",
+    "EPF / VPF",
+    "NPS",
+    "Gold",
+    "Bonds & Debentures",
+    "Real Estate",
+    "Other"
+  ]
+};
 
 function updateTransactionCategories(selectedCategory = "") {
   const type = el("txType").value;

@@ -226,7 +226,7 @@ canvas{width:100%;height:170px}
 }
 
 @media(max-width:360px){
-  #oneFinAIFeatures{
+  #FinUniQAIFeatures{
     gap:7px;
   }
 
@@ -695,7 +695,7 @@ canvas{width:100%;height:170px}
  </div>
  <div class="card">
   <h3>Application</h3>
-  <p class="notice">One Fin 1.0<br>Smart Offline Personal Finance Manager.<br>Your records are stored locally on this device.</p>
+  <p class="notice">Fin UniQ 1.0<br>Smart Offline Personal Finance Manager.<br>Your records are stored locally on this device.</p>
   <button class="btn danger" onclick="resetData()">Reset Version 1.0 Data</button>
    <p class="notice">Reset only affects Version 1.0. Export a backup first. It does not erase Version New or Old Version</p>
  </div>
@@ -734,7 +734,7 @@ try {
   }
 
 } catch (error) {
-  console.error("One Fin data loading error:", error);
+  console.error("Fin UniQ data loading error:", error);
 
   data = JSON.parse(JSON.stringify(defaults));
 }
@@ -928,7 +928,7 @@ renderTasks.forEach((task, index) => {
     task();
   } catch (error) {
     console.error(
-      "One Fin rendering error in task " + index + ":",
+      "Fin UniQ rendering error in task " + index + ":",
       error
     );
   }
@@ -1036,7 +1036,7 @@ function FinUniQAIDetectLanguage(text) {
     return "hi";
   }
 
-  return oneFinAI.language || "en";
+  return FinUniQAI.language || "en";
 }
 
 function FinUniQAINormalize(text) {
@@ -2158,7 +2158,7 @@ function scheduleBillReminder(bill){
  if(twoDaysBefore.getTime()>Date.now()){
   FinUniQNotifications.scheduleNotification(
    reminderId,
-   "One Fin Bill Reminder",
+   "Fin UniQ Bill Reminder",
    bill.name+" bill of ₹"+
    Number(bill.amount).toLocaleString("en-IN")+
    " is due in 2 days.",
@@ -2169,7 +2169,7 @@ function scheduleBillReminder(bill){
  if(due.getTime()>Date.now()){
   FinUniQNotifications.scheduleNotification(
    dueId,
-   "One Fin Bill Due Today",
+   "Fin UniQ Bill Due Today",
    bill.name+" bill of ₹"+
    Number(bill.amount).toLocaleString("en-IN")+
    " is due today.",
@@ -2842,7 +2842,7 @@ function askAssistant() {
   try {
     FinUniQAIProcessQuestion(question);
   } catch (error) {
-    console.error("OneFin AI error:", error);
+    console.error("FinUniQ AI error:", error);
 
     output.innerText =
       "Something went wrong while processing your question. Please try again.";
@@ -3361,7 +3361,7 @@ if (input) {
       letter-spacing:0.5px;
       color:#FFD66B;
       white-space:nowrap;
-    ">OneFin AI</span>
+    ">FinUniQ AI</span>
   `;
 
   assistantButton.type = "button";

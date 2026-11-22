@@ -2752,9 +2752,44 @@ languagePatterns.forEach(([pattern, replacement]) => {
     String(t.date || "").startsWith(month)
   );
 
-  const monthlyExpenses = monthlyTransactions
-    .filter(t => String(t.type).toLowerCase() === "expense")
-    .reduce((total, t) => total + safeNumber(t.amount), 0);
+  // Regular expenses and Loan transactions already recorded
+const recordedMonthlyExpenses = monthlyTransactions
+  .filter(t => {
+    const type = String(t.type || "").toLowerCase();
+    return type === "expense" || type === "loan";
+  })
+  .reduce((total, t) => total + safeNumber(t.amount), 0);
+
+// Add scheduled EMI amounts for loans due this month,
+// unless an equivalent loan transaction already exists.
+const scheduledMonthlyEMI = loans.reduce((total, loan) => {
+  const dueDate = String(loan.dueDate || "");
+
+  if (!dueDate.startsWith(month)) return total;
+
+  const alreadyRecorded = monthlyTransactions.some(t => {
+    const type = String(t.type || "").toLowerCase();
+    const category = String(t.category || "").toLowerCase();
+    const name = String(t.name || "").toLowerCase();
+
+    return (
+      t.date === dueDate &&
+      safeNumber(t.amount) === safeNumber(loan.payment) &&
+      (
+        type === "loan" ||
+        category.includes("loan") ||
+        name.includes(String(loan.name || "").toLowerCase())
+      )
+    );
+  });
+
+  return alreadyRecorded
+    ? total
+    : total + safeNumber(loan.payment);
+}, 0);
+
+const monthlyExpenses =
+  recordedMonthlyExpenses + scheduledMonthlyEMI;
  
   const monthlyRecordedIncome = monthlyTransactions
     .filter(t => String(t.type).toLowerCase() === "income")

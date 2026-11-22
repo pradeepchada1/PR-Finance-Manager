@@ -917,8 +917,19 @@ const score=Math.max(0,Math.min(100,
  if(el("settingName"))el("settingName").value=data.userName||"";
 }
 function drawChart(inc,exp,inv){
- const c=el("chart");
- const ctx=c.getContext("2d");
+ const c = el("chart");
+
+if (!c) {
+  console.warn("One Fin: chart element not found.");
+  return;
+}
+
+const ctx = c.getContext("2d");
+
+if (!ctx) {
+  console.warn("One Fin: chart context unavailable.");
+  return;
+}
  const income=Math.max(0,Number(data.income||0)+Number(inc||0));
  const expenses=Math.max(0,Number(exp||0));
  const investments=Math.max(0,Number(inv||0));

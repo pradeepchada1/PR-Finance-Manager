@@ -6,7 +6,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="One Fin"
+        android:label="Fin UniQ"
         android:icon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">

@@ -243,7 +243,7 @@ canvas{width:100%;height:170px}
 <body>
 
 <header>
- <h2>One Fin <span>3.0</span></h2>
+ <h2>One Fin <span>1.0</span></h2>
  <div class="header-actions">
   <button onclick="showPage('reminders')">♧</button>
   <button onclick="showPage('settings')">⚙</button>
@@ -2577,7 +2577,7 @@ function restoreBackup(){
    }
 
    if(!confirm(
-    "Replace Version 3.0 data with this backup? Export current data first if needed."
+    "Replace This Version data with this backup? Export current data first if needed."
    )){
     return;
    }
@@ -2636,7 +2636,7 @@ function restoreBackup(){
 
 }
 function resetData(){
- if(!confirm("This permanently clears Version 3.0 data on this device. Export a backup first. Continue?"))return;
+ if(!confirm("This permanently clears data of this version on this device. Export a backup first. Continue?"))return;
 
  // Cancel all existing SIP reminders
  if(Array.isArray(data.investments)){
@@ -2649,7 +2649,7 @@ function resetData(){
  data=JSON.parse(JSON.stringify(defaults));
 
  save();
- alert("Version 3.0 data reset.");
+ alert("This Version data reset.");
  }
  
 

@@ -1042,7 +1042,7 @@ function FinUniQAIDetectLanguage(text) {
 function FinUniQAINormalize(text) {
   return String(text || "")
     .toLowerCase()
-    .replace(/[^\w\s]/g, " ")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 }

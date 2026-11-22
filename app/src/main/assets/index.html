@@ -2717,15 +2717,20 @@ languagePatterns.forEach(([pattern, replacement]) => {
     (total, item) => total + Number(item.payment || 0), 0
   );
 
-  const investmentCost = investments.reduce(
-    (total, item) => total + Number(item.amount || 0), 0
-  );
+  const safeNumber = value => {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
+};
 
-  const investmentValue = investments.reduce(
-    (total, item) => total + Number(
-      item.current === undefined ? item.amount : item.current
-    ), 0
-  );
+const investmentCost = investments.reduce(
+  (total, item) => total + safeNumber(item.amount), 0
+);
+
+const investmentValue = investments.reduce(
+  (total, item) => total + safeNumber(
+    item.current === undefined ? item.amount : item.current
+  ), 0
+);
 
   const investmentProfit = investmentValue - investmentCost;
 

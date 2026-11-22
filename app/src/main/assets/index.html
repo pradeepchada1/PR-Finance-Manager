@@ -2952,14 +2952,17 @@ else
     question.includes("spending")
   ) {
     const categories = {};
-
-    monthlyTransactions
-      .filter(t => String(t.type).toLowerCase() === "expense")
-      .forEach(t => {
-        const category = t.category || "Other";
-        categories[category] =
-          (categories[category] || 0) + Number(t.amount || 0);
-      });
+   
+monthlyTransactions
+  .filter(t => {
+    const type = String(t.type || "").toLowerCase();
+    return type === "expense" || type === "loan";
+  })
+  .forEach(t => {
+    const category = t.category || "Other";
+    categories[category] =
+      (categories[category] || 0) + Number(t.amount || 0);
+  });
 
     answer = oneFinAITranslate("expenses") + "\n\nTotal: " +
       moneyText(monthlyExpenses) + "\n\n";

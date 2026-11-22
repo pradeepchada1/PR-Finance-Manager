@@ -412,7 +412,7 @@ fun scheduleMonthlyNotification(
 
                     put(
                         MediaStore.Downloads.DISPLAY_NAME,
-                        "PR-Finance-Manager-Backup.json"
+                        "One-Fin-Backup.json"
                     )
 
                     put(

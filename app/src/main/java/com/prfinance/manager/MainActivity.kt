@@ -13,6 +13,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
@@ -40,6 +41,7 @@ class MainActivity : FragmentActivity() {
     private var hasAuthenticated = false
     private var isAuthenticating = false
     private var needsReauthentication = false
+    private var backgroundTimeMillis = 0L
     private var notificationPermissionRequested = false
 
     companion object {
@@ -64,33 +66,42 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onStart() {
-        super.onStart()
+    super.onStart()
 
-        if (
-            hasAuthenticated &&
-needsReauthentication &&
-!isAuthenticating &&
-!isPickingFile &&
-!isFinishing
-        ) {
-            needsReauthentication = false
+    if (
+        hasAuthenticated &&
+        needsReauthentication &&
+        backgroundTimeMillis > 0L &&
+        !isAuthenticating &&
+        !isPickingFile &&
+        !isFinishing
+    ) {
+        val elapsed =
+            SystemClock.elapsedRealtime() - backgroundTimeMillis
+
+        backgroundTimeMillis = 0L
+        needsReauthentication = false
+
+        if (elapsed >= 30_000L) {
             authenticateUser()
         }
     }
-
-    override fun onStop() {
-        super.onStop()
-
-        if (
-            hasAuthenticated &&
-!isAuthenticating &&
-!isPickingFile &&
-!isFinishing
-        ) {
-            needsReauthentication = true
-        }
     }
 
+    override fun onStop() {
+    super.onStop()
+
+    if (
+        hasAuthenticated &&
+        !isAuthenticating &&
+        !isPickingFile &&
+        !isFinishing
+    ) {
+        backgroundTimeMillis = SystemClock.elapsedRealtime()
+        needsReauthentication = true
+    }
+    }
+    
     private fun setupBiometricPrompt() {
 
         val executor = ContextCompat.getMainExecutor(this)

@@ -723,13 +723,7 @@ function save(){
  render();
 }
 function el(id){
-  const element = document.getElementById(id);
-
-  if(!element){
-    console.error("ONE FIN MISSING ELEMENT: " + id);
-  }
-
-  return element;
+  return document.getElementById(id);
 }
 function val(id){return el(id).value}
 function num(id){return Math.max(0,Number(val(id)||0))}

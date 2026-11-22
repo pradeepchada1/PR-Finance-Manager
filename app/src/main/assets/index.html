@@ -721,9 +721,41 @@ const defaults={
  cards:[],bills:[],budgets:[],goals:[],created:today()
 };
 let data;
-try{data=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}
-catch(e){data=JSON.parse(JSON.stringify(defaults))}
- if(!Array.isArray(data.bills))data.bills=[];
+
+try {
+  const savedData = localStorage.getItem(KEY);
+
+  data = savedData
+    ? JSON.parse(savedData)
+    : JSON.parse(JSON.stringify(defaults));
+
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("Invalid saved data");
+  }
+
+} catch (error) {
+  console.error("One Fin data loading error:", error);
+
+  data = JSON.parse(JSON.stringify(defaults));
+}
+
+[
+  "transactions",
+  "loans",
+  "investments",
+  "cards",
+  "bills",
+  "budgets",
+  "goals"
+].forEach(key => {
+  if (!Array.isArray(data[key])) {
+    data[key] = [];
+  }
+});
+
+if (!Number.isFinite(Number(data.income))) {
+  data.income = 0;
+}
 function save(){
  localStorage.setItem(KEY,JSON.stringify(data));
  render();

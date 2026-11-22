@@ -525,7 +525,7 @@ private fun handleAppBackPress() {
                 document.querySelector('.page.active')?.id || 'dashboard';
 
             if (currentPage !== 'dashboard') {
-                sessionStorage.setItem('oneFinPageHistory', '[]');
+                sessionStorage.setItem('FinUniQPageHistory', '[]');
                 showPage('dashboard', null, true);
                 return 'returned_dashboard';
             }
@@ -553,7 +553,7 @@ private fun handleAppBackPress() {
 
                 Toast.makeText(
                     this,
-                    "Press Back again to exit One Fin",
+                    "Press Back again to exit Fin UniQ",
                     Toast.LENGTH_SHORT
                 ).show()
             }

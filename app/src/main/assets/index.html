@@ -2721,11 +2721,6 @@ languagePatterns.forEach(([pattern, replacement]) => {
     (total, item) => total + Number(item.payment || 0), 0
   );
 
-  const safeNumber = value => {
-  const number = Number(value);
-  return Number.isFinite(number) ? number : 0;
-};
-
 const investmentCost = investments.reduce(
   (total, item) => total + safeNumber(item.amount), 0
 );

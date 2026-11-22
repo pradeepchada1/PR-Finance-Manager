@@ -16,8 +16,8 @@ import java.util.Calendar
 class PaymentNotificationReceiver : BroadcastReceiver() {
 
     companion object {
-        private const val CHANNEL_ID = "one_fin_payments"
-        private const val PREFS = "one_fin_monthly_reminders"
+        private const val CHANNEL_ID = "fin_uniq_payments"
+        private const val PREFS = "fin_uniq_monthly_reminders"
 
         private fun createPendingIntent(
             context: Context,
@@ -149,8 +149,8 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
 
             val title = prefs.getString(
                 "${notificationId}_title",
-                "One Fin SIP Reminder"
-            ) ?: "One Fin SIP Reminder"
+                "Fin UniQ SIP Reminder"
+            ) ?: "Fin UniQ SIP Reminder"
 
             val message = prefs.getString(
                 "${notificationId}_message",
@@ -234,8 +234,8 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
 
                 val title = prefs.getString(
                     "${id}_title",
-                    "One Fin SIP Reminder"
-                ) ?: "One Fin SIP Reminder"
+                    "Fin UniQ SIP Reminder"
+                ) ?: "Fin UniQ SIP Reminder"
 
                 val message = prefs.getString(
                     "${id}_message",
@@ -289,7 +289,7 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
                     description =
-                        "One Fin EMI, insurance and SIP reminders"
+                        "Fin UniQ EMI, insurance and SIP reminders"
                 }
 
                 val manager = context.getSystemService(
@@ -306,7 +306,7 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
 
         val id = intent.getIntExtra("notification_id", 1001)
         val title = intent.getStringExtra("title")
-            ?: "One Fin Reminder"
+            ?: "Fin UniQ Reminder"
 
         val message = intent.getStringExtra("message")
             ?: "Payment is due."

@@ -1311,10 +1311,13 @@ function editTransaction(id){
  el("txAmount").value=t.amount||"";
  const savedType = t.type || "Expense";
 
-el("txType").value =
-  Object.keys(transactionCategories).find(
-    type => type.toLowerCase() === savedType.toLowerCase()
-  ) || "Expense";
+const matchingType = Object.keys(transactionCategories).find(
+  type => type.toLowerCase() === savedType.toLowerCase()
+);
+
+el("txType").value = matchingType
+  ? matchingType.charAt(0).toUpperCase() + matchingType.slice(1)
+  : "Expense";
 
 updateTransactionCategories(t.category || "");
  el("txDate").value=t.date||today();

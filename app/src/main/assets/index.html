@@ -553,7 +553,8 @@ canvas{width:100%;height:170px}
    <div><label>Current Savings (₹)</label><input id="goalSaved" type="number"></div>
   </div>
   <label>Target Date</label><input id="goalDate" type="date">
-  <button class="btn" onclick="addGoal()">Save Goal</button>
+  <button class="btn" id="goalSaveButton" onclick="addGoal()">Save Goal</button>
+<button class="btn danger" id="goalCancelButton" onclick="cancelGoalEdit()" style="display:none">Cancel Edit</button>
  </div>
  <div class="card"><h3>Your Goals</h3><div id="goalList"></div></div>
 </section>
@@ -2132,11 +2133,49 @@ function renderBudgets(){
   return `<div class="list-item"><div class="row"><b>${safe(b.category)}</b><span>${money(spent)} / ${money(b.amount)}</span></div><div class="barline"><div style="width:${pct}%"></div></div><div class="muted">${Math.round(pct)}% used</div></div>`;
  }).join(""):"<div class='empty'>No budgets created</div>";
 }
+ let editingGoalId = null;
 function addGoal(){
- const name=val("goalName").trim(),target=num("goalTarget");
- if(!name||!target)return alert("Enter goal name and target.");
- data.goals.push({id:uid(),name,target,saved:num("goalSaved"),date:val("goalDate")});
- save();alert("Goal saved.");
+ const name=val("goalName").trim();
+ const target=num("goalTarget");
+
+ if(!name||!target)
+  return alert("Enter goal name and target.");
+
+ const item={
+  name,
+  target,
+  saved:num("goalSaved"),
+  date:val("goalDate")
+ };
+
+ if(editingGoalId){
+  const old=data.goals.find(
+   g=>String(g.id)===String(editingGoalId)
+  );
+
+  if(old){
+   Object.assign(old,item);
+  }
+
+  editingGoalId=null;
+  el("goalSaveButton").textContent="Save Goal";
+  el("goalCancelButton").style.display="none";
+  alert("Goal updated.");
+ }else{
+  data.goals.push({
+   id:uid(),
+   ...item
+  });
+
+  alert("Goal saved.");
+ }
+
+ el("goalName").value="";
+ el("goalTarget").value="";
+ el("goalSaved").value="";
+ el("goalDate").value="";
+
+ save();
 }
 function renderGoals(){
  el("goalList").innerHTML=data.goals.length?data.goals.map(g=>{
@@ -2144,6 +2183,25 @@ function renderGoals(){
  return `<div class="list-item"><div class="row"><b>${safe(g.name)}</b><b>${Math.round(pct)}%</b></div><div>${money(g.saved)} / ${money(g.target)}</div><div class="barline"><div style="width:${pct}%"></div></div><div class="muted">Target date: ${safe(g.date||"Not entered")}</div><button class="btn secondary small" onclick="updateGoal('${g.id}')">Update savings</button> <button class="btn danger small" onclick="deleteItem('goals','${g.id}')">Delete</button></div>`;
  }).join(""):"<div class='empty'>No goals created</div>";
 }
+ function editGoal(id){
+ const g=data.goals.find(
+  x=>String(x.id)===String(id)
+ );
+
+ if(!g)return;
+
+ editingGoalId=String(id);
+
+ el("goalName").value=g.name||"";
+ el("goalTarget").value=g.target||"";
+ el("goalSaved").value=g.saved||0;
+ el("goalDate").value=g.date||"";
+
+ el("goalSaveButton").textContent="Update Goal";
+ el("goalCancelButton").style.display="inline-block";
+
+ window.scrollTo(0,0);
+ }
 function updateGoal(id){
  const g=data.goals.find(x=>x.id===id);if(!g)return;
  const v=prompt("Enter updated total savings",g.saved);

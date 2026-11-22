@@ -2941,15 +2941,12 @@ else
   item.current === undefined ? item.amount : item.current
 );
 
-        answer +=
-          "Name: " + (item.name || "Investment") + "\n" +
-          "Invested: " + moneyText(item.amount) + "\n" +
-          "Current value: " + moneyText(currentValue) + "\n" +
-          "Profit/Loss: " +
-          moneyText(
-  safeNumber(item.current === undefined ? item.amount : item.current) -
-  safeNumber(item.amount)
-)
+answer +=
+  "Name: " + (item.name || "Investment") + "\n" +
+  "Invested: " + moneyText(item.amount) + "\n" +
+  "Current value: " + moneyText(currentValue) + "\n" +
+  "Profit/Loss: " +
+  moneyText(currentValue - safeNumber(item.amount)) + "\n\n";
       });
 
       answer +=

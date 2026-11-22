@@ -285,7 +285,7 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(
                     CHANNEL_ID,
-                    "Payment Reminders",
+                    "Fin UniQ Payment Reminders",
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
                     description =

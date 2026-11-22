@@ -1480,6 +1480,17 @@ function saveLoan(){
  alert("Loan saved.");
 }
 function renderLoans(){
+ const totalOutstanding = data.loans.reduce(
+ (total, loan) => total + Number(loan.balance || 0), 0
+);
+
+if(el("loanSummary")){
+ el("loanSummary").innerHTML =
+  `<div class="list-item">
+    <div class="muted">Total Outstanding Loans</div>
+    <h2>${money(totalOutstanding)}</h2>
+   </div>`;
+}
  el("loanList").innerHTML=data.loans.length?data.loans.map(l=>
  `<div class="list-item"><div class="row"><b>${safe(l.name)}</b><b>${money(l.balance)}</b></div><div class="muted">Rate: ${l.rate}% • Monthly payment: ${money(l.payment)} • ${l.months||"—"} months</div><div class="actions"><button class="btn secondary small" onclick="editLoan('${l.id}')">Edit</button><button class="btn danger small" onclick="deleteItem('loans','${l.id}')">Delete</button></div></div>`).join(""):"<div class='empty'>No loans entered yet</div>";
 }

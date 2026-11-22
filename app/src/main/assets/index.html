@@ -910,9 +910,29 @@ const score=Math.max(0,Math.min(100,
  Math.round(cashScore+emiScore+expenseScore+investmentScore)
 ));
  el("health").textContent=score+"/100";
- drawChart(inc,exp,inv);
- renderTransactions();renderLoans();renderInvestments();renderCards();
- renderBills();renderBudgets();renderGoals();renderReports();renderReminders();
+ const renderTasks = [
+  () => drawChart(inc, exp, inv),
+  () => renderTransactions(),
+  () => renderLoans(),
+  () => renderInvestments(),
+  () => renderCards(),
+  () => renderBills(),
+  () => renderBudgets(),
+  () => renderGoals(),
+  () => renderReports(),
+  () => renderReminders()
+];
+
+renderTasks.forEach((task, index) => {
+  try {
+    task();
+  } catch (error) {
+    console.error(
+      "One Fin rendering error in task " + index + ":",
+      error
+    );
+  }
+});
  if(el("settingIncome"))el("settingIncome").value=data.income;
  if(el("settingName"))el("settingName").value=data.userName||"";
 }

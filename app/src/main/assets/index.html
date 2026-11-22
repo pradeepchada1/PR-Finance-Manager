@@ -2220,6 +2220,18 @@ function renderGoals(){
 
  window.scrollTo(0,0);
  }
+
+ function cancelGoalEdit(){
+ editingGoalId=null;
+
+ el("goalName").value="";
+ el("goalTarget").value="";
+ el("goalSaved").value="";
+ el("goalDate").value="";
+
+ el("goalSaveButton").textContent="Save Goal";
+ el("goalCancelButton").style.display="none";
+ }
  
 function updateGoal(id){
  const g=data.goals.find(x=>x.id===id);if(!g)return;

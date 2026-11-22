@@ -340,12 +340,31 @@ function escapeHTML(v){
 }
 
 function totals(){
- const expenses=data.transactions.filter(x=>x.type==="Expense").reduce((a,x)=>a+Number(x.amount||0),0);
- const investments=data.transactions.filter(x=>x.type==="Investment").reduce((a,x)=>a+Number(x.amount||0),0);
- const extraIncome=data.transactions.filter(x=>x.type==="Income").reduce((a,x)=>a+Number(x.amount||0),0);
+ const expenses=data.transactions
+  .filter(x=>x.type==="Expense")
+  .reduce((a,x)=>a+Number(x.amount||0),0);
+
+ const investments=data.transactions
+  .filter(x=>x.type==="Investment")
+  .reduce((a,x)=>a+Number(x.amount||0),0);
+
+ const extraIncome=data.transactions
+  .filter(x=>x.type==="Income")
+  .reduce((a,x)=>a+Number(x.amount||0),0);
+
+ const loanPayments=loanTotal();
+
  const income=Number(data.income||0)+extraIncome;
- return {expenses,investments,income,outflow:expenses+investments,balance:income-expenses-investments};
-}
+ const totalExpenses=expenses+loanPayments;
+
+ return {
+  expenses:totalExpenses,
+  investments,
+  income,
+  outflow:totalExpenses+investments,
+  balance:income-totalExpenses-investments
+ };
+ }
 
 function loanTotal(){return data.loans.reduce((a,l)=>a+Number(l.payment||0),0)}
 

@@ -2610,7 +2610,12 @@ function searchAssistantRecords(question) {
 
 function askAssistant(question) {
   const input = document.getElementById("assistantQuestion");
-  const output = document.getElementById("assistantAnswer");
+const output = document.getElementById("assistantAnswer");
+
+if (!input) {
+  console.error("OneFin AI: assistantQuestion element not found.");
+  return;
+}
  if (!output) {
   console.error("OneFin AI: assistantAnswer element not found.");
   return;

@@ -367,6 +367,11 @@ function totals(){
  }
 
 function loanTotal(){return data.loans.reduce((a,l)=>a+Number(l.payment||0),0)}
+ function loanOutstandingTotal(){
+ return data.loans.reduce(
+  (total,loan)=>total+Number(loan.balance||0),0
+ );
+ }
 
 function openTab(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));

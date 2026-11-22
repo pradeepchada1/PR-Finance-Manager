@@ -2757,8 +2757,40 @@ function searchAssistantRecords(question) {
 
   return answer;
 }
+ let oneFinAIProcessing = false;
 
-function askAssistant(question) {
+function askAssistant() {
+  const input = document.getElementById("assistantQuestion");
+  const output = document.getElementById("assistantAnswer");
+
+  if (!input || !output) return;
+
+  const question = input.value.trim();
+
+  if (!question) {
+    output.innerText = oneFinAITranslate("enterQuestion");
+    return;
+  }
+
+  if (oneFinAIProcessing) return;
+
+  oneFinAIProcessing = true;
+
+  try {
+    oneFinAIProcessQuestion(question);
+  } catch (error) {
+    console.error("OneFin AI error:", error);
+
+    output.innerText =
+      "Something went wrong while processing your question. Please try again.";
+
+    input.value = question;
+  } finally {
+    oneFinAIProcessing = false;
+  }
+}
+ 
+function oneFinAIProcessQuestion(question) {
   const input = document.getElementById("assistantQuestion");
 const output = document.getElementById("assistantAnswer");
 
@@ -2817,11 +2849,7 @@ const languagePatterns = [
 languagePatterns.forEach(([pattern, replacement]) => {
   question = question.replace(pattern, replacement);
 });
-  if (!question) {
-    output.innerText = oneFinAITranslate("enterQuestion");
-    return;
-  }
-
+  
   const formatMoney = value => {
   const amount = Number(value);
 

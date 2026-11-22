@@ -285,7 +285,7 @@ isPickingFile = false
 
         webView.addJavascriptInterface(
             PaymentBridge(),
-            "OneFinNotifications"
+            "FinUniQNotifications"
         )
 
         PaymentNotificationReceiver.createChannel(this)

@@ -407,7 +407,10 @@ function editTransaction(id){
  $("txForm").classList.remove("hidden");
  $("txFormHeading").textContent="Edit transaction";
  $("txId").value=x.id;$("txName").value=x.name;$("txAmount").value=x.amount;
- $("txType").value=x.type;$("txCategory").value=x.category||"";
+ $("txType").value =
+  ["Expense","Income","Investment"].find(
+    type => type.toLowerCase() === String(x.type || "").toLowerCase()
+  ) || "Expense";$("txCategory").value=x.category||"";
  $("txDate").value=x.date||today();
  $("txForm").scrollIntoView({behavior:"smooth"});
 }

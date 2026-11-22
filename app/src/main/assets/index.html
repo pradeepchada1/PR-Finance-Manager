@@ -1207,7 +1207,7 @@ function oneFinAIResolveFollowUp(question) {
 };
 
 function updateTransactionCategories(selectedCategory = "") {
-  const type = el("txType").value;
+    const type = el("txType").value.toLowerCase();
   const categorySelect = el("txCategory");
 
   const categories = transactionCategories[type] || [];

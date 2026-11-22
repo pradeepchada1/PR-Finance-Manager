@@ -2672,10 +2672,15 @@ languagePatterns.forEach(([pattern, replacement]) => {
     return;
   }
 
-  const formatMoney = value =>
-    "₹" + Number(value || 0).toLocaleString("en-IN", {
-      maximumFractionDigits: 2
-    });
+  const formatMoney = value => {
+  const amount = Number(value);
+
+  return "₹" + (
+    Number.isFinite(amount) ? amount : 0
+  ).toLocaleString("en-IN", {
+    maximumFractionDigits: 2
+  });
+};
 
   const transactions = Array.isArray(data.transactions)
     ? data.transactions : [];

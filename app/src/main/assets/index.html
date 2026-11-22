@@ -2822,13 +2822,13 @@ function searchAssistantRecords(question) {
 }
  let FinUniQAIProcessing = false;
 
-function askAssistant() {
+function askAssistant(presetQuestion) {
   const input = document.getElementById("assistantQuestion");
   const output = document.getElementById("assistantAnswer");
 
   if (!input || !output) return;
 
-  const question = input.value.trim();
+  const question = String(presetQuestion || input.value || "").trim();
 
   if (!question) {
     output.innerText = FinUniQAITranslate("enterQuestion");
@@ -2840,18 +2840,24 @@ function askAssistant() {
   FinUniQAIProcessing = true;
 
   try {
+    if (presetQuestion) {
+      input.value = question;
+    }
+
     FinUniQAIProcessQuestion(question);
+
   } catch (error) {
-    console.error("FinUniQ AI error:", error);
+    console.error("Fin UniQ AI error:", error);
 
     output.innerText =
       "Something went wrong while processing your question. Please try again.";
 
     input.value = question;
+
   } finally {
     FinUniQAIProcessing = false;
   }
-}
+   }
  
 function FinUniQAIProcessQuestion(question) {
   const input = document.getElementById("assistantQuestion");

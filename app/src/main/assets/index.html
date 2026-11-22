@@ -2700,11 +2700,11 @@ languagePatterns.forEach(([pattern, replacement]) => {
 
   const monthlyExpenses = monthlyTransactions
     .filter(t => String(t.type).toLowerCase() === "expense")
-    .reduce((total, t) => total + Number(t.amount || 0), 0);
-
+    .reduce((total, t) => total + safeNumber(t.amount), 0);
+ 
   const monthlyRecordedIncome = monthlyTransactions
     .filter(t => String(t.type).toLowerCase() === "income")
-    .reduce((total, t) => total + Number(t.amount || 0), 0);
+    .reduce((total, t) => total + safeNumber(t.amount), 0);
 
   const monthlyIncome = Number(data.income || 0) +
     monthlyRecordedIncome;

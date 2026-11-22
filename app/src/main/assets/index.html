@@ -2714,11 +2714,11 @@ languagePatterns.forEach(([pattern, replacement]) => {
     monthlyRecordedIncome;
 
   const loanBalance = loans.reduce(
-    (total, item) => total + Number(item.balance || 0), 0
+    (total, item) => total + safeNumber(item.balance), 0
   );
 
   const totalEMI = loans.reduce(
-    (total, item) => total + Number(item.payment || 0), 0
+    (total, item) => total + safeNumber(item.payment), 0
   );
 
 const investmentCost = investments.reduce(

@@ -153,7 +153,7 @@ class MainActivity : FragmentActivity() {
         )
 
         promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("One Fin Secure")
+            .setTitle("Unlock One Fin")
             .setSubtitle(
                 "Verify your identity to access your finances"
             )

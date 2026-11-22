@@ -2546,7 +2546,7 @@ function exportBackup(){
  if(window.Android&&Android.saveBackup){Android.saveBackup(content);return}
  const blob=new Blob([content],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="One-Fin-3-Backup.json";a.click();
+ a.href=url;a.download="One-Fin-Backup.json";a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 

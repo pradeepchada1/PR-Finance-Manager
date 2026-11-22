@@ -1,10 +1,10 @@
 
-name: Build One Fin APK
+name: Build Fin UniQ APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ version-3 ]
+    branches: [ version-1 ]
 
 jobs:
   build:
@@ -36,6 +36,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: One-Fin-debug-apk
+          name: Fin-UniQ-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

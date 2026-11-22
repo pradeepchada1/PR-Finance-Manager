@@ -2710,9 +2710,9 @@ languagePatterns.forEach(([pattern, replacement]) => {
     .filter(t => String(t.type).toLowerCase() === "income")
     .reduce((total, t) => total + safeNumber(t.amount), 0);
 
-  const monthlyIncome = Number(data.income || 0) +
-    monthlyRecordedIncome;
-
+  const monthlyIncome = safeNumber(data.income) +
+  monthlyRecordedIncome;
+ 
   const loanBalance = loans.reduce(
     (total, item) => total + safeNumber(item.balance), 0
   );

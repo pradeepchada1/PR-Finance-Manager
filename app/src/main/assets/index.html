@@ -778,7 +778,7 @@ function showPage(id,button,fromBack=false){
 
    try{
      history = JSON.parse(
-       sessionStorage.getItemhiFinUniQPageHistory") || "[]"
+       sessionStorage.getItem("FinUniQPageHistory") || "[]"
      );
 
      if(!Array.isArray(history)) history = [];

@@ -2691,6 +2691,10 @@ languagePatterns.forEach(([pattern, replacement]) => {
   const cards = Array.isArray(data.cards) ? data.cards : [];
   const budgets = Array.isArray(data.budgets) ? data.budgets : [];
   const goals = Array.isArray(data.goals) ? data.goals : [];
+ const safeNumber = value => {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
+};
 
   const month = new Date().toISOString().slice(0, 7);
 

@@ -2177,12 +2177,30 @@ function addGoal(){
 
  save();
 }
+ 
 function renderGoals(){
  el("goalList").innerHTML=data.goals.length?data.goals.map(g=>{
  const pct=Math.min(100,g.saved/g.target*100);
- return `<div class="list-item"><div class="row"><b>${safe(g.name)}</b><b>${Math.round(pct)}%</b></div><div>${money(g.saved)} / ${money(g.target)}</div><div class="barline"><div style="width:${pct}%"></div></div><div class="muted">Target date: ${safe(g.date||"Not entered")}</div><button class="btn secondary small" onclick="updateGoal('${g.id}')">Update savings</button> <button class="btn danger small" onclick="deleteItem('goals','${g.id}')">Delete</button></div>`;
+
+ return `<div class="list-item">
+ <div class="row">
+ <b>${safe(g.name)}</b>
+ <b>${Math.round(pct)}%</b>
+ </div>
+ <div>${money(g.saved)} / ${money(g.target)}</div>
+ <div class="barline">
+ <div style="width:${pct}%"></div>
+ </div>
+ <div class="muted">Target date: ${safe(g.date||"Not entered")}</div>
+
+ <button class="btn secondary small" onclick="editGoal('${g.id}')">Edit Goal</button>
+ <button class="btn secondary small" onclick="updateGoal('${g.id}')">Update savings</button>
+ <button class="btn danger small" onclick="deleteItem('goals','${g.id}')">Delete</button>
+
+ </div>`;
  }).join(""):"<div class='empty'>No goals created</div>";
-}
+  }
+ 
  function editGoal(id){
  const g=data.goals.find(
   x=>String(x.id)===String(id)
@@ -2202,6 +2220,7 @@ function renderGoals(){
 
  window.scrollTo(0,0);
  }
+ 
 function updateGoal(id){
  const g=data.goals.find(x=>x.id===id);if(!g)return;
  const v=prompt("Enter updated total savings",g.saved);

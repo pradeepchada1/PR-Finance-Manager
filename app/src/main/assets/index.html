@@ -722,7 +722,15 @@ function save(){
  localStorage.setItem(KEY,JSON.stringify(data));
  render();
 }
-function el(id){return document.getElementById(id)}
+function el(id){
+  const element = document.getElementById(id);
+
+  if(!element){
+    console.error("ONE FIN MISSING ELEMENT: " + id);
+  }
+
+  return element;
+}
 function val(id){return el(id).value}
 function num(id){return Math.max(0,Number(val(id)||0))}
 

@@ -879,8 +879,10 @@ const score=Math.max(0,Math.min(100,
 ));
  el("health").textContent=score+"/100";
  drawChart(inc,exp,inv);
- el("loanSummary").innerHTML=data.loans.length?data.loans.map(l=>
- `<div class="list-item row"><span>${safe(l.name)}</span><b>${money(l.balance)}</b></div>`).join(""):"<div class='empty'>No loans entered yet</div>";
+ if(el("loanSummary")){
+  el("loanSummary").innerHTML=data.loans.length?data.loans.map(l=>
+   `<div class="list-item row"><span>${safe(l.name)}</span><b>${money(l.balance)}</b></div>`).join(""):"<div class='empty'>No loans entered yet</div>";
+ }
  renderTransactions();renderLoans();renderInvestments();renderCards();
  renderBills();renderBudgets();renderGoals();renderReports();renderReminders();
  if(el("settingIncome"))el("settingIncome").value=data.income;

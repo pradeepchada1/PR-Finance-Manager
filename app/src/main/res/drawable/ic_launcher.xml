@@ -5,74 +5,64 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Deep premium navy background -->
+    <!-- Rounded navy background -->
     <path
-        android:fillColor="#061936"
-        android:pathData="M0,0 H108 V108 H0 Z"/>
+        android:fillColor="#061735"
+        android:pathData="M27,2 H81 C95,2 106,13 106,27 V81 C106,95 95,106 81,106 H27 C13,106 2,95 2,81 V27 C2,13 13,2 27,2 Z"/>
 
-    <!-- Subtle blue highlight -->
+    <!-- Blue background highlight -->
     <path
-        android:fillColor="#0B2B56"
-        android:pathData="M0,0 H108 V24 L0,76 Z"/>
+        android:fillColor="#0B3970"
+        android:pathData="M72,2 H81 C95,2 106,13 106,27 V45 C91,37 80,27 72,2 Z"/>
 
-    <!-- Gold angular F monogram -->
+    <!-- Gold outer F monogram -->
     <path
         android:fillColor="#E9B94F"
-        android:pathData="
-            M25,69
-            L25,39
-            C25,27 33,19 45,19
-            L82,19
-            L70,32
-            L46,32
-            C40,32 38,35 38,41
-            L38,47
-            L64,47
-            L52,59
-            L38,59
-            L38,69
-            Z"/>
+        android:pathData="M28,58 L28,34 C28,24 35,18 45,18 H74 L66,27 H45 C40,27 38,30 38,35 V39 H65 L56,48 H38 V58 Z"/>
 
-    <!-- Silver inner F detail -->
+    <!-- Gold highlight -->
     <path
-        android:fillColor="#F4F5F7"
-        android:pathData="
-            M39,39
-            L69,39
-            L57,51
-            L39,51
-            Z"/>
+        android:fillColor="#FFE7A0"
+        android:pathData="M45,18 H74 L70,23 H45 C39,23 34,27 33,33 C33,25 38,18 45,18 Z"/>
 
-    <!-- Gold sweeping growth ribbon -->
+    <!-- White inner F detail -->
     <path
-        android:fillColor="#FFD879"
-        android:pathData="
-            M12,73
-            C31,67 47,55 62,42
-            C72,33 80,25 87,18
-            L94,26
-            C85,36 77,44 67,53
-            C51,67 34,78 16,82
-            Z"/>
+        android:fillColor="#F4F6FA"
+        android:pathData="M39,36 H65 L57,44 H39 Z"/>
 
-    <!-- Arrow tip -->
+    <!-- Silver lower F detail -->
+    <path
+        android:fillColor="#C9D2DF"
+        android:pathData="M52,52 L70,52 L76,64 C72,71 65,75 57,72 L49,65 Z"/>
+
+    <!-- Blue silver shadow -->
+    <path
+        android:fillColor="#7892B0"
+        android:pathData="M50,49 H59 V56 H50 Z"/>
+
+    <!-- Sweeping gold ribbon -->
+    <path
+        android:fillColor="#E9B94F"
+        android:pathData="M14,71 C26,60 39,54 51,49 C64,43 75,33 87,22 L91,29 C79,42 68,52 54,59 C40,65 28,70 14,71 Z"/>
+
+    <!-- Bright gold ribbon highlight -->
     <path
         android:fillColor="#FFD879"
-        android:pathData="
-            M76,18
-            L96,12
-            L91,33
-            L86,25
-            Z"/>
+        android:pathData="M14,71 C29,57 44,52 58,45 C70,39 80,29 88,21 L91,25 C79,40 67,49 53,56 C39,63 26,68 14,71 Z"/>
 
-    <!-- Subtle silver lower accent -->
+    <!-- Arrow head -->
     <path
-        android:fillColor="#C7D2E0"
-        android:pathData="
-            M39,60
-            L51,60
-            L42,69
-            L39,69
-            Z"/>
+        android:fillColor="#FFD879"
+        android:pathData="M70,25 L89,17 L88,39 L82,32 Z"/>
+
+    <!-- Lower gold ribbon -->
+    <path
+        android:fillColor="#B77B22"
+        android:pathData="M28,68 C41,59 55,55 68,45 L76,50 C62,62 47,69 28,74 Z"/>
+
+    <!-- Gold lower accent -->
+    <path
+        android:fillColor="#F4C75E"
+        android:pathData="M28,68 L47,59 L47,65 L28,74 Z"/>
 
 </vector>

@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#071a38">
-<title>One Fin</title>
+<title>Fin UniQ</title>
 <style>
 :root{
 --navy:#071a38;--panel:#10294d;--panel2:#17365f;
@@ -206,8 +206,8 @@ canvas{width:100%;height:170px}
  aspect-ratio:1 / 1;
 }
 
-/* OneFin AI Feature Buttons */
-#oneFinAIFeatures button{
+/* Fin UniQ AI Feature Buttons */
+#FinUniQAIFeatures button{
   min-height:62px;
   padding:11px 8px;
   border-radius:12px;
@@ -220,7 +220,7 @@ canvas{width:100%;height:170px}
   transition:transform .15s,border-color .15s;
 }
 
-#oneFinAIFeatures button:active{
+#FinUniQAIFeatures button:active{
   transform:scale(.97);
   border-color:var(--gold);
 }
@@ -230,7 +230,7 @@ canvas{width:100%;height:170px}
     gap:7px;
   }
 
-  #oneFinAIFeatures button{
+  #FinUniQAIFeatures button{
     min-height:56px;
     font-size:11px;
     padding:8px 5px;
@@ -566,7 +566,7 @@ canvas{width:100%;height:170px}
     Works offline.
   </p>
 
-  <div id="oneFinAIFeatures" style="
+  <div id="FinUniQAIFeatures" style="
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:10px;
@@ -611,12 +611,12 @@ canvas{width:100%;height:170px}
       Hello! I'm your offline Finance Assistant.
       Ask me about your income, expenses, loans and investments.
     </div>
-   <div id="oneFinAIMemoryControls" style="
+   <div id="FinUniQAIMemoryControls" style="
   display:flex;
   gap:10px;
   margin-top:10px;
 ">
-  <button onclick="oneFinAIShowLastConversation()" style="
+  <button onclick="FinUniQAIShowLastConversation()" style="
     flex:1;
     padding:11px 6px;
     background:#173b63;
@@ -628,7 +628,7 @@ canvas{width:100%;height:170px}
     🧠 Recent Conversation
   </button>
 
-  <button onclick="oneFinAIClearMemory()" style="
+  <button onclick="FinUniQAIClearMemory()" style="
     flex:1;
     padding:11px 6px;
     background:#482b35;
@@ -695,7 +695,7 @@ canvas{width:100%;height:170px}
  </div>
  <div class="card">
   <h3>Application</h3>
-  <p class="notice">One Fin 1.0<br>Offline-first personal finance manager.<br>Your records are stored locally on this device.</p>
+  <p class="notice">One Fin 1.0<br>Smart Offline Personal Finance Manager.<br>Your records are stored locally on this device.</p>
   <button class="btn danger" onclick="resetData()">Reset Version 1.0 Data</button>
    <p class="notice">Reset only affects Version 1.0. Export a backup first. It does not erase Version New or Old Version</p>
  </div>
@@ -778,7 +778,7 @@ function showPage(id,button,fromBack=false){
 
    try{
      history = JSON.parse(
-       sessionStorage.getItem("oneFinPageHistory") || "[]"
+       sessionStorage.getItemhiFinUniQPageHistory") || "[]"
      );
 
      if(!Array.isArray(history)) history = [];
@@ -790,7 +790,7 @@ function showPage(id,button,fromBack=false){
    history.push(currentPage);
 
    sessionStorage.setItem(
-     "oneFinPageHistory",
+     "FinUniQPageHistory",
      JSON.stringify(history)
    );
  }
@@ -940,14 +940,14 @@ function drawChart(inc,exp,inv){
  const c = el("chart");
 
 if (!c) {
-  console.warn("One Fin: chart element not found.");
+  console.warn("Fin UniQ: chart element not found.");
   return;
 }
 
 const ctx = c.getContext("2d");
 
 if (!ctx) {
-  console.warn("One Fin: chart context unavailable.");
+  console.warn("Fin UniQ: chart context unavailable.");
   return;
 }
  const income=Math.max(0,Number(data.income||0)+Number(inc||0));
@@ -990,10 +990,10 @@ function safe(s){
 }
 let editingTransactionId = null;
  // ======================================
-// ONEFIN AI - LOCAL INTELLIGENCE FOUNDATION
+// FIN UNIQ AI - LOCAL INTELLIGENCE FOUNDATION
 // ======================================
 
-const oneFinAI = {
+const FinUniQAI = {
   language: "en",
   conversation: [],
   lastIntent: "",
@@ -1003,29 +1003,29 @@ const oneFinAI = {
 // Safely load saved conversation memory.
 try {
   const savedMemory = JSON.parse(
-    localStorage.getItem("oneFinAI_conversation") || "[]"
+    localStorage.getItem("FinUniQAI_conversation") || "[]"
   );
 
-  oneFinAI.conversation = Array.isArray(savedMemory)
+  FinUniQAI.conversation = Array.isArray(savedMemory)
     ? savedMemory.slice(-20)
     : [];
 
 } catch (error) {
-  console.warn("OneFin AI: Saved conversation memory could not be loaded.");
-  oneFinAI.conversation = [];
+  console.warn("FinUniQ AI: Saved conversation memory could not be loaded.");
+  FinUniQAI.conversation = [];
 }
 
-function oneFinAIFormatMoney(value) {
+function FinUniQAIFormatMoney(value) {
   return "₹" + Number(value || 0).toLocaleString("en-IN", {
     maximumFractionDigits: 2
   });
 }
 
 // ======================================
-// ONEFIN AI - LANGUAGE DETECTION
+// FINUNIQ AI - LANGUAGE DETECTION
 // ======================================
 
-function oneFinAIDetectLanguage(text) {
+function FinUniQAIDetectLanguage(text) {
   const value = String(text || "");
 
   if (/[\u0C00-\u0C7F]/.test(value)) {
@@ -1039,7 +1039,7 @@ function oneFinAIDetectLanguage(text) {
   return oneFinAI.language || "en";
 }
 
-function oneFinAINormalize(text) {
+function FinUniQAINormalize(text) {
   return String(text || "")
     .toLowerCase()
     .replace(/[^\w\s]/g, " ")
@@ -1047,20 +1047,20 @@ function oneFinAINormalize(text) {
     .trim();
 }
 // Automatically select the language of each question.
-function oneFinAISelectLanguage(question) {
-  oneFinAI.language = oneFinAIDetectLanguage(question);
-  return oneFinAI.language;
+function FinUniQAISelectLanguage(question) {
+  FinUniQAI.language = FinUniQAIDetectLanguage(question);
+  return FinUniQAI.language;
 }
 
 // ======================================
-// ONEFIN AI - MULTILINGUAL RESPONSES
+// FINUNIQ AI - MULTILINGUAL RESPONSES
 // ======================================
 
-const oneFinAIText = {
+const FinUniQAIText = {
   greeting: {
-    en: "Hello! I'm OneFin AI. How can I help with your finances?",
-    te: "నమస్కారం! నేను OneFin AI. మీ ఆర్థిక విషయాల్లో ఎలా సహాయపడగలను?",
-    hi: "नमस्ते! मैं OneFin AI हूँ। मैं आपके वित्तीय मामलों में कैसे मदद कर सकता हूँ?"
+    en: "Hello! I'm FinUniQ AI. How can I help with your finances?",
+    te: "నమస్కారం! నేను FinUniQ AI. మీ ఆర్థిక విషయాల్లో ఎలా సహాయపడగలను?",
+    hi: "नमस्ते! मैं FinUniQ AI हूँ। मैं आपके वित्तीय मामलों में कैसे मदद कर सकता हूँ?"
   },
 
   noRecords: {
@@ -1100,57 +1100,57 @@ const oneFinAIText = {
   }
 };
 
-function oneFinAITranslate(key) {
-  const language = oneFinAI.language || "en";
+function FinUniQAITranslate(key) {
+  const language = FinUniQAI.language || "en";
 
-  return oneFinAIText[key]?.[language] ||
-    oneFinAIText[key]?.en || "";
+  return FinUniQAIText[key]?.[language] ||
+    FinUniQAIText[key]?.en || "";
 }
 
-function oneFinAIAddMemory(question, answer) {
-  oneFinAI.conversation.push({
+function FinUniQAIAddMemory(question, answer) {
+  FinUniQAI.conversation.push({
     question: String(question || ""),
     answer: String(answer || ""),
     time: Date.now()
   });
 
   // Keep only the latest 20 conversations.
-  if (oneFinAI.conversation.length > 20) {
-    oneFinAI.conversation.shift();
+  if (FinUniQAI.conversation.length > 20) {
+    FinUniQAI.conversation.shift();
   }
 
   // Save conversation history locally.
   try {
     localStorage.setItem(
-      "oneFinAI_conversation",
-      JSON.stringify(oneFinAI.conversation)
+      "FinUniQAI_conversation",
+      JSON.stringify(FinUniQAI.conversation)
     );
   } catch (error) {
-    console.warn("OneFin AI memory could not be saved:", error);
+    console.warn("FinUniQ AI memory could not be saved:", error);
   }
 }
-function oneFinAIGetLastConversation() {
-  if (!oneFinAI.conversation.length) {
+function FinUniQAIGetLastConversation() {
+  if (!FinUniQAI.conversation.length) {
     return null;
   }
 
-  return oneFinAI.conversation[
-    oneFinAI.conversation.length - 1
+  return FinUniQAI.conversation[
+    FinUniQAI.conversation.length - 1
   ];
 }
  // ======================================
-// ONEFIN AI - CONVERSATION MEMORY CONTROLS
+// FINUNIQ AI - CONVERSATION MEMORY CONTROLS
 // ======================================
 
-function oneFinAIShowLastConversation() {
+function FinUniQAIShowLastConversation() {
   const output = document.getElementById("assistantAnswer");
 
   if (!output) {
-    console.error("OneFin AI: assistantAnswer element not found.");
+    console.error("FinUniQ AI: assistantAnswer element not found.");
     return;
   }
 
-  const previous = oneFinAIGetLastConversation();
+  const previous = FinUniQAIGetLastConversation();
 
   if (!previous) {
     output.innerText = "No previous conversation found.";
@@ -1160,19 +1160,19 @@ function oneFinAIShowLastConversation() {
   output.innerText =
     "🧠 RECENT CONVERSATION\n\n" +
     "You asked:\n" + previous.question +
-    "\n\nOneFin AI answered:\n" + previous.answer;
+    "\n\nFinUniQ AI answered:\n" + previous.answer;
 }
 
-function oneFinAIClearMemory() {
+function FinUniQAIClearMemory() {
   const confirmed = confirm(
-    "Clear OneFin AI conversation memory? Your financial records will not be affected."
+    "Clear FinUniQ AI conversation memory? Your financial records will not be affected."
   );
 
   if (!confirmed) return;
 
-  oneFinAI.conversation = [];
+  FinUniQAI.conversation = [];
 
-  localStorage.removeItem("oneFinAI_conversation");
+  localStorage.removeItem("FinUniQAI_conversation");
 
   const output = document.getElementById("assistantAnswer");
 
@@ -1182,11 +1182,11 @@ function oneFinAIClearMemory() {
   }
 }
  // ======================================
-// ONEFIN AI - FOLLOW-UP UNDERSTANDING
+// FINUNIQ AI - FOLLOW-UP UNDERSTANDING
 // ======================================
 
-function oneFinAIResolveFollowUp(question) {
-  const current = oneFinAINormalize(question);
+function FinUniQAIResolveFollowUp(question) {
+  const current = FinUniQAINormalize(question);
 
   const followUpPatterns = [
     // English
@@ -1221,12 +1221,12 @@ function oneFinAIResolveFollowUp(question) {
   ];
 
   const isFollowUp = followUpPatterns.some(pattern =>
-    current.includes(oneFinAINormalize(pattern))
+    current.includes(FinUniQAINormalize(pattern))
   );
 
   if (!isFollowUp) return question;
 
-  const previous = oneFinAIGetLastConversation();
+  const previous = FinUniQAIGetLastConversation();
 
   if (!previous) return question;
 
@@ -1421,7 +1421,7 @@ function renderTransactions(){
 }
  
 function scheduleLoanReminder(loan){
- if(!window.OneFinNotifications)return;
+ if(!window.FinUniQNotifications)return;
 
  let hash=0;
  for(let i=0;i<loan.id.length;i++){
@@ -1433,8 +1433,8 @@ function scheduleLoanReminder(loan){
  const dueId=baseId*2+1;
 
  // Cancel previous reminders
- OneFinNotifications.cancelNotification(reminderId);
- OneFinNotifications.cancelNotification(dueId);
+ FinUniQNotifications.cancelNotification(reminderId);
+ FinUniQNotifications.cancelNotification(dueId);
 
  if(!loan.dueDate)return;
 
@@ -1446,9 +1446,9 @@ function scheduleLoanReminder(loan){
  twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
 
  if(twoDaysBefore.getTime()>Date.now()){
-  OneFinNotifications.scheduleNotification(
+  FinUniQNotifications.scheduleNotification(
    reminderId,
-   "One Fin EMI Reminder",
+   "Fin UniQ EMI Reminder",
    loan.name+" EMI of ₹"+
    Number(loan.payment).toLocaleString("en-IN")+
    " is due in 2 days.",
@@ -1458,9 +1458,9 @@ function scheduleLoanReminder(loan){
 
  // Second reminder: on EMI due date
  if(due.getTime()>Date.now()){
-  OneFinNotifications.scheduleNotification(
+  FinUniQNotifications.scheduleNotification(
    dueId,
-   "One Fin EMI Due Today",
+   "Fin UniQ EMI Due Today",
    loan.name+" EMI of ₹"+
    Number(loan.payment).toLocaleString("en-IN")+
    " is due today. Please ensure sufficient bank balance.",
@@ -1469,7 +1469,7 @@ function scheduleLoanReminder(loan){
  }
 }
 function scheduleCardReminder(card){
- if(!window.OneFinNotifications)return;
+ if(!window.FinUniQNotifications)return;
  if(!card.id)return;
 
  let hash=0;
@@ -1481,8 +1481,8 @@ function scheduleCardReminder(card){
  const reminderId=baseId*2;
  const dueId=baseId*2+1;
 
- OneFinNotifications.cancelNotification(reminderId);
- OneFinNotifications.cancelNotification(dueId);
+ FinUniQNotifications.cancelNotification(reminderId);
+ FinUniQNotifications.cancelNotification(dueId);
 
  if(!card.date)return;
 
@@ -1492,9 +1492,9 @@ function scheduleCardReminder(card){
  twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
 
  if(twoDaysBefore.getTime()>Date.now()){
-  OneFinNotifications.scheduleNotification(
+  FinUniQNotifications.scheduleNotification(
    reminderId,
-   "One Fin Credit Card Reminder",
+   "Fin UniQ Credit Card Reminder",
    card.name+" credit card payment of ₹"+
    Number(card.due).toLocaleString("en-IN")+
    " is due in 2 days.",
@@ -1503,9 +1503,9 @@ function scheduleCardReminder(card){
  }
 
  if(due.getTime()>Date.now()){
-  OneFinNotifications.scheduleNotification(
+  FinUniQNotifications.scheduleNotification(
    dueId,
-   "One Fin Credit Card Payment Due Today",
+   "Fin UniQ Credit Card Payment Due Today",
    card.name+" payment of ₹"+
    Number(card.due).toLocaleString("en-IN")+
    " is due today.",
@@ -1593,12 +1593,12 @@ function investmentReminderIds(investmentId) {
 }
 
 function cancelInvestmentSipReminders(investmentId) {
-    if (typeof OneFinNotifications === "undefined") return;
+    if (typeof FinUniQNotifications === "undefined") return;
 
     const ids = investmentReminderIds(investmentId);
 
-    OneFinNotifications.cancelMonthlyNotification(ids.before);
-    OneFinNotifications.cancelMonthlyNotification(ids.due);
+    FinUniQNotifications.cancelMonthlyNotification(ids.before);
+    FinUniQNotifications.cancelMonthlyNotification(ids.due);
 }
 
 function addMonthsClamped(date, months) {
@@ -1630,7 +1630,7 @@ function scheduleInvestmentSip(investment) {
         return;
     }
 
-    if (typeof OneFinNotifications === "undefined") {
+    if (typeof FinUniQNotifications === "undefined") {
         return;
     }
 
@@ -1690,7 +1690,7 @@ function scheduleInvestmentSip(investment) {
     const ids = investmentReminderIds(investment.id);
     const amountText = money(investment.sipAmount);
 
-    OneFinNotifications.scheduleMonthlyNotification(
+    FinUniQNotifications.scheduleMonthlyNotification(
     ids.before,
     "Upcoming SIP Payment",
     investment.name + ": SIP of " + amountText + " is due in 2 days.",
@@ -1699,7 +1699,7 @@ function scheduleInvestmentSip(investment) {
     originalDueDay
 );
 
-    OneFinNotifications.scheduleMonthlyNotification(
+    FinUniQNotifications.scheduleMonthlyNotification(
     ids.due,
     "SIP Payment Due Today",
     investment.name + ": Monthly SIP of " + amountText + " is due today.",
@@ -2132,7 +2132,7 @@ function renderBills(){
  "<div class='empty'>No bills added yet</div>";
 }
 function scheduleBillReminder(bill){
- if(!window.OneFinNotifications||!bill.id)return;
+ if(!window.FinUniQNotifications||!bill.id)return;
 
  let hash=0;
  const key="bill-"+bill.id;
@@ -2145,8 +2145,8 @@ function scheduleBillReminder(bill){
  const reminderId=baseId*2;
  const dueId=baseId*2+1;
 
- OneFinNotifications.cancelNotification(reminderId);
- OneFinNotifications.cancelNotification(dueId);
+ FinUniQNotifications.cancelNotification(reminderId);
+ FinUniQNotifications.cancelNotification(dueId);
 
  if(!bill.date)return;
 
@@ -2156,7 +2156,7 @@ function scheduleBillReminder(bill){
  twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
 
  if(twoDaysBefore.getTime()>Date.now()){
-  OneFinNotifications.scheduleNotification(
+  FinUniQNotifications.scheduleNotification(
    reminderId,
    "One Fin Bill Reminder",
    bill.name+" bill of ₹"+
@@ -2167,7 +2167,7 @@ function scheduleBillReminder(bill){
  }
 
  if(due.getTime()>Date.now()){
-  OneFinNotifications.scheduleNotification(
+  FinUniQNotifications.scheduleNotification(
    dueId,
    "One Fin Bill Due Today",
    bill.name+" bill of ₹"+
@@ -2495,7 +2495,7 @@ function renderReminders(){
 }
 
 function cancelBillReminder(bill){
- if(!window.OneFinNotifications||!bill.id)return;
+ if(!window.FinUniQNotifications||!bill.id)return;
 
  let hash=0;
  const key="bill-"+bill.id;
@@ -2506,8 +2506,8 @@ function cancelBillReminder(bill){
 
  const baseId=(hash&0x3fffffff)||1;
 
- OneFinNotifications.cancelNotification(baseId*2);
- OneFinNotifications.cancelNotification(baseId*2+1);
+ FinUniQNotifications.cancelNotification(baseId*2);
+ FinUniQNotifications.cancelNotification(baseId*2+1);
 }
 
 function deleteItem(group,id){
@@ -2654,7 +2654,7 @@ function resetData(){
  
 
 // ======================================
-// ONE FIN - OFFLINE RECORD SEARCH ENGINE
+// FIN UNIQ - OFFLINE RECORD SEARCH ENGINE
 // ======================================
 function searchAssistantRecords(question) {
 
@@ -2820,7 +2820,7 @@ function searchAssistantRecords(question) {
 
   return answer;
 }
- let oneFinAIProcessing = false;
+ let FinUniQAIProcessing = false;
 
 function askAssistant() {
   const input = document.getElementById("assistantQuestion");
@@ -2831,16 +2831,16 @@ function askAssistant() {
   const question = input.value.trim();
 
   if (!question) {
-    output.innerText = oneFinAITranslate("enterQuestion");
+    output.innerText = FinUniQAITranslate("enterQuestion");
     return;
   }
 
-  if (oneFinAIProcessing) return;
+  if (FinUniQAIProcessing) return;
 
-  oneFinAIProcessing = true;
+  FinUniQAIProcessing = true;
 
   try {
-    oneFinAIProcessQuestion(question);
+    FinUniQAIProcessQuestion(question);
   } catch (error) {
     console.error("OneFin AI error:", error);
 
@@ -2849,30 +2849,30 @@ function askAssistant() {
 
     input.value = question;
   } finally {
-    oneFinAIProcessing = false;
+    FinUniQAIProcessing = false;
   }
 }
  
-function oneFinAIProcessQuestion(question) {
+function FinUniQAIProcessQuestion(question) {
   const input = document.getElementById("assistantQuestion");
 const output = document.getElementById("assistantAnswer");
 
 if (!input) {
-  console.error("OneFin AI: assistantQuestion element not found.");
+  console.error("FinUniQ AI: assistantQuestion element not found.");
   return;
 }
  if (!output) {
-  console.error("OneFin AI: assistantAnswer element not found.");
+  console.error("FinUniQ AI: assistantAnswer element not found.");
   return;
  }
 
   question = (question || input.value || "").trim();
 
-oneFinAISelectLanguage(question);
+FinUniQAISelectLanguage(question);
 
 const originalQuestion = question;
 
-question = oneFinAIResolveFollowUp(question).toLowerCase();
+question = FinUniQAIResolveFollowUp(question).toLowerCase();
 
 // Convert common Telugu and Hindi financial questions
 // into English keywords for offline intent matching.
@@ -3011,7 +3011,7 @@ const investmentValue = investments.reduce(
 
   const netWorth = investmentValue - loanBalance;
  // ======================================
-// ONEFIN AI - SMART FINANCIAL INSIGHTS
+// FINUNIQ AI - SMART FINANCIAL INSIGHTS
 // ======================================
 
 const smartInsights = [];
@@ -3107,7 +3107,7 @@ if (
   question.includes("smart insight") ||
   question.includes("financial insight")
 ) {
-  answer = "💡 ONEFIN AI - SMART FINANCIAL INSIGHTS\n\n";
+  answer = "💡 FINUNIQ AI - SMART FINANCIAL INSIGHTS\n\n";
 
   if (smartInsights.length) {
     smartInsights.forEach((insight, index) => {
@@ -3125,7 +3125,7 @@ else
     question.includes("overall")
   ) {
     answer =
-      oneFinAITranslate("summary") + "\n\n" +
+      FinUniQAITranslate("summary") + "\n\n" +
       "Configured monthly income: " + moneyText(data.income) + "\n" +
       "Recorded income this month: " + moneyText(monthlyRecordedIncome) + "\n" +
       "Expenses this month: " + moneyText(monthlyExpenses) + "\n" +
@@ -3155,7 +3155,7 @@ monthlyTransactions
       (categories[category] || 0) + Number(t.amount || 0);
   });
 
-    answer = oneFinAITranslate("expenses") + "\n\nTotal: " +
+    answer = FinUniQAITranslate("expenses") + "\n\nTotal: " +
       moneyText(monthlyExpenses) + "\n\n";
 
     Object.keys(categories).forEach(category => {
@@ -3185,7 +3185,7 @@ monthlyTransactions
     question.includes("emi") ||
     question.includes("debt")
   ) {
-    answer = oneFinAITranslate("loans") + "\n\n";
+    answer = FinUniQAITranslate("loans") + "\n\n";
 
     if (!loans.length) {
       answer += "No loans recorded.";
@@ -3209,7 +3209,7 @@ monthlyTransactions
     question.includes("profit") ||
     question.includes("loss")
   ) {
-    answer = oneFinAITranslate("investments") + "\n\n";
+    answer = FinUniQAITranslate("investments") + "\n\n";
 
     if (!investments.length) {
       answer += "No investments recorded.";
@@ -3316,7 +3316,7 @@ else {
     answer = searchResult;
   } else {
     answer =
-  oneFinAITranslate("noRecords") +
+  FinUniQAITranslate("noRecords") +
   "\n\n" +
   "Try searching with a specific name, category, " +
   "transaction, loan or investment.\n\n" +
@@ -3327,8 +3327,8 @@ else {
   "- Find transactions for a specific month";
   }
 }
-// Save this conversation in OneFin AI local memory.
-oneFinAIAddMemory(originalQuestion, answer);
+// Save this conversation in FinUniQ AI local memory.
+FinUniQAIAddMemory(originalQuestion, answer);
   output.innerText = answer;
 
 if (input) {

@@ -3279,6 +3279,532 @@ const inc=salaryIncome+otherIncome;
   "Poor";
 
  el("healthReport").innerHTML=`
+
+function renderReports(){
+
+ const month=today().slice(0,7);
+
+ const transactions=Array.isArray(data.transactions)
+  ?data.transactions:[];
+
+ const monthly=transactions.filter(t=>
+  String(t.date||"").startsWith(month)
+ );
+
+ const safeNumber=value=>{
+  const n=Number(value);
+  return Number.isFinite(n)?n:0;
+ };
+
+ // Income calculations
+ const incomeTransactions=monthly.filter(t=>
+  String(t.type||"").toLowerCase()==="income"
+ );
+
+ const salaryTransactions=incomeTransactions.filter(t=>
+  String(t.category||"").toLowerCase()==="salary"
+ );
+
+ const otherIncomeTransactions=incomeTransactions.filter(t=>
+  String(t.category||"").toLowerCase()!=="salary"
+ );
+
+ const salaryIncome=salaryTransactions.length
+  ?salaryTransactions.reduce(
+    (total,t)=>total+safeNumber(t.amount),0
+   )
+  :safeNumber(data.income);
+
+ const otherIncome=otherIncomeTransactions.reduce(
+  (total,t)=>total+safeNumber(t.amount),0
+ );
+
+ const inc=salaryIncome+otherIncome;
+
+ // Expense calculations
+ const expenseTransactions=monthly.filter(t=>
+  String(t.type||"").toLowerCase()==="expense"
+ );
+
+ const regularExpenses=expenseTransactions
+  .filter(t=>
+   !String(t.category||"").toLowerCase().includes("loan")
+  )
+  .reduce((total,t)=>total+safeNumber(t.amount),0);
+
+ const recordedLoanEmis=monthly
+  .filter(t=>
+   String(t.type||"").toLowerCase()==="loan" ||
+   String(t.category||"").toLowerCase().includes("loan")
+  )
+  .reduce((total,t)=>total+safeNumber(t.amount),0);
+
+ // Scheduled EMIs
+ let scheduledLoanEmis=0;
+
+ (data.loans||[]).forEach(loan=>{
+
+  const dueDate=String(loan.dueDate||"");
+
+  if(!dueDate.startsWith(month))return;
+
+  const loanName=String(loan.name||"").toLowerCase();
+
+  const alreadyRecorded=monthly.some(t=>{
+
+   const type=String(t.type||"").toLowerCase();
+   const category=String(t.category||"").toLowerCase();
+   const name=String(t.name||"").toLowerCase();
+
+   return (
+    t.date===dueDate &&
+    safeNumber(t.amount)===safeNumber(loan.payment) &&
+    (
+     type==="loan" ||
+     category.includes("loan") ||
+     (loanName && name.includes(loanName))
+    )
+   );
+  });
+
+  if(!alreadyRecorded){
+   scheduledLoanEmis+=safeNumber(loan.payment);
+  }
+ });
+
+ const loanEmis=recordedLoanEmis+scheduledLoanEmis;
+ const exp=regularExpenses+loanEmis;
+
+ // Investment calculations
+ const inv=monthly
+  .filter(t=>
+   String(t.type||"").toLowerCase()==="investment"
+  )
+  .reduce((total,t)=>total+safeNumber(t.amount),0);
+
+ // Category totals
+ const expenseCategories={};
+ const incomeCategories={};
+ const investmentCategories={};
+
+ monthly.forEach(t=>{
+
+  const type=String(t.type||"").toLowerCase();
+  const category=String(t.category||"Other");
+  const amount=safeNumber(t.amount);
+
+  if(amount<=0)return;
+
+  if(type==="expense"||type==="loan"){
+
+   const key=(type==="loan"||
+    category.toLowerCase().includes("loan"))
+     ?"Loan EMI":category;
+
+   expenseCategories[key]=
+    (expenseCategories[key]||0)+amount;
+  }
+
+  if(type==="income"){
+   incomeCategories[category]=
+    (incomeCategories[category]||0)+amount;
+  }
+
+  if(type==="investment"){
+   investmentCategories[category]=
+    (investmentCategories[category]||0)+amount;
+  }
+
+ });
+
+ // Preserve transaction-only categories for the chart.
+ // Scheduled EMIs are not transactions, so they are excluded.
+ const chartExpenseCategories={...expenseCategories};
+
+ // Include scheduled EMIs in the report summary only.
+ if(scheduledLoanEmis>0){
+  expenseCategories["Loan EMI"]=
+   (expenseCategories["Loan EMI"]||0)+scheduledLoanEmis;
+ }
+
+ // Report summary
+ el("reportSummary").innerHTML=`
+  <div class="row">
+   <span>Income</span>
+   <b class="green">${money(inc)}</b>
+  </div>
+  <div class="row">
+   <span>Regular Expenses</span>
+   <b class="red">${money(regularExpenses)}</b>
+  </div>
+  <div class="row">
+   <span>Loan EMIs</span>
+   <b class="red">${money(loanEmis)}</b>
+  </div>
+  <div class="row">
+   <span>Total Expenses</span>
+   <b class="red">${money(exp)}</b>
+  </div>
+  <div class="row">
+   <span>Investments</span>
+   <b class="gold">${money(inv)}</b>
+  </div>
+  <div class="row">
+   <span>Net monthly cash balance</span>
+   <b>${money(inc-exp-inv)}</b>
+  </div>
+ `;
+
+ // Combined category data
+ const combinedCategories=[];
+
+ const addCategories=(categories,type)=>{
+  Object.entries(categories).forEach(([name,value])=>{
+   if(value>0){
+    combinedCategories.push({
+     name,
+     type,
+     value
+    });
+   }
+  });
+ };
+
+ addCategories(chartExpenseCategories,"Expense");
+ addCategories(incomeCategories,"Income");
+ addCategories(investmentCategories,"Investment");
+
+ const chartTotal=combinedCategories.reduce(
+  (total,item)=>total+item.value,0
+ );
+
+ const colors=[
+  "#247BFF","#FF941F","#20C875","#A34BFF",
+  "#08B8CF","#F04472","#E5B52E","#6574E8",
+  "#17A2A2","#E36A35","#789B38","#A36BCE",
+  "#398CCB","#D45C91","#6E9B72"
+ ];
+
+ // One combined chart
+ let chartHTML=`
+  <div style="
+   background:linear-gradient(145deg,#f7faff,#eaf0ff);
+   border:1px solid #dce5ff;
+   border-radius:20px;
+   padding:16px;
+   margin-bottom:18px;
+   box-shadow:0 7px 20px rgba(35,75,150,.10);
+  ">
+   <div style="
+    font-size:17px;
+    font-weight:800;
+    margin-bottom:5px;
+   ">Financial Category Breakdown</div>
+
+   <div style="
+    font-size:12px;
+    color:#64748b;
+    margin-bottom:14px;
+   ">Income, Expenses & Investments</div>
+
+   <div style="
+    background:linear-gradient(135deg,#ffffff,#edf3ff);
+    border-radius:16px;
+    padding:8px;
+    text-align:center;
+   ">
+    <canvas id="combinedCategoryPie"
+     width="360"
+     height="270"
+     style="width:100%;max-width:360px;height:auto;display:block;margin:auto;">
+    </canvas>
+   </div>
+
+   <div style="
+    text-align:center;
+    padding:12px;
+    margin-top:10px;
+    border-radius:13px;
+    background:#e0eaff;
+   ">
+    <div style="font-size:12px;color:#526482">
+     Total Transaction Amount
+    </div>
+    <div style="
+     font-size:23px;
+     font-weight:900;
+     color:#172c59;
+    ">${money(chartTotal)}</div>
+   </div>
+
+   <div style="
+    font-size:15px;
+    font-weight:800;
+    margin:18px 0 10px;
+   ">Category Details</div>
+
+   <div id="combinedCategoryLegend"
+    style="display:grid;gap:8px;">
+   </div>
+
+   <div style="
+    margin-top:15px;
+    padding:11px;
+    border-radius:12px;
+    background:#e2f8eb;
+    color:#176b3c;
+    font-size:12px;
+   ">
+    Only categories with transactions are shown.
+    Adding or deleting transactions updates this chart automatically.
+   </div>
+  </div>
+ `;
+
+ let reportHTML=chartHTML;
+
+ // Expense category details
+ reportHTML+="<h4>Expense Categories</h4>";
+
+ reportHTML+=Object.entries(expenseCategories)
+  .filter(([,value])=>value>0)
+  .map(([name,value])=>`
+   <div class="row list-item">
+    <span>${safe(name)}</span>
+    <b>${money(value)}</b>
+   </div>
+  `).join("")||
+  "<div class='empty'>No expense data this month</div>";
+
+ // Income category details
+ reportHTML+="<h4>Income Categories</h4>";
+
+ reportHTML+=Object.entries(incomeCategories)
+  .filter(([,value])=>value>0)
+  .map(([name,value])=>`
+   <div class="row list-item">
+    <span>${safe(name)}</span>
+    <b>${money(value)}</b>
+   </div>
+  `).join("")||
+  "<div class='empty'>No recorded income categories</div>";
+
+ // Investment category details
+ reportHTML+="<h4>Investment Categories</h4>";
+
+ reportHTML+=Object.entries(investmentCategories)
+  .filter(([,value])=>value>0)
+  .map(([name,value])=>`
+   <div class="row list-item">
+    <span>${safe(name)}</span>
+    <b>${money(value)}</b>
+   </div>
+  `).join("")||
+  "<div class='empty'>No investment transactions this month</div>";
+
+ // Upcoming bills
+ const upcomingBills=(data.bills||[]).filter(bill=>
+  String(bill.date||"").startsWith(month)
+ );
+
+ if(upcomingBills.length){
+
+  reportHTML+="<h4>Upcoming Bills (Not counted as paid expenses)</h4>";
+
+  upcomingBills.forEach(bill=>{
+   reportHTML+=`
+    <div class="row list-item">
+     <span>${safe(bill.name||"Bill")} - ${safe(bill.date||"")}</span>
+     <b>${money(bill.amount)}</b>
+    </div>
+   `;
+  });
+ }
+
+ el("categoryReport").innerHTML=reportHTML;
+
+ // Draw combined 3D-style pie chart
+ const canvas=el("combinedCategoryPie");
+
+ if(canvas){
+
+  const ctx=canvas.getContext("2d");
+
+  if(ctx){
+
+   const cx=180;
+   const cy=119;
+   const rx=112;
+   const ry=77;
+   const depth=19;
+
+   ctx.clearRect(0,0,360,270);
+
+   if(chartTotal>0){
+
+    let angle=-Math.PI/2;
+
+    const slices=combinedCategories.map((item,index)=>{
+
+     const start=angle;
+     const end=angle+
+      (item.value/chartTotal)*Math.PI*2;
+
+     angle=end;
+
+     return {
+      ...item,
+      start,
+      end,
+      color:colors[index%colors.length]
+     };
+    });
+
+    const drawSlice=(slice,offset)=>{
+
+     ctx.beginPath();
+     ctx.moveTo(cx,cy+offset);
+
+     ctx.ellipse(
+      cx,cy+offset,rx,ry,0,
+      slice.start,slice.end
+     );
+
+     ctx.closePath();
+
+     const gradient=ctx.createLinearGradient(
+      0,cy-ry+offset,0,cy+ry+offset
+     );
+
+     gradient.addColorStop(0,slice.color);
+     gradient.addColorStop(1,"#173d85");
+
+     ctx.fillStyle=gradient;
+     ctx.fill();
+
+     ctx.strokeStyle="rgba(255,255,255,.85)";
+     ctx.lineWidth=1.5;
+     ctx.stroke();
+    };
+
+    // Draw pie thickness
+    for(let layer=depth;layer>=1;layer--){
+     slices.forEach(slice=>{
+      drawSlice(slice,layer);
+     });
+    }
+
+    // Draw top face
+    slices.forEach(slice=>{
+     drawSlice(slice,0);
+    });
+
+    // Gloss highlight
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
+    ctx.clip();
+
+    const shine=ctx.createLinearGradient(
+     0,cy-ry,0,cy+ry
+    );
+
+    shine.addColorStop(0,"rgba(255,255,255,.17)");
+    shine.addColorStop(.5,"rgba(255,255,255,0)");
+    shine.addColorStop(1,"rgba(0,0,0,.08)");
+
+    ctx.fillStyle=shine;
+    ctx.fillRect(cx-rx,cy-ry,rx*2,ry*2);
+    ctx.restore();
+
+   }else{
+
+    ctx.fillStyle="#64748b";
+    ctx.font="bold 15px Arial";
+    ctx.textAlign="center";
+    ctx.fillText("No transaction data this month",180,130);
+   }
+  }
+ }
+
+ // Category legend
+ const legend=el("combinedCategoryLegend");
+
+ if(legend){
+
+  if(combinedCategories.length===0){
+
+   legend.innerHTML=`
+    <div class="empty">
+     No category transactions available this month
+    </div>
+   `;
+
+  }else{
+
+   legend.innerHTML=combinedCategories.map((item,index)=>{
+
+    const percentage=chartTotal>0
+     ?(item.value/chartTotal*100).toFixed(1)
+     :0;
+
+    return `
+     <div style="
+      display:flex;
+      align-items:center;
+      gap:9px;
+      padding:10px;
+      border-radius:12px;
+      background:#ffffff;
+      border:1px solid #e4eaf8;
+     ">
+      <div style="
+       width:12px;
+       height:12px;
+       min-width:12px;
+       border-radius:50%;
+       background:${colors[index%colors.length]};
+      "></div>
+
+      <div style="flex:1;min-width:0">
+       <div style="
+        font-size:13px;
+        font-weight:700;
+        overflow-wrap:anywhere;
+       ">${safe(item.name)}</div>
+       <div style="
+        font-size:10px;
+        color:#64748b;
+       ">${item.type}</div>
+      </div>
+
+      <div style="text-align:right">
+       <div style="
+        font-size:13px;
+        font-weight:800;
+       ">${money(item.value)}</div>
+       <div style="
+        font-size:11px;
+        color:#64748b;
+       ">${percentage}%</div>
+      </div>
+     </div>
+    `;
+   }).join("");
+  }
+ }
+
+ // Financial health report
+ const healthScore=parseInt(el("health").textContent)||0;
+
+ const healthRating=
+  healthScore>=80?"Excellent":
+  healthScore>=65?"Good":
+  healthScore>=50?"Fair":
+  healthScore>=35?"Needs Improvement":
+  "Poor";
+
+ el("healthReport").innerHTML=`
   <div class="row">
    <span>Financial Health Score</span>
    <b>${healthScore}/100</b>
@@ -3294,22 +3820,8 @@ const inc=salaryIncome+otherIncome;
    not a credit score or professional financial assessment.
   </p>
  `;
- 
-renderExpenseCategoryChart();
-
-renderCategoryPieChart(
- "incomeCategoryChart",
- incomeCategories,
- "Income"
-);
-
-renderCategoryPieChart(
- "investmentCategoryChart",
- investmentCategories,
- "Investments"
-);
 }
- 
+
 function renderReminders(){
  let items=[];
 

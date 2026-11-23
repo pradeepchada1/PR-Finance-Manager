@@ -4510,8 +4510,8 @@ function processPendingLoanEmis(){
      Date.UTC(nextYear,nextMonth,0)
     ).getUTCDate();
 
-    const nextDay=Math.min(parts[2],lastDay);
-
+    const originalDay=Number(loan.emiDueDay||parts[2]);
+const nextDay=Math.min(originalDay,lastDay);
     const nextDueDate=
      nextYear+"-"+
      String(nextMonth).padStart(2,"0")+"-"+

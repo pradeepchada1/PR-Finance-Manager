@@ -197,6 +197,24 @@ putExtra("loan_original_due_day", originalDueDay)
     )
     }
 
+    fun cancelLoanAdvanceReminder(
+    context: Context,
+    notificationId: Int
+) {
+    cancelNotification(context, notificationId)
+
+    val prefs = context.getSharedPreferences(
+        LOAN_EMI_PREFS,
+        Context.MODE_PRIVATE
+    )
+
+    prefs.edit()
+        .remove("${notificationId}_advance_time")
+        .remove("${notificationId}_advance_title")
+        .remove("${notificationId}_advance_message")
+        .apply()
+    }
+
         fun cancelLoanEmi(
     context: Context,
     notificationId: Int
@@ -579,6 +597,47 @@ putExtra("loan_original_due_day", originalDueDay)
             System.currentTimeMillis() + 2000
         } else {
             value
+        }
+
+        fun restoreLoanAdvanceAlarms(context: Context) {
+
+    val prefs = context.getSharedPreferences(
+        LOAN_EMI_PREFS,
+        Context.MODE_PRIVATE
+    )
+
+    val savedEntries = prefs.all.toMap()
+
+    for ((key, value) in savedEntries) {
+
+        if (!key.endsWith("_advance_time") || value !is Long) continue
+
+        val id = key.removeSuffix("_advance_time").toIntOrNull()
+            ?: continue
+
+        val title = prefs.getString(
+            "${id}_advance_title", ""
+        ) ?: ""
+
+        val message = prefs.getString(
+            "${id}_advance_message", ""
+        ) ?: ""
+
+        if (title.isBlank() || message.isBlank()) continue
+
+        if (value > System.currentTimeMillis()) {
+            setAlarm(
+                context,
+                id,
+                title,
+                message,
+                value,
+                false
+            )
+        } else {
+            cancelLoanAdvanceReminder(context, id)
+        }
+    }
         }
 
         scheduleLoanEmi(

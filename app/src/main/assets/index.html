@@ -4433,120 +4433,145 @@ function ensureMonthlySalaryTransaction(){
 }
 
 
+
 function processPendingLoanEmis(){
 
- if(!window.FinUniQNotifications ||
-    typeof FinUniQNotifications.getPendingLoanEmis!=="function"){
-  return;
- }
+ if(!Array.isArray(data.loans)) return;
 
- let events=[];
+ const now=new Date();
+
+ const todayDate=
+  now.getFullYear()+"-"+
+  String(now.getMonth()+1).padStart(2,"0")+"-"+
+  String(now.getDate()).padStart(2,"0");
+
+ let pendingEvents=[];
 
  try{
-  events=JSON.parse(
-   FinUniQNotifications.getPendingLoanEmis()||"[]"
-  );
+  if(window.FinUniQNotifications){
+   const raw=FinUniQNotifications.getPendingLoanEmis();
+
+   pendingEvents=typeof raw==="string"
+    ?JSON.parse(raw||"[]")
+    :(Array.isArray(raw)?raw:[]);
+  }
  }catch(error){
-  return;
+  console.error("Pending EMI read error:",error);
  }
 
- if(!Array.isArray(events)||!events.length)return;
+ const processedIds=pendingEvents
+  .map(event=>event.eventId)
+  .filter(Boolean);
 
- if(!Array.isArray(data.transactions)){
-  data.transactions=[];
+ let changed=false;
+ const loansToUpdate=[];
+
+ function nextEmiDate(date,originalDay){
+
+  const parts=date.split("-").map(Number);
+
+  const year=parts[0];
+  const month=parts[1];
+
+  const nextYear=year+(month===12?1:0);
+  const nextMonth=month===12?1:month+1;
+
+  const lastDay=new Date(
+   Date.UTC(nextYear,nextMonth,0)
+  ).getUTCDate();
+
+  const day=Math.min(originalDay,lastDay);
+
+  return nextYear+"-"+
+   String(nextMonth).padStart(2,"0")+"-"+
+   String(day).padStart(2,"0");
  }
 
- const processedIds=[];
- const loansToUpdate=new Map();
+ data.loans.forEach(loan=>{
 
- // Process older EMI events before newer ones.
- events.sort((a,b)=>
-  String(a.dueDate||"").localeCompare(
-   String(b.dueDate||"")
-  )
- );
+  if(!loan.dueDate) return;
 
- events.forEach(event=>{
+  let dueDate=loan.dueDate;
 
-  const eventId=String(event.id||"");
-  const loanId=String(event.loanId||"");
-  const dueDate=String(event.dueDate||"");
-  const amount=Number(event.amount||0);
-
-  if(!eventId||!dueDate||amount<=0)return;
-
-  const alreadyRecorded=data.transactions.some(t=>
-   String(t.emiEventId||"")===eventId
+  const originalDay=Number(
+   loan.emiDueDay||dueDate.split("-")[2]
   );
 
-  if(!alreadyRecorded){
+  if(!originalDay) return;
 
-   data.transactions.unshift({
-    id:uid(),
-    name:String(event.loanName||"Loan")+" - EMI",
-    amount:amount,
-    type:"Loan",
-    category:"Loan EMI",
-    date:dueDate,
-    source:"FinUniQ_AutoLoanEMI",
-    emiEventId:eventId
-   });
-  }
+  let loanChanged=false;
+  let safetyCount=0;
 
-  const loan=data.loans.find(l=>
-   String(l.id)===loanId
-  );
+  while(dueDate<=todayDate && safetyCount<600){
 
-  if(loan){
+   safetyCount++;
 
-   const parts=dueDate.split("-").map(Number);
+   const eventId=String(loan.id)+"_"+dueDate;
+   const amount=Number(loan.payment||0);
+   const loanName=String(loan.name||"Loan").toLowerCase();
 
-   if(parts.length===3){
+   const alreadyRecorded=data.transactions.some(t=>{
 
-    const next=new Date(
-     Date.UTC(parts[0],parts[1],1)
+    if(t.emiEventId===eventId) return true;
+
+    const transactionName=String(t.name||"").toLowerCase();
+    const category=String(t.category||"").toLowerCase();
+    const type=String(t.type||"").toLowerCase();
+
+    return (
+     t.date===dueDate &&
+     Number(t.amount)===amount &&
+     (
+      type==="loan" ||
+      category.includes("loan") ||
+      transactionName.includes(loanName)
+     )
     );
+   });
 
-    const nextYear=next.getUTCFullYear();
-    const nextMonth=next.getUTCMonth()+1;
+   if(!alreadyRecorded){
 
-    const lastDay=new Date(
-     Date.UTC(nextYear,nextMonth,0)
-    ).getUTCDate();
+    data.transactions.unshift({
+     id:uid(),
+     name:String(loan.name||"Loan")+" - EMI",
+     amount:amount,
+     type:"Loan",
+     category:"Loan EMI",
+     date:dueDate,
+     source:"FinUniQ_AutoLoanEMI",
+     emiEventId:eventId
+    });
 
-    const originalDay=Number(loan.emiDueDay||parts[2]);
-const nextDay=Math.min(originalDay,lastDay);
-    const nextDueDate=
-     nextYear+"-"+
-     String(nextMonth).padStart(2,"0")+"-"+
-     String(nextDay).padStart(2,"0");
-
-    const currentDueDate=String(loan.dueDate||"");
-
-    if(!currentDueDate||nextDueDate>currentDueDate){
-
-     loan.dueDate=nextDueDate;
-
-     loansToUpdate.set(loanId,loan);
-    }
+    changed=true;
    }
+
+   dueDate=nextEmiDate(dueDate,originalDay);
+
+   loan.dueDate=dueDate;
+   loan.emiDueDay=originalDay;
+
+   loanChanged=true;
+   changed=true;
   }
 
-  processedIds.push(eventId);
+  if(loanChanged){
+   loansToUpdate.push(loan);
+  }
 
  });
 
- if(processedIds.length){
-
-  // Save all transactions and updated loan dates.
+ // Save transactions and updated loan due dates first.
+ if(changed){
   save();
 
-  // Schedule reminders once per updated loan.
+  // Restore future reminders for updated loans.
   loansToUpdate.forEach(loan=>{
    scheduleLoanReminder(loan);
   });
+ }
 
-  // Acknowledge only after saving.
+ // Acknowledge native events only after processing and saving.
+ if(window.FinUniQNotifications){
   processedIds.forEach(eventId=>{
    FinUniQNotifications.acknowledgeLoanEmi(eventId);
   });

@@ -4519,14 +4519,10 @@ function processPendingLoanEmis(){
     const type=String(t.type||"").toLowerCase();
 
     return (
-     t.date===dueDate &&
-     Number(t.amount)===amount &&
-     (
-      type==="loan" ||
-      category.includes("loan") ||
-      transactionName.includes(loanName)
-     )
-    );
+ t.date===dueDate &&
+ Number(t.amount)===amount &&
+ transactionName===(loanName+" - emi")
+);
    });
 
    if(!alreadyRecorded){

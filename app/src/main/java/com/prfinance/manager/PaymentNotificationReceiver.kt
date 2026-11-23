@@ -828,100 +828,129 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             false
         )
 
-        if (isLoanEmi) {
+        
+if (isLoanEmi) {
 
-            val loanId = intent.getStringExtra("loan_id") ?: ""
-            val loanName = intent.getStringExtra("loan_name") ?: ""
+    val loanId = intent.getStringExtra("loan_id") ?: ""
+    val loanName = intent.getStringExtra("loan_name") ?: ""
 
-            val amount = intent.getDoubleExtra(
-                "loan_amount",
-                0.0
-            )
+    val amount = intent.getDoubleExtra(
+        "loan_amount",
+        0.0
+    )
 
-            val dueDate = intent.getStringExtra(
-                "loan_due_date"
-            ) ?: ""
+    val dueDate = intent.getStringExtra(
+        "loan_due_date"
+    ) ?: ""
 
-            val originalDueDay = intent.getIntExtra(
-                "loan_original_due_day",
-                dueDate.substringAfterLast("-")
-                    .toIntOrNull() ?: 1
-            )
+    val originalDueDay = intent.getIntExtra(
+        "loan_original_due_day",
+        dueDate.substringAfterLast("-")
+            .toIntOrNull() ?: 1
+    )
 
-            if (
-                loanId.isNotBlank() &&
-                loanName.isNotBlank() &&
-                amount > 0 &&
-                dueDate.isNotBlank()
-            ) {
+    if (
+        loanId.isNotBlank() &&
+        loanName.isNotBlank() &&
+        amount > 0 &&
+        dueDate.isNotBlank()
+    ) {
 
-                // Save this month's EMI event.
-                savePendingLoanEmi(
-                    context,
-                    loanId,
-                    loanName,
-                    amount,
-                    dueDate
+        var nextDueDate = dueDate
+        val now = System.currentTimeMillis()
+
+        // Record every EMI whose 9 AM due time has passed.
+        while (true) {
+
+            val parts = nextDueDate.split("-")
+
+            if (parts.size != 3) break
+
+            val dueCalendar = Calendar.getInstance().apply {
+                clear()
+
+                set(
+                    parts[0].toInt(),
+                    parts[1].toInt() - 1,
+                    parts[2].toInt(),
+                    9,
+                    0,
+                    0
                 )
-
-                // Calculate next month's due date.
-                val nextDueDate = getNextLoanDueDate(
-                    dueDate,
-                    originalDueDay
-                )
-
-                val parts = nextDueDate.split("-")
-
-                
-if (parts.size == 3) {
-
-    val nextCalendar = Calendar.getInstance().apply {
-        clear()
-
-        set(
-            parts[0].toInt(),
-            parts[1].toInt() - 1,
-            parts[2].toInt(),
-            9,
-            0,
-            0
-        )
-    }
-
-    // Schedule next month's automatic EMI event.
-    scheduleLoanEmi(
-        context,
-        id,
-        title,
-        message,
-        nextCalendar.timeInMillis,
-        loanId,
-        loanName,
-        amount,
-        nextDueDate,
-        originalDueDay
-    )
-
-    // Schedule the next month's 2-day-before reminder.
-    val nextReminderCalendar =
-        nextCalendar.clone() as Calendar
-
-    nextReminderCalendar.add(
-        Calendar.DAY_OF_MONTH,
-        -2
-    )
-
-    scheduleLoanAdvanceReminder(
-        context,
-        id - 1,
-        "Fin UniQ EMI Reminder",
-        "$loanName EMI is due in 2 days.",
-        nextReminderCalendar.timeInMillis
-    )
-}
-
             }
+
+            if (dueCalendar.timeInMillis > now) {
+                break
+            }
+
+            // Save this EMI using its original due date.
+            savePendingLoanEmi(
+                context,
+                loanId,
+                loanName,
+                amount,
+                nextDueDate
+            )
+
+            // Move to the next month's EMI date.
+            nextDueDate = getNextLoanDueDate(
+                nextDueDate,
+                originalDueDay
+            )
+
+            if (nextDueDate.isBlank()) break
         }
+
+        val nextParts = nextDueDate.split("-")
+
+        if (nextParts.size == 3) {
+
+            val nextCalendar = Calendar.getInstance().apply {
+                clear()
+
+                set(
+                    nextParts[0].toInt(),
+                    nextParts[1].toInt() - 1,
+                    nextParts[2].toInt(),
+                    9,
+                    0,
+                    0
+                )
+            }
+
+            // Schedule the next future automatic EMI.
+            scheduleLoanEmi(
+                context,
+                id,
+                title,
+                message,
+                nextCalendar.timeInMillis,
+                loanId,
+                loanName,
+                amount,
+                nextDueDate,
+                originalDueDay
+            )
+
+            // Schedule its 2-day-before reminder.
+            val reminderCalendar =
+                nextCalendar.clone() as Calendar
+
+            reminderCalendar.add(
+                Calendar.DAY_OF_MONTH,
+                -2
+            )
+
+            scheduleLoanAdvanceReminder(
+                context,
+                id - 1,
+                "Fin UniQ EMI Reminder",
+                "$loanName EMI is due in 2 days.",
+                reminderCalendar.timeInMillis
+            )
+        }
+    }
+}
 
         val notification = NotificationCompat.Builder(
             context,

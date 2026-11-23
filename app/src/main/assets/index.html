@@ -1617,16 +1617,22 @@ function scheduleLoanReminder(loan){
   );
  }
 
- // Second reminder: on EMI due date
- if(due.getTime()>Date.now()){
-  FinUniQNotifications.scheduleNotification(
-   dueId,
-   "Fin UniQ EMI Due Today",
-   loan.name+" EMI of ₹"+
-   Number(loan.payment).toLocaleString("en-IN")+
-   " is due today. Please ensure sufficient bank balance.",
-   due.getTime()
+ // Second reminder: automatically record EMI on due date
+if(due.getTime()>Date.now()){
+
+  FinUniQNotifications.scheduleLoanEmi(
+    dueId,
+    "Fin UniQ EMI Due Today",
+    loan.name+" EMI of ₹"+
+    Number(loan.payment).toLocaleString("en-IN")+
+    " is due today. Please ensure sufficient bank balance.",
+    due.getTime(),
+    String(loan.id),
+    String(loan.name),
+    Number(loan.payment),
+    loan.dueDate
   );
+
  }
 }
 function scheduleCardReminder(card){

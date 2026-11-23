@@ -12,31 +12,33 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import java.util.Calendar
+import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 
 class PaymentNotificationReceiver : BroadcastReceiver() {
 
     companion object {
+
         private const val CHANNEL_ID = "fin_uniq_payments"
         private const val PREFS = "fin_uniq_monthly_reminders"
         private const val LOAN_EMI_PREFS = "fin_uniq_loan_emi_events"
-private const val EXTRA_LOAN_EMI = "loan_emi"
 
         private fun createPendingIntent(
-    context: Context,
-    id: Int,
-    title: String,
-    message: String,
-    triggerAtMillis: Long,
-    monthly: Boolean,
-    loanEmi: Boolean = false,
-    loanId: String = "",
-    loanName: String = "",
-    amount: Double = 0.0,
-    dueDate: String = "",
+            context: Context,
+            id: Int,
+            title: String,
+            message: String,
+            triggerAtMillis: Long,
+            monthly: Boolean,
+            loanEmi: Boolean = false,
+            loanId: String = "",
+            loanName: String = "",
+            amount: Double = 0.0,
+            dueDate: String = "",
             originalDueDay: Int = 0
-): PendingIntent {
+        ): PendingIntent {
+
             val intent = Intent(
                 context,
                 PaymentNotificationReceiver::class.java
@@ -47,11 +49,11 @@ private const val EXTRA_LOAN_EMI = "loan_emi"
                 putExtra("monthly", monthly)
                 putExtra("trigger_at", triggerAtMillis)
                 putExtra("loan_emi", loanEmi)
-putExtra("loan_id", loanId)
-putExtra("loan_name", loanName)
-putExtra("loan_amount", amount)
-putExtra("loan_due_date", dueDate)
-putExtra("loan_original_due_day", originalDueDay)
+                putExtra("loan_id", loanId)
+                putExtra("loan_name", loanName)
+                putExtra("loan_amount", amount)
+                putExtra("loan_due_date", dueDate)
+                putExtra("loan_original_due_day", originalDueDay)
             }
 
             return PendingIntent.getBroadcast(
@@ -64,37 +66,40 @@ putExtra("loan_original_due_day", originalDueDay)
         }
 
         private fun setAlarm(
-    context: Context,
-    id: Int,
-    title: String,
-    message: String,
-    time: Long,
-    monthly: Boolean,
-    loanEmi: Boolean = false,
-    loanId: String = "",
-    loanName: String = "",
-    amount: Double = 0.0,
-    dueDate: String = "",
+            context: Context,
+            id: Int,
+            title: String,
+            message: String,
+            time: Long,
+            monthly: Boolean,
+            loanEmi: Boolean = false,
+            loanId: String = "",
+            loanName: String = "",
+            amount: Double = 0.0,
+            dueDate: String = "",
             originalDueDay: Int = 0
-) {
+        ) {
+
             if (time <= System.currentTimeMillis()) return
 
             val alarmManager =
-                context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                context.getSystemService(Context.ALARM_SERVICE)
+                    as AlarmManager
 
             val pendingIntent = createPendingIntent(
-    context,
-    id,
-    title,
-    message,
-    time,
-    monthly,
-    loanEmi,
-    loanId,
-    loanName,
-    amount,
-    dueDate
-)
+                context,
+                id,
+                title,
+                message,
+                time,
+                monthly,
+                loanEmi,
+                loanId,
+                loanName,
+                amount,
+                dueDate,
+                originalDueDay
+            )
 
             alarmManager.setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
@@ -103,6 +108,33 @@ putExtra("loan_original_due_day", originalDueDay)
             )
         }
 
+        // Cancel a notification alarm using its existing ID.
+        fun cancelNotification(
+            context: Context,
+            notificationId: Int
+        ) {
+            val alarmManager =
+                context.getSystemService(Context.ALARM_SERVICE)
+                    as AlarmManager
+
+            val intent = Intent(
+                context,
+                PaymentNotificationReceiver::class.java
+            )
+
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                notificationId,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or
+                    PendingIntent.FLAG_IMMUTABLE
+            )
+
+            alarmManager.cancel(pendingIntent)
+            pendingIntent.cancel()
+        }
+
+        // Regular one-time notification.
         fun schedule(
             context: Context,
             notificationId: Int,
@@ -120,304 +152,324 @@ putExtra("loan_original_due_day", originalDueDay)
             )
         }
 
+        // Schedule automatic EMI event.
         fun scheduleLoanEmi(
-    contfun scheduleLoanEmi(
-    context: Context,
-    notificationId: Int,
-    title: String,
-    message: String,
-    triggerAtMillis: Long,
-    loanId: String,
-    loanName: String,
-    amount: Double,
-    dueDate: String,
-    originalDueDay: Int
-) {
-    if (triggerAtMillis <= System.currentTimeMillis()) return
+            context: Context,
+            notificationId: Int,
+            title: String,
+            message: String,
+            triggerAtMillis: Long,
+            loanId: String,
+            loanName: String,
+            amount: Double,
+            dueDate: String,
+            originalDueDay: Int
+        ) {
 
-    val prefs = context.getSharedPreferences(
-        LOAN_EMI_PREFS,
-        Context.MODE_PRIVATE
-    )
+            if (triggerAtMillis <= System.currentTimeMillis()) return
 
-    prefs.edit()
-        .putString("${notificationId}_loan_id", loanId)
-        .putString("${notificationId}_loan_name", loanName)
-        .putString("${notificationId}_amount", amount.toString())
-        .putString("${notificationId}_due_date", dueDate)
-        .putString("${notificationId}_title", title)
-        .putString("${notificationId}_message", message)
-        .putInt("${notificationId}_original_due_day", originalDueDay)
-        .putLong("${notificationId}_time", triggerAtMillis)
-        .apply()
+            val prefs = context.getSharedPreferences(
+                LOAN_EMI_PREFS,
+                Context.MODE_PRIVATE
+            )
 
-    setAlarm(
-        context,
-        notificationId,
-        title,
-        message,
-        triggerAtMillis,
-        false,
-        true,
-        loanId,
-        loanName,
-        amount,
-        dueDate,
-        originalDueDay
-    )
-    }
+            prefs.edit()
+                .putString("${notificationId}_loan_id", loanId)
+                .putString("${notificationId}_loan_name", loanName)
+                .putString("${notificationId}_amount", amount.toString())
+                .putString("${notificationId}_due_date", dueDate)
+                .putString("${notificationId}_title", title)
+                .putString("${notificationId}_message", message)
+                .putInt(
+                    "${notificationId}_original_due_day",
+                    originalDueDay
+                )
+                .putLong("${notificationId}_time", triggerAtMillis)
+                .apply()
 
-    fun scheduleLoanAdvanceReminder(
-    context: Context,
-    notificationId: Int,
-    title: String,
-    message: String,
-    triggerAtMillis: Long
-) {
-    if (triggerAtMillis <= System.currentTimeMillis()) return
+            setAlarm(
+                context,
+                notificationId,
+                title,
+                message,
+                triggerAtMillis,
+                false,
+                true,
+                loanId,
+                loanName,
+                amount,
+                dueDate,
+                originalDueDay
+            )
+        }
 
-    val prefs = context.getSharedPreferences(
-        LOAN_EMI_PREFS,
-        Context.MODE_PRIVATE
-    )
+        // Schedule persistent 2-day-before EMI reminder.
+        fun scheduleLoanAdvanceReminder(
+            context: Context,
+            notificationId: Int,
+            title: String,
+            message: String,
+            triggerAtMillis: Long
+        ) {
 
-    prefs.edit()
-        .putLong("${notificationId}_advance_time", triggerAtMillis)
-        .putString("${notificationId}_advance_title", title)
-        .putString("${notificationId}_advance_message", message)
-        .apply()
+            if (triggerAtMillis <= System.currentTimeMillis()) return
 
-    setAlarm(
-        context,
-        notificationId,
-        title,
-        message,
-        triggerAtMillis,
-        false
-    )
-    }
+            val prefs = context.getSharedPreferences(
+                LOAN_EMI_PREFS,
+                Context.MODE_PRIVATE
+            )
 
-    fun cancelLoanAdvanceReminder(
-    context: Context,
-    notificationId: Int
-) {
-    cancelNotification(context, notificationId)
+            prefs.edit()
+                .putLong(
+                    "${notificationId}_advance_time",
+                    triggerAtMillis
+                )
+                .putString(
+                    "${notificationId}_advance_title",
+                    title
+                )
+                .putString(
+                    "${notificationId}_advance_message",
+                    message
+                )
+                .apply()
 
-    val prefs = context.getSharedPreferences(
-        LOAN_EMI_PREFS,
-        Context.MODE_PRIVATE
-    )
+            setAlarm(
+                context,
+                notificationId,
+                title,
+                message,
+                triggerAtMillis,
+                false
+            )
+        }
 
-    prefs.edit()
-        .remove("${notificationId}_advance_time")
-        .remove("${notificationId}_advance_title")
-        .remove("${notificationId}_advance_message")
-        .apply()
-    }
+        // Cancel persistent 2-day-before reminder.
+        fun cancelLoanAdvanceReminder(
+            context: Context,
+            notificationId: Int
+        ) {
 
+            cancelNotification(context, notificationId)
+
+            val prefs = context.getSharedPreferences(
+                LOAN_EMI_PREFS,
+                Context.MODE_PRIVATE
+            )
+
+            prefs.edit()
+                .remove("${notificationId}_advance_time")
+                .remove("${notificationId}_advance_title")
+                .remove("${notificationId}_advance_message")
+                .apply()
+        }
+
+        // Cancel automatic EMI alarm and its saved details.
         fun cancelLoanEmi(
-    context: Context,
-    notificationId: Int
-) {
-    val alarmManager =
-        context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            context: Context,
+            notificationId: Int
+        ) {
 
-    val prefs = context.getSharedPreferences(
-        LOAN_EMI_PREFS,
-        Context.MODE_PRIVATE
-    )
+            cancelNotification(context, notificationId)
 
-    val intent = Intent(
-        context,
-        PaymentNotificationReceiver::class.java
-    )
+            val prefs = context.getSharedPreferences(
+                LOAN_EMI_PREFS,
+                Context.MODE_PRIVATE
+            )
 
-    val pendingIntent = PendingIntent.getBroadcast(
-        context,
-        notificationId,
-        intent,
-        PendingIntent.FLAG_UPDATE_CURRENT or
-            PendingIntent.FLAG_IMMUTABLE
-    )
-
-    alarmManager.cancel(pendingIntent)
-    pendingIntent.cancel()
-
-    prefs.edit()
-        .remove("${notificationId}_time")
-        .remove("${notificationId}_loan_id")
-        .remove("${notificationId}_loan_name")
-        .remove("${notificationId}_amount")
-        .remove("${notificationId}_due_date")
-        .remove("${notificationId}_original_due_day")
-        .remove("${notificationId}_title")
-        .remove("${notificationId}_message")
-        .apply()
+            prefs.edit()
+                .remove("${notificationId}_time")
+                .remove("${notificationId}_loan_id")
+                .remove("${notificationId}_loan_name")
+                .remove("${notificationId}_amount")
+                .remove("${notificationId}_due_date")
+                .remove("${notificationId}_original_due_day")
+                .remove("${notificationId}_title")
+                .remove("${notificationId}_message")
+                .apply()
         }
 
+        // Save an EMI event for JavaScript processing.
         fun savePendingLoanEmi(
-    context: Context,
-    loanId: String,
-    loanName: String,
-    amount: Double,
-    dueDate: String
-) {
-    val prefs = context.getSharedPreferences(
-        LOAN_EMI_PREFS,
-        Context.MODE_PRIVATE
-    )
+            context: Context,
+            loanId: String,
+            loanName: String,
+            amount: Double,
+            dueDate: String
+        ) {
 
-    val events = try {
-        JSONArray(prefs.getString("pending_events", "[]"))
-    } catch (_: Exception) {
-        JSONArray()
-    }
+            val prefs = context.getSharedPreferences(
+                LOAN_EMI_PREFS,
+                Context.MODE_PRIVATE
+            )
 
-    val eventId = "${loanId}_${dueDate}"
+            val events = try {
+                JSONArray(
+                    prefs.getString("pending_events", "[]")
+                )
+            } catch (_: Exception) {
+                JSONArray()
+            }
 
-    // Prevent duplicate EMI events.
-    for (i in 0 until events.length()) {
-        if (events.getJSONObject(i).optString("id") == eventId) {
-            return
-        }
-    }
+            val eventId = "${loanId}_${dueDate}"
 
-    val event = JSONObject().apply {
-        put("id", eventId)
-        put("loanId", loanId)
-        put("loanName", loanName)
-        put("amount", amount)
-        put("dueDate", dueDate)
-    }
+            // Prevent duplicate events.
+            for (i in 0 until events.length()) {
+                if (
+                    events.getJSONObject(i).optString("id") == eventId
+                ) {
+                    return
+                }
+            }
 
-    events.put(event)
+            val event = JSONObject().apply {
+                put("id", eventId)
+                put("loanId", loanId)
+                put("loanName", loanName)
+                put("amount", amount)
+                put("dueDate", dueDate)
+            }
 
-    prefs.edit()
-        .putString("pending_events", events.toString())
-        .apply()
+            events.put(event)
+
+            prefs.edit()
+                .putString("pending_events", events.toString())
+                .apply()
         }
 
         fun getPendingLoanEmis(context: Context): String {
-    val prefs = context.getSharedPreferences(
-        LOAN_EMI_PREFS,
-        Context.MODE_PRIVATE
-    )
 
-    return prefs.getString("pending_events", "[]") ?: "[]"
+            val prefs = context.getSharedPreferences(
+                LOAN_EMI_PREFS,
+                Context.MODE_PRIVATE
+            )
+
+            return prefs.getString("pending_events", "[]") ?: "[]"
         }
 
         fun acknowledgeLoanEmi(
-    context: Context,
-    eventId: String
-) {
-    val prefs = context.getSharedPreferences(
-        LOAN_EMI_PREFS,
-        Context.MODE_PRIVATE
-    )
+            context: Context,
+            eventId: String
+        ) {
 
-    val events = try {
-        JSONArray(prefs.getString("pending_events", "[]"))
-    } catch (_: Exception) {
-        JSONArray()
-    }
+            val prefs = context.getSharedPreferences(
+                LOAN_EMI_PREFS,
+                Context.MODE_PRIVATE
+            )
 
-    val remaining = JSONArray()
+            val events = try {
+                JSONArray(
+                    prefs.getString("pending_events", "[]")
+                )
+            } catch (_: Exception) {
+                JSONArray()
+            }
 
-    for (i in 0 until events.length()) {
-        val event = events.getJSONObject(i)
+            val remaining = JSONArray()
 
-        if (event.optString("id") != eventId) {
-            remaining.put(event)
-        }
-    }
+            for (i in 0 until events.length()) {
+                val event = events.getJSONObject(i)
 
-    prefs.edit()
-        .putString("pending_events", remaining.toString())
-        .apply()
-        }
+                if (event.optString("id") != eventId) {
+                    remaining.put(event)
+                }
+            }
 
-        private fun getNextLoanDueDate(dueDate: String): String {
-
-    val parts = dueDate.split("-")
-
-    if (parts.size != 3) return ""
-
-    val year = parts[0].toIntOrNull() ?: return ""
-    val month = parts[1].toIntOrNull() ?: return ""
-    val day = parts[2].toIntOrNull() ?: return ""
-
-    val calendar = Calendar.getInstance().apply {
-        clear()
-        set(year, month - 1, 1)
-        add(Calendar.MONTH, 1)
-
-        val lastDay = getActualMaximum(Calendar.DAY_OF_MONTH)
-
-        set(Calendar.DAY_OF_MONTH, day.coerceIn(1, lastDay))
-    }
-
-    return String.format(
-        java.util.Locale.US,
-        "%04d-%02d-%02d",
-        calendar.get(Calendar.YEAR),
-        calendar.get(Calendar.MONTH) + 1,
-        calendar.get(Calendar.DAY_OF_MONTH)
-    )
+            prefs.edit()
+                .putString("pending_events", remaining.toString())
+                .apply()
         }
 
+        // Calculate next EMI date using the original due day.
+        private fun getNextLoanDueDate(
+            dueDate: String,
+            originalDueDay: Int
+        ): String {
+
+            val parts = dueDate.split("-")
+
+            if (parts.size != 3) return ""
+
+            val year = parts[0].toIntOrNull() ?: return ""
+            val month = parts[1].toIntOrNull() ?: return ""
+
+            val calendar = Calendar.getInstance().apply {
+                clear()
+                set(year, month - 1, 1)
+                add(Calendar.MONTH, 1)
+
+                val lastDay = getActualMaximum(
+                    Calendar.DAY_OF_MONTH
+                )
+
+                set(
+                    Calendar.DAY_OF_MONTH,
+                    originalDueDay.coerceIn(1, lastDay)
+                )
+            }
+
+            return String.format(
+                Locale.US,
+                "%04d-%02d-%02d",
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH) + 1,
+                calendar.get(Calendar.DAY_OF_MONTH)
+            )
+        }
+
+        // Schedule monthly SIP reminders.
         fun scheduleMonthly(
-    context: Context,
-    notificationId: Int,
-    title: String,
-    message: String,
-    firstTriggerAtMillis: Long,
-    offsetDays: Int,
-    originalDueDay: Int
-) {
-    val prefs = context.getSharedPreferences(
-        PREFS,
-        Context.MODE_PRIVATE
-    )
+            context: Context,
+            notificationId: Int,
+            title: String,
+            message: String,
+            firstTriggerAtMillis: Long,
+            offsetDays: Int,
+            originalDueDay: Int
+        ) {
 
-    val triggerCalendar = Calendar.getInstance().apply {
-        timeInMillis = firstTriggerAtMillis
-    }
+            val prefs = context.getSharedPreferences(
+                PREFS,
+                Context.MODE_PRIVATE
+            )
 
-    prefs.edit()
-        .putLong("${notificationId}_time", firstTriggerAtMillis)
-        .putString("${notificationId}_title", title)
-        .putString("${notificationId}_message", message)
-        .putInt(
-            "${notificationId}_due_day",
-            originalDueDay.coerceIn(1, 31)
-        )
-        .putInt("${notificationId}_offset", offsetDays)
-        .putInt(
-            "${notificationId}_hour",
-            triggerCalendar.get(Calendar.HOUR_OF_DAY)
-        )
-        .putInt(
-            "${notificationId}_minute",
-            triggerCalendar.get(Calendar.MINUTE)
-        )
-        .apply()
+            val triggerCalendar = Calendar.getInstance().apply {
+                timeInMillis = firstTriggerAtMillis
+            }
 
-    setAlarm(
-        context,
-        notificationId,
-        title,
-        message,
-        firstTriggerAtMillis,
-        true
-    )
+            prefs.edit()
+                .putLong("${notificationId}_time", firstTriggerAtMillis)
+                .putString("${notificationId}_title", title)
+                .putString("${notificationId}_message", message)
+                .putInt(
+                    "${notificationId}_due_day",
+                    originalDueDay.coerceIn(1, 31)
+                )
+                .putInt("${notificationId}_offset", offsetDays)
+                .putInt(
+                    "${notificationId}_hour",
+                    triggerCalendar.get(Calendar.HOUR_OF_DAY)
+                )
+                .putInt(
+                    "${notificationId}_minute",
+                    triggerCalendar.get(Calendar.MINUTE)
+                )
+                .apply()
+
+            setAlarm(
+                context,
+                notificationId,
+                title,
+                message,
+                firstTriggerAtMillis,
+                true
+            )
         }
 
         fun cancelMonthly(
             context: Context,
             notificationId: Int
         ) {
-            val alarmManager =
-                context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
             val prefs = context.getSharedPreferences(
                 PREFS,
@@ -443,7 +495,12 @@ putExtra("loan_original_due_day", originalDueDay)
                 true
             )
 
+            val alarmManager =
+                context.getSystemService(Context.ALARM_SERVICE)
+                    as AlarmManager
+
             alarmManager.cancel(pendingIntent)
+            pendingIntent.cancel()
 
             prefs.edit()
                 .remove("${notificationId}_time")
@@ -463,6 +520,7 @@ putExtra("loan_original_due_day", originalDueDay)
             minute: Int,
             afterMillis: Long
         ): Long {
+
             val calendar = Calendar.getInstance().apply {
                 timeInMillis = afterMillis
                 set(Calendar.DAY_OF_MONTH, 1)
@@ -473,10 +531,13 @@ putExtra("loan_original_due_day", originalDueDay)
             }
 
             while (true) {
+
                 val candidate = Calendar.getInstance().apply {
                     timeInMillis = calendar.timeInMillis
 
-                    val lastDay = getActualMaximum(Calendar.DAY_OF_MONTH)
+                    val lastDay = getActualMaximum(
+                        Calendar.DAY_OF_MONTH
+                    )
 
                     set(
                         Calendar.DAY_OF_MONTH,
@@ -499,15 +560,20 @@ putExtra("loan_original_due_day", originalDueDay)
         }
 
         fun restoreMonthlyAlarms(context: Context) {
+
             val prefs = context.getSharedPreferences(
                 PREFS,
                 Context.MODE_PRIVATE
             )
 
             for ((key, value) in prefs.all) {
-                if (!key.endsWith("_time") || value !is Long) continue
 
-                val id = key.removeSuffix("_time").toIntOrNull() ?: continue
+                if (!key.endsWith("_time") || value !is Long) {
+                    continue
+                }
+
+                val id = key.removeSuffix("_time")
+                    .toIntOrNull() ?: continue
 
                 val title = prefs.getString(
                     "${id}_title",
@@ -526,9 +592,20 @@ putExtra("loan_original_due_day", originalDueDay)
                     }.get(Calendar.DAY_OF_MONTH)
                 )
 
-                val offsetDays = prefs.getInt("${id}_offset", 0)
-                val hour = prefs.getInt("${id}_hour", 9)
-                val minute = prefs.getInt("${id}_minute", 0)
+                val offsetDays = prefs.getInt(
+                    "${id}_offset",
+                    0
+                )
+
+                val hour = prefs.getInt(
+                    "${id}_hour",
+                    9
+                )
+
+                val minute = prefs.getInt(
+                    "${id}_minute",
+                    0
+                )
 
                 val scheduledTime =
                     if (value > System.currentTimeMillis()) {
@@ -558,105 +635,153 @@ putExtra("loan_original_due_day", originalDueDay)
             }
         }
 
+        // Restore automatic EMI alarms after reboot.
         fun restoreLoanEmiAlarms(context: Context) {
 
-    val prefs = context.getSharedPreferences(
-        LOAN_EMI_PREFS,
-        Context.MODE_PRIVATE
-    )
+            val prefs = context.getSharedPreferences(
+                LOAN_EMI_PREFS,
+                Context.MODE_PRIVATE
+            )
 
-    val savedEntries = prefs.all.toMap()
+            val savedEntries = prefs.all.toMap()
 
-    for ((key, value) in savedEntries) {
+            for ((key, value) in savedEntries) {
 
-        if (!key.endsWith("_time") || value !is Long) continue
+                if (!key.endsWith("_time") || value !is Long) {
+                    continue
+                }
 
-        val id = key.removeSuffix("_time").toIntOrNull()
-            ?: continue
+                val id = key.removeSuffix("_time")
+                    .toIntOrNull() ?: continue
 
-        val loanId = prefs.getString("${id}_loan_id", "") ?: ""
-        val loanName = prefs.getString("${id}_loan_name", "") ?: ""
-        val amount = prefs.getString("${id}_amount", "0")
-            ?.toDoubleOrNull() ?: 0.0
-        val dueDate = prefs.getString("${id}_due_date", "") ?: ""
-        val originalDueDay = prefs.getInt(
-    "${id}_original_due_day",
-    dueDate.substringAfterLast("-").toIntOrNull() ?: 1
-)
-        val title = prefs.getString("${id}_title", "") ?: ""
-        val message = prefs.getString("${id}_message", "") ?: ""
+                val loanId = prefs.getString(
+                    "${id}_loan_id",
+                    ""
+                ) ?: ""
 
-        if (
-            loanId.isBlank() ||
-            loanName.isBlank() ||
-            amount <= 0 ||
-            dueDate.isBlank()
-        ) continue
+                val loanName = prefs.getString(
+                    "${id}_loan_name",
+                    ""
+                ) ?: ""
 
-        val triggerTime = if (value <= System.currentTimeMillis()) {
-            System.currentTimeMillis() + 2000
-        } else {
-            value
+                val amount = prefs.getString(
+                    "${id}_amount",
+                    "0"
+                )?.toDoubleOrNull() ?: 0.0
+
+                val dueDate = prefs.getString(
+                    "${id}_due_date",
+                    ""
+                ) ?: ""
+
+                val originalDueDay = prefs.getInt(
+                    "${id}_original_due_day",
+                    dueDate.substringAfterLast("-")
+                        .toIntOrNull() ?: 1
+                )
+
+                val title = prefs.getString(
+                    "${id}_title",
+                    ""
+                ) ?: ""
+
+                val message = prefs.getString(
+                    "${id}_message",
+                    ""
+                ) ?: ""
+
+                if (
+                    loanId.isBlank() ||
+                    loanName.isBlank() ||
+                    amount <= 0 ||
+                    dueDate.isBlank()
+                ) {
+                    continue
+                }
+
+                val triggerTime =
+                    if (value <= System.currentTimeMillis()) {
+                        System.currentTimeMillis() + 2000
+                    } else {
+                        value
+                    }
+
+                scheduleLoanEmi(
+                    context,
+                    id,
+                    title,
+                    message,
+                    triggerTime,
+                    loanId,
+                    loanName,
+                    amount,
+                    dueDate,
+                    originalDueDay
+                )
+            }
         }
 
+        // Restore 2-day-before EMI reminders after reboot.
         fun restoreLoanAdvanceAlarms(context: Context) {
 
-    val prefs = context.getSharedPreferences(
-        LOAN_EMI_PREFS,
-        Context.MODE_PRIVATE
-    )
-
-    val savedEntries = prefs.all.toMap()
-
-    for ((key, value) in savedEntries) {
-
-        if (!key.endsWith("_advance_time") || value !is Long) continue
-
-        val id = key.removeSuffix("_advance_time").toIntOrNull()
-            ?: continue
-
-        val title = prefs.getString(
-            "${id}_advance_title", ""
-        ) ?: ""
-
-        val message = prefs.getString(
-            "${id}_advance_message", ""
-        ) ?: ""
-
-        if (title.isBlank() || message.isBlank()) continue
-
-        if (value > System.currentTimeMillis()) {
-            setAlarm(
-                context,
-                id,
-                title,
-                message,
-                value,
-                false
+            val prefs = context.getSharedPreferences(
+                LOAN_EMI_PREFS,
+                Context.MODE_PRIVATE
             )
-        } else {
-            cancelLoanAdvanceReminder(context, id)
-        }
-    }
-        }
 
-        scheduleLoanEmi(
-    context,
-    id,
-    title,
-    message,
-    triggerTime,
-    loanId,
-    loanName,
-    amount,
-    dueDate,
-    originalDueDay
-)
-    }
+            val savedEntries = prefs.all.toMap()
+
+            for ((key, value) in savedEntries) {
+
+                if (
+                    !key.endsWith("_advance_time") ||
+                    value !is Long
+                ) {
+                    continue
+                }
+
+                val id = key.removeSuffix("_advance_time")
+                    .toIntOrNull() ?: continue
+
+                val title = prefs.getString(
+                    "${id}_advance_title",
+                    ""
+                ) ?: ""
+
+                val message = prefs.getString(
+                    "${id}_advance_message",
+                    ""
+                ) ?: ""
+
+                if (title.isBlank() || message.isBlank()) {
+                    continue
+                }
+
+                if (value > System.currentTimeMillis()) {
+
+                    setAlarm(
+                        context,
+                        id,
+                        title,
+                        message,
+                        value,
+                        false
+                    )
+
+                } else {
+
+                    cancelLoanAdvanceReminder(
+                        context,
+                        id
+                    )
+                }
+            }
         }
 
         fun createChannel(context: Context) {
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
                 val channel = NotificationChannel(
                     CHANNEL_ID,
                     "Fin UniQ Payment Reminders",
@@ -675,82 +800,109 @@ putExtra("loan_original_due_day", originalDueDay)
         }
     }
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent
+    ) {
+
         createChannel(context)
 
-        val id = intent.getIntExtra("notification_id", 1001)
+        val id = intent.getIntExtra(
+            "notification_id",
+            1001
+        )
+
         val title = intent.getStringExtra("title")
             ?: "Fin UniQ Reminder"
 
         val message = intent.getStringExtra("message")
             ?: "Payment is due."
 
-        val isMonthly = intent.getBooleanExtra("monthly", false)
-        val isLoanEmi = intent.getBooleanExtra("loan_emi", false)
-
-if (isLoanEmi) {
-
-    val loanId = intent.getStringExtra("loan_id") ?: ""
-    val loanName = intent.getStringExtra("loan_name") ?: ""
-    val amount = intent.getDoubleExtra("loan_amount", 0.0)
-    val dueDate = intent.getStringExtra("loan_due_date") ?: ""
-    val originalDueDay = intent.getIntExtra(
-    "loan_original_due_day",
-    dueDate.substringAfterLast("-").toIntOrNull() ?: 1
-)
-
-    if (
-        loanId.isNotBlank() &&
-        loanName.isNotBlank() &&
-        amount > 0 &&
-        dueDate.isNotBlank()
-    ) {
-
-        // Save this month's EMI event.
-        savePendingLoanEmi(
-            context,
-            loanId,
-            loanName,
-            amount,
-            dueDate
+        val isMonthly = intent.getBooleanExtra(
+            "monthly",
+            false
         )
 
-        // Schedule the next month's EMI automatically.
-        val nextDueDate = getNextLoanDueDate(
-    dueDate,
-    originalDueDay
-)
-        val parts = nextDueDate.split("-")
+        val isLoanEmi = intent.getBooleanExtra(
+            "loan_emi",
+            false
+        )
 
-        if (parts.size == 3) {
+        if (isLoanEmi) {
 
-            val nextCalendar = Calendar.getInstance().apply {
-                clear()
-                set(
-                    parts[0].toInt(),
-                    parts[1].toInt() - 1,
-                    parts[2].toInt(),
-                    9,
-                    0,
-                    0
-                )
-            }
+            val loanId = intent.getStringExtra("loan_id") ?: ""
+            val loanName = intent.getStringExtra("loan_name") ?: ""
 
-            scheduleLoanEmi(
-                context,
-                id,
-                title,
-                message,
-                nextCalendar.timeInMillis,
-                loanId,
-                loanName,
-                amount,
-                nextDueDate,
-originalDueDay
+            val amount = intent.getDoubleExtra(
+                "loan_amount",
+                0.0
             )
+
+            val dueDate = intent.getStringExtra(
+                "loan_due_date"
+            ) ?: ""
+
+            val originalDueDay = intent.getIntExtra(
+                "loan_original_due_day",
+                dueDate.substringAfterLast("-")
+                    .toIntOrNull() ?: 1
+            )
+
+            if (
+                loanId.isNotBlank() &&
+                loanName.isNotBlank() &&
+                amount > 0 &&
+                dueDate.isNotBlank()
+            ) {
+
+                // Save this month's EMI event.
+                savePendingLoanEmi(
+                    context,
+                    loanId,
+                    loanName,
+                    amount,
+                    dueDate
+                )
+
+                // Calculate next month's due date.
+                val nextDueDate = getNextLoanDueDate(
+                    dueDate,
+                    originalDueDay
+                )
+
+                val parts = nextDueDate.split("-")
+
+                if (parts.size == 3) {
+
+                    val nextCalendar = Calendar.getInstance().apply {
+                        clear()
+
+                        set(
+                            parts[0].toInt(),
+                            parts[1].toInt() - 1,
+                            parts[2].toInt(),
+                            9,
+                            0,
+                            0
+                        )
+                    }
+
+                    // Schedule next month's automatic EMI event.
+                    scheduleLoanEmi(
+                        context,
+                        id,
+                        title,
+                        message,
+                        nextCalendar.timeInMillis,
+                        loanId,
+                        loanName,
+                        amount,
+                        nextDueDate,
+                        originalDueDay
+                    )
+                }
+            }
         }
-    }
-}
 
         val notification = NotificationCompat.Builder(
             context,
@@ -767,12 +919,18 @@ originalDueDay
             .build()
 
         try {
-            NotificationManagerCompat.from(context).notify(id, notification)
+
+            NotificationManagerCompat
+                .from(context)
+                .notify(id, notification)
+
         } catch (_: SecurityException) {
             // Notification permission has not been granted.
         }
 
+        // Schedule the next monthly SIP reminder.
         if (isMonthly) {
+
             val prefs = context.getSharedPreferences(
                 PREFS,
                 Context.MODE_PRIVATE
@@ -788,9 +946,20 @@ originalDueDay
                 }.get(Calendar.DAY_OF_MONTH)
             )
 
-            val offsetDays = prefs.getInt("${id}_offset", 0)
-            val hour = prefs.getInt("${id}_hour", 9)
-            val minute = prefs.getInt("${id}_minute", 0)
+            val offsetDays = prefs.getInt(
+                "${id}_offset",
+                0
+            )
+
+            val hour = prefs.getInt(
+                "${id}_hour",
+                9
+            )
+
+            val minute = prefs.getInt(
+                "${id}_minute",
+                0
+            )
 
             val nextTime = nextMonthlyTime(
                 dueDay,
@@ -814,7 +983,8 @@ originalDueDay
             )
 
             val alarmManager =
-                context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                context.getSystemService(Context.ALARM_SERVICE)
+                    as AlarmManager
 
             alarmManager.setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,

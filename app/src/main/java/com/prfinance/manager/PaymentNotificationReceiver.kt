@@ -605,6 +605,10 @@ if (isLoanEmi) {
     val loanName = intent.getStringExtra("loan_name") ?: ""
     val amount = intent.getDoubleExtra("loan_amount", 0.0)
     val dueDate = intent.getStringExtra("loan_due_date") ?: ""
+    val originalDueDay = intent.getIntExtra(
+    "loan_original_due_day",
+    dueDate.substringAfterLast("-").toIntOrNull() ?: 1
+)
 
     if (
         loanId.isNotBlank() &&
@@ -623,7 +627,10 @@ if (isLoanEmi) {
         )
 
         // Schedule the next month's EMI automatically.
-        val nextDueDate = getNextLoanDueDate(dueDate)
+        val nextDueDate = getNextLoanDueDate(
+    dueDate,
+    originalDueDay
+)
         val parts = nextDueDate.split("-")
 
         if (parts.size == 3) {
@@ -649,7 +656,8 @@ if (isLoanEmi) {
                 loanId,
                 loanName,
                 amount,
-                nextDueDate
+                nextDueDate,
+originalDueDay
             )
         }
     }

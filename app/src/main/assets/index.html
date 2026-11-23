@@ -990,22 +990,28 @@ renderTasks.forEach((task, index) => {
  if(el("settingIncome"))el("settingIncome").value=data.income;
  if(el("settingName"))el("settingName").value=data.userName||"";
 }
+
 function drawChart(inc,exp,inv){
  const c = el("chart");
 
-if (!c) {
+ if (!c) {
   console.warn("Fin UniQ: chart element not found.");
   return;
-}
+ }
 
-const ctx = c.getContext("2d");
+ const ctx = c.getContext("2d");
 
-if (!ctx) {
+ if (!ctx) {
   console.warn("Fin UniQ: chart context unavailable.");
   return;
-}
- const income=Math.max(0,Number(data.income||0)+Number(inc||0));
- const income=Math.max(0,Number(inc||0)>0?Number(inc):Number(data.income||0));
+ }
+
+ const income=Math.max(
+  0,
+  Number(inc||0)>0?Number(inc):Number(data.income||0)
+ );
+
+ const expenses=Math.max(0,Number(exp||0));
  const investments=Math.max(0,Number(inv||0));
  const remaining=income-expenses-investments;
 
@@ -1016,7 +1022,9 @@ if (!ctx) {
   {value:investments,color:"#e9b94f"},
   {value:Math.max(0,remaining),color:"#32d69a"}
  ];
+
  let total=parts.reduce((s,p)=>s+p.value,0);
+
  if(total<=0){
   ctx.clearRect(0,0,c.width,c.height);
   ctx.beginPath();
@@ -1026,19 +1034,25 @@ if (!ctx) {
   ctx.stroke();
   return;
  }
+
  let angle=-Math.PI/2;
+
  parts.forEach(part=>{
   if(part.value<=0)return;
+
   const next=angle+(part.value/total)*Math.PI*2;
+
   ctx.beginPath();
   ctx.arc(160,160,112,angle,next);
   ctx.strokeStyle=part.color;
   ctx.lineWidth=30;
   ctx.lineCap="butt";
   ctx.stroke();
+
   angle=next;
  });
 }
+
 function safe(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }

@@ -1712,15 +1712,21 @@ function saveLoan(){
   );
  }
 
- const item={
+ const selectedDueDate=val("loanDueDate")||old?.dueDate||"";
+
+const item={
   id:old?.id||uid(),
   name,
   balance,
   rate,
   payment,
   months:num("loanMonths"),
-  dueDate:val("loanDueDate")||old?.dueDate||""
- };
+  dueDate:selectedDueDate,
+  emiDueDay:Number(
+    old?.emiDueDay ||
+    (selectedDueDate ? selectedDueDate.split("-")[2] : 0)
+  )
+};
 
  if(old)Object.assign(old,item);
  else data.loans.push(item);

@@ -4478,7 +4478,12 @@ function processPendingLoanEmis(){
   let loanChanged=false;
   let safetyCount=0;
 
-  while(dueDate<=todayDate && safetyCount<600){
+  while(
+ (dueDate<todayDate ||
+  (dueDate===todayDate &&
+   (now.getHours()*60+now.getMinutes())>=540)) &&
+ safetyCount<600
+){
 
    safetyCount++;
 

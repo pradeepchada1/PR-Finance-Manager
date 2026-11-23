@@ -1594,7 +1594,11 @@ function scheduleLoanReminder(loan){
  const dueId=baseId*2+1;
 
  // Cancel previous reminders
- FinUniQNotifications.cancelNotification(reminderId);
+ if(typeof FinUniQNotifications.cancelLoanAdvanceReminder==="function"){
+    FinUniQNotifications.cancelLoanAdvanceReminder(reminderId);
+}else{
+    FinUniQNotifications.cancelNotification(reminderId);
+ }
 FinUniQNotifications.cancelNotification(dueId);
 
 if(typeof FinUniQNotifications.cancelLoanEmi==="function"){

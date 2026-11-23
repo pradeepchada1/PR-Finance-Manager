@@ -3023,8 +3023,25 @@ function renderReports(){
   (total,t)=>total+safeNumber(t.amount),0
  );
 
- const inc=recordedIncome>0
-  ?recordedIncome:safeNumber(data.income);
+ const salaryTransactions=incomeTransactions.filter(t=>
+ String(t.category||"").toLowerCase()==="salary"
+);
+
+const otherIncomeTransactions=incomeTransactions.filter(t=>
+ String(t.category||"").toLowerCase()!=="salary"
+);
+
+const salaryIncome=salaryTransactions.length
+ ?salaryTransactions.reduce(
+   (total,t)=>total+safeNumber(t.amount),0
+  )
+ :safeNumber(data.income);
+
+const otherIncome=otherIncomeTransactions.reduce(
+ (total,t)=>total+safeNumber(t.amount),0
+);
+
+const inc=salaryIncome+otherIncome;
 
  // Actual expenses and recorded loan payments.
  const expenseTransactions=monthly.filter(t=>

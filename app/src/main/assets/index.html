@@ -3484,7 +3484,57 @@ if (input) {
     document.body.appendChild(assistantButton);
 })();
 
+// Automatically create one Salary transaction per month.
+function ensureMonthlySalaryTransaction(){
+
+ const amount=num("settingIncome");
+
+ if(amount<=0)return false;
+
+ if(!Array.isArray(data.transactions)){
+  data.transactions=[];
+ }
+
+ const currentDate=today();
+ const currentMonth=currentDate.slice(0,7);
+
+ const existingAutoSalary=data.transactions.find(t=>
+  t.source==="FinUniQ_AutoSalary" &&
+  t.salaryMonth===currentMonth
+ );
+
+ if(existingAutoSalary){
+  existingAutoSalary.amount=amount;
+  return true;
+ }
+
+ const existingSalary=data.transactions.some(t=>
+  String(t.type||"").toLowerCase()==="income" &&
+  String(t.category||"").toLowerCase()==="salary" &&
+  String(t.date||"").startsWith(currentMonth)
+ );
+
+ if(existingSalary)return false;
+
+ data.transactions.unshift({
+  id:uid(),
+  name:"Monthly Salary",
+  amount:amount,
+  type:"Income",
+  category:"Salary",
+  date:currentDate,
+  source:"FinUniQ_AutoSalary",
+  salaryMonth:currentMonth
+ });
+
+ return true;
+}
+
 // Render saved financial data when the app starts.
+if(ensureMonthlySalaryTransaction()){
+ save();
+}
+
 render();
 </script>
 </body>

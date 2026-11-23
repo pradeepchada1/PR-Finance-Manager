@@ -2599,8 +2599,15 @@ function deleteItem(group,id){
  alert("Name updated successfully.");
  }
 function saveIncome(){
- data.income=num("settingIncome");save();alert("Income updated.");
-}
+
+ data.income=num("settingIncome");
+
+ ensureMonthlySalaryTransaction();
+
+ save();
+
+ alert("Income updated.");
+            }
 function exportBackup(){
  const content=JSON.stringify(data,null,2);
  if(window.Android&&Android.saveBackup){Android.saveBackup(content);return}

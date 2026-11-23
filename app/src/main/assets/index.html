@@ -1634,8 +1634,9 @@ if(due.getTime()>Date.now()){
     String(loan.id),
     String(loan.name),
     Number(loan.payment),
-    loan.dueDate
-  );
+    loan.dueDate,
+    Number(loan.emiDueDay || loan.dueDate.split("-")[2])
+);
 
  }
 }

@@ -4303,7 +4303,7 @@ if (input) {
 // Automatically create one Salary transaction per month.
 function ensureMonthlySalaryTransaction(){
 
- const amount=num("settingIncome");
+ const amount=Number(data.income||0);
 
  if(amount<=0)return false;
 

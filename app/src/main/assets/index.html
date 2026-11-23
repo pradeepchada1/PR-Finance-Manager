@@ -668,7 +668,15 @@ canvas{width:100%;height:170px}
 <section id="reports" class="page">
  <h2>Financial Reports</h2>
  <div class="card"><h3>Cash Flow Summary</h3><div id="reportSummary"></div></div>
- <div class="card"><h3>Expense Categories</h3><div id="categoryReport"></div></div>
+ <div class="card">
+ <h3>Expense Categories</h3>
+
+ <div id="categoryReport"></div>
+
+ <div style="max-width:360px;margin:20px auto;">
+  <canvas id="expenseCategoryChart"></canvas>
+ </div>
+ </div>
  <div class="card"><h3>Financial Health</h3><div id="healthReport"></div></div>
 </section>
 
@@ -2440,6 +2448,124 @@ function updateGoal(id){
  g.saved=Number(v);save();
 }
 
+ function renderExpenseCategoryChart(){
+
+ const canvas=el("expenseCategoryChart");
+ if(!canvas)return;
+
+ const ctx=canvas.getContext("2d");
+ if(!ctx)return;
+
+ const month=today().slice(0,7);
+ const categories={};
+
+ // Actual expense transactions.
+ (data.transactions||[]).forEach(t=>{
+
+  if(
+   String(t.date||"").slice(0,7)!==month
+  )return;
+
+  const type=String(t.type||"").toLowerCase();
+
+  if(type!=="expense"&&type!=="loan")return;
+
+  const category=type==="loan"
+   ?"Loan EMI"
+   :(t.category||"Other");
+
+  categories[category]=
+   (categories[category]||0)+Number(t.amount||0);
+ });
+
+ // Scheduled EMIs not already recorded.
+ (data.loans||[]).forEach(loan=>{
+
+  const dueDate=String(loan.dueDate||"");
+
+  if(!dueDate.startsWith(month))return;
+
+  const recorded=(data.transactions||[]).some(t=>{
+
+   const type=String(t.type||"").toLowerCase();
+
+   return (
+    t.date===dueDate &&
+    Number(t.amount)===Number(loan.payment) &&
+    (
+     type==="loan" ||
+     String(t.category||"").toLowerCase().includes("loan") ||
+     String(t.name||"").toLowerCase().includes(
+      String(loan.name||"").toLowerCase()
+     )
+    )
+   );
+  });
+
+  if(!recorded){
+   categories["Loan EMI"]=
+    (categories["Loan EMI"]||0)+Number(loan.payment||0);
+  }
+ });
+
+ const items=Object.entries(categories)
+  .filter(([,amount])=>amount>0);
+
+ canvas.width=320;
+ canvas.height=320;
+
+ ctx.clearRect(0,0,320,320);
+
+ const total=items.reduce((sum,item)=>sum+item[1],0);
+
+ if(!total){
+  ctx.fillStyle="#999";
+  ctx.font="14px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("No expense data this month",160,160);
+  return;
+ }
+
+ const colors=[
+  "#F5B942","#4E9F86","#5486C8","#D97979",
+  "#9B7BC4","#D99B55","#55AFC0","#A0A0A0",
+  "#C46D9B","#83A85A","#D2C36B","#6D8DA8"
+ ];
+
+ let start=-Math.PI/2;
+
+ items.forEach((item,index)=>{
+
+  const angle=(item[1]/total)*Math.PI*2;
+
+  ctx.beginPath();
+  ctx.moveTo(160,160);
+  ctx.arc(160,160,125,start,start+angle);
+  ctx.closePath();
+
+  ctx.fillStyle=colors[index%colors.length];
+  ctx.fill();
+
+  start+=angle;
+ });
+
+ ctx.beginPath();
+ ctx.arc(160,160,65,0,Math.PI*2);
+ ctx.fillStyle="#101A2C";
+ ctx.fill();
+
+ ctx.fillStyle="#FFFFFF";
+ ctx.font="bold 12px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("TOTAL",160,153);
+
+ ctx.font="bold 15px Arial";
+ ctx.fillText(
+  "₹"+total.toLocaleString("en-IN",{maximumFractionDigits:0}),
+  160,175
+ );
+ }
+ 
 function renderReports(){
  const inc=data.income+sum("Income");
 

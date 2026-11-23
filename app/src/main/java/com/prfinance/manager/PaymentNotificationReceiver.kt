@@ -241,6 +241,35 @@ putExtra("loan_due_date", dueDate)
         .apply()
         }
 
+        private fun getNextLoanDueDate(dueDate: String): String {
+
+    val parts = dueDate.split("-")
+
+    if (parts.size != 3) return ""
+
+    val year = parts[0].toIntOrNull() ?: return ""
+    val month = parts[1].toIntOrNull() ?: return ""
+    val day = parts[2].toIntOrNull() ?: return ""
+
+    val calendar = Calendar.getInstance().apply {
+        clear()
+        set(year, month - 1, 1)
+        add(Calendar.MONTH, 1)
+
+        val lastDay = getActualMaximum(Calendar.DAY_OF_MONTH)
+
+        set(Calendar.DAY_OF_MONTH, day.coerceIn(1, lastDay))
+    }
+
+    return String.format(
+        java.util.Locale.US,
+        "%04d-%02d-%02d",
+        calendar.get(Calendar.YEAR),
+        calendar.get(Calendar.MONTH) + 1,
+        calendar.get(Calendar.DAY_OF_MONTH)
+    )
+        }
+
         fun scheduleMonthly(
     context: Context,
     notificationId: Int,
@@ -434,6 +463,57 @@ putExtra("loan_due_date", dueDate)
             }
         }
 
+        fun restoreLoanEmiAlarms(context: Context) {
+
+    val prefs = context.getSharedPreferences(
+        LOAN_EMI_PREFS,
+        Context.MODE_PRIVATE
+    )
+
+    val savedEntries = prefs.all.toMap()
+
+    for ((key, value) in savedEntries) {
+
+        if (!key.endsWith("_time") || value !is Long) continue
+
+        val id = key.removeSuffix("_time").toIntOrNull()
+            ?: continue
+
+        val loanId = prefs.getString("${id}_loan_id", "") ?: ""
+        val loanName = prefs.getString("${id}_loan_name", "") ?: ""
+        val amount = prefs.getString("${id}_amount", "0")
+            ?.toDoubleOrNull() ?: 0.0
+        val dueDate = prefs.getString("${id}_due_date", "") ?: ""
+        val title = prefs.getString("${id}_title", "") ?: ""
+        val message = prefs.getString("${id}_message", "") ?: ""
+
+        if (
+            loanId.isBlank() ||
+            loanName.isBlank() ||
+            amount <= 0 ||
+            dueDate.isBlank()
+        ) continue
+
+        val triggerTime = if (value <= System.currentTimeMillis()) {
+            System.currentTimeMillis() + 2000
+        } else {
+            value
+        }
+
+        scheduleLoanEmi(
+            context,
+            id,
+            title,
+            message,
+            triggerTime,
+            loanId,
+            loanName,
+            amount,
+            dueDate
+        )
+    }
+        }
+
         fun createChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(
@@ -465,6 +545,63 @@ putExtra("loan_due_date", dueDate)
             ?: "Payment is due."
 
         val isMonthly = intent.getBooleanExtra("monthly", false)
+        val isLoanEmi = intent.getBooleanExtra("loan_emi", false)
+
+if (isLoanEmi) {
+
+    val loanId = intent.getStringExtra("loan_id") ?: ""
+    val loanName = intent.getStringExtra("loan_name") ?: ""
+    val amount = intent.getDoubleExtra("loan_amount", 0.0)
+    val dueDate = intent.getStringExtra("loan_due_date") ?: ""
+
+    if (
+        loanId.isNotBlank() &&
+        loanName.isNotBlank() &&
+        amount > 0 &&
+        dueDate.isNotBlank()
+    ) {
+
+        // Save this month's EMI event.
+        savePendingLoanEmi(
+            context,
+            loanId,
+            loanName,
+            amount,
+            dueDate
+        )
+
+        // Schedule the next month's EMI automatically.
+        val nextDueDate = getNextLoanDueDate(dueDate)
+        val parts = nextDueDate.split("-")
+
+        if (parts.size == 3) {
+
+            val nextCalendar = Calendar.getInstance().apply {
+                clear()
+                set(
+                    parts[0].toInt(),
+                    parts[1].toInt() - 1,
+                    parts[2].toInt(),
+                    9,
+                    0,
+                    0
+                )
+            }
+
+            scheduleLoanEmi(
+                context,
+                id,
+                title,
+                message,
+                nextCalendar.timeInMillis,
+                loanId,
+                loanName,
+                amount,
+                nextDueDate
+            )
+        }
+    }
+}
 
         val notification = NotificationCompat.Builder(
             context,

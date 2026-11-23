@@ -1615,14 +1615,14 @@ if(typeof FinUniQNotifications.cancelLoanEmi==="function"){
  twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
 
  if(twoDaysBefore.getTime()>Date.now()){
-  FinUniQNotifications.scheduleNotification(
+  FinUniQNotifications.scheduleLoanAdvanceReminder(
    reminderId,
    "Fin UniQ EMI Reminder",
    loan.name+" EMI of ₹"+
    Number(loan.payment).toLocaleString("en-IN")+
    " is due in 2 days.",
    twoDaysBefore.getTime()
-  );
+);
  }
 
  // Second reminder: automatically record EMI on due date

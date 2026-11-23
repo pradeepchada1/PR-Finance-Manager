@@ -3283,32 +3283,8 @@ const inc=salaryIncome+otherIncome;
    not a credit score or professional financial assessment.
   </p>
  `;
-
  
 renderExpenseCategoryChart();
-
-const incomeCategories={};
-const investmentCategories={};
-
-(data.transactions||[]).forEach(t=>{
-
- if(!String(t.date||"").startsWith(month))return;
-
- const type=String(t.type||"").toLowerCase();
- const category=t.category||"Other";
- const amount=Number(t.amount)||0;
-
- if(type==="income"){
-  incomeCategories[category]=
-   (incomeCategories[category]||0)+amount;
- }
-
- if(type==="investment"){
-  investmentCategories[category]=
-   (investmentCategories[category]||0)+amount;
- }
-
-});
 
 renderCategoryPieChart(
  "incomeCategoryChart",

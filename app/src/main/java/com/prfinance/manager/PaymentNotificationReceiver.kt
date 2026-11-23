@@ -160,6 +160,45 @@ putExtra("loan_due_date", dueDate)
 )
         }
 
+        fun cancelLoanEmi(
+    context: Context,
+    notificationId: Int
+) {
+    val alarmManager =
+        context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+    val prefs = context.getSharedPreferences(
+        LOAN_EMI_PREFS,
+        Context.MODE_PRIVATE
+    )
+
+    val intent = Intent(
+        context,
+        PaymentNotificationReceiver::class.java
+    )
+
+    val pendingIntent = PendingIntent.getBroadcast(
+        context,
+        notificationId,
+        intent,
+        PendingIntent.FLAG_UPDATE_CURRENT or
+            PendingIntent.FLAG_IMMUTABLE
+    )
+
+    alarmManager.cancel(pendingIntent)
+    pendingIntent.cancel()
+
+    prefs.edit()
+        .remove("${notificationId}_time")
+        .remove("${notificationId}_loan_id")
+        .remove("${notificationId}_loan_name")
+        .remove("${notificationId}_amount")
+        .remove("${notificationId}_due_date")
+        .remove("${notificationId}_title")
+        .remove("${notificationId}_message")
+        .apply()
+        }
+
         fun savePendingLoanEmi(
     context: Context,
     loanId: String,

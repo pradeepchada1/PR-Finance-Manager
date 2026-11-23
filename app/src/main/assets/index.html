@@ -4169,7 +4169,7 @@ languagePatterns.forEach(([pattern, replacement]) => {
   return Number.isFinite(number) ? number : 0;
 };
 
-  const month = new Date().toISOString().slice(0, 7);
+  const month = today().slice(0, 7);
 
   const monthlyTransactions = transactions.filter(t =>
     String(t.date || "").startsWith(month)

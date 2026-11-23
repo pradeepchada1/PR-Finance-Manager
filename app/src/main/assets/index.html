@@ -2586,6 +2586,78 @@ function updateGoal(id){
   160,175
  );
  }
+
+ 
+function renderCategoryPieChart(canvasId,categories,label){
+
+ const canvas=el(canvasId);
+ if(!canvas)return;
+
+ const ctx=canvas.getContext("2d");
+ if(!ctx)return;
+
+ const items=Object.entries(categories)
+  .filter(([,amount])=>Number(amount)>0);
+
+ canvas.width=320;
+ canvas.height=320;
+
+ ctx.clearRect(0,0,320,320);
+
+ const total=items.reduce(
+  (sum,item)=>sum+Number(item[1]),0
+ );
+
+ if(!total){
+  ctx.fillStyle="#999";
+  ctx.font="14px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("No "+label.toLowerCase()+" data",160,160);
+  return;
+ }
+
+ const colors=[
+  "#F5B942","#4E9F86","#5486C8","#D97979",
+  "#9B7BC4","#D99B55","#55AFC0","#A0A0A0",
+  "#C46D9B","#83A85A","#D2C36B","#6D8DA8"
+ ];
+
+ let start=-Math.PI/2;
+
+ items.forEach((item,index)=>{
+
+  const angle=(Number(item[1])/total)*Math.PI*2;
+
+  ctx.beginPath();
+  ctx.moveTo(160,160);
+  ctx.arc(160,160,125,start,start+angle);
+  ctx.closePath();
+
+  ctx.fillStyle=colors[index%colors.length];
+  ctx.fill();
+
+  start+=angle;
+ });
+
+ ctx.beginPath();
+ ctx.arc(160,160,65,0,Math.PI*2);
+ ctx.fillStyle="#101A2C";
+ ctx.fill();
+
+ ctx.fillStyle="#FFFFFF";
+ ctx.font="bold 12px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(label.toUpperCase(),160,153);
+
+ ctx.font="bold 15px Arial";
+ ctx.fillText(
+  "₹"+total.toLocaleString("en-IN",{
+   maximumFractionDigits:0
+  }),
+  160,175
+ );
+}
+
  
 function renderReports(){
 

@@ -388,7 +388,15 @@ canvas{width:100%;height:170px}
   <input id="loanDueDate" type="date">
    </div>
   </div>
-  <button class="btn" onclick="saveLoan()">Save Loan</button>
+  <button class="btn" id="loanSaveButton" onclick="saveLoan()">Save Loan</button>
+
+<button class="btn" id="loanUpdateButton" onclick="saveLoan()" style="display:none;">
+ Update Loan
+</button>
+
+<button class="btn" id="loanCancelButton" onclick="cancelLoanEdit()" style="display:none;">
+ Cancel Edit
+</button>
  </div>
  <div class="card">
   <h3>Your Loans</h3>
@@ -1513,7 +1521,9 @@ function scheduleCardReminder(card){
   );
  }
 }
+ let editingLoanId = null;
 function saveLoan(){
+
  const name=val("loanName").trim();
  const balance=num("loanBalance");
  const rate=num("loanRate");
@@ -1521,9 +1531,23 @@ function saveLoan(){
 
  if(!name)return alert("Enter loan name.");
 
- const old=data.loans.find(
-  l=>l.name.toLowerCase()===name.toLowerCase()
- );
+ let old;
+
+ if(editingLoanId){
+  old=data.loans.find(
+   l=>String(l.id)===String(editingLoanId)
+  );
+
+  if(!old){
+   alert("Loan record not found. Please try again.");
+   cancelLoanEdit();
+   return;
+  }
+ }else{
+  old=data.loans.find(
+   l=>l.name.toLowerCase()===name.toLowerCase()
+  );
+ }
 
  const item={
   id:old?.id||uid(),
@@ -1541,8 +1565,10 @@ function saveLoan(){
  save();
  scheduleLoanReminder(item);
 
- alert("Loan saved.");
-}
+ alert("Loan saved successfully.");
+
+ cancelLoanEdit();
+ }
 function renderLoans(){
  const totalOutstanding = data.loans.reduce(
  (total, loan) => total + Number(loan.balance || 0), 0
@@ -1559,9 +1585,43 @@ if(el("loanSummary")){
  `<div class="list-item"><div class="row"><b>${safe(l.name)}</b><b>${money(l.balance)}</b></div><div class="muted">Rate: ${l.rate}% • Monthly payment: ${money(l.payment)} • ${l.months||"—"} months</div><div class="actions"><button class="btn secondary small" onclick="editLoan('${l.id}')">Edit</button><button class="btn danger small" onclick="deleteItem('loans','${l.id}')">Delete</button></div></div>`).join(""):"<div class='empty'>No loans entered yet</div>";
 }
 function editLoan(id){
- const l=data.loans.find(x=>x.id===id);if(!l)return;
- ["loanName","loanBalance","loanRate","loanPayment","loanMonths","loanDueDate"].forEach((k,i)=>el(k).value=[l.name,l.balance,l.rate,l.payment,l.months,l.dueDate||""][i]);
-}
+
+ const l=data.loans.find(
+  x=>String(x.id)===String(id)
+ );
+
+ if(!l)return;
+
+ editingLoanId=l.id;
+
+ el("loanName").value=l.name||"";
+ el("loanBalance").value=l.balance??"";
+ el("loanRate").value=l.rate??"";
+ el("loanPayment").value=l.payment??"";
+ el("loanMonths").value=l.months??"";
+ el("loanDueDate").value=l.dueDate||"";
+
+ el("loanSaveButton").style.display="none";
+ el("loanUpdateButton").style.display="block";
+ el("loanCancelButton").style.display="block";
+ }
+
+ function cancelLoanEdit(){
+
+ editingLoanId=null;
+
+ el("loanName").value="";
+ el("loanBalance").value="";
+ el("loanRate").value="";
+ el("loanPayment").value="";
+ el("loanMonths").value="";
+ el("loanDueDate").value="";
+
+ el("loanSaveButton").style.display="block";
+ el("loanUpdateButton").style.display="none";
+ el("loanCancelButton").style.display="none";
+ }
+ 
 function calculateLoan(){
  let balance=num("calcBalance"),rate=num("calcRate")/1200;
  let emi=num("calcEMI")+num("calcExtra");

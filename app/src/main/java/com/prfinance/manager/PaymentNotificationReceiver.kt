@@ -167,6 +167,36 @@ putExtra("loan_original_due_day", originalDueDay)
     )
     }
 
+    fun scheduleLoanAdvanceReminder(
+    context: Context,
+    notificationId: Int,
+    title: String,
+    message: String,
+    triggerAtMillis: Long
+) {
+    if (triggerAtMillis <= System.currentTimeMillis()) return
+
+    val prefs = context.getSharedPreferences(
+        LOAN_EMI_PREFS,
+        Context.MODE_PRIVATE
+    )
+
+    prefs.edit()
+        .putLong("${notificationId}_advance_time", triggerAtMillis)
+        .putString("${notificationId}_advance_title", title)
+        .putString("${notificationId}_advance_message", message)
+        .apply()
+
+    setAlarm(
+        context,
+        notificationId,
+        title,
+        message,
+        triggerAtMillis,
+        false
+    )
+    }
+
         fun cancelLoanEmi(
     context: Context,
     notificationId: Int

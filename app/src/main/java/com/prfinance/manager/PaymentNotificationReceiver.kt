@@ -872,35 +872,54 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
 
                 val parts = nextDueDate.split("-")
 
-                if (parts.size == 3) {
+                
+if (parts.size == 3) {
 
-                    val nextCalendar = Calendar.getInstance().apply {
-                        clear()
+    val nextCalendar = Calendar.getInstance().apply {
+        clear()
 
-                        set(
-                            parts[0].toInt(),
-                            parts[1].toInt() - 1,
-                            parts[2].toInt(),
-                            9,
-                            0,
-                            0
-                        )
-                    }
+        set(
+            parts[0].toInt(),
+            parts[1].toInt() - 1,
+            parts[2].toInt(),
+            9,
+            0,
+            0
+        )
+    }
 
-                    // Schedule next month's automatic EMI event.
-                    scheduleLoanEmi(
-                        context,
-                        id,
-                        title,
-                        message,
-                        nextCalendar.timeInMillis,
-                        loanId,
-                        loanName,
-                        amount,
-                        nextDueDate,
-                        originalDueDay
-                    )
-                }
+    // Schedule next month's automatic EMI event.
+    scheduleLoanEmi(
+        context,
+        id,
+        title,
+        message,
+        nextCalendar.timeInMillis,
+        loanId,
+        loanName,
+        amount,
+        nextDueDate,
+        originalDueDay
+    )
+
+    // Schedule the next month's 2-day-before reminder.
+    val nextReminderCalendar =
+        nextCalendar.clone() as Calendar
+
+    nextReminderCalendar.add(
+        Calendar.DAY_OF_MONTH,
+        -2
+    )
+
+    scheduleLoanAdvanceReminder(
+        context,
+        id - 1,
+        "Fin UniQ EMI Reminder",
+        "$loanName EMI is due in 2 days.",
+        nextReminderCalendar.timeInMillis
+    )
+}
+
             }
         }
 

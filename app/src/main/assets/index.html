@@ -1405,26 +1405,107 @@ updateTransactionCategories(t.category || "");
  window.scrollTo(0,0);
 }
 function renderTransactions(){
+
  const list=el("txList");
 
- if(!data.transactions.length){
-   list.innerHTML='<p class="muted">No transactions yet.</p>';
-   return;
+ const entries=(data.transactions||[]).map(t=>({
+  ...t,
+  displayType:t.type,
+  scheduled:false
+ }));
+
+ // Add upcoming loan EMI entries without saving duplicates.
+ (data.loans||[]).forEach(loan=>{
+
+  const dueDate=String(loan.dueDate||"");
+
+  if(!dueDate)return;
+
+  const alreadyRecorded=(data.transactions||[]).some(t=>{
+
+   const type=String(t.type||"").toLowerCase();
+   const category=String(t.category||"").toLowerCase();
+   const name=String(t.name||"").toLowerCase();
+
+   return (
+    t.date===dueDate &&
+    Number(t.amount)===Number(loan.payment) &&
+    (
+     type==="loan" ||
+     category.includes("loan") ||
+     name.includes(String(loan.name||"").toLowerCase())
+    )
+   );
+  });
+
+  if(!alreadyRecorded){
+   entries.push({
+    id:"scheduled_emi_"+loan.id,
+    name:loan.name+" - EMI",
+    amount:loan.payment,
+    category:"Loan EMI",
+    date:dueDate,
+    displayType:"Scheduled EMI",
+    scheduled:true
+   });
+  }
+ });
+
+ // Display upcoming bills separately from paid expenses.
+ (data.bills||[]).forEach(bill=>{
+
+  if(!bill.date)return;
+
+  entries.push({
+   id:"scheduled_bill_"+bill.id,
+   name:bill.name,
+   amount:bill.amount,
+   category:"Bills",
+   date:bill.date,
+   displayType:"Upcoming Bill",
+   scheduled:true
+  });
+ });
+
+ entries.sort((a,b)=>
+  String(b.date||"").localeCompare(String(a.date||""))
+ );
+
+ if(!entries.length){
+  list.innerHTML='<p class="muted">No transactions yet.</p>';
+  return;
  }
 
- list.innerHTML=data.transactions.map(t=>`
-   <div class="item">
-     <div>
-       <strong>${safe(t.name)}</strong>
-       <small>${safe(t.category||"Other")} • ${safe(t.date||"")}</small>
-     </div>
-     <div>
-       <strong>${money(t.amount)}</strong>
-       <small>${safe(t.type)}</small>
-       <button class="btn" onclick="editTransaction('${t.id}')">Edit</button>
-       <button class="btn danger" onclick="deleteItem('transactions','${t.id}')">Delete</button>
-     </div>
+ list.innerHTML=entries.map(t=>`
+
+  <div class="item">
+
+   <div>
+    <strong>${safe(t.name)}</strong>
+    <small>
+     ${safe(t.category||"Other")} • ${safe(t.date||"")}
+    </small>
    </div>
+
+   <div>
+    <strong>${money(t.amount)}</strong>
+    <small>${safe(t.displayType||t.type)}</small>
+
+    ${t.scheduled
+     ? '<small>Scheduled / Not marked as paid</small>'
+     : `
+      <button class="btn"
+       onclick="editTransaction('${t.id}')">Edit</button>
+
+      <button class="btn danger"
+       onclick="deleteItem('transactions','${t.id}')">Delete</button>
+     `
+    }
+
+   </div>
+
+  </div>
+
  `).join("");
 }
  

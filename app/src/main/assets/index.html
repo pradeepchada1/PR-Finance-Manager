@@ -4214,11 +4214,22 @@ const scheduledMonthlyEMI = loans.reduce((total, loan) => {
 const monthlyExpenses =
   recordedMonthlyExpenses + scheduledMonthlyEMI;
  
-  const monthlyRecordedIncome = monthlyTransactions
-    .filter(t => String(t.type).toLowerCase() === "income")
-    .reduce((total, t) => total + safeNumber(t.amount), 0);
+  
+const monthlyIncomeTransactions = monthlyTransactions.filter(
+  t => String(t.type || "").toLowerCase() === "income"
+);
 
-  const monthlyIncome = safeNumber(data.income) +
+const hasRecordedSalary = monthlyIncomeTransactions.some(
+  t => String(t.category || "").toLowerCase() === "salary"
+);
+
+const monthlyRecordedIncome = monthlyIncomeTransactions.reduce(
+  (total, t) => total + safeNumber(t.amount),
+  0
+);
+
+const monthlyIncome =
+  (hasRecordedSalary ? 0 : safeNumber(data.income)) +
   monthlyRecordedIncome;
  
   const loanBalance = loans.reduce(

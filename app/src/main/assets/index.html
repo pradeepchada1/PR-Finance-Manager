@@ -2888,7 +2888,45 @@ function renderReports(){
   </p>
  `;
 
- renderExpenseCategoryChart();
+ 
+renderExpenseCategoryChart();
+
+const month=today().slice(0,7);
+
+const incomeCategories={};
+const investmentCategories={};
+
+(data.transactions||[]).forEach(t=>{
+
+ if(!String(t.date||"").startsWith(month))return;
+
+ const type=String(t.type||"").toLowerCase();
+ const category=t.category||"Other";
+ const amount=Number(t.amount)||0;
+
+ if(type==="income"){
+  incomeCategories[category]=
+   (incomeCategories[category]||0)+amount;
+ }
+
+ if(type==="investment"){
+  investmentCategories[category]=
+   (investmentCategories[category]||0)+amount;
+ }
+
+});
+
+renderCategoryPieChart(
+ "incomeCategoryChart",
+ incomeCategories,
+ "Income"
+);
+
+renderCategoryPieChart(
+ "investmentCategoryChart",
+ investmentCategories,
+ "Investments"
+);
 }
  
 function renderReminders(){

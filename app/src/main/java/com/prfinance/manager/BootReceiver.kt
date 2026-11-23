@@ -10,6 +10,7 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             PaymentNotificationReceiver.restoreMonthlyAlarms(context)
             PaymentNotificationReceiver.restoreLoanEmiAlarms(context)
+            PaymentNotificationReceiver.restoreLoanAdvanceAlarms(context)
         }
     }
 }

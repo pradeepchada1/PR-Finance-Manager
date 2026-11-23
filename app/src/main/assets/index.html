@@ -3228,41 +3228,6 @@ const inc=salaryIncome+otherIncome;
 
  reportHTML+="<h4>Investment Categories</h4>";
 
- reportHTML+=categoryRows(investmentCategories)||
-  "<div class='empty'>No investment transactions this month</div>";
-
- // Upcoming bills are commitments, not paid expenses.
- const upcomingBills=(data.bills||[]).filter(bill=>
-  String(bill.date||"").startsWith(month)
- );
-
- if(upcomingBills.length){
-
-  reportHTML+="<h4>Upcoming Bills (Not counted as paid expenses)</h4>";
-
-  upcomingBills.forEach(bill=>{
-   reportHTML+=`
-    <div class="row list-item">
-     <span>${safe(bill.name||"Bill")} - ${safe(bill.date||"")}</span>
-     <b>${money(bill.amount)}</b>
-    </div>
-   `;
-  });
- }
-
- el("categoryReport").innerHTML=reportHTML;
-
- const healthScore=parseInt(el("health").textContent)||0;
-
- const healthRating=
-  healthScore>=80?"Excellent":
-  healthScore>=65?"Good":
-  healthScore>=50?"Fair":
-  healthScore>=35?"Needs Improvement":
-  "Poor";
-
- el("healthReport").innerHTML=`
-
 function renderReports(){
 
  const month=today().slice(0,7);

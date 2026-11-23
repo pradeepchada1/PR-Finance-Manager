@@ -1595,7 +1595,11 @@ function scheduleLoanReminder(loan){
 
  // Cancel previous reminders
  FinUniQNotifications.cancelNotification(reminderId);
- FinUniQNotifications.cancelNotification(dueId);
+FinUniQNotifications.cancelNotification(dueId);
+
+if(typeof FinUniQNotifications.cancelLoanEmi==="function"){
+    FinUniQNotifications.cancelLoanEmi(dueId);
+}
 
  if(!loan.dueDate)return;
 

@@ -4436,7 +4436,7 @@ function processPendingLoanEmis(){
  }
 
  const processedIds=pendingEvents
-  .map(event=>event.eventId)
+  .map(event=>event.id)
   .filter(Boolean);
 
  let changed=false;

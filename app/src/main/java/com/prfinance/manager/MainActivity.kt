@@ -4,7 +4,6 @@ package com.prfinance.manager
 import android.Manifest
 import android.app.Activity
 import android.app.AlarmManager
-import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.ContentValues
 import android.content.Context
@@ -50,58 +49,58 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
+        super.onCreate(savedInstanceState)
 
-    onBackPressedDispatcher.addCallback(
-        this,
-        object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-    handleAppBackPress()
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    handleAppBackPress()
+                }
             }
-        }
-    )
+        )
 
-    setupBiometricPrompt()
-    authenticateUser()
+        setupBiometricPrompt()
+        authenticateUser()
     }
 
     override fun onStart() {
-    super.onStart()
+        super.onStart()
 
-    if (
-        hasAuthenticated &&
-        needsReauthentication &&
-        backgroundTimeMillis > 0L &&
-        !isAuthenticating &&
-        !isPickingFile &&
-        !isFinishing
-    ) {
-        val elapsed =
-            SystemClock.elapsedRealtime() - backgroundTimeMillis
+        if (
+            hasAuthenticated &&
+            needsReauthentication &&
+            backgroundTimeMillis > 0L &&
+            !isAuthenticating &&
+            !isPickingFile &&
+            !isFinishing
+        ) {
+            val elapsed =
+                SystemClock.elapsedRealtime() - backgroundTimeMillis
 
-        backgroundTimeMillis = 0L
-        needsReauthentication = false
+            backgroundTimeMillis = 0L
+            needsReauthentication = false
 
-        if (elapsed >= 30_000L) {
-            authenticateUser()
+            if (elapsed >= 30_000L) {
+                authenticateUser()
+            }
         }
-    }
     }
 
     override fun onStop() {
-    super.onStop()
+        super.onStop()
 
-    if (
-        hasAuthenticated &&
-        !isAuthenticating &&
-        !isPickingFile &&
-        !isFinishing
-    ) {
-        backgroundTimeMillis = SystemClock.elapsedRealtime()
-        needsReauthentication = true
+        if (
+            hasAuthenticated &&
+            !isAuthenticating &&
+            !isPickingFile &&
+            !isFinishing
+        ) {
+            backgroundTimeMillis = SystemClock.elapsedRealtime()
+            needsReauthentication = true
+        }
     }
-    }
-    
+
     private fun setupBiometricPrompt() {
 
         val executor = ContextCompat.getMainExecutor(this)
@@ -225,8 +224,8 @@ class MainActivity : FragmentActivity() {
             ): Boolean {
 
                 fileCallback?.onReceiveValue(null)
-fileCallback = callback
-isPickingFile = true
+                fileCallback = callback
+                isPickingFile = true
 
                 val intent = Intent(
                     Intent.ACTION_OPEN_DOCUMENT
@@ -245,8 +244,8 @@ isPickingFile = true
                 } catch (e: Exception) {
 
                     fileCallback?.onReceiveValue(null)
-fileCallback = null
-isPickingFile = false
+                    fileCallback = null
+                    isPickingFile = false
 
                     Toast.makeText(
                         this@MainActivity,
@@ -258,7 +257,6 @@ isPickingFile = false
                 return true
             }
 
-            // Display JavaScript errors for troubleshooting.
             override fun onConsoleMessage(
                 consoleMessage: ConsoleMessage
             ): Boolean {
@@ -328,36 +326,7 @@ isPickingFile = false
             title: String,
             message: String,
             triggerAtMillis: Long
-        ) 
-        @JavascriptInterface
-fun scheduleLoanEmi(
-    id: Int,
-    title: String,
-    message: String,
-    triggerAtMillis: Long,
-    loanId: String,
-    loanName: String,
-    amount: Double,
-    dueDate: String
-) {
-    if (triggerAtMillis <= System.currentTimeMillis()) {
-        return
-    }
-
-    PaymentNotificationReceiver.scheduleLoanEmi(
-        this@MainActivity,
-        id,
-        title,
-        message,
-        triggerAtMillis,
-        loanId,
-        loanName,
-        amount,
-        dueDate
-    )
-} 
-        {
-
+        ) {
             if (triggerAtMillis <= System.currentTimeMillis()) {
                 return
             }
@@ -368,6 +337,42 @@ fun scheduleLoanEmi(
                 title,
                 message,
                 triggerAtMillis
+            )
+        }
+
+        @JavascriptInterface
+        fun scheduleLoanEmi(
+            id: Int,
+            title: String,
+            message: String,
+            triggerAtMillis: Long,
+            loanId: String,
+            loanName: String,
+            amount: Double,
+            dueDate: String
+        ) {
+            if (triggerAtMillis <= System.currentTimeMillis()) {
+                return
+            }
+
+            PaymentNotificationReceiver.scheduleLoanEmi(
+                this@MainActivity,
+                id,
+                title,
+                message,
+                triggerAtMillis,
+                loanId,
+                loanName,
+                amount,
+                dueDate
+            )
+        }
+
+        @JavascriptInterface
+        fun cancelLoanEmi(id: Int) {
+            PaymentNotificationReceiver.cancelLoanEmi(
+                this@MainActivity,
+                id
             )
         }
 
@@ -396,28 +401,28 @@ fun scheduleLoanEmi(
         }
 
         @JavascriptInterface
-fun scheduleMonthlyNotification(
-    id: Int,
-    title: String,
-    message: String,
-    triggerAtMillis: Long,
-    offsetDays: Int,
-    originalDueDay: Int
-) {
-    if (triggerAtMillis <= System.currentTimeMillis()) {
-        return
-    }
+        fun scheduleMonthlyNotification(
+            id: Int,
+            title: String,
+            message: String,
+            triggerAtMillis: Long,
+            offsetDays: Int,
+            originalDueDay: Int
+        ) {
+            if (triggerAtMillis <= System.currentTimeMillis()) {
+                return
+            }
 
-    PaymentNotificationReceiver.scheduleMonthly(
-        this@MainActivity,
-        id,
-        title,
-        message,
-        triggerAtMillis,
-        offsetDays,
-        originalDueDay
-    )
-}
+            PaymentNotificationReceiver.scheduleMonthly(
+                this@MainActivity,
+                id,
+                title,
+                message,
+                triggerAtMillis,
+                offsetDays,
+                originalDueDay
+            )
+        }
 
         @JavascriptInterface
         fun cancelMonthlyNotification(id: Int) {
@@ -427,20 +432,21 @@ fun scheduleMonthlyNotification(
                 id
             )
         }
-        @JavascriptInterface
-fun getPendingLoanEmis(): String {
-    return PaymentNotificationReceiver.getPendingLoanEmis(
-        this@MainActivity
-    )
-}
 
-@JavascriptInterface
-fun acknowledgeLoanEmi(eventId: String) {
-    PaymentNotificationReceiver.acknowledgeLoanEmi(
-        this@MainActivity,
-        eventId
-    )
-}
+        @JavascriptInterface
+        fun getPendingLoanEmis(): String {
+            return PaymentNotificationReceiver.getPendingLoanEmis(
+                this@MainActivity
+            )
+        }
+
+        @JavascriptInterface
+        fun acknowledgeLoanEmi(eventId: String) {
+            PaymentNotificationReceiver.acknowledgeLoanEmi(
+                this@MainActivity,
+                eventId
+            )
+        }
     }
 
     inner class DownloadBridge {
@@ -534,74 +540,76 @@ fun acknowledgeLoanEmi(eventId: String) {
 
         if (requestCode == FILE_PICKER_REQUEST) {
 
-    val selectedUri =
-        if (resultCode == Activity.RESULT_OK) {
-            data?.data
-        } else {
-            null
-        }
+            val selectedUri =
+                if (resultCode == Activity.RESULT_OK) {
+                    data?.data
+                } else {
+                    null
+                }
 
-    isPickingFile = false
+            isPickingFile = false
 
-    fileCallback?.onReceiveValue(
-        if (selectedUri != null) {
-            arrayOf(selectedUri)
-        } else {
-            null
-        }
-    )
+            fileCallback?.onReceiveValue(
+                if (selectedUri != null) {
+                    arrayOf(selectedUri)
+                } else {
+                    null
+                }
+            )
 
-    fileCallback = null
+            fileCallback = null
         }
     }
-    
-private fun handleAppBackPress() {
-    if (!::webView.isInitialized) {
-        finish()
-        return
-    }
 
-    val script = """
-        (function() {
-            const currentPage =
-                document.querySelector('.page.active')?.id || 'dashboard';
+    private fun handleAppBackPress() {
 
-            if (currentPage !== 'dashboard') {
-                sessionStorage.setItem('FinUniQPageHistory', '[]');
-                showPage('dashboard', null, true);
-                return 'returned_dashboard';
+        if (!::webView.isInitialized) {
+            finish()
+            return
+        }
+
+        val script = """
+            (function() {
+                const currentPage =
+                    document.querySelector('.page.active')?.id || 'dashboard';
+
+                if (currentPage !== 'dashboard') {
+                    sessionStorage.setItem('FinUniQPageHistory', '[]');
+                    showPage('dashboard', null, true);
+                    return 'returned_dashboard';
+                }
+
+                return 'at_dashboard';
+            })();
+        """.trimIndent()
+
+        webView.evaluateJavascript(script) { result ->
+
+            if (result == "\"returned_dashboard\"") {
+                lastDashboardBackPressTime = 0L
+
+            } else if (result == "\"at_dashboard\"") {
+
+                val currentTime = System.currentTimeMillis()
+
+                if (
+                    lastDashboardBackPressTime != 0L &&
+                    currentTime - lastDashboardBackPressTime < 2000L
+                ) {
+                    finish()
+                } else {
+                    lastDashboardBackPressTime = currentTime
+
+                    Toast.makeText(
+                        this,
+                        "Press Back again to exit Fin UniQ",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
-
-            return 'at_dashboard';
-        })();
-    """.trimIndent()
-
-    webView.evaluateJavascript(script) { result ->
-
-        if (result == "\"returned_dashboard\"") {
-            lastDashboardBackPressTime = 0L
-
-        } else if (result == "\"at_dashboard\"") {
-
-            val currentTime = System.currentTimeMillis()
-
-            if (
-                lastDashboardBackPressTime != 0L &&
-                currentTime - lastDashboardBackPressTime < 2000L
-            ) {
-                finish()
-            } else {
-                lastDashboardBackPressTime = currentTime
-
-                Toast.makeText(
-                    this,
-                    "Press Back again to exit Fin UniQ",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
         }
     }
-}
+
     override fun onDestroy() {
 
         fileCallback?.onReceiveValue(null)

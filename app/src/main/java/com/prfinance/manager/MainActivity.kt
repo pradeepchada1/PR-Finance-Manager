@@ -341,32 +341,34 @@ class MainActivity : FragmentActivity() {
         }
 
         @JavascriptInterface
-        fun scheduleLoanEmi(
-            id: Int,
-            title: String,
-            message: String,
-            triggerAtMillis: Long,
-            loanId: String,
-            loanName: String,
-            amount: Double,
-            dueDate: String
-        ) {
-            if (triggerAtMillis <= System.currentTimeMillis()) {
-                return
-            }
+fun scheduleLoanEmi(
+    id: Int,
+    title: String,
+    message: String,
+    triggerAtMillis: Long,
+    loanId: String,
+    loanName: String,
+    amount: Double,
+    dueDate: String,
+    originalDueDay: Int
+) {
+    if (triggerAtMillis <= System.currentTimeMillis()) {
+        return
+    }
 
-            PaymentNotificationReceiver.scheduleLoanEmi(
-                this@MainActivity,
-                id,
-                title,
-                message,
-                triggerAtMillis,
-                loanId,
-                loanName,
-                amount,
-                dueDate
-            )
-        }
+    PaymentNotificationReceiver.scheduleLoanEmi(
+        this@MainActivity,
+        id,
+        title,
+        message,
+        triggerAtMillis,
+        loanId,
+        loanName,
+        amount,
+        dueDate,
+        originalDueDay
+    )
+}
 
         @JavascriptInterface
         fun cancelLoanEmi(id: Int) {

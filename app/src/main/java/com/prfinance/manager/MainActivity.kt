@@ -371,36 +371,60 @@ fun scheduleLoanEmi(
 }
 
         @JavascriptInterface
-        fun cancelLoanEmi(id: Int) {
-            PaymentNotificationReceiver.cancelLoanEmi(
-                this@MainActivity,
-                id
-            )
-        }
+fun cancelLoanEmi(id: Int) {
+    PaymentNotificationReceiver.cancelLoanEmi(
+        this@MainActivity,
+        id
+    )
+}
 
-        @JavascriptInterface
-        fun cancelNotification(id: Int) {
+@JavascriptInterface
+fun scheduleLoanAdvanceReminder(
+    id: Int,
+    title: String,
+    message: String,
+    triggerAtMillis: Long
+) {
+    PaymentNotificationReceiver.scheduleLoanAdvanceReminder(
+        this@MainActivity,
+        id,
+        title,
+        message,
+        triggerAtMillis
+    )
+}
 
-            val intent = Intent(
-                this@MainActivity,
-                PaymentNotificationReceiver::class.java
-            )
+@JavascriptInterface
+fun cancelLoanAdvanceReminder(id: Int) {
+    PaymentNotificationReceiver.cancelLoanAdvanceReminder(
+        this@MainActivity,
+        id
+    )
+}
 
-            val pendingIntent = PendingIntent.getBroadcast(
-                this@MainActivity,
-                id,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or
-                    PendingIntent.FLAG_IMMUTABLE
-            )
+@JavascriptInterface
+fun cancelNotification(id: Int) {
 
-            val alarmManager = getSystemService(
-                Context.ALARM_SERVICE
-            ) as AlarmManager
+    val intent = Intent(
+        this@MainActivity,
+        PaymentNotificationReceiver::class.java
+    )
 
-            alarmManager.cancel(pendingIntent)
-            pendingIntent.cancel()
-        }
+    val pendingIntent = PendingIntent.getBroadcast(
+        this@MainActivity,
+        id,
+        intent,
+        PendingIntent.FLAG_UPDATE_CURRENT or
+            PendingIntent.FLAG_IMMUTABLE
+    )
+
+    val alarmManager = getSystemService(
+        Context.ALARM_SERVICE
+    ) as AlarmManager
+
+    alarmManager.cancel(pendingIntent)
+    pendingIntent.cancel()
+}
 
         @JavascriptInterface
         fun scheduleMonthlyNotification(

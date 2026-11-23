@@ -3208,18 +3208,56 @@ else
     question.includes("expense") ||
     question.includes("spending")
   ) {
-    const categories = {};
    
+    const categories = {};
+
 monthlyTransactions
   .filter(t => {
     const type = String(t.type || "").toLowerCase();
     return type === "expense" || type === "loan";
   })
   .forEach(t => {
-    const category = t.category || "Other";
+
+    const type = String(t.type || "").toLowerCase();
+
+    const category = type === "loan"
+      ? "Loan EMI"
+      : (t.category || "Other");
+
     categories[category] =
-      (categories[category] || 0) + Number(t.amount || 0);
+      (categories[category] || 0) + safeNumber(t.amount);
   });
+
+// Include scheduled loan EMIs that are not already recorded.
+loans.forEach(loan => {
+
+  const dueDate = String(loan.dueDate || "");
+
+  if (!dueDate.startsWith(month)) return;
+
+  const alreadyRecorded = monthlyTransactions.some(t => {
+
+    const type = String(t.type || "").toLowerCase();
+    const category = String(t.category || "").toLowerCase();
+    const name = String(t.name || "").toLowerCase();
+
+    return (
+      t.date === dueDate &&
+      safeNumber(t.amount) === safeNumber(loan.payment) &&
+      (
+        type === "loan" ||
+        category.includes("loan") ||
+        name.includes(String(loan.name || "").toLowerCase())
+      )
+    );
+  });
+
+  if (!alreadyRecorded) {
+    categories["Loan EMI"] =
+      (categories["Loan EMI"] || 0) + safeNumber(loan.payment);
+  }
+
+});
 
     answer = FinUniQAITranslate("expenses") + "\n\nTotal: " +
       moneyText(monthlyExpenses) + "\n\n";

@@ -34,7 +34,8 @@ private const val EXTRA_LOAN_EMI = "loan_emi"
     loanId: String = "",
     loanName: String = "",
     amount: Double = 0.0,
-    dueDate: String = ""
+    dueDate: String = "",
+            originalDueDay: Int = 0
 ): PendingIntent {
             val intent = Intent(
                 context,
@@ -50,6 +51,7 @@ putExtra("loan_id", loanId)
 putExtra("loan_name", loanName)
 putExtra("loan_amount", amount)
 putExtra("loan_due_date", dueDate)
+putExtra("loan_original_due_day", originalDueDay)
             }
 
             return PendingIntent.getBroadcast(
@@ -72,7 +74,8 @@ putExtra("loan_due_date", dueDate)
     loanId: String = "",
     loanName: String = "",
     amount: Double = 0.0,
-    dueDate: String = ""
+    dueDate: String = "",
+            originalDueDay: Int = 0
 ) {
             if (time <= System.currentTimeMillis()) return
 
@@ -118,6 +121,7 @@ putExtra("loan_due_date", dueDate)
         }
 
         fun scheduleLoanEmi(
+    contfun scheduleLoanEmi(
     context: Context,
     notificationId: Int,
     title: String,
@@ -126,7 +130,8 @@ putExtra("loan_due_date", dueDate)
     loanId: String,
     loanName: String,
     amount: Double,
-    dueDate: String
+    dueDate: String,
+    originalDueDay: Int
 ) {
     if (triggerAtMillis <= System.currentTimeMillis()) return
 
@@ -142,23 +147,25 @@ putExtra("loan_due_date", dueDate)
         .putString("${notificationId}_due_date", dueDate)
         .putString("${notificationId}_title", title)
         .putString("${notificationId}_message", message)
-.putLong("${notificationId}_time", triggerAtMillis)
-.apply()
+        .putInt("${notificationId}_original_due_day", originalDueDay)
+        .putLong("${notificationId}_time", triggerAtMillis)
+        .apply()
 
     setAlarm(
-    context,
-    notificationId,
-    title,
-    message,
-    triggerAtMillis,
-    false,
-    true,
-    loanId,
-    loanName,
-    amount,
-    dueDate
-)
-        }
+        context,
+        notificationId,
+        title,
+        message,
+        triggerAtMillis,
+        false,
+        true,
+        loanId,
+        loanName,
+        amount,
+        dueDate,
+        originalDueDay
+    )
+    }
 
         fun cancelLoanEmi(
     context: Context,
@@ -194,6 +201,7 @@ putExtra("loan_due_date", dueDate)
         .remove("${notificationId}_loan_name")
         .remove("${notificationId}_amount")
         .remove("${notificationId}_due_date")
+        .remove("${notificationId}_original_due_day")
         .remove("${notificationId}_title")
         .remove("${notificationId}_message")
         .apply()
@@ -523,6 +531,10 @@ putExtra("loan_due_date", dueDate)
         val amount = prefs.getString("${id}_amount", "0")
             ?.toDoubleOrNull() ?: 0.0
         val dueDate = prefs.getString("${id}_due_date", "") ?: ""
+        val originalDueDay = prefs.getInt(
+    "${id}_original_due_day",
+    dueDate.substringAfterLast("-").toIntOrNull() ?: 1
+)
         val title = prefs.getString("${id}_title", "") ?: ""
         val message = prefs.getString("${id}_message", "") ?: ""
 
@@ -540,16 +552,17 @@ putExtra("loan_due_date", dueDate)
         }
 
         scheduleLoanEmi(
-            context,
-            id,
-            title,
-            message,
-            triggerTime,
-            loanId,
-            loanName,
-            amount,
-            dueDate
-        )
+    context,
+    id,
+    title,
+    message,
+    triggerTime,
+    loanId,
+    loanName,
+    amount,
+    dueDate,
+    originalDueDay
+)
     }
         }
 

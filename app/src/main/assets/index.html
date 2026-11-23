@@ -1902,6 +1902,309 @@ function scheduleInvestmentSip(investment) {
 );
 }
 
+ 
+function drawMFInvestmentChart(canvasId,invested,profit){
+
+ const canvas=el(canvasId);
+ if(!canvas)return;
+
+ const ctx=canvas.getContext("2d");
+ if(!ctx)return;
+
+ canvas.width=320;
+ canvas.height=320;
+
+ ctx.clearRect(0,0,320,320);
+
+ const total=invested+profit;
+
+ if(total<=0)return;
+
+ const investedAngle=(invested/total)*Math.PI*2;
+
+ ctx.beginPath();
+ ctx.moveTo(160,160);
+ ctx.arc(160,160,125,-Math.PI/2,-Math.PI/2+investedAngle);
+ ctx.closePath();
+ ctx.fillStyle="#4E9F86";
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.moveTo(160,160);
+ ctx.arc(160,160,125,-Math.PI/2+investedAngle,Math.PI*1.5);
+ ctx.closePath();
+ ctx.fillStyle="#5486C8";
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.arc(160,160,65,0,Math.PI*2);
+ ctx.fillStyle="#101A2C";
+ ctx.fill();
+
+ ctx.fillStyle="#FFFFFF";
+ ctx.textAlign="center";
+ ctx.font="bold 12px Arial";
+ ctx.fillText("TOTAL VALUE",160,153);
+
+ ctx.font="bold 14px Arial";
+ ctx.fillText(
+  "₹"+total.toLocaleString("en-IN",{maximumFractionDigits:0}),
+  160,175
+ );
+}
+
+
+function calculateMFSIP(){
+
+ const amount=Number(el("mfSipAmount").value);
+ const annualReturn=Number(el("mfSipReturn").value);
+ const years=Number(el("mfSipYears").value);
+
+ if(!Number.isFinite(amount)||amount<=0||
+    !Number.isFinite(annualReturn)||annualReturn<0||
+    !Number.isFinite(years)||years<=0){
+  alert("Please enter valid SIP details.");
+  return;
+ }
+
+ const months=Math.round(years*12);
+ const monthlyRate=annualReturn/1200;
+
+ const invested=amount*months;
+
+ const total=monthlyRate===0
+  ?invested
+  :amount*((Math.pow(1+monthlyRate,months)-1)/monthlyRate);
+
+ const profit=total-invested;
+
+ el("mfSipResult").innerHTML=`
+  <div class="row">
+   <span>Invested Amount</span>
+   <b>${money(invested)}</b>
+  </div>
+  <div class="row">
+   <span>Estimated Profit</span>
+   <b class="green">${money(profit)}</b>
+  </div>
+  <div class="row">
+   <span>Total Estimated Value</span>
+   <b>${money(total)}</b>
+  </div>
+  <p class="muted">
+   Assumes investments are made at the end of each month.
+   Actual mutual fund returns may vary.
+  </p>
+ `;
+
+ drawMFInvestmentChart("mfSipChart",invested,profit);
+}
+
+ 
+function calculateMFLumpsum(){
+
+ const amount=Number(el("mfLumpAmount").value);
+ const annualReturn=Number(el("mfLumpReturn").value);
+ const years=Number(el("mfLumpYears").value);
+
+ if(!Number.isFinite(amount)||amount<=0||
+    !Number.isFinite(annualReturn)||annualReturn<0||
+    !Number.isFinite(years)||years<=0){
+  alert("Please enter valid Lumpsum details.");
+  return;
+ }
+
+ const invested=amount;
+ const total=invested*Math.pow(
+  1+annualReturn/100,
+  years
+ );
+
+ const profit=total-invested;
+
+ el("mfLumpResult").innerHTML=`
+  <div class="row">
+   <span>Invested Amount</span>
+   <b>${money(invested)}</b>
+  </div>
+  <div class="row">
+   <span>Estimated Profit</span>
+   <b class="green">${money(profit)}</b>
+  </div>
+  <div class="row">
+   <span>Total Estimated Value</span>
+   <b>${money(total)}</b>
+  </div>
+  <p class="muted">
+   Actual mutual fund returns may vary.
+  </p>
+ `;
+
+ drawMFInvestmentChart(
+  "mfLumpChart",
+  invested,
+  profit
+ );
+}
+
+ 
+function calculateMFSWP(){
+
+ const investment=Number(el("mfSwpAmount").value);
+ const withdrawal=Number(el("mfSwpWithdrawal").value);
+ const annualReturn=Number(el("mfSwpReturn").value);
+ const years=Number(el("mfSwpYears").value);
+
+ if(!Number.isFinite(investment)||investment<=0||
+    !Number.isFinite(withdrawal)||withdrawal<=0||
+    !Number.isFinite(annualReturn)||annualReturn<0||
+    !Number.isFinite(years)||years<=0){
+  alert("Please enter valid SWP details.");
+  return;
+ }
+
+ const months=Math.round(years*12);
+ const monthlyRate=Math.pow(
+  1+annualReturn/100,
+  1/12
+ )-1;
+
+ let balance=investment;
+ let totalWithdrawal=0;
+ let actualMonths=0;
+
+ for(let i=0;i<months;i++){
+
+  balance=balance*(1+monthlyRate);
+
+  if(balance<=0)break;
+
+  const amount=Math.min(withdrawal,balance);
+
+  balance-=amount;
+  totalWithdrawal+=amount;
+  actualMonths++;
+
+  if(balance<=0)break;
+ }
+
+ el("mfSwpResult").innerHTML=`
+  <div class="row">
+   <span>Total Investment Amount</span>
+   <b>${money(investment)}</b>
+  </div>
+
+  <div class="row">
+   <span>Total Withdrawal Amount</span>
+   <b class="red">${money(totalWithdrawal)}</b>
+  </div>
+
+  <div class="row">
+   <span>Final Amount</span>
+   <b class="green">${money(balance)}</b>
+  </div>
+
+  <p class="muted">
+   Actual withdrawals completed: ${actualMonths} months.
+   Returns are estimated monthly and actual market performance may vary.
+  </p>
+ `;
+}
+
+function toggleMutualFundCalculator(){
+
+ const panel=el("mutualFundCalculator");
+ const arrow=el("mfCalculatorArrow");
+
+ const isHidden=panel.style.display==="none";
+
+ panel.style.display=isHidden?"block":"none";
+ arrow.textContent=isHidden?"▲":"▼";
+}
+
+function showMFCalculator(mode){
+
+ const content=el("mfCalculatorContent");
+
+ if(mode==="SIP"){
+
+  content.innerHTML=`
+   <h3>SIP Calculator</h3>
+
+   <label>Monthly Investment (₹)</label>
+   <input id="mfSipAmount" type="number" min="1" placeholder="5000">
+
+   <label>Expected Annual Return (%)</label>
+   <input id="mfSipReturn" type="number" min="0" step="0.1" placeholder="12">
+
+   <label>Investment Period (Years)</label>
+   <input id="mfSipYears" type="number" min="1" placeholder="10">
+
+   <button class="btn" onclick="calculateMFSIP()">
+    Calculate SIP
+   </button>
+
+   <div id="mfSipResult"></div>
+
+   <div style="max-width:320px;margin:20px auto;">
+    <canvas id="mfSipChart"></canvas>
+   </div>
+  `;
+ }
+
+ else if(mode==="LUMPSUM"){
+
+  content.innerHTML=`
+   <h3>Lumpsum Calculator</h3>
+
+   <label>One-time Investment Amount (₹)</label>
+   <input id="mfLumpAmount" type="number" min="1" placeholder="100000">
+
+   <label>Expected Annual Return (%)</label>
+   <input id="mfLumpReturn" type="number" min="0" step="0.1" placeholder="12">
+
+   <label>Investment Period (Years)</label>
+   <input id="mfLumpYears" type="number" min="1" placeholder="10">
+
+   <button class="btn" onclick="calculateMFLumpsum()">
+    Calculate Lumpsum
+   </button>
+
+   <div id="mfLumpResult"></div>
+
+   <div style="max-width:320px;margin:20px auto;">
+    <canvas id="mfLumpChart"></canvas>
+   </div>
+  `;
+ }
+
+ else if(mode==="SWP"){
+
+  content.innerHTML=`
+   <h3>SWP Calculator</h3>
+
+   <label>Initial Investment Amount (₹)</label>
+   <input id="mfSwpAmount" type="number" min="1" placeholder="1000000">
+
+   <label>Monthly Withdrawal Amount (₹)</label>
+   <input id="mfSwpWithdrawal" type="number" min="1" placeholder="10000">
+
+   <label>Expected Annual Return (%)</label>
+   <input id="mfSwpReturn" type="number" min="0" step="0.1" placeholder="8">
+
+   <label>Withdrawal Period (Years)</label>
+   <input id="mfSwpYears" type="number" min="1" placeholder="10">
+
+   <button class="btn" onclick="calculateMFSWP()">
+    Calculate SWP
+   </button>
+
+   <div id="mfSwpResult"></div>
+  `;
+ }
+
+}
+
 function toggleSipFields() {
     const isMutualFund = val("invType") === "Mutual Fund";
     const fields = el("sipFields");

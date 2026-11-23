@@ -3465,7 +3465,7 @@ function deleteItem(group,id){
    const reminderId=baseId*2;
    const dueId=baseId*2+1;
 
-   FinUniQNotifications.cancelNotification(reminderId);
+   FinUniQNotifications.cancelLoanAdvanceReminder(reminderId);
    FinUniQNotifications.cancelNotification(dueId);
 
    if(typeof FinUniQNotifications.cancelLoanEmi==="function"){

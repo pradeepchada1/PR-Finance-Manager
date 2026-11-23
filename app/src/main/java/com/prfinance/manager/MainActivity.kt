@@ -206,14 +206,55 @@ class MainActivity : FragmentActivity() {
 
         webView.webViewClient = object : WebViewClient() {
 
-            override fun onPageFinished(
-                view: WebView?,
-                url: String?
-            ) {
-                super.onPageFinished(view, url)
+    private fun openExternalLink(uri: Uri): Boolean {
+        val scheme = uri.scheme?.lowercase()
 
-                requestNotificationPermissionIfNeeded()
+        if (scheme == "http" ||
+            scheme == "https" ||
+            scheme == "mailto") {
+
+            try {
+                startActivity(
+                    Intent(Intent.ACTION_VIEW, uri)
+                )
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Unable to open link",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
+
+            return true
+        }
+
+        return false
+    }
+
+    override fun shouldOverrideUrlLoading(
+        view: WebView?,
+        request: WebResourceRequest?
+    ): Boolean {
+        val uri = request?.url ?: return false
+        return openExternalLink(uri)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun shouldOverrideUrlLoading(
+        view: WebView?,
+        url: String?
+    ): Boolean {
+        val uri = url?.let { Uri.parse(it) } ?: return false
+        return openExternalLink(uri)
+    }
+
+    override fun onPageFinished(
+        view: WebView?,
+        url: String?
+    ) {
+        super.onPageFinished(view, url)
+        requestNotificationPermissionIfNeeded()
+    }
         }
 
         webView.webChromeClient = object : WebChromeClient() {

@@ -328,7 +328,35 @@ isPickingFile = false
             title: String,
             message: String,
             triggerAtMillis: Long
-        ) {
+        ) 
+        @JavascriptInterface
+fun scheduleLoanEmi(
+    id: Int,
+    title: String,
+    message: String,
+    triggerAtMillis: Long,
+    loanId: String,
+    loanName: String,
+    amount: Double,
+    dueDate: String
+) {
+    if (triggerAtMillis <= System.currentTimeMillis()) {
+        return
+    }
+
+    PaymentNotificationReceiver.scheduleLoanEmi(
+        this@MainActivity,
+        id,
+        title,
+        message,
+        triggerAtMillis,
+        loanId,
+        loanName,
+        amount,
+        dueDate
+    )
+} 
+        {
 
             if (triggerAtMillis <= System.currentTimeMillis()) {
                 return
@@ -399,6 +427,20 @@ fun scheduleMonthlyNotification(
                 id
             )
         }
+        @JavascriptInterface
+fun getPendingLoanEmis(): String {
+    return PaymentNotificationReceiver.getPendingLoanEmis(
+        this@MainActivity
+    )
+}
+
+@JavascriptInterface
+fun acknowledgeLoanEmi(eventId: String) {
+    PaymentNotificationReceiver.acknowledgeLoanEmi(
+        this@MainActivity,
+        eventId
+    )
+}
     }
 
     inner class DownloadBridge {

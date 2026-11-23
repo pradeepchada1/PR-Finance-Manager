@@ -2567,16 +2567,97 @@ function updateGoal(id){
  }
  
 function renderReports(){
- const inc=data.income+sum("Income");
 
- const regularExpenses=sum("Expense");
+ const month=today().slice(0,7);
 
- const loanEmis=data.loans.reduce(
-  (total,loan)=>total+Number(loan.payment||0),0
+ const transactions=Array.isArray(data.transactions)
+  ?data.transactions:[];
+
+ const monthly=transactions.filter(t=>
+  String(t.date||"").startsWith(month)
  );
 
+ const safeNumber=value=>{
+  const n=Number(value);
+  return Number.isFinite(n)?n:0;
+ };
+
+ // Income: use recorded income to avoid counting
+ // configured salary and automatic salary twice.
+ const incomeTransactions=monthly.filter(t=>
+  String(t.type||"").toLowerCase()==="income"
+ );
+
+ const recordedIncome=incomeTransactions.reduce(
+  (total,t)=>total+safeNumber(t.amount),0
+ );
+
+ const inc=recordedIncome>0
+  ?recordedIncome:safeNumber(data.income);
+
+ // Actual expenses and recorded loan payments.
+ const expenseTransactions=monthly.filter(t=>
+  String(t.type||"").toLowerCase()==="expense"
+ );
+
+ const loanTransactions=monthly.filter(t=>
+  String(t.type||"").toLowerCase()==="loan"
+ );
+
+ const regularExpenses=expenseTransactions
+  .filter(t=>
+   !String(t.category||"").toLowerCase().includes("loan")
+  )
+  .reduce((total,t)=>total+safeNumber(t.amount),0);
+
+ const recordedLoanEmis=monthly
+  .filter(t=>
+   String(t.type||"").toLowerCase()==="loan" ||
+   String(t.category||"").toLowerCase().includes("loan")
+  )
+  .reduce((total,t)=>total+safeNumber(t.amount),0);
+
+ // Add scheduled EMIs only when not already recorded.
+ let scheduledLoanEmis=0;
+
+ (data.loans||[]).forEach(loan=>{
+
+  const dueDate=String(loan.dueDate||"");
+
+  if(!dueDate.startsWith(month))return;
+
+  const loanName=String(loan.name||"").toLowerCase();
+
+  const alreadyRecorded=monthly.some(t=>{
+
+   const type=String(t.type||"").toLowerCase();
+   const category=String(t.category||"").toLowerCase();
+   const name=String(t.name||"").toLowerCase();
+
+   return (
+    t.date===dueDate &&
+    safeNumber(t.amount)===safeNumber(loan.payment) &&
+    (
+     type==="loan" ||
+     category.includes("loan") ||
+     (loanName && name.includes(loanName))
+    )
+   );
+  });
+
+  if(!alreadyRecorded){
+   scheduledLoanEmis+=safeNumber(loan.payment);
+  }
+ });
+
+ const loanEmis=recordedLoanEmis+scheduledLoanEmis;
  const exp=regularExpenses+loanEmis;
- const inv=sum("Investment");
+
+ const inv=monthly
+  .filter(t=>
+   String(t.type||"").toLowerCase()==="investment"
+  )
+  .reduce((total,t)=>total+safeNumber(t.amount),0);
 
  el("reportSummary").innerHTML=`
   <div class="row">
@@ -2605,65 +2686,116 @@ function renderReports(){
   </div>
  `;
 
- const cats={};
+ const expenseCategories={};
+ const incomeCategories={};
+ const investmentCategories={};
 
- data.transactions
-  .filter(t=>
-   t.type==="Expense"&&
-   t.date?.slice(0,7)===today().slice(0,7)
-  )
-  .forEach(t=>{
-   cats[t.category]=(cats[t.category]||0)+Number(t.amount||0);
+ // Expense and recorded loan categories.
+ monthly.forEach(t=>{
+
+  const type=String(t.type||"").toLowerCase();
+  const category=String(t.category||"Other");
+
+  if(type==="expense"||type==="loan"){
+
+   const key=(type==="loan"||category.toLowerCase().includes("loan"))
+    ?"Loan EMI":category;
+
+   expenseCategories[key]=
+    (expenseCategories[key]||0)+safeNumber(t.amount);
+  }
+
+  if(type==="income"){
+   incomeCategories[category]=
+    (incomeCategories[category]||0)+safeNumber(t.amount);
+  }
+
+  if(type==="investment"){
+   investmentCategories[category]=
+    (investmentCategories[category]||0)+safeNumber(t.amount);
+  }
+
+ });
+
+ // Include scheduled EMIs in the Loan EMI category.
+ if(scheduledLoanEmis>0){
+  expenseCategories["Loan EMI"]=
+   (expenseCategories["Loan EMI"]||0)+scheduledLoanEmis;
+ }
+
+ const categoryRows=(categories)=>
+  Object.entries(categories)
+   .filter(([,value])=>value>0)
+   .map(([name,value])=>`
+    <div class="row list-item">
+     <span>${safe(name)}</span>
+     <b>${money(value)}</b>
+    </div>
+   `).join("");
+
+ let reportHTML="<h4>Expense Categories</h4>";
+
+ reportHTML+=categoryRows(expenseCategories)||
+  "<div class='empty'>No expense data this month</div>";
+
+ reportHTML+="<h4>Income Categories</h4>";
+
+ reportHTML+=categoryRows(incomeCategories)||
+  "<div class='empty'>No recorded income categories</div>";
+
+ reportHTML+="<h4>Investment Categories</h4>";
+
+ reportHTML+=categoryRows(investmentCategories)||
+  "<div class='empty'>No investment transactions this month</div>";
+
+ // Upcoming bills are commitments, not paid expenses.
+ const upcomingBills=(data.bills||[]).filter(bill=>
+  String(bill.date||"").startsWith(month)
+ );
+
+ if(upcomingBills.length){
+
+  reportHTML+="<h4>Upcoming Bills (Not counted as paid expenses)</h4>";
+
+  upcomingBills.forEach(bill=>{
+   reportHTML+=`
+    <div class="row list-item">
+     <span>${safe(bill.name||"Bill")} - ${safe(bill.date||"")}</span>
+     <b>${money(bill.amount)}</b>
+    </div>
+   `;
   });
+ }
 
- el("categoryReport").innerHTML=
-  Object.keys(cats).length?
-  Object.entries(cats).map(([k,v])=>
-   `<div class="row list-item">
-     <span>${safe(k)}</span>
-     <b>${money(v)}</b>
-    </div>`
-  ).join("")+
-  (loanEmis?
-   `<div class="row list-item">
-     <span>Loan EMIs</span>
-     <b>${money(loanEmis)}</b>
-    </div>`:""):
-  (loanEmis?
-   `<div class="row list-item">
-     <span>Loan EMIs</span>
-     <b>${money(loanEmis)}</b>
-    </div>`:
-   "<div class='empty'>No expense data for this month</div>");
+ el("categoryReport").innerHTML=reportHTML;
 
  const healthScore=parseInt(el("health").textContent)||0;
 
-const healthRating=
- healthScore>=80?"Excellent":
- healthScore>=65?"Good":
- healthScore>=50?"Fair":
- healthScore>=35?"Needs Improvement":
- "Poor";
+ const healthRating=
+  healthScore>=80?"Excellent":
+  healthScore>=65?"Good":
+  healthScore>=50?"Fair":
+  healthScore>=35?"Needs Improvement":
+  "Poor";
 
-el("healthReport").innerHTML=`
- <div class="row">
-  <span>Financial Health Score</span>
-  <b>${healthScore}/100</b>
- </div>
- <div class="row">
-  <span>Rating</span>
-  <b>${healthRating}</b>
- </div>
- <p class="muted">
-  Based on monthly cash flow, EMI burden,
-  regular expenses and investment contribution.
-  This is an indicative financial wellness score,
-  not a credit score or professional financial assessment.
- </p>
-`;
+ el("healthReport").innerHTML=`
+  <div class="row">
+   <span>Financial Health Score</span>
+   <b>${healthScore}/100</b>
+  </div>
+  <div class="row">
+   <span>Rating</span>
+   <b>${healthRating}</b>
+  </div>
+  <p class="muted">
+   Based on monthly cash flow, EMI burden,
+   regular expenses and investment contribution.
+   This is an indicative financial wellness score,
+   not a credit score or professional financial assessment.
+  </p>
+ `;
 
-renderExpenseCategoryChart();
-
+ renderExpenseCategoryChart();
 }
  
 function renderReminders(){

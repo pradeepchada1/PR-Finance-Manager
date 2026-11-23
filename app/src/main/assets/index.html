@@ -1377,6 +1377,26 @@ function addTransaction(){
    date:val("txDate")||today()
  };
 
+ 
+if(
+ !editingTransactionId &&
+ String(val("txType")).toLowerCase()==="income" &&
+ String(val("txCategory")).toLowerCase()==="salary"
+){
+ const selectedDate=val("txDate")||today();
+ const selectedMonth=selectedDate.slice(0,7);
+
+ const duplicateSalary=data.transactions.some(t=>
+  String(t.type||"").toLowerCase()==="income" &&
+  String(t.category||"").toLowerCase()==="salary" &&
+  String(t.date||"").startsWith(selectedMonth)
+ );
+
+ if(duplicateSalary){
+  return alert("A Salary transaction already exists for this month.");
+ }
+}
+
  if(editingTransactionId){
    const existing=data.transactions.find(
      t=>String(t.id)===String(editingTransactionId)

@@ -907,6 +907,7 @@ function render(){
  el("welcomeMessage").textContent=
   userName?"Welcome back, "+userName+"!":"Welcome back!";
  const inc=sum("Income"),inv=sum("Investment");
+const monthlyIncome=inc>0?inc:Number(data.income||0);
 const loanEmis=data.loans.reduce(
  (total,loan)=>total+Number(loan.payment||0),0
 );

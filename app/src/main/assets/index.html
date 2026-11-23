@@ -1022,7 +1022,7 @@ if (!ctx) {
   return;
 }
  const income=Math.max(0,Number(data.income||0)+Number(inc||0));
- const expenses=Math.max(0,Number(exp||0));
+ const income=Math.max(0,Number(inc||0)>0?Number(inc):Number(data.income||0));
  const investments=Math.max(0,Number(inv||0));
  const remaining=income-expenses-investments;
 

@@ -4389,10 +4389,121 @@ function ensureMonthlySalaryTransaction(){
  return true;
 }
 
+function processPendingLoanEmis(){
+
+ if(!window.FinUniQNotifications ||
+    typeof FinUniQNotifications.getPendingLoanEmis!=="function"){
+  return;
+ }
+
+ let events=[];
+
+ try{
+  events=JSON.parse(
+   FinUniQNotifications.getPendingLoanEmis()||"[]"
+  );
+ }catch(error){
+  return;
+ }
+
+ if(!Array.isArray(events)||!events.length)return;
+
+ if(!Array.isArray(data.transactions)){
+  data.transactions=[];
+ }
+
+ const processedIds=[];
+ const updatedLoans=[];
+
+ events.forEach(event=>{
+
+  const eventId=String(event.id||"");
+  const loanId=String(event.loanId||"");
+  const dueDate=String(event.dueDate||"");
+  const amount=Number(event.amount||0);
+
+  if(!eventId||!dueDate||amount<=0)return;
+
+  const alreadyRecorded=data.transactions.some(t=>
+   String(t.emiEventId||"")===eventId
+  );
+
+  if(!alreadyRecorded){
+
+   data.transactions.unshift({
+    id:uid(),
+    name:String(event.loanName||"Loan")+" - EMI",
+    amount:amount,
+    type:"Loan",
+    category:"Loan EMI",
+    date:dueDate,
+    source:"FinUniQ_AutoLoanEMI",
+    emiEventId:eventId
+   });
+  }
+
+  const loan=data.loans.find(l=>
+   String(l.id)===loanId
+  );
+
+  if(loan&&String(loan.dueDate||"")===dueDate){
+
+   const parts=dueDate.split("-").map(Number);
+
+   if(parts.length===3){
+
+    const next=new Date(
+     Date.UTC(parts[0],parts[1],1)
+    );
+
+    const nextYear=next.getUTCFullYear();
+    const nextMonth=next.getUTCMonth()+1;
+    const lastDay=new Date(
+     Date.UTC(nextYear,nextMonth,0)
+    ).getUTCDate();
+
+    const nextDay=Math.min(parts[2],lastDay);
+
+    loan.dueDate=
+     nextYear+"-"+
+     String(nextMonth).padStart(2,"0")+"-"+
+     String(nextDay).padStart(2,"0");
+
+    updatedLoans.push(loan);
+   }
+  }
+
+  processedIds.push(eventId);
+
+ });
+
+ // Save transactions and updated EMI due dates first.
+ if(processedIds.length){
+
+  save();
+
+  // Schedule reminders for the next EMI dates.
+  updatedLoans.forEach(loan=>{
+   scheduleLoanReminder(loan);
+  });
+
+  // Acknowledge events only after saving.
+  processedIds.forEach(eventId=>{
+   FinUniQNotifications.acknowledgeLoanEmi(eventId);
+  });
+ }
+}
+ 
 // Render saved financial data when the app starts.
 if(ensureMonthlySalaryTransaction()){
  save();
 }
+
+// Process EMI events received while the app was closed.
+processPendingLoanEmis();
+
+// Check for new EMI events while the app is open.
+setInterval(processPendingLoanEmis, 30000);
 
 render();
 </script>

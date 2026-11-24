@@ -4151,49 +4151,71 @@ function renderReminders(){
   }
  });
 
+ 
  // Mutual Fund SIP reminders
- data.investments.forEach(i=>{
-  if(
+ (Array.isArray(data.investments) ? data.investments : [])
+ .forEach(i => {
+
+  if (
+   !i ||
+   typeof i !== "object" ||
    i.type !== "Mutual Fund" ||
    !i.sipEnabled ||
-   !i.sipDate
+   typeof i.sipDate !== "string" ||
+   !/^\d{4}-\d{2}-\d{2}$/.test(i.sipDate) ||
+   !Number.isFinite(Number(i.sipAmount)) ||
+   Number(i.sipAmount) <= 0
   ) return;
 
-  const parts=i.sipDate.split("-").map(Number);
-  if(parts.length!==3 || parts.some(n=>!n)) return;
+  const parts = i.sipDate.split("-").map(Number);
 
-  const [baseYear,baseMonth,originalDay]=parts;
-  const today=new Date();
-  today.setHours(0,0,0,0);
+  const [baseYear, baseMonth, originalDay] = parts;
 
-  let monthsPassed=Math.max(
+  const initialCheck = new Date(
+   baseYear,
+   baseMonth - 1,
+   originalDay
+  );
+
+  if (
+   initialCheck.getFullYear() !== baseYear ||
+   initialCheck.getMonth() !== baseMonth - 1 ||
+   initialCheck.getDate() !== originalDay
+  ) return;
+
+  const currentDate = new Date();
+  currentDate.setHours(0, 0, 0, 0);
+
+  let monthsPassed = Math.max(
    0,
-   (today.getFullYear()-baseYear)*12+
-   today.getMonth()-(baseMonth-1)
+   (currentDate.getFullYear() - baseYear) * 12 +
+   currentDate.getMonth() - (baseMonth - 1)
   );
 
   let nextDate;
 
-  while(true){
-   const monthIndex=(baseMonth-1)+monthsPassed;
-   const year=baseYear+Math.floor(monthIndex/12);
-   const month=monthIndex%12;
-   const lastDay=new Date(year,month+1,0).getDate();
+  while (true) {
+   const monthIndex = baseMonth - 1 + monthsPassed;
+   const year = baseYear + Math.floor(monthIndex / 12);
+   const month = monthIndex % 12;
 
-   nextDate=new Date(
+   const lastDay = new Date(year, month + 1, 0).getDate();
+
+   nextDate = new Date(
     year,
     month,
-    Math.min(originalDay,lastDay)
+    Math.min(originalDay, lastDay)
    );
 
-   if(nextDate>=today) break;
+   if (nextDate >= currentDate) break;
+
    monthsPassed++;
   }
 
-  const displayDate=nextDate.toLocaleDateString("en-IN",{
-   day:"2-digit",
-   month:"short",
-   year:"numeric"
+  const displayDate = nextDate.toLocaleDateString("en-IN", {
+   day: "2-digit",
+   month: "short",
+   year: "numeric"
   });
 
   items.push(

@@ -2014,7 +2014,7 @@ function renderLoans() {
      </div>
 
      <div class="muted">
-      Rate: ${money(loan.rate)}% •
+      Rate: ${safe(loan.rate)}% •
       Monthly payment: ${money(loan.payment)} •
       ${safe(loan.months || "—")} months
      </div>

@@ -3187,27 +3187,46 @@ function cancelCardEdit(){
  el("ccCancelButton").style.display="none";
 }
 
-function renderCards(){
- el("cardList").innerHTML=data.cards.length?
- data.cards.map(c=>
- `<div class="list-item">
-  <b>${safe(c.name)}</b>
-  <div class="row">
-   <span class="muted">Outstanding</span>
-   <b>${money(c.due)}</b>
-  </div>
-  <div class="row muted">
-   <span>Limit ${money(c.limit)}</span>
-   <span>Points ${c.points||0}</span>
-  </div>
-  <div class="muted">Due: ${safe(c.date||"Not entered")}</div>
-  <div class="actions">
-   <button class="btn secondary small" onclick="editCard('${c.id}')">Edit</button>
-   <button class="btn danger small" onclick="deleteItem('cards','${c.id}')">Delete</button>
-  </div>
- </div>`
- ).join(""):"<div class='empty'>No credit cards added</div>";
-}
+function renderCards() {
+
+ const cards = Array.isArray(data.cards)
+  ? data.cards.filter(c =>
+     c &&
+     typeof c === "object" &&
+     !Array.isArray(c)
+    )
+  : [];
+
+ el("cardList").innerHTML = cards.length
+  ? cards.map(c => `
+   <div class="list-item">
+    <b>${safe(c.name)}</b>
+
+    <div class="row">
+     <span class="muted">Outstanding</span>
+     <b>${money(c.due)}</b>
+    </div>
+
+    <div class="row muted">
+     <span>Limit ${money(c.limit)}</span>
+     <span>Points ${safe(c.points || 0)}</span>
+    </div>
+
+    <div class="muted">
+     Due: ${safe(c.date || "Not entered")}
+    </div>
+
+    <div class="actions">
+     <button class="btn secondary small"
+      onclick="editCard('${c.id}')">Edit</button>
+
+     <button class="btn danger small"
+      onclick="deleteItem('cards','${c.id}')">Delete</button>
+    </div>
+   </div>
+  `).join("")
+  : "<div class='empty'>No credit cards added</div>";
+  }
  
 let editingBillId = null;
 

@@ -1759,9 +1759,15 @@ const entries = transactions.map(t => ({
 
   if(!dueDate)return;
 
-  const alreadyRecorded=(data.transactions||[]).some(t=>{
+  const alreadyRecorded = transactions.some(t => {
 
-   const type=String(t.type||"").toLowerCase();
+   if (
+    !t ||
+    typeof t !== "object" ||
+    Array.isArray(t)
+   ) return false;
+
+   const type = String(t.type || "").toLowerCase();
    const category=String(t.category||"").toLowerCase();
    const name=String(t.name||"").toLowerCase();
 

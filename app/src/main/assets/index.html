@@ -4541,6 +4541,35 @@ if (
     }
 });
 
+// Validate individual records in backup sections.
+[
+    "transactions",
+    "loans",
+    "investments",
+    "cards",
+    "bills",
+    "budgets",
+    "goals"
+].forEach(key => {
+
+    const records = incoming[key] || [];
+
+    records.forEach((record, index) => {
+
+        if (
+            !record ||
+            typeof record !== "object" ||
+            Array.isArray(record)
+        ) {
+            throw Error(
+                "Invalid " + key +
+                " record at position " + (index + 1)
+            );
+        }
+
+    });
+});
+
 // Validate investment records before replacing existing data.
 if (Array.isArray(incoming.investments)) {
     incoming.investments.forEach((investment, index) => {

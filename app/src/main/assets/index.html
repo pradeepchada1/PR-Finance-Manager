@@ -1747,7 +1747,13 @@ const entries = transactions.map(t => ({
 }));
 
  // Add upcoming loan EMI entries without saving duplicates.
- (data.loans||[]).forEach(loan=>{
+ (Array.isArray(data.loans) ? data.loans : []).forEach(loan=>{
+
+  if (
+   !loan ||
+   typeof loan !== "object" ||
+   Array.isArray(loan)
+  ) return;
 
   const dueDate=String(loan.dueDate||"");
 

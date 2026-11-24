@@ -3267,13 +3267,70 @@ function saveBudget(){
  if(b)b.amount=amount;else data.budgets.push({id:uid(),category,amount});
  save();alert("Budget saved.");
 }
-function renderBudgets(){
- el("budgetList").innerHTML=data.budgets.length?data.budgets.map(b=>{
-  const spent=data.transactions.filter(t=>t.type==="Expense"&&t.category===b.category&&t.date?.slice(0,7)===today().slice(0,7)).reduce((s,t)=>s+t.amount,0);
-  const pct=Math.min(100,spent/b.amount*100);
-  return `<div class="list-item"><div class="row"><b>${safe(b.category)}</b><span>${money(spent)} / ${money(b.amount)}</span></div><div class="barline"><div style="width:${pct}%"></div></div><div class="muted">${Math.round(pct)}% used</div></div>`;
- }).join(""):"<div class='empty'>No budgets created</div>";
+
+function renderBudgets() {
+
+ const month = today().slice(0, 7);
+
+ const transactions = Array.isArray(data.transactions)
+  ? data.transactions
+  : [];
+
+ const budgets = Array.isArray(data.budgets)
+  ? data.budgets
+  : [];
+
+ el("budgetList").innerHTML = budgets.length
+  ? budgets.map(b => {
+
+   if (!b || typeof b !== "object") return "";
+
+   const budgetAmount = Number(b.amount);
+
+   const spent = transactions.reduce((total, t) => {
+
+    if (
+     !t ||
+     typeof t !== "object" ||
+     t.type !== "Expense" ||
+     t.category !== b.category ||
+     typeof t.date !== "string" ||
+     t.date.slice(0, 7) !== month
+    ) {
+     return total;
+    }
+
+    const amount = Number(t.amount);
+
+    return total + (
+     Number.isFinite(amount) && amount > 0
+      ? amount
+      : 0
+    );
+
+   }, 0);
+
+   const pct = Number.isFinite(budgetAmount) && budgetAmount > 0
+    ? Math.min(100, spent / budgetAmount * 100)
+    : 0;
+
+   return `
+    <div class="list-item">
+     <div class="row">
+      <b>${safe(b.category)}</b>
+      <span>${money(spent)} / ${money(budgetAmount)}</span>
+     </div>
+     <div class="barline">
+      <div style="width:${pct}%"></div>
+     </div>
+     <div class="muted">${Math.round(pct)}% used</div>
+    </div>
+   `;
+
+  }).join("")
+  : "<div class='empty'>No budgets created</div>";
 }
+
  let editingGoalId = null;
 function addGoal(){
  const name=val("goalName").trim();

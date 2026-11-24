@@ -1077,10 +1077,47 @@ function sum(type) {
     }, 0);
 }
 
-function totalLoans(){return data.loans.reduce((s,l)=>s+Number(l.balance||0),0)}
-function totalInvested(){return data.investments.reduce((s,i)=>s+Number(i.amount||0),0)}
-function totalPortfolio(){return data.investments.reduce((s,i)=>s+Number(i.current||0),0)}
-function assets(){return totalPortfolio()}
+
+function safeTotal(array, field) {
+    if (!Array.isArray(array)) return 0;
+
+    return array.reduce((total, item) => {
+
+        if (
+            !item ||
+            typeof item !== "object" ||
+            Array.isArray(item)
+        ) {
+            return total;
+        }
+
+        const value = Number(item[field]);
+
+        return total + (
+            Number.isFinite(value) && value > 0
+                ? value
+                : 0
+        );
+
+    }, 0);
+}
+
+function totalLoans() {
+    return safeTotal(data.loans, "balance");
+}
+
+function totalInvested() {
+    return safeTotal(data.investments, "amount");
+}
+
+function totalPortfolio() {
+    return safeTotal(data.investments, "current");
+}
+
+function assets() {
+    return totalPortfolio();
+}
+
 function render(){
   const userName=(data.userName||"").trim();
 

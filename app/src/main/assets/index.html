@@ -2281,20 +2281,55 @@ function calculateMFSIP(){
 
  const profit=total-invested;
 
+ 
  el("mfSipResult").innerHTML=`
-  <div class="row">
-   <span>Invested Amount</span>
-   <b>${money(invested)}</b>
+  <div style="
+    background:linear-gradient(135deg,#10294d,#173d68);
+    border:1px solid rgba(110,170,255,.25);
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:14px;
+  ">
+   <small style="color:#b8cce8;font-weight:600;">
+    TOTAL ESTIMATED VALUE
+   </small>
+
+   <div style="
+     color:white;
+     font-size:27px;
+     font-weight:800;
+     margin-top:7px;
+   ">
+    ${money(total)}
+   </div>
+
+   <small style="color:#9fc5ff;">
+    Estimated future investment value
+   </small>
   </div>
-  <div class="row">
-   <span>Estimated Profit</span>
-   <b class="green">${money(profit)}</b>
+
+  <div style="
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  ">
+   <div class="card" style="margin:0;padding:13px;">
+    <small class="muted">Invested Amount</small>
+    <div style="font-size:16px;font-weight:800;margin-top:7px;">
+     ${money(invested)}
+    </div>
+   </div>
+
+   <div class="card" style="margin:0;padding:13px;">
+    <small class="muted">Estimated Profit</small>
+    <div style="font-size:16px;font-weight:800;
+                color:#4EBD91;margin-top:7px;">
+     ${money(profit)}
+    </div>
+   </div>
   </div>
-  <div class="row">
-   <span>Total Estimated Value</span>
-   <b>${money(total)}</b>
-  </div>
-  <p class="muted">
+
+  <p class="muted" style="font-size:12px;margin-top:13px;">
    Assumes investments are made at the end of each month.
    Actual mutual fund returns may vary.
   </p>

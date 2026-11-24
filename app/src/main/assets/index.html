@@ -1732,11 +1732,19 @@ function renderTransactions(){
 
  const list=el("txList");
 
- const entries=(data.transactions||[]).map(t=>({
+ const transactions = Array.isArray(data.transactions)
+  ? data.transactions.filter(t =>
+     t &&
+     typeof t === "object" &&
+     !Array.isArray(t)
+    )
+  : [];
+
+const entries = transactions.map(t => ({
   ...t,
-  displayType:t.type,
-  scheduled:false
- }));
+  displayType: t.type,
+  scheduled: false
+}));
 
  // Add upcoming loan EMI entries without saving duplicates.
  (data.loans||[]).forEach(loan=>{

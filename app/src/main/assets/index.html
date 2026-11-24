@@ -1119,15 +1119,16 @@ function assets() {
 }
 
 function render(){
-  const userName=(data.userName||"").trim();
+  const userName =
+ typeof data.userName === "string"
+  ? data.userName.trim()
+  : "";
 
  el("welcomeMessage").textContent=
   userName?"Welcome back, "+userName+"!":"Welcome back!";
  const inc=sum("Income"),inv=sum("Investment");
 const monthlyIncome=inc>0?inc:Number(data.income||0);
-const loanEmis=data.loans.reduce(
- (total,loan)=>total+Number(loan.payment||0),0
-);
+const loanEmis = safeTotal(data.loans, "payment");
 const exp=sum("Expense")+loanEmis;
  const debt=totalLoans();
  const net=assets()-debt;
@@ -1150,9 +1151,7 @@ el("overviewIncomeSmall").textContent=money(monthlyIncome);
  el("overviewCenterLabel").textContent=remainingBalance<0?"Deficit":"Remaining";
 const regularExpenses=sum("Expense");
 
-const monthlyEMI=data.loans.reduce(
- (total,loan)=>total+Number(loan.payment||0),0
-);
+const monthlyEMI = safeTotal(data.loans, "payment");
 
 const cashRemaining=
  monthlyIncome-regularExpenses-monthlyEMI-inv;

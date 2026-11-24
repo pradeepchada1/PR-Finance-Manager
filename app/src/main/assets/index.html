@@ -5038,10 +5038,13 @@ const scheduledMonthlyEMI = loans.reduce((total, loan) => {
       t.date === dueDate &&
       safeNumber(t.amount) === safeNumber(loan.payment) &&
       (
-        type === "loan" ||
-        category.includes("loan") ||
-        name.includes(String(loan.name || "").toLowerCase())
-      )
+ type === "loan" ||
+ category.includes("loan") ||
+ (
+  String(loan.name || "").trim() !== "" &&
+  name.includes(String(loan.name).toLowerCase())
+ )
+)
     );
   });
 

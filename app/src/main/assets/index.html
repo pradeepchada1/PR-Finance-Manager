@@ -3052,6 +3052,15 @@ function deleteInvestment(id) {
 }
 
 function renderInvestments() {
+
+    const investments = Array.isArray(data.investments)
+        ? data.investments.filter(i =>
+            i &&
+            typeof i === "object" &&
+            !Array.isArray(i)
+        )
+        : [];
+
     const profit = totalPortfolio() - totalInvested();
 
     el("invTotal").textContent = money(totalInvested());
@@ -3059,8 +3068,8 @@ function renderInvestments() {
     el("invProfit").textContent = money(profit);
     el("invProfit").className = profit >= 0 ? "green" : "red";
 
-    el("invList").innerHTML = data.investments.length
-        ? data.investments.map(i => `
+    el("invList").innerHTML = investments.length
+        ? investments.map(i => `
             <div class="list-item">
                 <div class="row">
                     <b>${safe(i.name)}</b>

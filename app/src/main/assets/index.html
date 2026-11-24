@@ -2233,97 +2233,218 @@ function toggleMutualFundCalculator(){
 
 function showMFCalculator(mode){
 
- const content=el("mfCalculatorContent");
+ const content = el("mfCalculatorContent");
+ if(!content) return;
+
+ // Highlight the selected calculator tab.
+ document.querySelectorAll(
+   "#mfCalculator .formgrid button"
+ ).forEach(button=>{
+
+   const selected = button.textContent.trim().toUpperCase() === mode;
+
+   button.style.background = selected
+     ? "linear-gradient(135deg,#397FE0,#2455A5)"
+     : "rgba(255,255,255,.07)";
+
+   button.style.color = selected ? "#FFFFFF" : "inherit";
+   button.style.border = selected
+     ? "1px solid #70A9FF"
+     : "1px solid rgba(150,170,200,.18)";
+
+   button.style.borderRadius = "12px";
+   button.style.padding = "13px 5px";
+   button.style.fontWeight = "700";
+ });
+
+ const fieldStyle = `
+   width:100%;
+   box-sizing:border-box;
+   padding:14px;
+   margin-top:7px;
+   margin-bottom:17px;
+   border-radius:12px;
+   border:1px solid rgba(140,170,210,.25);
+   background:rgba(120,150,190,.07);
+   font-size:15px;
+ `;
+
+ const headingStyle = `
+   font-size:21px;
+   font-weight:800;
+   margin:8px 0 5px;
+ `;
+
+ const labelStyle = `
+   display:block;
+   font-size:13px;
+   font-weight:600;
+   margin-top:12px;
+ `;
+
+ const chartStyle = `
+   width:min(100%,320px);
+   aspect-ratio:1/1;
+   height:auto;
+   display:block;
+   margin:20px auto;
+ `;
 
  if(mode==="SIP"){
 
   content.innerHTML=`
-   <h3>SIP Calculator</h3>
 
-   <label>Monthly Investment (₹)</label>
-   <input id="mfSipAmount" type="number" min="1" placeholder="5000">
+   <div style="padding:5px 2px;">
 
-   <label>Expected Annual Return (%)</label>
-   <input id="mfSipReturn" type="number" min="0" step="0.1" placeholder="12">
+    <div style="${headingStyle}">
+     SIP Calculator
+    </div>
 
-   <label>Investment Period (Years)</label>
-   <input id="mfSipYears" type="number" min="1" placeholder="10">
+    <p class="muted" style="font-size:13px;margin-top:4px;">
+     Build wealth through regular monthly investments.
+    </p>
 
-   <button class="btn" onclick="calculateMFSIP()">
-    Calculate SIP
-   </button>
+    <label style="${labelStyle}">Monthly Investment (₹)</label>
+    <input id="mfSipAmount" type="number" min="1"
+     placeholder="e.g. 5000"
+     style="${fieldStyle}">
 
-   <div id="mfSipResult"></div>
+    <label style="${labelStyle}">Expected Annual Return (%)</label>
+    <input id="mfSipReturn" type="number" min="0" step="0.1"
+     placeholder="e.g. 12"
+     style="${fieldStyle}">
 
-   <div style="max-width:320px;margin:20px auto;">
-    <canvas id="mfSipChart"></canvas>
+    <label style="${labelStyle}">Investment Period (Years)</label>
+    <input id="mfSipYears" type="number" min="1"
+     placeholder="e.g. 10"
+     style="${fieldStyle}">
+
+    <button class="btn"
+     style="width:100%;padding:15px;border-radius:13px;
+     background:linear-gradient(135deg,#397FE0,#2455A5);
+     color:white;font-weight:800;"
+     onclick="calculateMFSIP()">
+     Calculate SIP →
+    </button>
+
+    <div id="mfSipResult" style="margin-top:20px;"></div>
+
+    <div style="text-align:center;margin-top:20px;">
+     <h3>Investment Breakdown</h3>
+     <canvas id="mfSipChart" style="${chartStyle}"></canvas>
+    </div>
+
+    <div style="display:flex;justify-content:center;
+     gap:18px;flex-wrap:wrap;font-size:12px;margin-bottom:12px;">
+     <span style="color:#4E9F86;">● Invested Amount</span>
+     <span style="color:#5486C8;">● Estimated Profit</span>
+    </div>
+
    </div>
-   
-<div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:12px;">
-    <span style="color:#4E9F86;">● Invested Amount</span>
-    <span style="color:#5486C8;">● Estimated Profit</span>
-</div>
-
   `;
  }
 
  else if(mode==="LUMPSUM"){
 
   content.innerHTML=`
-   <h3>Lumpsum Calculator</h3>
 
-   <label>One-time Investment Amount (₹)</label>
-   <input id="mfLumpAmount" type="number" min="1" placeholder="100000">
+   <div style="padding:5px 2px;">
 
-   <label>Expected Annual Return (%)</label>
-   <input id="mfLumpReturn" type="number" min="0" step="0.1" placeholder="12">
+    <div style="${headingStyle}">
+     Lumpsum Calculator
+    </div>
 
-   <label>Investment Period (Years)</label>
-   <input id="mfLumpYears" type="number" min="1" placeholder="10">
+    <p class="muted" style="font-size:13px;margin-top:4px;">
+     Estimate the future value of a one-time investment.
+    </p>
 
-   <button class="btn" onclick="calculateMFLumpsum()">
-    Calculate Lumpsum
-   </button>
+    <label style="${labelStyle}">One-time Investment Amount (₹)</label>
+    <input id="mfLumpAmount" type="number" min="1"
+     placeholder="e.g. 100000"
+     style="${fieldStyle}">
 
-   <div id="mfLumpResult"></div>
+    <label style="${labelStyle}">Expected Annual Return (%)</label>
+    <input id="mfLumpReturn" type="number" min="0" step="0.1"
+     placeholder="e.g. 12"
+     style="${fieldStyle}">
 
-   <div style="max-width:320px;margin:20px auto;">
-    <canvas id="mfLumpChart"></canvas>
+    <label style="${labelStyle}">Investment Period (Years)</label>
+    <input id="mfLumpYears" type="number" min="1"
+     placeholder="e.g. 10"
+     style="${fieldStyle}">
+
+    <button class="btn"
+     style="width:100%;padding:15px;border-radius:13px;
+     background:linear-gradient(135deg,#397FE0,#2455A5);
+     color:white;font-weight:800;"
+     onclick="calculateMFLumpsum()">
+     Calculate Lumpsum →
+    </button>
+
+    <div id="mfLumpResult" style="margin-top:20px;"></div>
+
+    <div style="text-align:center;margin-top:20px;">
+     <h3>Investment Breakdown</h3>
+     <canvas id="mfLumpChart" style="${chartStyle}"></canvas>
+    </div>
+
+    <div style="display:flex;justify-content:center;
+     gap:18px;flex-wrap:wrap;font-size:12px;margin-bottom:12px;">
+     <span style="color:#4E9F86;">● Invested Amount</span>
+     <span style="color:#5486C8;">● Estimated Profit</span>
+    </div>
+
    </div>
-   
-<div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:12px;">
-    <span style="color:#4E9F86;">● Invested Amount</span>
-    <span style="color:#5486C8;">● Estimated Profit</span>
-</div>
-
   `;
  }
 
  else if(mode==="SWP"){
 
   content.innerHTML=`
-   <h3>SWP Calculator</h3>
 
-   <label>Initial Investment Amount (₹)</label>
-   <input id="mfSwpAmount" type="number" min="1" placeholder="1000000">
+   <div style="padding:5px 2px;">
 
-   <label>Monthly Withdrawal Amount (₹)</label>
-   <input id="mfSwpWithdrawal" type="number" min="1" placeholder="10000">
+    <div style="${headingStyle}">
+     SWP Calculator
+    </div>
 
-   <label>Expected Annual Return (%)</label>
-   <input id="mfSwpReturn" type="number" min="0" step="0.1" placeholder="8">
+    <p class="muted" style="font-size:13px;margin-top:4px;">
+     Estimate regular withdrawals from your investment.
+    </p>
 
-   <label>Withdrawal Period (Years)</label>
-   <input id="mfSwpYears" type="number" min="1" placeholder="10">
+    <label style="${labelStyle}">Initial Investment Amount (₹)</label>
+    <input id="mfSwpAmount" type="number" min="1"
+     placeholder="e.g. 1000000"
+     style="${fieldStyle}">
 
-   <button class="btn" onclick="calculateMFSWP()">
-    Calculate SWP
-   </button>
+    <label style="${labelStyle}">Monthly Withdrawal Amount (₹)</label>
+    <input id="mfSwpWithdrawal" type="number" min="1"
+     placeholder="e.g. 10000"
+     style="${fieldStyle}">
 
-   <div id="mfSwpResult"></div>
+    <label style="${labelStyle}">Expected Annual Return (%)</label>
+    <input id="mfSwpReturn" type="number" min="0" step="0.1"
+     placeholder="e.g. 8"
+     style="${fieldStyle}">
+
+    <label style="${labelStyle}">Withdrawal Period (Years)</label>
+    <input id="mfSwpYears" type="number" min="1"
+     placeholder="e.g. 10"
+     style="${fieldStyle}">
+
+    <button class="btn"
+     style="width:100%;padding:15px;border-radius:13px;
+     background:linear-gradient(135deg,#397FE0,#2455A5);
+     color:white;font-weight:800;"
+     onclick="calculateMFSWP()">
+     Calculate SWP →
+    </button>
+
+    <div id="mfSwpResult" style="margin-top:20px;"></div>
+
+   </div>
   `;
  }
-
 }
 
 function toggleSipFields() {

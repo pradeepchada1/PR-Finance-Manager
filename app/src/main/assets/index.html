@@ -527,60 +527,165 @@ canvas{width:100%;height:170px}
 
     <p style="color:#d0def1;font-size:13px;margin:14px 0;">
         Calculate potential returns and plan your investments.
-    </p>
 
-    <button class="btn"
-        style="width:100%;background:#4b91e8;color:white;"
-        onclick="showPage('mfCalculator',null)">
-        Open Calculator →
-    </button>
+<section id="investments" class="page">
 
-</div>
- 
-</section>
+    <h2 style="margin:8px 0 12px;">Investment Portfolio</h2>
 
-<section id="mfCalculator" class="page">
+    <!-- 1. Investment Portfolio Summary -->
+    <div class="grid" style="gap:8px;margin-bottom:10px;">
 
-    <div class="card">
+        <div class="stat" style="padding:12px 8px;">
+            <small>Total Invested</small>
+            <strong id="invTotal">₹0</strong>
+        </div>
+
+        <div class="stat" style="padding:12px 8px;">
+            <small>Current Value</small>
+            <strong id="invValue">₹0</strong>
+        </div>
+
+        <div class="stat" style="padding:12px 8px;">
+            <small>Profit / Loss</small>
+            <strong id="invProfit">₹0</strong>
+        </div>
+
+    </div>
+
+    <!-- 2. Mutual Fund Calculator -->
+    <div class="card"
+         style="background:linear-gradient(135deg,#10294d,#173d68);
+                border:1px solid rgba(110,170,255,.25);
+                border-radius:16px;
+                padding:13px;
+                margin:10px 0;">
+
         <div style="display:flex;align-items:center;gap:12px;">
-            <button class="btn secondary"
-                onclick="showPage('investments',null,true)">
-                ← Back
-            </button>
+
+            <div style="width:42px;height:42px;
+                        flex-shrink:0;
+                        border-radius:12px;
+                        background:rgba(255,255,255,.12);
+                        display:flex;align-items:center;
+                        justify-content:center;
+                        font-size:23px;">
+                📈
+            </div>
+
+            <div style="flex:1;min-width:0;">
+                <h3 style="margin:0;color:white;font-size:16px;">
+                    Mutual Fund Calculator
+                </h3>
+                <small style="color:#b8cce8;">
+                    SIP • Lumpsum • SWP
+                </small>
+            </div>
+
+            <span style="font-size:23px;color:#9fc5ff;">›</span>
+
+        </div>
+
+        <p style="color:#d0def1;font-size:12px;margin:10px 0;">
+            Calculate potential returns and plan your investments.
+        </p>
+
+        <button class="btn"
+            style="width:100%;padding:11px;
+                   background:#4b91e8;color:white;"
+            onclick="showPage('mfCalculator',null)">
+            Open Calculator →
+        </button>
+
+    </div>
+
+    <!-- 3. Add Investment Form -->
+    <div class="card" style="padding:14px;margin:10px 0;">
+
+        <h3 id="investmentFormTitle" style="margin:0 0 10px;">
+            Add Investment
+        </h3>
+
+        <label>Investment Name</label>
+        <input id="invName" placeholder="e.g. Mutual Fund Name">
+
+        <div class="formgrid" style="gap:8px;">
 
             <div>
-                <h2 style="margin:0;">Mutual Fund Calculator</h2>
-                <small class="muted">Plan your investment journey</small>
+                <label>Invested Amount (₹)</label>
+                <input id="invAmount" type="number"
+                    min="0" placeholder="0">
             </div>
-        </div>
-    </div>
 
-    <div class="card" style="padding:10px;">
-        <div class="formgrid"
-            style="grid-template-columns:repeat(3,1fr);gap:8px;">
-
-            <button class="btn"
-                onclick="showMFCalculator('SIP')">
-                SIP
-            </button>
-
-            <button class="btn"
-                onclick="showMFCalculator('LUMPSUM')">
-                Lumpsum
-            </button>
-
-            <button class="btn"
-                onclick="showMFCalculator('SWP')">
-                SWP
-            </button>
+            <div>
+                <label>Current Value (₹)</label>
+                <input id="invCurrent" type="number"
+                    min="0" placeholder="0">
+            </div>
 
         </div>
+
+        <label>Investment Type</label>
+        <select id="invType" onchange="toggleSipFields()">
+            <option>Mutual Fund</option>
+            <option>ETF</option>
+            <option>Stocks</option>
+            <option>Gold</option>
+            <option>Fixed Deposit</option>
+            <option>Other</option>
+        </select>
+
+        <div id="sipFields">
+
+            <!-- Corrected SIP checkbox alignment -->
+            <label style="display:flex;
+                          align-items:center;
+                          gap:9px;
+                          margin:12px 0;
+                          cursor:pointer;">
+
+                <input id="invSipEnabled"
+                    type="checkbox"
+                    style="width:18px;
+                           height:18px;
+                           flex-shrink:0;
+                           margin:0;"
+                    onchange="toggleSipInputs()">
+
+                <span style="font-size:14px;">
+                    Enable Monthly SIP Reminders
+                </span>
+
+            </label>
+
+            <div id="sipInputs" style="display:none">
+
+                <label>Monthly SIP Amount (₹)</label>
+                <input id="invSipAmount" type="number"
+                    min="1" placeholder="e.g. 5000">
+
+                <label>Next SIP Date</label>
+                <input id="invSipDate" type="date">
+
+            </div>
+
+        </div>
+
+        <button class="btn" id="investmentSaveBtn"
+            onclick="addInvestment()">
+            Save Investment
+        </button>
+
+        <button class="btn secondary" id="investmentCancelBtn"
+            onclick="cancelInvestmentEdit()" style="display:none">
+            Cancel
+        </button>
+
     </div>
 
-    <div class="card" id="mfCalculatorContent">
-        <p class="muted">
-            Select SIP, Lumpsum or SWP to begin.
-        </p>
+    <!-- 4. Portfolio Details -->
+    <div class="card">
+        <h3>Portfolio Details</h3>
+        <div id="invList"></div>
     </div>
 
 </section>

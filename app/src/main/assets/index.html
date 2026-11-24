@@ -1984,10 +1984,54 @@ const item={
 
  cancelLoanEdit();
  }
-function renderLoans(){
- const totalOutstanding = data.loans.reduce(
- (total, loan) => total + Number(loan.balance || 0), 0
-);
+
+function renderLoans() {
+
+ const loans = Array.isArray(data.loans)
+  ? data.loans
+  : [];
+
+ const totalOutstanding = safeTotal(loans, "balance");
+
+ if (el("loanSummary")) {
+  el("loanSummary").innerHTML =
+   `<div class="list-item">
+     <div class="muted">Total Outstanding Loans</div>
+     <h2>${money(totalOutstanding)}</h2>
+    </div>`;
+ }
+
+ el("loanList").innerHTML = loans.length
+  ? loans.map(loan => {
+
+   if (!loan || typeof loan !== "object") return "";
+
+   return `
+    <div class="list-item">
+     <div class="row">
+      <b>${safe(loan.name)}</b>
+      <b>${money(loan.balance)}</b>
+     </div>
+
+     <div class="muted">
+      Rate: ${money(loan.rate)}% •
+      Monthly payment: ${money(loan.payment)} •
+      ${safe(loan.months || "—")} months
+     </div>
+
+     <div class="actions">
+      <button class="btn secondary small"
+       onclick="editLoan('${loan.id}')">Edit</button>
+
+      <button class="btn danger small"
+       onclick="deleteItem('loans','${loan.id}')">Delete</button>
+     </div>
+    </div>
+   `;
+
+  }).join("")
+  : "<div class='empty'>No loans entered yet</div>";
+}
 
 if(el("loanSummary")){
  el("loanSummary").innerHTML =

@@ -1041,10 +1041,42 @@ function showPage(id,button,fromBack=false){
  window.scrollTo(0,0);
 }
 
-function sum(type){
- return data.transactions.filter(t=>t.type===type&&t.date?.slice(0,7)===today().slice(0,7))
- .reduce((s,t)=>s+Number(t.amount),0);
+
+function sum(type) {
+    const month = today().slice(0, 7);
+
+    const transactions = Array.isArray(data.transactions)
+        ? data.transactions
+        : [];
+
+    return transactions.reduce((total, t) => {
+
+        if (
+            !t ||
+            typeof t !== "object" ||
+            Array.isArray(t)
+        ) {
+            return total;
+        }
+
+        const transactionDate =
+            typeof t.date === "string" ? t.date : "";
+
+        const amount = Number(t.amount);
+
+        if (
+            t.type === type &&
+            transactionDate.slice(0, 7) === month &&
+            Number.isFinite(amount)
+        ) {
+            return total + amount;
+        }
+
+        return total;
+
+    }, 0);
 }
+
 function totalLoans(){return data.loans.reduce((s,l)=>s+Number(l.balance||0),0)}
 function totalInvested(){return data.investments.reduce((s,i)=>s+Number(i.amount||0),0)}
 function totalPortfolio(){return data.investments.reduce((s,i)=>s+Number(i.current||0),0)}

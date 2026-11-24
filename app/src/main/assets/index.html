@@ -4375,12 +4375,21 @@ if (Array.isArray(incoming.investments)) {
     return;
    }
 
-   // Cancel reminders belonging to current investments.
-   if(Array.isArray(data.investments)){
-    data.investments.forEach(investment=>{
-     cancelInvestmentSipReminders(investment.id);
+   // Cancel existing SIP reminders safely.
+if (Array.isArray(data.investments)) {
+    data.investments.forEach(investment => {
+        try {
+            if (investment && investment.id) {
+                cancelInvestmentSipReminders(investment.id);
+            }
+        } catch (error) {
+            console.error(
+                "SIP reminder cancellation failed:",
+                error
+            );
+        }
     });
-   }
+}
 
    // Restore backup.
    data = {

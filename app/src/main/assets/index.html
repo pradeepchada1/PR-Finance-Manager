@@ -4349,7 +4349,13 @@ function renderReminders(){
   }
  });
 
- data.cards.forEach(c=>{
+ (Array.isArray(data.cards) ? data.cards : []).forEach(c=>{
+
+  if (
+   !c ||
+   typeof c !== "object" ||
+   Array.isArray(c)
+  ) return;
   scheduleCardReminder(c);
   if(c.date){
    items.push(

@@ -4287,14 +4287,32 @@ function restoreBackup(){
 
    const incoming = JSON.parse(reader.result);
 
-   if(
+   // Validate backup structure.
+if (
     !incoming ||
+    typeof incoming !== "object" ||
+    Array.isArray(incoming) ||
     !Array.isArray(incoming.transactions) ||
     !Array.isArray(incoming.loans)
-   ){
+) {
     throw Error("Invalid backup format");
-   }
+}
 
+// Validate optional data sections when provided.
+[
+    "investments",
+    "cards",
+    "bills",
+    "budgets",
+    "goals"
+].forEach(key => {
+    if (
+        incoming[key] !== undefined &&
+        !Array.isArray(incoming[key])
+    ) {
+        throw Error("Invalid backup section: " + key);
+    }
+});
    if(!confirm(
     "Replace This Version data with this backup? Export current data first if needed."
    )){

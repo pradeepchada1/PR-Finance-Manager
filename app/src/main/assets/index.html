@@ -4317,12 +4317,20 @@ function restoreBackup(){
 
    save();
 
-   // Schedule reminders from restored investments.
-   if(Array.isArray(data.investments)){
-    data.investments.forEach(investment=>{
-     scheduleInvestmentSip(investment);
+   // Schedule reminders safely from restored investments.
+if (Array.isArray(data.investments)) {
+    data.investments.forEach(investment => {
+        try {
+            scheduleInvestmentSip(investment);
+        } catch (error) {
+            console.error(
+                "SIP reminder scheduling failed:",
+                investment.id,
+                error
+            );
+        }
     });
-   }
+ }
 
    alert("Backup restored successfully.");
 

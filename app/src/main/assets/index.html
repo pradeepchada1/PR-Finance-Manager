@@ -820,6 +820,11 @@ function el(id){
 function val(id){return el(id).value}
 function num(id){return Math.max(0,Number(val(id)||0))}
 
+// Fin UniQ parent-child page navigation
+window.FinUniQPageParents = {
+    mfCalculator: "investments"
+};
+ 
 function showPage(id,button,fromBack=false){
 
  const currentPage =

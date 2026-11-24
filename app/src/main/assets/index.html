@@ -1796,7 +1796,13 @@ const entries = transactions.map(t => ({
  });
 
  // Display upcoming bills separately from paid expenses.
- (data.bills||[]).forEach(bill=>{
+ (Array.isArray(data.bills) ? data.bills : []).forEach(bill=>{
+
+  if (
+   !bill ||
+   typeof bill !== "object" ||
+   Array.isArray(bill)
+  ) return;
 
   if(!bill.date)return;
 

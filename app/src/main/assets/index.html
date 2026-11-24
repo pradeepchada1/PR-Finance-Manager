@@ -5634,6 +5634,14 @@ function processPendingLoanEmis(){
 
    const alreadyRecorded=data.transactions.some(t=>{
 
+        if (
+        !t ||
+        typeof t !== "object" ||
+        Array.isArray(t)
+    ) {
+        return false;
+        }
+
     if(t.emiEventId===eventId) return true;
 
     const transactionName=String(t.name||"").toLowerCase();

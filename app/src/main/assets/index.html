@@ -4299,6 +4299,7 @@ if (
 }
 
 // Validate optional data sections when provided.
+// Validate optional data sections when provided.
 [
     "investments",
     "cards",
@@ -4313,6 +4314,48 @@ if (
         throw Error("Invalid backup section: " + key);
     }
 });
+
+// Validate investment records before replacing existing data.
+if (Array.isArray(incoming.investments)) {
+    incoming.investments.forEach((investment, index) => {
+
+        if (
+            !investment ||
+            typeof investment !== "object" ||
+            Array.isArray(investment) ||
+            typeof investment.id !== "string" ||
+            !investment.id.trim() ||
+            typeof investment.name !== "string" ||
+            !investment.name.trim() ||
+            typeof investment.type !== "string" ||
+            !investment.type.trim() ||
+            !Number.isFinite(Number(investment.amount)) ||
+            Number(investment.amount) <= 0 ||
+            !Number.isFinite(Number(investment.current)) ||
+            Number(investment.current) < 0
+        ) {
+            throw Error(
+                "Invalid investment record at position " + (index + 1)
+            );
+        }
+
+        if (
+            investment.sipEnabled &&
+            (
+                investment.type !== "Mutual Fund" ||
+                !Number.isFinite(Number(investment.sipAmount)) ||
+                Number(investment.sipAmount) <= 0 ||
+                typeof investment.sipDate !== "string" ||
+                !/^\d{4}-\d{2}-\d{2}$/.test(investment.sipDate)
+            )
+        ) {
+            throw Error(
+                "Invalid SIP details in investment " + investment.name
+            );
+        }
+    });
+}
+   
    if(!confirm(
     "Replace This Version data with this backup? Export current data first if needed."
    )){

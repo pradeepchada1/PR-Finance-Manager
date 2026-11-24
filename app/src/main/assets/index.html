@@ -985,8 +985,19 @@ if (!Number.isFinite(Number(data.income))) {
   data.income = 0;
 }
 function save(){
- localStorage.setItem(KEY,JSON.stringify(data));
- render();
+
+ // Save data first. Storage errors will be reported to the caller.
+ localStorage.setItem(KEY, JSON.stringify(data));
+
+ // A display error should not undo a successful save.
+ try {
+  render();
+ } catch(error) {
+  console.error(
+   "Fin UniQ rendering error after saving:",
+   error
+  );
+ }
 }
 function el(id){
   return document.getElementById(id);

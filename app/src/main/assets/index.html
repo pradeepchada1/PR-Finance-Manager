@@ -3376,28 +3376,64 @@ function addGoal(){
  save();
 }
  
-function renderGoals(){
- el("goalList").innerHTML=data.goals.length?data.goals.map(g=>{
- const pct=Math.min(100,g.saved/g.target*100);
 
- return `<div class="list-item">
- <div class="row">
- <b>${safe(g.name)}</b>
- <b>${Math.round(pct)}%</b>
- </div>
- <div>${money(g.saved)} / ${money(g.target)}</div>
- <div class="barline">
- <div style="width:${pct}%"></div>
- </div>
- <div class="muted">Target date: ${safe(g.date||"Not entered")}</div>
+function renderGoals() {
 
- <button class="btn secondary small" onclick="editGoal('${g.id}')">Edit Goal</button>
- <button class="btn secondary small" onclick="updateGoal('${g.id}')">Update savings</button>
- <button class="btn danger small" onclick="deleteItem('goals','${g.id}')">Delete</button>
+ const goals = Array.isArray(data.goals)
+  ? data.goals
+  : [];
 
- </div>`;
- }).join(""):"<div class='empty'>No goals created</div>";
-  }
+ el("goalList").innerHTML = goals.length
+  ? goals.map(g => {
+
+   if (!g || typeof g !== "object") return "";
+
+   const target = Number(g.target);
+   const saved = Number(g.saved);
+
+   const safeTarget = Number.isFinite(target) && target > 0
+    ? target
+    : 0;
+
+   const safeSaved = Number.isFinite(saved) && saved >= 0
+    ? saved
+    : 0;
+
+   const pct = safeTarget > 0
+    ? Math.min(100, safeSaved / safeTarget * 100)
+    : 0;
+
+   return `
+    <div class="list-item">
+     <div class="row">
+      <b>${safe(g.name)}</b>
+      <b>${Math.round(pct)}%</b>
+     </div>
+
+     <div>${money(safeSaved)} / ${money(safeTarget)}</div>
+
+     <div class="barline">
+      <div style="width:${pct}%"></div>
+     </div>
+
+     <div class="muted">
+      Target date: ${safe(g.date || "Not entered")}
+     </div>
+
+     <button class="btn secondary small"
+      onclick="editGoal('${g.id}')">Edit Goal</button>
+
+     <button class="btn secondary small"
+      onclick="updateGoal('${g.id}')">Update savings</button>
+
+     <button class="btn danger small"
+      onclick="deleteItem('goals','${g.id}')">Delete</button>
+    </div>
+   `;
+
+  }).join("")
+  : "<div class='empty'>No goals created</div>";
+}
  
  function editGoal(id){
  const g=data.goals.find(

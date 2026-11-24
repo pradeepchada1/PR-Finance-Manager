@@ -629,54 +629,67 @@ fun cancelNotification(id: Int) {
         }
     }
 
-    private fun handleAppBackPress() {
+    
+private fun handleAppBackPress() {
 
-        if (!::webView.isInitialized) {
-            finish()
-            return
-        }
+    if (!::webView.isInitialized) {
+        finish()
+        return
+    }
 
-        val script = """
-            (function() {
-                const currentPage =
-                    document.querySelector('.page.active')?.id || 'dashboard';
+    val script = """
+        (function() {
 
-                if (currentPage !== 'dashboard') {
-                    sessionStorage.setItem('FinUniQPageHistory', '[]');
-                    showPage('dashboard', null, true);
-                    return 'returned_dashboard';
+            const currentPage =
+                document.querySelector('.page.active')?.id || 'dashboard';
+
+            if (currentPage !== 'dashboard') {
+
+                const parents = window.FinUniQPageParents || {};
+
+                const parentPage = parents[currentPage] || 'dashboard';
+
+                if (!document.getElementById(parentPage)) {
+                    return 'error';
                 }
 
-                return 'at_dashboard';
-            })();
-        """.trimIndent()
+                showPage(parentPage, null, true);
 
-        webView.evaluateJavascript(script) { result ->
+                return 'returned_previous_page';
+            }
 
-            if (result == "\"returned_dashboard\"") {
-                lastDashboardBackPressTime = 0L
+            return 'at_dashboard';
 
-            } else if (result == "\"at_dashboard\"") {
+        })();
+    """.trimIndent()
 
-                val currentTime = System.currentTimeMillis()
+    webView.evaluateJavascript(script) { result ->
 
-                if (
-                    lastDashboardBackPressTime != 0L &&
-                    currentTime - lastDashboardBackPressTime < 2000L
-                ) {
-                    finish()
-                } else {
-                    lastDashboardBackPressTime = currentTime
+        if (result == "\"returned_previous_page\"") {
 
-                    Toast.makeText(
-                        this,
-                        "Press Back again to exit Fin UniQ",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+            lastDashboardBackPressTime = 0L
+
+        } else if (result == "\"at_dashboard\"") {
+
+            val currentTime = System.currentTimeMillis()
+
+            if (
+                lastDashboardBackPressTime != 0L &&
+                currentTime - lastDashboardBackPressTime < 2000L
+            ) {
+                finish()
+            } else {
+                lastDashboardBackPressTime = currentTime
+
+                Toast.makeText(
+                    this,
+                    "Press Back again to exit Fin UniQ",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
+}
 
     override fun onDestroy() {
 

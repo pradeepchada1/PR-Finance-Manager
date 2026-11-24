@@ -4331,7 +4331,13 @@ function renderReports(){
 function renderReminders(){
  let items=[];
 
- data.loans.forEach(l=>{
+ (Array.isArray(data.loans) ? data.loans : []).forEach(l=>{
+
+  if (
+   !l ||
+   typeof l !== "object" ||
+   Array.isArray(l)
+  ) return;
   if(l.payment){
    scheduleLoanReminder(l);
    items.push(

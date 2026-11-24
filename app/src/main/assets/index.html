@@ -2011,57 +2011,146 @@ function scheduleInvestmentSip(investment) {
 );
 }
 
- 
 function drawMFInvestmentChart(canvasId,invested,profit){
 
- const canvas=el(canvasId);
- if(!canvas)return;
+ const canvas = el(canvasId);
+ if(!canvas) return;
 
- const ctx=canvas.getContext("2d");
- if(!ctx)return;
+ const size = 480;
 
- canvas.width=320;
- canvas.height=320;
+ canvas.width = size;
+ canvas.height = size;
 
- ctx.clearRect(0,0,320,320);
+ canvas.style.width = "min(100%,320px)";
+ canvas.style.height = "auto";
+ canvas.style.aspectRatio = "1 / 1";
+ canvas.style.display = "block";
+ canvas.style.margin = "20px auto";
 
- const total=invested+profit;
+ const ctx = canvas.getContext("2d");
+ if(!ctx) return;
 
- if(total<=0)return;
+ ctx.clearRect(0,0,size,size);
 
- const investedAngle=(invested/total)*Math.PI*2;
+ const total = invested + profit;
+ if(total <= 0) return;
+
+ const cx = size/2;
+ const cy = size/2;
+
+ const outerRadius = 190;
+ const innerRadius = 112;
+
+ const investedAngle =
+   (invested/total)*Math.PI*2;
+
+ const startAngle = -Math.PI/2;
+ const splitAngle = startAngle + investedAngle;
+
+ // Soft background shadow.
+ ctx.save();
+ ctx.shadowColor = "rgba(0,0,0,.35)";
+ ctx.shadowBlur = 24;
+ ctx.shadowOffsetY = 8;
 
  ctx.beginPath();
- ctx.moveTo(160,160);
- ctx.arc(160,160,125,-Math.PI/2,-Math.PI/2+investedAngle);
- ctx.closePath();
- ctx.fillStyle="#4E9F86";
+ ctx.arc(cx,cy,outerRadius,0,Math.PI*2);
+ ctx.fillStyle = "#172A43";
  ctx.fill();
+
+ ctx.restore();
+
+ // Invested amount segment.
+ const investedGradient =
+   ctx.createLinearGradient(90,100,380,390);
+
+ investedGradient.addColorStop(0,"#75D7B2");
+ investedGradient.addColorStop(1,"#258B70");
 
  ctx.beginPath();
- ctx.moveTo(160,160);
- ctx.arc(160,160,125,-Math.PI/2+investedAngle,Math.PI*1.5);
- ctx.closePath();
- ctx.fillStyle="#5486C8";
- ctx.fill();
-
- ctx.beginPath();
- ctx.arc(160,160,65,0,Math.PI*2);
- ctx.fillStyle="#101A2C";
- ctx.fill();
-
- ctx.fillStyle="#FFFFFF";
- ctx.textAlign="center";
- ctx.font="bold 12px Arial";
- ctx.fillText("TOTAL VALUE",160,153);
-
- ctx.font="bold 14px Arial";
- ctx.fillText(
-  "₹"+total.toLocaleString("en-IN",{maximumFractionDigits:0}),
-  160,175
+ ctx.arc(
+   cx,cy,outerRadius,
+   startAngle,
+   splitAngle
  );
-}
+ ctx.arc(
+   cx,cy,innerRadius,
+   splitAngle,
+   startAngle,
+   true
+ );
+ ctx.closePath();
 
+ ctx.fillStyle = investedGradient;
+ ctx.fill();
+
+ // Estimated profit segment.
+ if(profit > 0){
+
+   const profitGradient =
+     ctx.createLinearGradient(100,380,380,90);
+
+   profitGradient.addColorStop(0,"#397FE0");
+   profitGradient.addColorStop(1,"#83B8FF");
+
+   ctx.beginPath();
+   ctx.arc(
+     cx,cy,outerRadius,
+     splitAngle,
+     startAngle + Math.PI*2
+   );
+   ctx.arc(
+     cx,cy,innerRadius,
+     startAngle + Math.PI*2,
+     splitAngle,
+     true
+   );
+   ctx.closePath();
+
+   ctx.fillStyle = profitGradient;
+   ctx.fill();
+ }
+
+ // Dark centre.
+ const centreGradient =
+   ctx.createRadialGradient(
+     cx-25,cy-30,10,
+     cx,cy,innerRadius
+   );
+
+ centreGradient.addColorStop(0,"#203B5D");
+ centreGradient.addColorStop(1,"#09182D");
+
+ ctx.beginPath();
+ ctx.arc(cx,cy,innerRadius-3,0,Math.PI*2);
+ ctx.fillStyle = centreGradient;
+ ctx.fill();
+
+ // Centre text.
+ ctx.textAlign = "center";
+ ctx.textBaseline = "middle";
+
+ ctx.fillStyle = "#AFC7E6";
+ ctx.font = "600 18px Arial";
+ ctx.fillText("TOTAL VALUE",cx,cy-25);
+
+ ctx.fillStyle = "#FFFFFF";
+ ctx.font = "bold 25px Arial";
+
+ const formattedTotal =
+   "₹"+total.toLocaleString("en-IN",{
+     maximumFractionDigits:0
+   });
+
+ ctx.fillText(formattedTotal,cx,cy+15);
+
+ // Outer highlight.
+ ctx.beginPath();
+ ctx.arc(cx,cy,outerRadius,0,Math.PI*2);
+ ctx.strokeStyle = "rgba(255,255,255,.12)";
+ ctx.lineWidth = 2;
+ ctx.stroke();
+}
 
 function calculateMFSIP(){
 

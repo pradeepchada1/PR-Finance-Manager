@@ -4718,14 +4718,25 @@ if (Array.isArray(data.investments)) {
     });
 }
 
-   // Restore backup.
-   data = {
-    ...JSON.parse(JSON.stringify(defaults)),
-    ...incoming,
-    schemaVersion:3
-   };
+   // Prepare restored data without changing current data yet.
+const restoredData = {
+ ...JSON.parse(JSON.stringify(defaults)),
+ ...incoming,
+ schemaVersion: 3
+};
 
-   save();
+// Save restored data before replacing current in-memory data.
+localStorage.setItem(KEY, JSON.stringify(restoredData));
+
+// Apply restored data only after storage succeeds.
+data = restoredData;
+
+// Refresh the app safely.
+try {
+ render();
+} catch (error) {
+ console.error("Fin UniQ rendering error after restore:", error);
+}
 
    // Schedule reminders safely from restored investments.
 if (Array.isArray(data.investments)) {

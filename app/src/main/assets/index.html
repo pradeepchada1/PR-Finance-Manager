@@ -825,39 +825,8 @@ window.FinUniQPageParents = {
     mfCalculator: "investments"
 };
  
+
 function showPage(id,button,fromBack=false){
-
- const currentPage =
-   document.querySelector(".page.active")?.id || "dashboard";
-
- // Save the previous page when navigating normally.
- if(!fromBack && currentPage !== id){
-
-   let history = [];
-
-   try{
-     history = JSON.parse(
-       sessionStorage.getItem("FinUniQPageHistory") || "[]"
-     );
-
-     if(!Array.isArray(history)) history = [];
-
-   }catch(e){
-     history = [];
-   }
-
-   history.push(currentPage);
-
-   sessionStorage.setItem(
-     "FinUniQPageHistory",
-     JSON.stringify(history)
-   );
- }
-
- // Open the requested page.
- document.querySelectorAll(".page").forEach(p=>{
-   p.classList.remove("active");
- });
 
  const targetPage = el(id);
 
@@ -866,16 +835,33 @@ function showPage(id,button,fromBack=false){
    return;
  }
 
+ // Close all pages.
+ document.querySelectorAll(".page").forEach(p=>{
+   p.classList.remove("active");
+ });
+
+ // Open requested page.
  targetPage.classList.add("active");
+
  if(id === "transactions" && !editingTransactionId){
-  updateTransactionCategories();
+   updateTransactionCategories();
  }
 
+ // Update bottom navigation selection.
  document.querySelectorAll("nav button").forEach(b=>{
    b.classList.remove("active");
  });
 
- if(button) button.classList.add("active");
+ // Automatically find the matching navigation button.
+ const navButton = button || Array.from(
+   document.querySelectorAll("nav button")
+ ).find(b =>
+   b.getAttribute("onclick")?.includes("showPage('" + id + "'")
+ );
+
+ if(navButton){
+   navButton.classList.add("active");
+ }
 
  render();
  window.scrollTo(0,0);

@@ -3302,25 +3302,40 @@ function cancelBillEdit(){
  el("billCancelButton").style.display="none";
 }
 
-function renderBills(){
- el("billList").innerHTML=data.bills.length?
- data.bills.map(b=>`
-  <div class="list-item">
-   <div class="row">
-    <b>${safe(b.name)}</b>
-    <b>${money(b.amount)}</b>
+function renderBills() {
+
+ const bills = Array.isArray(data.bills)
+  ? data.bills.filter(b =>
+     b &&
+     typeof b === "object" &&
+     !Array.isArray(b)
+    )
+  : [];
+
+ el("billList").innerHTML = bills.length
+  ? bills.map(b => `
+   <div class="list-item">
+    <div class="row">
+     <b>${safe(b.name)}</b>
+     <b>${money(b.amount)}</b>
+    </div>
+
+    <div class="muted">
+     Due date: ${safe(b.date || "Not entered")}
+    </div>
+
+    <div class="actions">
+     <button class="btn secondary small"
+      onclick="editBill('${b.id}')">Edit</button>
+
+     <button class="btn danger small"
+      onclick="deleteItem('bills','${b.id}')">Delete</button>
+    </div>
    </div>
-   <div class="muted">Due date: ${safe(b.date||"Not entered")}</div>
-   <div class="actions">
-    <button class="btn secondary small"
-     onclick="editBill('${b.id}')">Edit</button>
-    <button class="btn danger small"
-     onclick="deleteItem('bills','${b.id}')">Delete</button>
-   </div>
-  </div>
- `).join(""):
- "<div class='empty'>No bills added yet</div>";
-}
+  `).join("")
+  : "<div class='empty'>No bills added yet</div>";
+  }
+ 
 function scheduleBillReminder(bill){
  if(!window.FinUniQNotifications||!bill.id)return;
 

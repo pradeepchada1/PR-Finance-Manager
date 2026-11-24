@@ -493,30 +493,52 @@ canvas{width:100%;height:170px}
         <div id="invList"></div>
     </div>
 
-    <div class="card">
-        <h3 onclick="toggleMutualFundCalculator()"
-            style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
-            Mutual Fund Calculator
-            <span id="mfCalculatorArrow">▼</span>
-        </h3>
+    
+<div class="card"
+     style="background:linear-gradient(135deg,#10294d,#173d68);
+            border:1px solid rgba(110,170,255,.25);
+            border-radius:18px;
+            padding:18px;
+            margin:16px 0;">
 
-        <div id="mutualFundCalculator" style="display:none;">
+    <div style="display:flex;align-items:center;gap:14px;">
 
-            <div class="formgrid" style="grid-template-columns:repeat(3,1fr);gap:8px;">
-                <button class="btn" onclick="showMFCalculator('SIP')">SIP</button>
-                <button class="btn" onclick="showMFCalculator('LUMPSUM')">Lumpsum</button>
-                <button class="btn" onclick="showMFCalculator('SWP')">SWP</button>
-            </div>
-
-            <div id="mfCalculatorContent" style="margin-top:16px;">
-                <p class="muted">Select SIP, Lumpsum or SWP to open the calculator.</p>
-            </div>
-
+        <div style="width:48px;height:48px;
+                    border-radius:14px;
+                    background:rgba(255,255,255,.12);
+                    display:flex;align-items:center;
+                    justify-content:center;
+                    font-size:25px;">
+            📈
         </div>
+
+        <div style="flex:1;">
+            <h3 style="margin:0;color:white;">
+                Mutual Fund Calculator
+            </h3>
+            <small style="color:#b8cce8;">
+                SIP • Lumpsum • SWP
+            </small>
+        </div>
+
+        <span style="font-size:24px;color:#9fc5ff;">›</span>
+
     </div>
+
+    <p style="color:#d0def1;font-size:13px;margin:14px 0;">
+        Calculate potential returns and plan your investments.
+    </p>
+
+    <button class="btn"
+        style="width:100%;background:#4b91e8;color:white;"
+        onclick="showPage('mfCalculator',null)">
+        Open Calculator →
+    </button>
+
+</div>
+ 
 </section>
 
- 
 <section id="mfCalculator" class="page">
 
     <div class="card">

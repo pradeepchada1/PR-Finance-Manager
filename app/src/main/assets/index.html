@@ -4367,7 +4367,13 @@ function renderReminders(){
   }
  });
 
- data.bills.forEach(b=>{
+ (Array.isArray(data.bills) ? data.bills : []).forEach(b=>{
+
+  if (
+   !b ||
+   typeof b !== "object" ||
+   Array.isArray(b)
+  ) return;
   scheduleBillReminder(b);
   if(b.date){
    items.push(

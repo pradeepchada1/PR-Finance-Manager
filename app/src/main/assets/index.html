@@ -579,29 +579,52 @@ canvas{width:100%;height:170px}
             Calculate SIP, Lumpsum and SWP returns.
         </p>
 
-        <!-- Calculator Mode Selection -->
-        <div class="formgrid"
-             style="display:grid;
-                    grid-template-columns:repeat(3,1fr);
-                    gap:8px;
-                    margin:18px 0;">
+        
+<!-- Premium Calculator Mode Selection -->
+<div class="formgrid"
+     style="display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:9px;
+            margin:20px 0;">
 
-            <button class="btn"
-                    onclick="showMFCalculator('SIP')">
-                SIP
-            </button>
+    <button class="btn mf-mode-btn"
+            onclick="showMFCalculator('SIP')"
+            style="background:linear-gradient(145deg,#397FE0,#174A91);
+                   color:white;
+                   border:1px solid #70A9FF;
+                   border-radius:13px;
+                   padding:14px 5px;
+                   font-size:13px;
+                   font-weight:800;
+                   box-shadow:0 5px 14px rgba(57,127,224,.25);">
+        ✦ SIP
+    </button>
 
-            <button class="btn"
-                    onclick="showMFCalculator('LUMPSUM')">
-                Lumpsum
-            </button>
+    <button class="btn mf-mode-btn"
+            onclick="showMFCalculator('LUMPSUM')"
+            style="background:linear-gradient(145deg,#263D5B,#172B45);
+                   color:#DCE9FA;
+                   border:1px solid rgba(150,190,240,.2);
+                   border-radius:13px;
+                   padding:14px 5px;
+                   font-size:13px;
+                   font-weight:800;">
+        ◆ Lumpsum
+    </button>
 
-            <button class="btn"
-                    onclick="showMFCalculator('SWP')">
-                SWP
-            </button>
+    <button class="btn mf-mode-btn"
+            onclick="showMFCalculator('SWP')"
+            style="background:linear-gradient(145deg,#263D5B,#172B45);
+                   color:#DCE9FA;
+                   border:1px solid rgba(150,190,240,.2);
+                   border-radius:13px;
+                   padding:14px 5px;
+                   font-size:13px;
+                   font-weight:800;">
+        ◈ SWP
+    </button>
 
-        </div>
+</div>
 
         <!-- Calculator Content -->
         <div id="mfCalculatorContent"></div>

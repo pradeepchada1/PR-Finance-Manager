@@ -917,38 +917,31 @@ function showPage(id, button, fromBack = false) {
         return;
     }
 
-    // Open the parent page when navigating to a child page.
-    const parentId = window.FinUniQPageParents[id];
-
+    // Close all pages, including the parent page.
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
     });
 
-    if (parentId) {
-        const parentPage = el(parentId);
-
-        if (!parentPage) {
-            console.error("Parent page not found:", parentId);
-            return;
-        }
-
-        parentPage.classList.add("active");
-    }
-
+    // Open only the requested page.
     targetPage.classList.add("active");
 
     if (id === "transactions" && !editingTransactionId) {
         updateTransactionCategories();
     }
 
+    // Update bottom navigation.
     document.querySelectorAll("nav button").forEach(b => {
         b.classList.remove("active");
     });
 
+    const parentId = window.FinUniQPageParents[id];
+
     const navButton = button || Array.from(
         document.querySelectorAll("nav button")
     ).find(b =>
-        b.getAttribute("onclick")?.includes("showPage('" + (parentId || id) + "'")
+        b.getAttribute("onclick")?.includes(
+            "showPage('" + (parentId || id) + "'"
+        )
     );
 
     if (navButton) {
@@ -956,7 +949,6 @@ function showPage(id, button, fromBack = false) {
     }
 
     render();
-
     window.scrollTo(0, 0);
 }
 

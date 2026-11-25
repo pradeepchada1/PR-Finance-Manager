@@ -3695,7 +3695,13 @@ function updateGoal(id){
  });
 
  // Scheduled EMIs not already recorded.
- (data.loans||[]).forEach(loan=>{
+ (Array.isArray(data.loans) ? data.loans : []).forEach(loan=>{
+
+  if (
+   !loan ||
+   typeof loan !== "object" ||
+   Array.isArray(loan)
+  ) return;
 
   const dueDate=String(loan.dueDate||"");
 

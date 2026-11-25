@@ -3079,20 +3079,44 @@ function editInvestment(id) {
 }
 
 function deleteInvestment(id) {
+
+    if (!Array.isArray(data.investments)) {
+        alert("Unable to find investments.");
+        return;
+    }
+
     if (!confirm("Delete this investment?")) return;
 
-    cancelInvestmentSipReminders(id);
-
-    data.investments = data.investments.filter(
-        i => i.id !== id
+    const investment = data.investments.find(i =>
+        i &&
+        typeof i === "object" &&
+        !Array.isArray(i) &&
+        String(i.id) === String(id)
     );
 
-    if (editingInvestmentId === id) {
+    if (!investment) {
+        alert("Investment not found.");
+        return;
+    }
+
+    try {
+        cancelInvestmentSipReminders(investment.id);
+    } catch (error) {
+        console.error("SIP reminder cancellation failed:", error);
+    }
+
+    data.investments = data.investments.filter(i =>
+        !i ||
+        typeof i !== "object" ||
+        String(i.id) !== String(id)
+    );
+
+    if (String(editingInvestmentId) === String(id)) {
         resetInvestmentForm();
     }
 
     save();
-}
+ }
 
 function renderInvestments() {
 

@@ -4764,53 +4764,69 @@ function exportBackup(){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-function restoreBackup(){
+
+function restoreBackup() {
 
  const fileInput = el("restoreFile");
  const file = fileInput.files[0];
 
- if(!file){
+ if (!file) {
   alert("Select a backup JSON file first.");
   return;
  }
 
  const reader = new FileReader();
 
- reader.onload = ()=>{
+ reader.onload = () => {
 
-  try{
+  try {
 
    const incoming = JSON.parse(reader.result);
 
    // Validate backup structure.
-if (
+   if (
     !incoming ||
     typeof incoming !== "object" ||
     Array.isArray(incoming) ||
     !Array.isArray(incoming.transactions) ||
     !Array.isArray(incoming.loans)
-) {
-    throw Error("Invalid backup format");
-}
+   ) {
+    throw Error("Invalid backup format.");
+   }
 
-// Validate optional data sections when provided.
-[
+   // Validate income.
+   if (
+    incoming.income !== undefined &&
+    (
+     !Number.isFinite(Number(incoming.income)) ||
+     Number(incoming.income) < 0
+    )
+   ) {
+    throw Error("Invalid income value in backup.");
+   }
+
+   // Validate optional sections.
+   const sections = [
     "investments",
     "cards",
     "bills",
     "budgets",
     "goals"
-].forEach(key => {
-    if (
-        incoming[key] !== undefined &&
-        !Array.isArray(incoming[key])
-    ) {
-        throw Error("Invalid backup section: " + key);
-    }
-});
+   ];
 
-// Validate individual records in backup sections.
-[
+   sections.forEach(key => {
+
+    if (
+     incoming[key] !== undefined &&
+     !Array.isArray(incoming[key])
+    ) {
+     throw Error("Invalid backup section: " + key);
+    }
+
+   });
+
+   // Validate individual records.
+   const allSections = [
     "transactions",
     "loans",
     "investments",
@@ -4818,158 +4834,196 @@ if (
     "bills",
     "budgets",
     "goals"
-].forEach(key => {
+   ];
+
+   allSections.forEach(key => {
 
     const records = incoming[key] || [];
 
     records.forEach((record, index) => {
 
-        if (
-            !record ||
-            typeof record !== "object" ||
-            Array.isArray(record)
-        ) {
-            throw Error(
-                "Invalid " + key +
-                " record at position " + (index + 1)
-            );
-        }
+     if (
+      !record ||
+      typeof record !== "object" ||
+      Array.isArray(record)
+     ) {
+      throw Error(
+       "Invalid " + key +
+       " record at position " + (index + 1)
+      );
+     }
 
     });
-});
 
-// Validate investment records before replacing existing data.
-if (Array.isArray(incoming.investments)) {
+   });
+
+   // Validate investment records.
+   if (Array.isArray(incoming.investments)) {
+
     incoming.investments.forEach((investment, index) => {
 
-        if (
-            !investment ||
-            typeof investment !== "object" ||
-            Array.isArray(investment) ||
-            typeof investment.id !== "string" ||
-            !investment.id.trim() ||
-            typeof investment.name !== "string" ||
-            !investment.name.trim() ||
-            typeof investment.type !== "string" ||
-            !investment.type.trim() ||
-            !Number.isFinite(Number(investment.amount)) ||
-            Number(investment.amount) <= 0 ||
-            !Number.isFinite(Number(investment.current)) ||
-            Number(investment.current) < 0
-        ) {
-            throw Error(
-                "Invalid investment record at position " + (index + 1)
-            );
-        }
+     if (
+      typeof investment.id !== "string" ||
+      !investment.id.trim() ||
+      typeof investment.name !== "string" ||
+      !investment.name.trim() ||
+      typeof investment.type !== "string" ||
+      !investment.type.trim() ||
+      !Number.isFinite(Number(investment.amount)) ||
+      Number(investment.amount) <= 0 ||
+      !Number.isFinite(Number(investment.current)) ||
+      Number(investment.current) < 0
+     ) {
+      throw Error(
+       "Invalid investment record at position " + (index + 1)
+      );
+     }
 
-        if (
-            investment.sipEnabled &&
-            (
-                investment.type !== "Mutual Fund" ||
-                !Number.isFinite(Number(investment.sipAmount)) ||
-                Number(investment.sipAmount) <= 0 ||
-                typeof investment.sipDate !== "string" ||
-!(() => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(investment.sipDate)) {
+     if (investment.sipEnabled) {
+
+      const validSipDate = (() => {
+
+       if (
+        typeof investment.sipDate !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(investment.sipDate)
+       ) {
         return false;
-    }
+       }
 
-    const [year, month, day] = investment.sipDate.split("-").map(Number);
-    const date = new Date(year, month - 1, day);
+       const [year, month, day] =
+        investment.sipDate.split("-").map(Number);
 
-    return (
+       if (
+        year < 1000 ||
+        month < 1 ||
+        month > 12 ||
+        day < 1 ||
+        day > 31
+       ) {
+        return false;
+       }
+
+       const date = new Date(0);
+       date.setFullYear(year, month - 1, day);
+
+       return (
         date.getFullYear() === year &&
         date.getMonth() === month - 1 &&
         date.getDate() === day
-    );
-})()
-            )
-        ) {
-            throw Error(
-                "Invalid SIP details in investment " + investment.name
-            );
-        }
+       );
+
+      })();
+
+      if (
+       investment.type !== "Mutual Fund" ||
+       !Number.isFinite(Number(investment.sipAmount)) ||
+       Number(investment.sipAmount) <= 0 ||
+       !validSipDate
+      ) {
+       throw Error(
+        "Invalid SIP details in investment " + investment.name
+       );
+      }
+
+     }
+
     });
-}
-   
-   if(!confirm(
+
+   }
+
+   // Ask before replacing existing data.
+   if (!confirm(
     "Replace This Version data with this backup? Export current data first if needed."
-   )){
+   )) {
     return;
    }
 
-   // Cancel existing SIP reminders safely.
-if (Array.isArray(data.investments)) {
+   // Prepare restored data.
+   const restoredData = {
+    ...JSON.parse(JSON.stringify(defaults)),
+    ...incoming,
+    schemaVersion: 3
+   };
+
+   // Save first. Existing data remains untouched if saving fails.
+   localStorage.setItem(KEY, JSON.stringify(restoredData));
+
+   // Cancel previous SIP reminders after successful saving.
+   if (Array.isArray(data.investments)) {
+
     data.investments.forEach(investment => {
-        try {
-            if (investment && investment.id) {
-                cancelInvestmentSipReminders(investment.id);
-            }
-        } catch (error) {
-            console.error(
-                "SIP reminder cancellation failed:",
-                error
-            );
-        }
+
+     try {
+
+      if (investment && investment.id) {
+       cancelInvestmentSipReminders(investment.id);
+      }
+
+     } catch (error) {
+      console.error(
+       "SIP reminder cancellation failed:",
+       error
+      );
+     }
+
     });
-}
 
-   // Prepare restored data without changing current data yet.
-const restoredData = {
- ...JSON.parse(JSON.stringify(defaults)),
- ...incoming,
- schemaVersion: 3
-};
+   }
 
-// Save restored data before replacing current in-memory data.
-localStorage.setItem(KEY, JSON.stringify(restoredData));
+   // Apply restored data.
+   data = restoredData;
 
-// Apply restored data only after storage succeeds.
-data = restoredData;
+   // Refresh the app.
+   try {
+    render();
+   } catch (error) {
+    console.error(
+     "Fin UniQ rendering error after restore:",
+     error
+    );
+   }
 
-// Refresh the app safely.
-try {
- render();
-} catch (error) {
- console.error("Fin UniQ rendering error after restore:", error);
-}
+   // Schedule restored SIP reminders.
+   if (Array.isArray(data.investments)) {
 
-   // Schedule reminders safely from restored investments.
-if (Array.isArray(data.investments)) {
     data.investments.forEach(investment => {
-        try {
-            scheduleInvestmentSip(investment);
-        } catch (error) {
-            console.error(
-                "SIP reminder scheduling failed:",
-                investment.id,
-                error
-            );
-        }
+
+     try {
+      scheduleInvestmentSip(investment);
+     } catch (error) {
+      console.error(
+       "SIP reminder scheduling failed:",
+       investment.id,
+       error
+      );
+     }
+
     });
- }
+
+   }
 
    alert("Backup restored successfully.");
 
-  }catch(e){
+  } catch (error) {
 
-   alert("Could not restore this file: "+e.message);
+   alert("Could not restore this file: " + error.message);
 
-  }finally{
+  } finally {
 
    fileInput.value = "";
 
   }
+
  };
 
- reader.onerror = ()=>{
+ reader.onerror = () => {
 
   fileInput.value = "";
   alert("Unable to read the selected file. Please try again.");
 
  };
 
- reader.onabort = ()=>{
+ reader.onabort = () => {
 
   fileInput.value = "";
   alert("File reading was cancelled.");
@@ -4979,6 +5033,7 @@ if (Array.isArray(data.investments)) {
  reader.readAsText(file);
 
 }
+
 function resetData(){
  if(!confirm("This permanently clears data of this version on this device. Export a backup first. Continue?"))return;
 

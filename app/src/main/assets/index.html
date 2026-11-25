@@ -3892,17 +3892,12 @@ function renderReports(){
   String(t.category||"").toLowerCase()!=="salary"
  );
 
- const salaryIncome=salaryTransactions.length
-  ?salaryTransactions.reduce(
-    (total,t)=>total+safeNumber(t.amount),0
+ const inc = incomeTransactions.length > 0
+ ? incomeTransactions.reduce(
+    (total, t) => total + safeNumber(t.amount),
+    0
    )
-  :safeNumber(data.income);
-
- const otherIncome=otherIncomeTransactions.reduce(
-  (total,t)=>total+safeNumber(t.amount),0
- );
-
- const inc=salaryIncome+otherIncome;
+ : safeNumber(data.income);
 
  // Expense calculations
  const expenseTransactions=monthly.filter(t=>

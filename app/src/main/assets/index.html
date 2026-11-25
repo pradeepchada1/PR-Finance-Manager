@@ -981,9 +981,15 @@ try {
   }
 });
 
-if (!Number.isFinite(Number(data.income))) {
+if (
+  !Number.isFinite(Number(data.income)) ||
+  Number(data.income) < 0
+) {
   data.income = 0;
+} else {
+  data.income = Number(data.income);
 }
+ 
 function save(){
 
  // Save data first. Storage errors will be reported to the caller.

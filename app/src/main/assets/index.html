@@ -3857,9 +3857,13 @@ function renderReports(){
 
  const month=today().slice(0,7);
 
- const transactions=Array.isArray(data.transactions)
-  ?data.transactions:[];
-
+ const transactions = Array.isArray(data.transactions)
+ ? data.transactions.filter(t =>
+    t &&
+    typeof t === "object" &&
+    !Array.isArray(t)
+   )
+ : [];
  const monthly=transactions.filter(t=>
   String(t.date||"").startsWith(month)
  );

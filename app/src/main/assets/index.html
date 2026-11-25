@@ -3120,6 +3120,7 @@ function deleteInvestment(id) {
 
 function renderInvestments() {
 
+    // Validate investment records.
     const investments = Array.isArray(data.investments)
         ? data.investments.filter(i =>
             i &&
@@ -3128,48 +3129,79 @@ function renderInvestments() {
         )
         : [];
 
-    const profit = totalPortfolio() - totalInvested();
+    // Calculate safe investment totals.
+    const investedAmount = safeTotal(investments, "amount");
+    const currentValue = safeTotal(investments, "current");
 
-    el("invTotal").textContent = money(totalInvested());
-    el("invValue").textContent = money(totalPortfolio());
+    const profit = currentValue - investedAmount;
+
+    // Update investment summary.
+    el("invTotal").textContent = money(investedAmount);
+    el("invValue").textContent = money(currentValue);
     el("invProfit").textContent = money(profit);
     el("invProfit").className = profit >= 0 ? "green" : "red";
 
+    // Display investment records.
     el("invList").innerHTML = investments.length
-        ? investments.map(i => `
-            <div class="list-item">
-                <div class="row">
-                    <b>${safe(i.name)}</b>
-                    <b>${money(i.current)}</b>
-                </div>
+        ? investments.map(i => {
 
-                <div class="muted">
-                    ${safe(i.type)} • Invested ${money(i.amount)}
-                </div>
+            const amount = Number(i.amount);
+            const current = Number(i.current);
+            const sipAmount = Number(i.sipAmount);
 
-                ${i.sipEnabled ? `
-                    <div class="muted">
-                        Monthly SIP: ${money(i.sipAmount)}
-                        • Next date: ${safe(i.sipDate || "")}
+            const safeAmount =
+                Number.isFinite(amount) && amount > 0 ? amount : 0;
+
+            const safeCurrent =
+                Number.isFinite(current) && current >= 0 ? current : 0;
+
+            const validSip =
+                i.type === "Mutual Fund" &&
+                i.sipEnabled === true &&
+                Number.isFinite(sipAmount) &&
+                sipAmount > 0 &&
+                typeof i.sipDate === "string" &&
+                /^\d{4}-\d{2}-\d{2}$/.test(i.sipDate);
+
+            return `
+                <div class="list-item">
+
+                    <div class="row">
+                        <b>${safe(i.name)}</b>
+                        <b>${money(safeCurrent)}</b>
                     </div>
-                ` : ""}
 
-                <div class="row" style="margin-top:10px">
-                    <button class="btn small secondary"
-                        onclick="editInvestment('${i.id}')">
-                        Edit
-                    </button>
+                    <div class="muted">
+                        ${safe(i.type)} • Invested ${money(safeAmount)}
+                    </div>
 
-                    <button class="btn danger small"
-                        onclick="deleteInvestment('${i.id}')">
-                        Delete
-                    </button>
+                    ${validSip ? `
+                        <div class="muted">
+                            Monthly SIP: ${money(sipAmount)}
+                            • Next date: ${safe(i.sipDate)}
+                        </div>
+                    ` : ""}
+
+                    <div class="row" style="margin-top:10px">
+
+                        <button class="btn small secondary"
+                            onclick="editInvestment('${i.id}')">
+                            Edit
+                        </button>
+
+                        <button class="btn danger small"
+                            onclick="deleteInvestment('${i.id}')">
+                            Delete
+                        </button>
+
+                    </div>
+
                 </div>
-            </div>
-        `).join("")
-        : "<div class='empty'>No investments added</div>";
-}
+            `;
 
+        }).join("")
+        : "<div class='empty'>No investments added</div>";
+ }
 let editingCardId = null;
  let editingInvestmentId = null;
 

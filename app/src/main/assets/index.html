@@ -4755,15 +4755,58 @@ function saveIncome(){
 
  alert("Income updated.");
             }
-function exportBackup(){
- const content=JSON.stringify(data,null,2);
- if(window.Android&&Android.saveBackup){Android.saveBackup(content);return}
- const blob=new Blob([content],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="Fin-UniQ-Backup.json";a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
 
+function exportBackup() {
+
+ try {
+
+  // Create backup JSON.
+  const content = JSON.stringify(data, null, 2);
+
+  if (!content) {
+   throw new Error("Unable to create backup data.");
+  }
+
+  // Use Android backup function when available.
+  if (
+   window.Android &&
+   typeof Android.saveBackup === "function"
+  ) {
+   Android.saveBackup(content);
+   return;
+  }
+
+  // Browser download fallback.
+  const blob = new Blob(
+   [content],
+   { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "Fin-UniQ-Backup.json";
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(() => {
+   URL.revokeObjectURL(url);
+  }, 1000);
+
+ } catch (error) {
+
+  console.error("Fin UniQ backup export error:", error);
+
+  alert(
+   "Unable to export backup: " + error.message
+  );
+
+ }
+
+}
 
 function restoreBackup() {
 

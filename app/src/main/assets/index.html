@@ -897,53 +897,63 @@ function el(id){
 function val(id){return el(id).value}
 function num(id){return Math.max(0,Number(val(id)||0))}
 
+
 // Fin UniQ parent-child page navigation
 window.FinUniQPageParents = {
     mfCalculator: "investments"
 };
- 
 
-function showPage(id,button,fromBack=false){
+function showPage(id, button, fromBack = false) {
 
- const targetPage = el(id);
+    const targetPage = el(id);
 
- if(!targetPage){
-   console.error("Page not found:",id);
-   return;
- }
+    if (!targetPage) {
+        console.error("Page not found:", id);
+        return;
+    }
 
- // Close all pages.
- document.querySelectorAll(".page").forEach(p=>{
-   p.classList.remove("active");
- });
+    // Open the parent page when navigating to a child page.
+    const parentId = window.FinUniQPageParents[id];
 
- // Open requested page.
- targetPage.classList.add("active");
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
 
- if(id === "transactions" && !editingTransactionId){
-   updateTransactionCategories();
- }
+    if (parentId) {
+        const parentPage = el(parentId);
 
- // Update bottom navigation selection.
- document.querySelectorAll("nav button").forEach(b=>{
-   b.classList.remove("active");
- });
+        if (!parentPage) {
+            console.error("Parent page not found:", parentId);
+            return;
+        }
 
- // Automatically find the matching navigation button.
- const navButton = button || Array.from(
-   document.querySelectorAll("nav button")
- ).find(b =>
-   b.getAttribute("onclick")?.includes("showPage('" + id + "'")
- );
+        parentPage.classList.add("active");
+    }
 
- if(navButton){
-   navButton.classList.add("active");
- }
+    targetPage.classList.add("active");
 
- render();
- window.scrollTo(0,0);
+    if (id === "transactions" && !editingTransactionId) {
+        updateTransactionCategories();
+    }
+
+    document.querySelectorAll("nav button").forEach(b => {
+        b.classList.remove("active");
+    });
+
+    const navButton = button || Array.from(
+        document.querySelectorAll("nav button")
+    ).find(b =>
+        b.getAttribute("onclick")?.includes("showPage('" + (parentId || id) + "'")
+    );
+
+    if (navButton) {
+        navButton.classList.add("active");
+    }
+
+    render();
+
+    window.scrollTo(0, 0);
 }
-
 
 function sum(type) {
     const month = today().slice(0, 7);

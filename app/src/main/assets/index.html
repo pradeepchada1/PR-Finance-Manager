@@ -1695,9 +1695,15 @@ function cancelTransactionEdit(){
  render();
  }
 function editTransaction(id){
- const t=data.transactions.find(
-   x=>String(x.id)===String(id)
- );
+ const t = (Array.isArray(data.transactions)
+ ? data.transactions
+ : []
+).find(x =>
+ x &&
+ typeof x === "object" &&
+ !Array.isArray(x) &&
+ String(x.id) === String(id)
+);
 
  if(!t)return alert("Transaction not found.");
 

@@ -4525,45 +4525,76 @@ function cancelBillReminder(bill){
  FinUniQNotifications.cancelNotification(baseId*2+1);
 }
 
-function deleteItem(group,id){
- if(!confirm("Delete this record?"))return;
+function deleteItem(group, id) {
 
- if(group==="bills"){
-  const bill=data.bills.find(
-   x=>String(x.id)===String(id)
-  );
-  if(bill)cancelBillReminder(bill);
+ const allowedGroups = [
+  "transactions",
+  "loans",
+  "investments",
+  "cards",
+  "bills",
+  "budgets",
+  "goals"
+ ];
+
+ if (!allowedGroups.includes(group)) {
+  alert("Invalid record type.");
+  return;
  }
 
- if(group==="loans"){
-  const loan=data.loans.find(
-   x=>String(x.id)===String(id)
+ if (!Array.isArray(data[group])) {
+  alert("Unable to find records.");
+  return;
+ }
+
+ if (!confirm("Delete this record?")) return;
+
+ if (group === "bills") {
+
+  const bill = data.bills.find(x =>
+   x &&
+   typeof x === "object" &&
+   String(x.id) === String(id)
   );
 
-  if(loan){
-   let hash=0;
+  if (bill) cancelBillReminder(bill);
+ }
 
-   const loanId=String(loan.id);
+ if (group === "loans") {
 
-   for(let i=0;i<loanId.length;i++){
-    hash=((hash<<5)-hash+loanId.charCodeAt(i))|0;
+  const loan = data.loans.find(x =>
+   x &&
+   typeof x === "object" &&
+   String(x.id) === String(id)
+  );
+
+  if (loan) {
+
+   let hash = 0;
+   const loanId = String(loan.id);
+
+   for (let i = 0; i < loanId.length; i++) {
+    hash = ((hash << 5) - hash + loanId.charCodeAt(i)) | 0;
    }
 
-   const baseId=(hash&0x3fffffff)||1;
-   const reminderId=baseId*2;
-   const dueId=baseId*2+1;
+   const baseId = (hash & 0x3fffffff) || 1;
+   const reminderId = baseId * 2;
+   const dueId = baseId * 2 + 1;
 
    FinUniQNotifications.cancelLoanAdvanceReminder(reminderId);
    FinUniQNotifications.cancelNotification(dueId);
 
-   if(typeof FinUniQNotifications.cancelLoanEmi==="function"){
+   if (
+    typeof FinUniQNotifications.cancelLoanEmi === "function"
+   ) {
     FinUniQNotifications.cancelLoanEmi(dueId);
    }
   }
  }
 
- data[group]=data[group].filter(
-  x=>String(x.id)!==String(id)
+ data[group] = data[group].filter(x =>
+  !x || typeof x !== "object" ||
+  String(x.id) !== String(id)
  );
 
  save();

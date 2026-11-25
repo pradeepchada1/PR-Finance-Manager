@@ -4443,83 +4443,130 @@ function renderReports(){
  `;
 }
 
-function renderReminders(){
- let items=[];
+function renderReminders() {
 
- (Array.isArray(data.loans) ? data.loans : []).forEach(l=>{
+ let items = [];
+
+ // Loan reminders
+ const loans = Array.isArray(data.loans)
+  ? data.loans
+  : [];
+
+ loans.forEach(loan => {
 
   if (
-   !l ||
-   typeof l !== "object" ||
-   Array.isArray(l)
+   !loan ||
+   typeof loan !== "object" ||
+   Array.isArray(loan)
   ) return;
-  if(l.payment){
-   scheduleLoanReminder(l);
-   items.push(
-    `<div class="list-item row">
-      <span>${safe(l.name)} payment</span>
-      <b>${money(l.payment)}/month</b>
-    </div>`
-   );
+
+  const payment = Number(loan.payment);
+
+  if (!Number.isFinite(payment) || payment <= 0) return;
+
+  try {
+   scheduleLoanReminder(loan);
+  } catch (error) {
+   console.error("Loan reminder scheduling failed:", error);
+  }
+
+  items.push(`
+   <div class="list-item row">
+    <span>${safe(loan.name)} payment</span>
+    <b>${money(payment)}/month</b>
+   </div>
+  `);
+ });
+
+
+ // Credit card reminders
+ const cards = Array.isArray(data.cards)
+  ? data.cards
+  : [];
+
+ cards.forEach(card => {
+
+  if (
+   !card ||
+   typeof card !== "object" ||
+   Array.isArray(card)
+  ) return;
+
+  try {
+   scheduleCardReminder(card);
+  } catch (error) {
+   console.error("Card reminder scheduling failed:", error);
+  }
+
+  if (card.date) {
+   items.push(`
+    <div class="list-item row">
+     <span>
+      ${safe(card.name)} • ${safe(card.date)}
+     </span>
+     <b>${money(card.due)}</b>
+    </div>
+   `);
   }
  });
 
- (Array.isArray(data.cards) ? data.cards : []).forEach(c=>{
+
+ // Bill reminders
+ const bills = Array.isArray(data.bills)
+  ? data.bills
+  : [];
+
+ bills.forEach(bill => {
 
   if (
-   !c ||
-   typeof c !== "object" ||
-   Array.isArray(c)
+   !bill ||
+   typeof bill !== "object" ||
+   Array.isArray(bill)
   ) return;
-  scheduleCardReminder(c);
-  if(c.date){
-   items.push(
-    `<div class="list-item row">
-      <span>${safe(c.name)} • ${safe(c.date)}</span>
-      <b>${money(c.due)}</b>
-    </div>`
-   );
+
+  try {
+   scheduleBillReminder(bill);
+  } catch (error) {
+   console.error("Bill reminder scheduling failed:", error);
+  }
+
+  if (bill.date) {
+   items.push(`
+    <div class="list-item row">
+     <span>
+      ${safe(bill.name)} • ${safe(bill.date)}
+     </span>
+     <b>${money(bill.amount)}</b>
+    </div>
+   `);
   }
  });
 
- (Array.isArray(data.bills) ? data.bills : []).forEach(b=>{
 
-  if (
-   !b ||
-   typeof b !== "object" ||
-   Array.isArray(b)
-  ) return;
-  scheduleBillReminder(b);
-  if(b.date){
-   items.push(
-    `<div class="list-item row">
-      <span>${safe(b.name)} • ${safe(b.date)}</span>
-      <b>${money(b.amount)}</b>
-    </div>`
-   );
-  }
- });
-
- 
  // Mutual Fund SIP reminders
- (Array.isArray(data.investments) ? data.investments : [])
- .forEach(i => {
+ const investments = Array.isArray(data.investments)
+  ? data.investments
+  : [];
+
+ investments.forEach(investment => {
 
   if (
-   !i ||
-   typeof i !== "object" ||
-   i.type !== "Mutual Fund" ||
-   !i.sipEnabled ||
-   typeof i.sipDate !== "string" ||
-   !/^\d{4}-\d{2}-\d{2}$/.test(i.sipDate) ||
-   !Number.isFinite(Number(i.sipAmount)) ||
-   Number(i.sipAmount) <= 0
+   !investment ||
+   typeof investment !== "object" ||
+   Array.isArray(investment) ||
+   investment.type !== "Mutual Fund" ||
+   !investment.sipEnabled ||
+   typeof investment.sipDate !== "string" ||
+   !/^\d{4}-\d{2}-\d{2}$/.test(investment.sipDate) ||
+   !Number.isFinite(Number(investment.sipAmount)) ||
+   Number(investment.sipAmount) <= 0
   ) return;
 
-  const parts = i.sipDate.split("-").map(Number);
+  const parts = investment.sipDate.split("-").map(Number);
 
   const [baseYear, baseMonth, originalDay] = parts;
 
+  // Validate actual calendar date.
   const initialCheck = new Date(
    baseYear,
    baseMonth - 1,
@@ -4532,6 +4579,7 @@ function renderReminders(){
    initialCheck.getDate() !== originalDay
   ) return;
 
+  // Calculate next SIP date.
   const currentDate = new Date();
   currentDate.setHours(0, 0, 0, 0);
 
@@ -4544,11 +4592,17 @@ function renderReminders(){
   let nextDate;
 
   while (true) {
+
    const monthIndex = baseMonth - 1 + monthsPassed;
+
    const year = baseYear + Math.floor(monthIndex / 12);
    const month = monthIndex % 12;
 
-   const lastDay = new Date(year, month + 1, 0).getDate();
+   const lastDay = new Date(
+    year,
+    month + 1,
+    0
+   ).getDate();
 
    nextDate = new Date(
     year,
@@ -4561,25 +4615,32 @@ function renderReminders(){
    monthsPassed++;
   }
 
-  const displayDate = nextDate.toLocaleDateString("en-IN", {
-   day: "2-digit",
-   month: "short",
-   year: "numeric"
-  });
-
-  items.push(
-   `<div class="list-item row">
-     <span>
-      ${safe(i.name)} • SIP • ${displayDate}
-     </span>
-     <b>${money(i.sipAmount)}</b>
-    </div>`
+  const displayDate = nextDate.toLocaleDateString(
+   "en-IN",
+   {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+   }
   );
+
+  items.push(`
+   <div class="list-item row">
+    <span>
+     ${safe(investment.name)} • SIP • ${displayDate}
+    </span>
+    <b>${money(investment.sipAmount)}</b>
+   </div>
+  `);
+
  });
 
- el("reminderList").innerHTML=items.join("")||
+
+ // Display reminders
+ el("reminderList").innerHTML = items.join("") ||
   "<div class='empty'>Add loan, card, bill, or SIP details to see reminders here.</div>";
-}
+
+ }
 
 function cancelBillReminder(bill){
  if(!window.FinUniQNotifications||!bill.id)return;

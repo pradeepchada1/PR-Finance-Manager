@@ -438,51 +438,37 @@ canvas{width:100%;height:170px}
 
     </div>
 
-    <!-- 2. Mutual Fund Calculator -->
-    <div class="card"
-         style="background:linear-gradient(135deg,#10294d,#173d68);
-                border:1px solid rgba(110,170,255,.25);
-                border-radius:16px;
-                padding:13px;
-                margin:10px 0;">
+    
+<!-- Mutual Fund Calculator -->
+<div class="card"
+     style="background:linear-gradient(135deg,#10294d,#173d68);
+            border:1px solid rgba(110,170,255,.25);
+            border-radius:14px;
+            padding:12px;
+            margin:10px 0;">
 
-        <div style="display:flex;align-items:center;gap:12px;">
+    <div style="display:flex;align-items:center;gap:12px;">
 
-            <div style="width:42px;height:42px;
-                        flex-shrink:0;
-                        border-radius:12px;
-                        background:rgba(255,255,255,.12);
-                        display:flex;align-items:center;
-                        justify-content:center;
-                        font-size:23px;">
-                📈
-            </div>
+        <div style="font-size:24px;">📈</div>
 
-            <div style="flex:1;min-width:0;">
-                <h3 style="margin:0;color:white;font-size:16px;">
-                    Mutual Fund Calculator
-                </h3>
-                <small style="color:#b8cce8;">
-                    SIP • Lumpsum • SWP
-                </small>
-            </div>
-
-            <span style="font-size:23px;color:#9fc5ff;">›</span>
-
+        <div style="flex:1;min-width:0;">
+            <h3 style="margin:0;color:white;font-size:15px;">
+                Mutual Fund Calculator
+            </h3>
+            <small style="color:#b8cce8;">
+                SIP • Lumpsum • SWP
+            </small>
         </div>
 
-        <p style="color:#d0def1;font-size:12px;margin:10px 0;">
-            Calculate potential returns and plan your investments.
-        </p>
-
         <button class="btn"
-            style="width:100%;padding:11px;
-                   background:#4b91e8;color:white;"
-            onclick="showPage('mfCalculator',null)">
-            Open Calculator →
+                style="padding:9px 13px;background:#4b91e8;color:white;"
+                onclick="showPage('mfCalculator',null); showMFCalculator('SIP')">
+            Open →
         </button>
 
     </div>
+
+</div>
 
     <!-- 3. Add Investment Form -->
     <div class="card" style="padding:14px;margin:10px 0;">

@@ -1,0 +1,37 @@
+
+name: Generate Fin UniQ Signing Key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-key:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Generate Android signing key
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          keytool -genkeypair -v \
+            -keystore finuniq-upload.jks \
+            -storetype JKS \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -alias "$KEY_ALIAS" \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -dname "CN=Fin UniQ, O=Fin UniQ, C=IN"
+
+      - name: Upload signing key
+        uses: actions/upload-artifact@v4
+        with:
+          name: finuniq-signing-key
+          path: finuniq-upload.jks
+          retention-days: 1

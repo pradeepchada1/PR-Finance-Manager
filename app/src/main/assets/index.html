@@ -562,19 +562,48 @@ canvas{width:100%;height:170px}
 
 </section>
 
+
 <!-- MUTUAL FUND CALCULATOR PAGE -->
 <section id="mfCalculator" class="page">
 
     <div class="card">
 
-        <button onclick="showPage('investments',null)">
+        <button class="btn"
+                onclick="showPage('investments',null)">
             ← Back to Investments
         </button>
 
         <h2>Mutual Fund Calculator</h2>
 
-        <p>Calculate SIP, Lumpsum and SWP returns.</p>
+        <p class="muted">
+            Calculate SIP, Lumpsum and SWP returns.
+        </p>
 
+        <!-- Calculator Mode Selection -->
+        <div class="formgrid"
+             style="display:grid;
+                    grid-template-columns:repeat(3,1fr);
+                    gap:8px;
+                    margin:18px 0;">
+
+            <button class="btn"
+                    onclick="showMFCalculator('SIP')">
+                SIP
+            </button>
+
+            <button class="btn"
+                    onclick="showMFCalculator('LUMPSUM')">
+                Lumpsum
+            </button>
+
+            <button class="btn"
+                    onclick="showMFCalculator('SWP')">
+                SWP
+            </button>
+
+        </div>
+
+        <!-- Calculator Content -->
         <div id="mfCalculatorContent"></div>
 
     </div>

@@ -4192,9 +4192,14 @@ function renderReports(){
   "<div class='empty'>No investment transactions this month</div>";
 
  // Upcoming bills
- const upcomingBills=(data.bills||[]).filter(bill=>
-  String(bill.date||"").startsWith(month)
- );
+ const upcomingBills = (
+ Array.isArray(data.bills) ? data.bills : []
+).filter(bill =>
+ bill &&
+ typeof bill === "object" &&
+ !Array.isArray(bill) &&
+ String(bill.date || "").startsWith(month)
+);
 
  if(upcomingBills.length){
 

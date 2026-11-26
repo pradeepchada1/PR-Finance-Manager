@@ -4196,111 +4196,174 @@ let chartHTML=`
 
  el("categoryReport").innerHTML=reportHTML;
 
- // Draw combined 3D-style pie chart
- const canvas=el("combinedCategoryPie");
+ // Draw premium circular donut chart with category connectors.
+ const chartContainer=el("combinedCategoryChart");
 
- if(canvas){
+ const premiumColors=[
+  "#58A6FF","#28D7B0","#FFC15A",
+  "#B69AFF","#FF7799","#48C7E8",
+  "#F28C52","#83D17A","#E58ACB",
+  "#A6B8FF","#E8D66B","#65D6D0",
+  "#F58A8A","#8BC4F0","#C6A0FF"
+ ];
 
-  const ctx=canvas.getContext("2d");
+ if(chartContainer){
 
-  if(ctx){
+  if(chartTotal<=0 || combinedCategories.length===0){
 
-   const cx=180;
-   const cy=119;
-   const rx=112;
-   const ry=77;
-   const depth=19;
+   chartContainer.innerHTML=`
+    <div style="
+     padding:45px 10px;
+     text-align:center;
+     color:#91A9C9;
+     font-size:13px;
+    ">
+     No transaction data this month
+    </div>
+   `;
 
-   ctx.clearRect(0,0,360,270);
+  }else{
 
-   if(chartTotal>0){
+   const width=430;
+   const cx=215;
+   const radius=76;
+   const circumference=2*Math.PI*radius;
 
-    let angle=-Math.PI/2;
+   let cumulative=0;
 
-    const slices=combinedCategories.map((item,index)=>{
+   const slices=combinedCategories.map((item,index)=>{
 
-     const start=angle;
-     const end=angle+
-      (item.value/chartTotal)*Math.PI*2;
+    const portion=item.value/chartTotal;
+    const start=cumulative;
+    const mid=start+portion/2;
 
-     angle=end;
+    cumulative+=portion;
 
-     return {
-      ...item,
-      start,
-      end,
-      color:colors[index%colors.length]
-     };
-    });
+    const angle=-Math.PI/2+mid*Math.PI*2;
 
-    const drawSlice=(slice,offset)=>{
-
-     ctx.beginPath();
-     ctx.moveTo(cx,cy+offset);
-
-     ctx.ellipse(
-      cx,cy+offset,rx,ry,0,
-      slice.start,slice.end
-     );
-
-     ctx.closePath();
-
-     const gradient=ctx.createLinearGradient(
-      0,cy-ry+offset,0,cy+ry+offset
-     );
-
-     gradient.addColorStop(0,slice.color);
-     gradient.addColorStop(1,"#173d85");
-
-     ctx.fillStyle=gradient;
-     ctx.fill();
-
-     ctx.strokeStyle="rgba(255,255,255,.85)";
-     ctx.lineWidth=1.5;
-     ctx.stroke();
+    return {
+     ...item,
+     color:premiumColors[index%premiumColors.length],
+     portion,
+     offset:start*circumference,
+     length:portion*circumference,
+     anchorX:cx+Math.cos(angle)*83,
+     anchorY:Math.sin(angle)*83,
+     side:Math.cos(angle)>=0?"right":"left",
+     percentage:(portion*100).toFixed(1)
     };
+   });
 
-    // Draw pie thickness
-    for(let layer=depth;layer>=1;layer--){
-     slices.forEach(slice=>{
-      drawSlice(slice,layer);
-     });
-    }
+   const left=slices
+    .filter(item=>item.side==="left")
+    .sort((a,b)=>a.anchorY-b.anchorY);
 
-    // Draw top face
-    slices.forEach(slice=>{
-     drawSlice(slice,0);
-    });
+   const right=slices
+    .filter(item=>item.side==="right")
+    .sort((a,b)=>a.anchorY-b.anchorY);
 
-    // Gloss highlight
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
-    ctx.clip();
+   const maxSide=Math.max(left.length,right.length);
 
-    const shine=ctx.createLinearGradient(
-     0,cy-ry,0,cy+ry
-    );
+   const height=Math.max(230,maxSide*30+35);
+   const cy=height/2;
 
-    shine.addColorStop(0,"rgba(255,255,255,.17)");
-    shine.addColorStop(.5,"rgba(255,255,255,0)");
-    shine.addColorStop(1,"rgba(0,0,0,.08)");
+   const makeLabels=(items,side)=>{
 
-    ctx.fillStyle=shine;
-    ctx.fillRect(cx-rx,cy-ry,rx*2,ry*2);
-    ctx.restore();
+    return items.map((item,index)=>{
 
-   }else{
+     const labelY=(index+1)*height/(items.length+1);
 
-    ctx.fillStyle="#64748b";
-    ctx.font="bold 15px Arial";
-    ctx.textAlign="center";
-    ctx.fillText("No transaction data this month",180,130);
-   }
+     const elbowX=side==="right"?307:123;
+     const endX=side==="right"?323:107;
+     const textX=side==="right"?328:102;
+     const anchorX= cx+
+      (item.anchorX-cx);
+
+     const textAnchor=side==="right"?"start":"end";
+
+     return `
+      <path d="
+       M ${anchorX.toFixed(1)} ${(cy+item.anchorY).toFixed(1)}
+       L ${elbowX} ${labelY.toFixed(1)}
+       L ${endX} ${labelY.toFixed(1)}
+      "
+       fill="none"
+       stroke="${item.color}"
+       stroke-width="1.5"
+       stroke-linecap="round"
+       opacity=".9"
+      />
+
+      <circle cx="${anchorX.toFixed(1)}"
+       cy="${(cy+item.anchorY).toFixed(1)}"
+       r="2.5"
+       fill="${item.color}"/>
+
+      <text x="${textX}" y="${(labelY+3).toFixed(1)}"
+       text-anchor="${textAnchor}"
+       fill="#F0F5FF"
+       font-size="10.5"
+       font-weight="600">
+       ${safe(item.name)} ${item.percentage}%
+      </text>
+     `;
+    }).join("");
+   };
+
+   const donut=slices.map(item=>`
+    <circle
+     cx="${cx}"
+     cy="${cy}"
+     r="${radius}"
+     fill="none"
+     stroke="${item.color}"
+     stroke-width="31"
+     stroke-dasharray="${Math.max(0,item.length-3)} ${circumference}"
+     stroke-dashoffset="${-item.offset}"
+     transform="rotate(-90 ${cx} ${cy})"
+    />
+   `).join("");
+
+   chartContainer.innerHTML=`
+    <svg viewBox="0 0 ${width} ${height}"
+     width="100%"
+     xmlns="http://www.w3.org/2000/svg"
+     style="display:block;overflow:visible;">
+
+     <circle cx="${cx}" cy="${cy}" r="${radius}"
+      fill="none" stroke="#233B5D"
+      stroke-width="31"/>
+
+     ${donut}
+
+     <circle cx="${cx}" cy="${cy}" r="55"
+      fill="#10294D"/>
+
+     <text x="${cx}" y="${cy-7}"
+      text-anchor="middle"
+      fill="#91A9C9"
+      font-size="10"
+      letter-spacing="1.4">
+      TOTAL
+     </text>
+
+     <text x="${cx}" y="${cy+14}"
+      text-anchor="middle"
+      fill="#FFFFFF"
+      font-size="16"
+      font-weight="800">
+      ${safe(money(chartTotal))}
+     </text>
+
+     ${makeLabels(left,"left")}
+     ${makeLabels(right,"right")}
+
+    </svg>
+   `;
   }
  }
 
- // Category legend
+ // Category summary
  const legend=el("combinedCategoryLegend");
 
  if(legend){
@@ -4308,7 +4371,7 @@ let chartHTML=`
   if(combinedCategories.length===0){
 
    legend.innerHTML=`
-    <div class="empty">
+    <div style="color:#91A9C9;text-align:center;padding:12px;">
      No category transactions available this month
     </div>
    `;
@@ -4321,46 +4384,57 @@ let chartHTML=`
      ?(item.value/chartTotal*100).toFixed(1)
      :0;
 
+    const color=premiumColors[index%premiumColors.length];
+
     return `
      <div style="
       display:flex;
       align-items:center;
-      gap:9px;
-      padding:10px;
+      gap:10px;
+      padding:11px;
       border-radius:12px;
-      background:#ffffff;
-      border:1px solid #e4eaf8;
+      background:linear-gradient(135deg,#173655,#122D4D);
+      border:1px solid rgba(150,190,240,.13);
+      color:#FFFFFF;
      ">
+
       <div style="
-       width:12px;
-       height:12px;
-       min-width:12px;
+       width:11px;
+       height:11px;
+       min-width:11px;
        border-radius:50%;
-       background:${colors[index%colors.length]};
+       background:${color};
+       box-shadow:0 0 9px ${color}66;
       "></div>
 
-      <div style="flex:1;min-width:0">
+      <div style="flex:1;min-width:0;">
        <div style="
         font-size:13px;
         font-weight:700;
         overflow-wrap:anywhere;
        ">${safe(item.name)}</div>
+
        <div style="
         font-size:10px;
-        color:#64748b;
-       ">${item.type}</div>
+        color:#91A9C9;
+        margin-top:3px;
+       ">${safe(item.type)}</div>
       </div>
 
-      <div style="text-align:right">
+      <div style="text-align:right;">
        <div style="
         font-size:13px;
         font-weight:800;
+        color:#FFFFFF;
        ">${money(item.value)}</div>
+
        <div style="
         font-size:11px;
-        color:#64748b;
+        color:${color};
+        margin-top:3px;
        ">${percentage}%</div>
       </div>
+
      </div>
     `;
    }).join("");

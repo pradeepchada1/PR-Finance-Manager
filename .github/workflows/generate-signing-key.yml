@@ -34,4 +34,4 @@ jobs:
         with:
           name: finuniq-signing-key
           path: finuniq-upload.jks
-          retention-days: 1
+          retention-days: 90

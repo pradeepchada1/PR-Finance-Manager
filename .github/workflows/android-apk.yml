@@ -1,10 +1,13 @@
 
-name: Build Fin UniQ APK
+name: Build Fin UniQ Release AAB
 
 on:
   workflow_dispatch:
   push:
     branches: [ version-1 ]
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -30,12 +33,29 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Build debug APK
-        run: gradle assembleDebug --stacktrace
+      - name: Decode signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          echo "$KEYSTORE_BASE64" | base64 --decode > app/finuniq-upload.jks
+          test -s app/finuniq-upload.jks
 
-      - name: Upload APK
+      - name: Build signed release AAB
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle bundleRelease --stacktrace
+
+      - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
-          name: Fin-UniQ-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Fin-UniQ-release-AAB
+          path: app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f app/finuniq-upload.jks

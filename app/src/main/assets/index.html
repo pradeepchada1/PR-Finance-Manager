@@ -2649,7 +2649,8 @@ function showMFCalculator(mode){
    "#mfCalculator .formgrid button"
  ).forEach(button=>{
 
-   const selected = button.textContent.trim().toUpperCase() === mode;
+  const selected = button.getAttribute("onclick")
+    ?.includes("'" + mode + "'");
 
    button.style.background = selected
      ? "linear-gradient(135deg,#397FE0,#2455A5)"

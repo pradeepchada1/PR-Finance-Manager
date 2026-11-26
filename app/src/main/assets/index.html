@@ -4044,62 +4044,70 @@ function renderReports(){
  ];
 
  // One combined chart
- let chartHTML=`
+ 
+let chartHTML=`
   <div style="
-   background:linear-gradient(145deg,#f7faff,#eaf0ff);
-   border:1px solid #dce5ff;
-   border-radius:20px;
+   background:linear-gradient(145deg,#071A38,#10294D);
+   border:1px solid rgba(120,170,235,.22);
+   border-radius:22px;
    padding:16px;
    margin-bottom:18px;
-   box-shadow:0 7px 20px rgba(35,75,150,.10);
+   box-shadow:0 12px 30px rgba(0,0,0,.22);
+   color:#FFFFFF;
   ">
-   <div style="
-    font-size:17px;
-    font-weight:800;
-    margin-bottom:5px;
-   ">Financial Category Breakdown</div>
+
+   <div style="font-size:18px;font-weight:850;">
+    Expense Analytics
+   </div>
 
    <div style="
-    font-size:12px;
-    color:#64748b;
-    margin-bottom:14px;
-   ">Income, Expenses & Investments</div>
-
-   <div style="
-    background:linear-gradient(135deg,#ffffff,#edf3ff);
-    border-radius:16px;
-    padding:8px;
-    text-align:center;
+    font-size:10px;
+    letter-spacing:1.5px;
+    color:#91A9C9;
+    margin-top:5px;
+    margin-bottom:15px;
    ">
-    <canvas id="combinedCategoryPie"
-     width="360"
-     height="270"
-     style="width:100%;max-width:360px;height:auto;display:block;margin:auto;">
-    </canvas>
+    MONTHLY CATEGORY BREAKDOWN
+   </div>
+
+   <div style="
+    background:#10294D;
+    border:1px solid rgba(150,190,240,.12);
+    border-radius:17px;
+    padding:10px 3px;
+   ">
+    <div id="combinedCategoryChart"
+     style="width:100%;overflow:hidden;">
+    </div>
    </div>
 
    <div style="
     text-align:center;
     padding:12px;
-    margin-top:10px;
-    border-radius:13px;
-    background:#e0eaff;
+    margin-top:12px;
+    border-radius:14px;
+    background:linear-gradient(135deg,#173B65,#10294D);
+    border:1px solid rgba(150,190,240,.18);
    ">
-    <div style="font-size:12px;color:#526482">
-     Total Transaction Amount
+    <div style="font-size:11px;color:#91A9C9;">
+     TOTAL TRANSACTION AMOUNT
     </div>
     <div style="
-     font-size:23px;
+     font-size:22px;
      font-weight:900;
-     color:#172c59;
+     color:#FFFFFF;
+     margin-top:4px;
     ">${money(chartTotal)}</div>
    </div>
 
    <div style="
     font-size:15px;
-    font-weight:800;
-    margin:18px 0 10px;
-   ">Category Details</div>
+    font-weight:850;
+    margin:19px 0 11px;
+    color:#FFFFFF;
+   ">
+    Category Summary
+   </div>
 
    <div id="combinedCategoryLegend"
     style="display:grid;gap:8px;">
@@ -4109,13 +4117,15 @@ function renderReports(){
     margin-top:15px;
     padding:11px;
     border-radius:12px;
-    background:#e2f8eb;
-    color:#176b3c;
-    font-size:12px;
+    background:rgba(40,215,176,.08);
+    border:1px solid rgba(40,215,176,.17);
+    color:#9DE8D5;
+    font-size:11px;
    ">
-    Only categories with transactions are shown.
-    Adding or deleting transactions updates this chart automatically.
+    All recorded categories are included.
+    New or deleted transactions automatically update this chart.
    </div>
+
   </div>
  `;
 

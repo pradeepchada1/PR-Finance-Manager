@@ -1565,6 +1565,7 @@ function updateTransactionCategories(selectedCategory = "") {
   }
 }
 
+
 function addTransaction(){
  const name=val("txName").trim();
  const amount=num("txAmount");
@@ -1580,25 +1581,25 @@ function addTransaction(){
    date:val("txDate")||today()
  };
 
- 
-if(
- !editingTransactionId &&
- String(val("txType")).toLowerCase()==="income" &&
- String(val("txCategory")).toLowerCase()==="salary"
-){
- const selectedDate=val("txDate")||today();
- const selectedMonth=selectedDate.slice(0,7);
+ const currentMonth=today().slice(0,7);
 
- const duplicateSalary=data.transactions.some(t=>
-  String(t.type||"").toLowerCase()==="income" &&
-  String(t.category||"").toLowerCase()==="salary" &&
-  String(t.date||"").startsWith(selectedMonth)
- );
+ if(
+  !editingTransactionId &&
+  String(record.type).toLowerCase()==="income" &&
+  String(record.category).toLowerCase()==="salary"
+ ){
+  const selectedMonth=record.date.slice(0,7);
 
- if(duplicateSalary){
-  return alert("A Salary transaction already exists for this month.");
+  const duplicateSalary=data.transactions.some(t=>
+   String(t.type||"").toLowerCase()==="income" &&
+   String(t.category||"").toLowerCase()==="salary" &&
+   String(t.date||"").startsWith(selectedMonth)
+  );
+
+  if(duplicateSalary){
+   return alert("A Salary transaction already exists for this month.");
+  }
  }
-}
 
  if(editingTransactionId){
    const existing=data.transactions.find(
@@ -1610,14 +1611,34 @@ if(
      return alert("Transaction not found.");
    }
 
+   // Identify an existing current-month Salary transaction.
+   const isCurrentMonthSalary =
+     String(existing.type||"").toLowerCase()==="income" &&
+     String(existing.category||"").toLowerCase()==="salary" &&
+     String(existing.date||"").slice(0,7)===currentMonth;
+
    Object.assign(existing,record);
+
+   // Synchronize Settings only when that current-month
+   // Salary transaction is still a current-month Salary.
+   if(
+     isCurrentMonthSalary &&
+     String(record.type).toLowerCase()==="income" &&
+     String(record.category).toLowerCase()==="salary" &&
+     record.date.slice(0,7)===currentMonth
+   ){
+     data.income=Number(record.amount);
+   }
+
    editingTransactionId=null;
    alert("Transaction updated.");
+
  }else{
    data.transactions.unshift({
      id:uid(),
      ...record
    });
+
    alert("Transaction saved.");
  }
 
@@ -1633,6 +1654,7 @@ if(
 
  save();
 }
+
 function cancelTransactionEdit(){
  editingTransactionId=null;
 

@@ -2860,26 +2860,31 @@ function showMFCalculator(mode){
  const content = el("mfCalculatorContent");
  if(!content) return;
 
- // Highlight the selected calculator tab.
+ // Premium rounded tab styling.
  document.querySelectorAll(
-   "#mfCalculator .formgrid button"
+   "#mfCalculator .mf-mode-btn"
  ).forEach(button=>{
 
-  const selected = button.getAttribute("onclick")
-    ?.includes("'" + mode + "'");
+  const selected =
+   button.getAttribute("data-mf-mode") === mode;
 
-   button.style.background = selected
-     ? "linear-gradient(135deg,#397FE0,#2455A5)"
-     : "rgba(255,255,255,.07)";
+  button.style.background = selected
+   ? "linear-gradient(135deg,#e5c879,#b58a3b)"
+   : "linear-gradient(145deg,#193654,#102844)";
 
-   button.style.color = selected ? "#FFFFFF" : "inherit";
-   button.style.border = selected
-     ? "1px solid #70A9FF"
-     : "1px solid rgba(150,170,200,.18)";
+  button.style.color = selected ? "#17243a" : "#d0dceb";
 
-   button.style.borderRadius = "12px";
-   button.style.padding = "13px 5px";
-   button.style.fontWeight = "700";
+  button.style.border = selected
+   ? "1px solid #f4d990"
+   : "1px solid rgba(150,180,220,.16)";
+
+  button.style.borderRadius = "25px";
+  button.style.padding = "12px 3px";
+  button.style.fontWeight = "800";
+  button.style.fontSize = "12px";
+  button.style.boxShadow = selected
+   ? "0 3px 12px rgba(201,164,84,.25)"
+   : "none";
  });
 
  const fieldStyle = `
@@ -2887,23 +2892,28 @@ function showMFCalculator(mode){
    box-sizing:border-box;
    padding:14px;
    margin-top:7px;
-   margin-bottom:17px;
+   margin-bottom:15px;
    border-radius:12px;
-   border:1px solid rgba(140,170,210,.25);
-   background:rgba(120,150,190,.07);
+   border:1px solid rgba(201,164,84,.35);
+   background:linear-gradient(135deg,#102844,#0a1c32);
+   color:#ffffff;
    font-size:15px;
+   outline:none;
+   accent-color:#e9b94f;
  `;
 
  const headingStyle = `
    font-size:21px;
    font-weight:800;
+   color:#ffffff;
    margin:8px 0 5px;
  `;
 
  const labelStyle = `
    display:block;
    font-size:13px;
-   font-weight:600;
+   font-weight:700;
+   color:#d5c18c;
    margin-top:12px;
  `;
 
@@ -2915,54 +2925,135 @@ function showMFCalculator(mode){
    margin:20px auto;
  `;
 
+ const introStyle = `
+   color:#aebfd2;
+   font-size:13px;
+   margin-top:5px;
+   line-height:1.6;
+ `;
+
+ const calculateButton = `
+   width:100%;
+   padding:15px;
+   border-radius:30px;
+   background:linear-gradient(110deg,#e5c879,#b58a3b);
+   color:#17243a;
+   font-weight:900;
+   font-size:14px;
+   border:1px solid #f1d58d;
+   box-shadow:0 5px 15px rgba(201,164,84,.20);
+ `;
+
+ const resultStyle = `
+   margin-top:20px;
+   padding:14px;
+   border-radius:15px;
+   background:linear-gradient(145deg,#173b5d,#102844);
+   border:1px solid rgba(201,164,84,.4);
+   color:#ffffff;
+ `;
+
+ const chartHeading = `
+   color:#e9c66e;
+   font-size:16px;
+   font-weight:800;
+ `;
+
  if(mode==="SIP"){
 
   content.innerHTML=`
 
    <div style="padding:5px 2px;">
 
+    <div style="
+      color:#e9c66e;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:1.2px;">
+      SYSTEMATIC INVESTMENT PLAN
+    </div>
+
     <div style="${headingStyle}">
      SIP Calculator
     </div>
 
-    <p class="muted" style="font-size:13px;margin-top:4px;">
+    <p style="${introStyle}">
      Build wealth through regular monthly investments.
     </p>
 
-    <label style="${labelStyle}">Monthly Investment (₹)</label>
-    <input id="mfSipAmount" type="number" min="1"
-     placeholder="e.g. 5000"
-     style="${fieldStyle}">
+    <div style="
+      background:#0a1d36;
+      border:1px solid rgba(201,164,84,.2);
+      border-radius:15px;
+      padding:13px;
+      margin-top:17px;">
 
-    <label style="${labelStyle}">Expected Annual Return (%)</label>
-    <input id="mfSipReturn" type="number" min="0" step="0.1"
-     placeholder="e.g. 12"
-     style="${fieldStyle}">
+      <label style="${labelStyle}">
+       Monthly Investment Amount (₹)
+      </label>
 
-    <label style="${labelStyle}">Investment Period (Years)</label>
-    <input id="mfSipYears" type="number" min="1"
-     placeholder="e.g. 10"
-     style="${fieldStyle}">
+      <input id="mfSipAmount" type="number" min="1"
+       placeholder="e.g. 5000"
+       style="${fieldStyle}">
 
-    <button class="btn"
-     style="width:100%;padding:15px;border-radius:13px;
-     background:linear-gradient(135deg,#397FE0,#2455A5);
-     color:white;font-weight:800;"
-     onclick="calculateMFSIP()">
-     Calculate SIP →
-    </button>
+      <label style="${labelStyle}">
+       Expected Annual Return (%)
+      </label>
 
-    <div id="mfSipResult" style="margin-top:20px;"></div>
+      <input id="mfSipReturn" type="number" min="0" step="0.1"
+       placeholder="e.g. 12"
+       style="${fieldStyle}">
 
-    <div style="text-align:center;margin-top:20px;">
-     <h3>Investment Breakdown</h3>
-     <canvas id="mfSipChart" style="${chartStyle}"></canvas>
+      <label style="${labelStyle}">
+       Investment Period (Years)
+      </label>
+
+      <input id="mfSipYears" type="number" min="1"
+       placeholder="e.g. 10"
+       style="${fieldStyle}">
+
     </div>
 
-    <div style="display:flex;justify-content:center;
-     gap:18px;flex-wrap:wrap;font-size:12px;margin-bottom:12px;">
-     <span style="color:#4E9F86;">● Invested Amount</span>
-     <span style="color:#5486C8;">● Estimated Profit</span>
+    <button class="btn"
+     style="${calculateButton}"
+     onclick="calculateMFSIP()">
+     CALCULATE SIP RETURNS →
+    </button>
+
+    <div id="mfSipResult" style="${resultStyle}"></div>
+
+    <div style="
+      text-align:center;
+      margin-top:24px;
+      background:#10294d;
+      border:1px solid rgba(201,164,84,.22);
+      border-radius:15px;
+      padding:14px;">
+
+     <h3 style="${chartHeading}">
+      Investment Breakdown
+     </h3>
+
+     <canvas id="mfSipChart"
+      style="${chartStyle}"></canvas>
+
+     <div style="
+      display:flex;
+      justify-content:center;
+      gap:18px;
+      flex-wrap:wrap;
+      font-size:12px;
+      margin-bottom:8px;">
+
+      <span style="color:#4E9F86;">
+       ● Invested Amount
+      </span>
+
+      <span style="color:#5486C8;">
+       ● Estimated Profit
+      </span>
+
+     </div>
     </div>
 
    </div>
@@ -2975,48 +3066,95 @@ function showMFCalculator(mode){
 
    <div style="padding:5px 2px;">
 
+    <div style="
+      color:#e9c66e;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:1.2px;">
+      ONE-TIME INVESTMENT
+    </div>
+
     <div style="${headingStyle}">
      Lumpsum Calculator
     </div>
 
-    <p class="muted" style="font-size:13px;margin-top:4px;">
+    <p style="${introStyle}">
      Estimate the future value of a one-time investment.
     </p>
 
-    <label style="${labelStyle}">One-time Investment Amount (₹)</label>
-    <input id="mfLumpAmount" type="number" min="1"
-     placeholder="e.g. 100000"
-     style="${fieldStyle}">
+    <div style="
+      background:#0a1d36;
+      border:1px solid rgba(201,164,84,.2);
+      border-radius:15px;
+      padding:13px;
+      margin-top:17px;">
 
-    <label style="${labelStyle}">Expected Annual Return (%)</label>
-    <input id="mfLumpReturn" type="number" min="0" step="0.1"
-     placeholder="e.g. 12"
-     style="${fieldStyle}">
+      <label style="${labelStyle}">
+       One-time Investment Amount (₹)
+      </label>
 
-    <label style="${labelStyle}">Investment Period (Years)</label>
-    <input id="mfLumpYears" type="number" min="1"
-     placeholder="e.g. 10"
-     style="${fieldStyle}">
+      <input id="mfLumpAmount" type="number" min="1"
+       placeholder="e.g. 100000"
+       style="${fieldStyle}">
 
-    <button class="btn"
-     style="width:100%;padding:15px;border-radius:13px;
-     background:linear-gradient(135deg,#397FE0,#2455A5);
-     color:white;font-weight:800;"
-     onclick="calculateMFLumpsum()">
-     Calculate Lumpsum →
-    </button>
+      <label style="${labelStyle}">
+       Expected Annual Return (%)
+      </label>
 
-    <div id="mfLumpResult" style="margin-top:20px;"></div>
+      <input id="mfLumpReturn" type="number" min="0" step="0.1"
+       placeholder="e.g. 12"
+       style="${fieldStyle}">
 
-    <div style="text-align:center;margin-top:20px;">
-     <h3>Investment Breakdown</h3>
-     <canvas id="mfLumpChart" style="${chartStyle}"></canvas>
+      <label style="${labelStyle}">
+       Investment Period (Years)
+      </label>
+
+      <input id="mfLumpYears" type="number" min="1"
+       placeholder="e.g. 10"
+       style="${fieldStyle}">
+
     </div>
 
-    <div style="display:flex;justify-content:center;
-     gap:18px;flex-wrap:wrap;font-size:12px;margin-bottom:12px;">
-     <span style="color:#4E9F86;">● Invested Amount</span>
-     <span style="color:#5486C8;">● Estimated Profit</span>
+    <button class="btn"
+     style="${calculateButton}"
+     onclick="calculateMFLumpsum()">
+     CALCULATE LUMPSUM RETURNS →
+    </button>
+
+    <div id="mfLumpResult" style="${resultStyle}"></div>
+
+    <div style="
+      text-align:center;
+      margin-top:24px;
+      background:#10294d;
+      border:1px solid rgba(201,164,84,.22);
+      border-radius:15px;
+      padding:14px;">
+
+     <h3 style="${chartHeading}">
+      Investment Breakdown
+     </h3>
+
+     <canvas id="mfLumpChart"
+      style="${chartStyle}"></canvas>
+
+     <div style="
+      display:flex;
+      justify-content:center;
+      gap:18px;
+      flex-wrap:wrap;
+      font-size:12px;
+      margin-bottom:8px;">
+
+      <span style="color:#4E9F86;">
+       ● Invested Amount
+      </span>
+
+      <span style="color:#5486C8;">
+       ● Estimated Profit
+      </span>
+
+     </div>
     </div>
 
    </div>
@@ -3029,43 +3167,70 @@ function showMFCalculator(mode){
 
    <div style="padding:5px 2px;">
 
+    <div style="
+      color:#e9c66e;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:1.2px;">
+      SYSTEMATIC WITHDRAWAL PLAN
+    </div>
+
     <div style="${headingStyle}">
      SWP Calculator
     </div>
 
-    <p class="muted" style="font-size:13px;margin-top:4px;">
+    <p style="${introStyle}">
      Estimate regular withdrawals from your investment.
     </p>
 
-    <label style="${labelStyle}">Initial Investment Amount (₹)</label>
-    <input id="mfSwpAmount" type="number" min="1"
-     placeholder="e.g. 1000000"
-     style="${fieldStyle}">
+    <div style="
+      background:#0a1d36;
+      border:1px solid rgba(201,164,84,.2);
+      border-radius:15px;
+      padding:13px;
+      margin-top:17px;">
 
-    <label style="${labelStyle}">Monthly Withdrawal Amount (₹)</label>
-    <input id="mfSwpWithdrawal" type="number" min="1"
-     placeholder="e.g. 10000"
-     style="${fieldStyle}">
+      <label style="${labelStyle}">
+       Initial Investment Amount (₹)
+      </label>
 
-    <label style="${labelStyle}">Expected Annual Return (%)</label>
-    <input id="mfSwpReturn" type="number" min="0" step="0.1"
-     placeholder="e.g. 8"
-     style="${fieldStyle}">
+      <input id="mfSwpAmount" type="number" min="1"
+       placeholder="e.g. 1000000"
+       style="${fieldStyle}">
 
-    <label style="${labelStyle}">Withdrawal Period (Years)</label>
-    <input id="mfSwpYears" type="number" min="1"
-     placeholder="e.g. 10"
-     style="${fieldStyle}">
+      <label style="${labelStyle}">
+       Monthly Withdrawal Amount (₹)
+      </label>
+
+      <input id="mfSwpWithdrawal" type="number" min="1"
+       placeholder="e.g. 10000"
+       style="${fieldStyle}">
+
+      <label style="${labelStyle}">
+       Expected Annual Return (%)
+      </label>
+
+      <input id="mfSwpReturn" type="number" min="0" step="0.1"
+       placeholder="e.g. 8"
+       style="${fieldStyle}">
+
+      <label style="${labelStyle}">
+       Withdrawal Period (Years)
+      </label>
+
+      <input id="mfSwpYears" type="number" min="1"
+       placeholder="e.g. 10"
+       style="${fieldStyle}">
+
+    </div>
 
     <button class="btn"
-     style="width:100%;padding:15px;border-radius:13px;
-     background:linear-gradient(135deg,#397FE0,#2455A5);
-     color:white;font-weight:800;"
+     style="${calculateButton}"
      onclick="calculateMFSWP()">
-     Calculate SWP →
+     CALCULATE SWP RETURNS →
     </button>
 
-    <div id="mfSwpResult" style="margin-top:20px;"></div>
+    <div id="mfSwpResult" style="${resultStyle}"></div>
 
    </div>
   `;

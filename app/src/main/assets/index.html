@@ -1707,6 +1707,7 @@ updateTransactionCategories(t.category || "");
 
  window.scrollTo(0,0);
 }
+
 function renderTransactions(){
 
  const list=el("txList");
@@ -1719,11 +1720,11 @@ function renderTransactions(){
     )
   : [];
 
-const entries = transactions.map(t => ({
+ const entries = transactions.map(t => ({
   ...t,
   displayType: t.type,
   scheduled: false
-}));
+ }));
 
  // Add upcoming loan EMI entries without saving duplicates.
  (Array.isArray(data.loans) ? data.loans : []).forEach(loan=>{
@@ -1805,36 +1806,113 @@ const entries = transactions.map(t => ({
   return;
  }
 
- 
-list.innerHTML=entries.map(t=>`
+ list.innerHTML=entries.map(t=>`
 
-  <div class="item">
+  <div style="
+   background:linear-gradient(135deg,#10294d,#0b203c);
+   border:1px solid rgba(233,185,79,.18);
+   border-radius:12px;
+   padding:9px 11px;
+   margin-bottom:7px;
+   display:flex;
+   flex-direction:column;
+   gap:5px;
+  ">
 
-   <div>
-    <strong>${safe(t.name)}</strong>
-    <small>
-     ${safe(t.category||"Other")} • ${safe(t.date||"")}
-    </small>
+   <div style="
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+   ">
+
+    <div style="
+     flex:1;
+     min-width:0;
+    ">
+     <strong style="
+      display:block;
+      font-size:13px;
+      color:#fff;
+      line-height:1.35;
+      overflow-wrap:anywhere;
+     ">${safe(t.name)}</strong>
+
+     <small style="
+      display:block;
+      color:#a9bad2;
+      font-size:10px;
+      margin-top:2px;
+     ">
+      ${safe(t.category||"Other")} · ${safe(t.date||"")}
+     </small>
+    </div>
+
+    <div style="
+     text-align:right;
+     flex-shrink:0;
+    ">
+     <strong style="
+      display:block;
+      font-size:14px;
+      color:${
+       String(t.type||"").toLowerCase()==="income"
+        ? "#32d69a"
+        : "#ff7887"
+      };
+      white-space:nowrap;
+     ">
+      ${
+       String(t.type||"").toLowerCase()==="income"
+        ? "+"
+        : String(t.displayType||"").toLowerCase().includes("scheduled")
+          || String(t.type||"").toLowerCase()==="expense"
+          || String(t.type||"").toLowerCase()==="investment"
+          ? "−"
+          : ""
+      }${money(t.amount)}
+     </strong>
+
+     <small style="
+      display:block;
+      color:#a9bad2;
+      font-size:10px;
+      margin-top:2px;
+     ">${safe(t.displayType||t.type)}</small>
+    </div>
+
    </div>
 
-   <div>
-    <strong>${money(t.amount)}</strong>
-    <small>${safe(t.displayType||t.type)}</small>
+   <div style="
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:6px;
+    border-top:1px solid rgba(255,255,255,.07);
+    padding-top:5px;
+   ">
 
     ${t.scheduled
      ? `
-       <small>Scheduled / Not marked as paid</small>
+       <small style="
+        color:#e9b94f;
+        font-size:10px;
+        margin-right:auto;
+       ">Not marked as paid</small>
 
        <button class="btn"
+        style="padding:4px 9px;font-size:10px;"
         onclick="showPage('${String(t.id).startsWith("scheduled_emi_") ? "loans" : "bills"}')">
         ${String(t.id).startsWith("scheduled_emi_") ? "Manage Loan" : "Manage Bill"}
        </button>
      `
      : `
        <button class="btn"
+        style="padding:4px 10px;font-size:10px;"
         onclick="editTransaction('${t.id}')">Edit</button>
 
        <button class="btn danger"
+        style="padding:4px 10px;font-size:10px;"
         onclick="deleteItem('transactions','${t.id}')">Delete</button>
      `
     }

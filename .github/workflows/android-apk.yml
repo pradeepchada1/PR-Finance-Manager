@@ -1,5 +1,5 @@
 
-name: Build Fin UniQ Release AAB
+name: Build Fin UniQ v1.0 Release APK and AAB
 
 on:
   workflow_dispatch:
@@ -41,17 +41,25 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > app/finuniq-upload.jks
           test -s app/finuniq-upload.jks
 
-      - name: Build signed release AAB
+      - name: Build signed release APK and AAB
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle bundleRelease --stacktrace
+        run: gradle assembleRelease bundleRelease --stacktrace
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fin-UniQ-v1.0-APK
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
-          name: Fin-UniQ-release-AAB
+          name: Fin-UniQ-v1.0-AAB
           path: app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30

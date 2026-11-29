@@ -3408,6 +3408,7 @@ function cancelCardEdit(){
  el("ccCancelButton").style.display="none";
 }
 
+
 function renderCards() {
 
  const cards = Array.isArray(data.cards)
@@ -3420,34 +3421,87 @@ function renderCards() {
 
  el("cardList").innerHTML = cards.length
   ? cards.map(c => `
-   <div class="list-item">
-    <b>${safe(c.name)}</b>
+   <div style="
+    background:linear-gradient(135deg,#10294d,#0b203c);
+    border:1px solid rgba(233,185,79,.22);
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:7px;
+   ">
 
-    <div class="row">
-     <span class="muted">Outstanding</span>
-     <b>${money(c.due)}</b>
+    <div style="
+     display:flex;
+     justify-content:space-between;
+     align-items:center;
+     gap:10px;
+    ">
+     <b style="
+      color:#fff;
+      font-size:13px;
+      overflow-wrap:anywhere;
+     ">${safe(c.name)}</b>
+
+     <div style="text-align:right;flex-shrink:0;">
+      <small style="display:block;color:#a9bad2;font-size:10px;">
+       OUTSTANDING
+      </small>
+      <b style="color:#e9b94f;font-size:15px;">
+       ${money(c.due)}
+      </b>
+     </div>
     </div>
 
-    <div class="row muted">
-     <span>Limit ${money(c.limit)}</span>
-     <span>Points ${safe(c.points || 0)}</span>
+    <div style="
+     display:grid;
+     grid-template-columns:1fr 1fr;
+     gap:7px 10px;
+     margin-top:8px;
+     padding-top:7px;
+     border-top:1px solid rgba(255,255,255,.07);
+    ">
+     <div>
+      <small style="color:#9fb2ca;font-size:10px;">Credit Limit</small>
+      <div style="color:#fff;font-size:12px;">
+       ${money(c.limit)}
+      </div>
+     </div>
+
+     <div>
+      <small style="color:#9fb2ca;font-size:10px;">Reward Points</small>
+      <div style="color:#e9b94f;font-size:12px;">
+       ${safe(c.points || 0)}
+      </div>
+     </div>
+
+     <div style="grid-column:1 / -1;">
+      <small style="color:#9fb2ca;font-size:10px;">Payment Due Date</small>
+      <div style="color:#fff;font-size:12px;">
+       ${safe(c.date || "Not entered")}
+      </div>
+     </div>
     </div>
 
-    <div class="muted">
-     Due: ${safe(c.date || "Not entered")}
-    </div>
-
-    <div class="actions">
+    <div style="
+     display:flex;
+     justify-content:flex-end;
+     gap:6px;
+     border-top:1px solid rgba(255,255,255,.07);
+     padding-top:7px;
+     margin-top:7px;
+    ">
      <button class="btn secondary small"
+      style="padding:4px 11px;font-size:10px;"
       onclick="editCard('${c.id}')">Edit</button>
 
      <button class="btn danger small"
+      style="padding:4px 11px;font-size:10px;"
       onclick="deleteItem('cards','${c.id}')">Delete</button>
     </div>
+
    </div>
   `).join("")
   : "<div class='empty'>No credit cards added</div>";
-  }
+}
  
 let editingBillId = null;
 

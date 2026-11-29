@@ -5942,24 +5942,23 @@ function ensureMonthlySalaryTransaction(){
  const currentDate=today();
  const currentMonth=currentDate.slice(0,7);
 
- const existingAutoSalary=data.transactions.find(t=>
-  t.source==="FinUniQ_AutoSalary" &&
-  t.salaryMonth===currentMonth
+ // Find any current-month Salary transaction.
+ const existingSalary=data.transactions.find(t=>
+  String(t.type||"").toLowerCase()==="income" &&
+  String(t.category||"").toLowerCase()==="salary" &&
+  String(t.date||"").slice(0,7)===currentMonth
  );
 
- if(existingAutoSalary){
-  existingAutoSalary.amount=amount;
+ if(existingSalary){
+  if(Number(existingSalary.amount)===amount){
+   return false;
+  }
+
+  existingSalary.amount=amount;
   return true;
  }
 
- const existingSalary=data.transactions.some(t=>
-  String(t.type||"").toLowerCase()==="income" &&
-  String(t.category||"").toLowerCase()==="salary" &&
-  String(t.date||"").startsWith(currentMonth)
- );
-
- if(existingSalary)return false;
-
+ // Create one Salary transaction if none exists.
  data.transactions.unshift({
   id:uid(),
   name:"Monthly Salary",
@@ -5973,8 +5972,6 @@ function ensureMonthlySalaryTransaction(){
 
  return true;
 }
-
-
 
 function processPendingLoanEmis(){
 

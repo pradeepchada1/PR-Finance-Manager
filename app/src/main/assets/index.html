@@ -593,69 +593,74 @@ canvas{width:100%;height:170px}
 
 </section>
 
-
-<!-- MUTUAL FUND CALCULATOR PAGE -->
+<!-- PREMIUM MUTUAL FUND CALCULATOR PAGE -->
 <section id="mfCalculator" class="page">
 
-    <div class="card">
+    <div class="card"
+         style="
+           background:linear-gradient(145deg,#0b203b,#10294d);
+           border:1px solid rgba(233,185,79,.28);
+           border-radius:18px;
+           padding:15px;
+           box-shadow:0 8px 24px rgba(0,0,0,.22);
+         ">
 
-        <button class="btn"
+        <button class="btn secondary"
+                style="border-radius:20px;padding:8px 14px;"
                 onclick="showPage('investments',null)">
             ← Back to Investments
         </button>
 
-        <h2>Mutual Fund Calculator</h2>
+        <div style="margin:20px 0 5px;">
+            <div style="color:#e9c66e;font-size:10px;
+                        font-weight:800;letter-spacing:1.5px;">
+                FIN UNIQ · INVESTMENT TOOLS
+            </div>
 
-        <p class="muted">
-            Calculate SIP, Lumpsum and SWP returns.
-        </p>
+            <h2 style="color:#fff;margin:7px 0;font-size:23px;">
+                Mutual Fund Calculator
+            </h2>
 
-        
-<!-- Premium Calculator Mode Selection -->
-<div class="formgrid"
-     style="display:grid;
-            grid-template-columns:repeat(3,1fr);
-            gap:9px;
-            margin:20px 0;">
+            <p class="muted" style="font-size:13px;margin:0;">
+                Plan your wealth with confidence.
+            </p>
+        </div>
 
-    <button class="btn mf-mode-btn"
-            onclick="showMFCalculator('SIP')"
-            style="background:linear-gradient(145deg,#397FE0,#174A91);
-                   color:white;
-                   border:1px solid #70A9FF;
-                   border-radius:13px;
-                   padding:14px 5px;
-                   font-size:13px;
-                   font-weight:800;
-                   box-shadow:0 5px 14px rgba(57,127,224,.25);">
-        ✦ SIP
-    </button>
+        <!-- Rounded Calculator Mode Tabs -->
+        <div class="formgrid"
+             style="
+               display:grid;
+               grid-template-columns:repeat(3,minmax(0,1fr));
+               gap:7px;
+               margin:22px 0;
+               padding:5px;
+               background:#091b32;
+               border:1px solid rgba(180,200,230,.12);
+               border-radius:30px;
+             ">
 
-    <button class="btn mf-mode-btn"
-            onclick="showMFCalculator('LUMPSUM')"
-            style="background:linear-gradient(145deg,#263D5B,#172B45);
-                   color:#DCE9FA;
-                   border:1px solid rgba(150,190,240,.2);
-                   border-radius:13px;
-                   padding:14px 5px;
-                   font-size:13px;
-                   font-weight:800;">
-        ◆ Lumpsum
-    </button>
+            <button class="btn mf-mode-btn"
+                    data-mf-mode="SIP"
+                    onclick="showMFCalculator('SIP')"
+                    style="border-radius:25px;padding:12px 3px;">
+                SIP
+            </button>
 
-    <button class="btn mf-mode-btn"
-            onclick="showMFCalculator('SWP')"
-            style="background:linear-gradient(145deg,#263D5B,#172B45);
-                   color:#DCE9FA;
-                   border:1px solid rgba(150,190,240,.2);
-                   border-radius:13px;
-                   padding:14px 5px;
-                   font-size:13px;
-                   font-weight:800;">
-        ◈ SWP
-    </button>
+            <button class="btn mf-mode-btn"
+                    data-mf-mode="LUMPSUM"
+                    onclick="showMFCalculator('LUMPSUM')"
+                    style="border-radius:25px;padding:12px 3px;">
+                Lumpsum
+            </button>
 
-</div>
+            <button class="btn mf-mode-btn"
+                    data-mf-mode="SWP"
+                    onclick="showMFCalculator('SWP')"
+                    style="border-radius:25px;padding:12px 3px;">
+                SWP
+            </button>
+
+        </div>
 
         <!-- Calculator Content -->
         <div id="mfCalculatorContent"></div>

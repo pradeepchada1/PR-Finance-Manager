@@ -869,43 +869,377 @@ canvas{width:100%;height:170px}
  </div>
 </section>
 
+
+<!-- PREMIUM SETTINGS PAGE -->
 <section id="settings" class="page">
- <h2>Settings & Backup</h2>
- <div class="card">
-  <h3>Monthly Income</h3>
-  <label>Income (₹)</label><input id="settingIncome" type="number">
-  <button class="btn" onclick="saveIncome()">Save Income</button>
- </div>
- <div class="card">
-  <h3>Personalisation</h3>
-  <label>Your Name</label>
-  <input id="settingName" type="text" placeholder="Enter your name">
-  <button class="btn" onclick="saveName()">Save Name</button>
- </div>
- <div class="card">
-  <h3>Data Management</h3>
-  <button class="btn" onclick="exportBackup()">Export Backup</button>
-  <p class="muted">Save a JSON copy of your financial records.</p>
-  <label>Restore backup JSON</label><input type="file" id="restoreFile" accept=".json,application/json">
-  <button class="btn secondary" onclick="restoreBackup()">Restore Backup</button>
+
+<style>
+#settings .settings-wrap{
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+}
+
+#settings .settings-panel{
+ background:linear-gradient(145deg,#10294d,#0b203d);
+ border:1px solid rgba(233,185,79,.25);
+ border-radius:13px;
+ padding:11px;
+ box-shadow:0 4px 12px rgba(0,0,0,.16);
+}
+
+#settings .settings-heading{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ margin:0 0 9px;
+ color:#f1d18a;
+ font-size:13px;
+ font-weight:800;
+ letter-spacing:.35px;
+}
+
+#settings .settings-icon{
+ width:29px;
+ height:29px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:9px;
+ background:rgba(233,185,79,.13);
+ font-size:16px;
+}
+
+#settings .settings-label{
+ display:block;
+ color:#b8cce8;
+ font-size:11px;
+ margin-bottom:5px;
+}
+
+#settings .settings-input{
+ width:100%;
+ box-sizing:border-box;
+ background:#071a38;
+ color:white;
+ border:1px solid rgba(233,185,79,.3);
+ border-radius:9px;
+ padding:10px;
+ font-size:14px;
+ outline:none;
+ margin-bottom:8px;
+}
+
+#settings .settings-input:focus{
+ border-color:#e9b94f;
+}
+
+#settings .settings-btn{
+ border:1px solid rgba(233,185,79,.45);
+ border-radius:9px;
+ padding:9px 12px;
+ background:linear-gradient(135deg,#e9c779,#c69a43);
+ color:#10213b;
+ font-size:12px;
+ font-weight:800;
+ cursor:pointer;
+}
+
+#settings .settings-btn.secondary{
+ background:#17375c;
+ color:#e9c779;
+ border-color:rgba(233,185,79,.3);
+}
+
+#settings .settings-btn.danger{
+ width:100%;
+ background:linear-gradient(135deg,#8c3545,#642434);
+ color:#fff;
+ border-color:#b85a69;
+}
+
+#settings .settings-row{
+ display:flex;
+ align-items:center;
+ gap:9px;
+}
+
+#settings .settings-action{
+ flex:1;
+ min-width:0;
+ background:#0a1d37;
+ border:1px solid rgba(233,185,79,.2);
+ border-radius:10px;
+ padding:10px 7px;
+ text-align:center;
+}
+
+#settings .settings-action-icon{
+ font-size:19px;
+ margin-bottom:4px;
+}
+
+#settings .settings-action-title{
+ color:#fff;
+ font-size:11px;
+ font-weight:700;
+}
+
+#settings .settings-muted{
+ color:#a9bfd7;
+ font-size:10px;
+ line-height:1.5;
+ margin:5px 0 0;
+}
+
+#settings .settings-divider{
+ height:1px;
+ background:rgba(160,190,225,.14);
+ margin:8px 0;
+}
+
+#settings .settings-info{
+ background:#071a38;
+ border:1px solid rgba(233,185,79,.2);
+ border-radius:9px;
+ padding:9px;
+ color:#c4d3e7;
+ font-size:11px;
+ line-height:1.6;
+}
+
+#settings .settings-reset-note{
+ color:#ffb5bd;
+ font-size:10px;
+ line-height:1.5;
+ margin:7px 0;
+}
+
+#settings input[type="file"]{
+ color:#b8cce8;
+ font-size:10px;
+ width:100%;
+ min-width:0;
+}
+</style>
+
+<div class="settings-wrap">
+
+ <!-- PAGE HEADER -->
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
+  <div>
+   <h2 style="margin:0;color:white;font-size:21px;">Settings</h2>
+   <p class="muted" style="font-size:11px;margin:3px 0 0;">
+    Manage your Fin UniQ experience
+   </p>
+  </div>
+  <div style="background:linear-gradient(145deg,#24466c,#10294d);
+              border:1px solid #9c804a;border-radius:12px;
+              padding:10px;font-size:21px;">
+   ⚙️
+  </div>
  </div>
 
- 
- <div class="card">
-  <h3>Privacy & Support</h3>
-  <p class="muted">Learn how Fin UniQ protects your financial information.</p>
-  <a class="btn" href="https://pradeepchada1.github.io/finuniq-privacy/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;">
-   Privacy Policy
+ <!-- MONTHLY INCOME -->
+ <div class="settings-panel">
+  <div class="settings-heading">
+   <span class="settings-icon">💰</span>
+   MONTHLY INCOME
+  </div>
+
+  <label class="settings-label" for="settingIncome">
+   Monthly income amount (₹)
+  </label>
+
+  <div class="settings-row">
+   <input class="settings-input"
+          id="settingIncome"
+          type="number"
+          inputmode="decimal"
+          placeholder="Enter monthly income"
+          style="margin:0;flex:1;min-width:0;">
+   <button class="settings-btn"
+           onclick="saveIncome()">
+    SAVE
+   </button>
+  </div>
+  <p class="settings-muted">
+   Update your monthly income target.
+  </p>
+ </div>
+
+ <!-- PERSONALISATION -->
+ <div class="settings-panel">
+  <div class="settings-heading">
+   <span class="settings-icon">👤</span>
+   PERSONAL PROFILE
+  </div>
+
+  <label class="settings-label" for="settingName">
+   Your Name
+  </label>
+
+  <div class="settings-row">
+   <input class="settings-input"
+          id="settingName"
+          type="text"
+          placeholder="Enter your name"
+          style="margin:0;flex:1;min-width:0;">
+   <button class="settings-btn"
+           onclick="saveName()">
+    SAVE
+   </button>
+  </div>
+ </div>
+
+ <!-- DATA VAULT -->
+ <div class="settings-panel">
+  <div class="settings-heading">
+   <span class="settings-icon">🗄️</span>
+   DATA VAULT
+  </div>
+
+  <div class="settings-row">
+   <div class="settings-action">
+    <div class="settings-action-icon">📤</div>
+    <div class="settings-action-title">Export Backup</div>
+    <p class="settings-muted">Save JSON copy</p>
+    <button class="settings-btn"
+            style="margin-top:8px;width:100%;"
+            onclick="exportBackup()">
+     EXPORT
+    </button>
+   </div>
+
+   <div class="settings-action">
+    <div class="settings-action-icon">📥</div>
+    <div class="settings-action-title">Restore Backup</div>
+    <p class="settings-muted">Recover your records</p>
+    <button class="settings-btn secondary"
+            style="margin-top:8px;width:100%;"
+            onclick="document.getElementById('restoreFile').click()">
+     SELECT FILE
+    </button>
+   </div>
+  </div>
+
+  <div class="settings-divider"></div>
+
+  <label class="settings-label" for="restoreFile">
+   Selected backup JSON file
+  </label>
+
+  <input type="file"
+         id="restoreFile"
+         accept=".json,application/json">
+
+  <button class="settings-btn secondary"
+          style="width:100%;margin-top:8px;"
+          onclick="restoreBackup()">
+   RESTORE BACKUP
+  </button>
+
+  <p class="settings-muted">
+   Keep a backup of your financial records regularly.
+  </p>
+ </div>
+
+ <!-- PRIVACY & SUPPORT -->
+ <div class="settings-panel">
+  <div class="settings-heading">
+   <span class="settings-icon">🛡️</span>
+   PRIVACY & SUPPORT
+  </div>
+
+  <a href="https://pradeepchada1.github.io/finuniq-privacy/"
+     target="_blank"
+     rel="noopener noreferrer"
+     style="display:flex;align-items:center;gap:10px;
+            text-decoration:none;color:white;padding:3px 0;">
+   <span style="font-size:19px;">🔐</span>
+   <span style="flex:1;">
+    <b style="font-size:12px;">Privacy Policy</b>
+    <small style="display:block;color:#a9bfd7;font-size:10px;">
+     Learn how your financial information is protected
+    </small>
+   </span>
+   <span style="color:#e9b94f;">↗</span>
   </a>
-  <p class="muted">Contact: prmakers1@gmail.com</p>
+
+  <div class="settings-divider"></div>
+
+  <div style="display:flex;align-items:center;gap:10px;">
+   <span style="font-size:19px;">✉️</span>
+   <div style="flex:1;">
+    <b style="color:white;font-size:12px;">Contact Support</b>
+    <small style="display:block;color:#a9bfd7;font-size:10px;">
+     prmakers1@gmail.com
+    </small>
+   </div>
+   <a href="mailto:prmakers1@gmail.com"
+      style="color:#e9b94f;font-size:11px;text-decoration:none;">
+    EMAIL →
+   </a>
+  </div>
  </div>
- 
- <div class="card">
-  <h3>Application</h3>
-  <p class="notice">Fin UniQ 1.0<br>Smart Offline Personal Finance Manager.<br>Your records are stored locally on this device.</p>
-  <button class="btn danger" onclick="resetData()">Reset Version 1.0 Data</button>
-   <p class="notice">Reset only affects Version 1.0. Export a backup first. It does not erase Version New or Old Version</p>
+
+ <!-- APPLICATION -->
+ <div class="settings-panel">
+  <div class="settings-heading">
+   <span class="settings-icon">✨</span>
+   ABOUT FIN UNIQ
+  </div>
+
+  <div class="settings-row">
+   <div style="width:39px;height:39px;border-radius:11px;
+               display:flex;align-items:center;justify-content:center;
+               background:#19385d;border:1px solid #9c804a;
+               font-size:21px;">
+    💎
+   </div>
+   <div style="flex:1;">
+    <b style="color:white;font-size:14px;">Fin UniQ</b>
+    <small style="display:block;color:#a9bfd7;font-size:10px;">
+     Smart Offline Personal Finance Manager
+    </small>
+   </div>
+   <span style="background:#244b43;color:#73e0b4;
+                padding:5px 8px;border-radius:7px;
+                font-size:10px;font-weight:800;">
+    VERSION 1.1
+   </span>
+  </div>
+
+  <div class="settings-info" style="margin-top:9px;">
+   🔒 Your financial records are stored locally on this device.
+  </div>
+
+  <div class="settings-divider"></div>
+
+  <div style="display:flex;align-items:center;gap:7px;">
+   <span>⚠️</span>
+   <b style="color:#ff9eaa;font-size:12px;">
+    Reset Version 1.0 Data
+   </b>
+  </div>
+
+  <p class="settings-reset-note">
+   Reset only affects Version 1.0. Export a backup first.
+   It does not erase Version New or Old Version.
+  </p>
+
+  <button class="settings-btn danger"
+          onclick="resetData()">
+   RESET VERSION 1.0 DATA
+  </button>
  </div>
+
+ <p style="text-align:center;color:#7892b2;
+           font-size:9px;margin:2px 0 5px;">
+  FIN UNIQ • PRIVATE FINANCES. CLEARER DECISIONS.
+ </p>
+
+</div>
 </section>
 
 </main>

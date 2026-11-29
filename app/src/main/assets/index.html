@@ -2087,6 +2087,7 @@ const item={
  cancelLoanEdit();
  }
 
+
 function renderLoans() {
 
  const loans = Array.isArray(data.loans)
@@ -2096,11 +2097,27 @@ function renderLoans() {
  const totalOutstanding = safeTotal(loans, "balance");
 
  if (el("loanSummary")) {
-  el("loanSummary").innerHTML =
-   `<div class="list-item">
-     <div class="muted">Total Outstanding Loans</div>
-     <h2>${money(totalOutstanding)}</h2>
-    </div>`;
+  el("loanSummary").innerHTML = `
+   <div style="
+    background:linear-gradient(135deg,#10294d,#0b203c);
+    border:1px solid rgba(233,185,79,.3);
+    border-radius:13px;
+    padding:12px 14px;
+    margin-bottom:9px;
+   ">
+    <div style="
+     color:#a9bad2;
+     font-size:11px;
+    ">TOTAL OUTSTANDING LOANS</div>
+
+    <div style="
+     color:#e9b94f;
+     font-size:21px;
+     font-weight:700;
+     margin-top:4px;
+    ">${money(totalOutstanding)}</div>
+   </div>
+  `;
  }
 
  el("loanList").innerHTML = loans.length
@@ -2109,25 +2126,80 @@ function renderLoans() {
    if (!loan || typeof loan !== "object") return "";
 
    return `
-    <div class="list-item">
-     <div class="row">
-      <b>${safe(loan.name)}</b>
-      <b>${money(loan.balance)}</b>
+    <div style="
+     background:linear-gradient(135deg,#10294d,#0b203c);
+     border:1px solid rgba(233,185,79,.18);
+     border-radius:12px;
+     padding:10px 12px;
+     margin-bottom:7px;
+    ">
+
+     <div style="
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+     ">
+      <b style="
+       color:#fff;
+       font-size:13px;
+       overflow-wrap:anywhere;
+      ">${safe(loan.name)}</b>
+
+      <b style="
+       color:#e9b94f;
+       font-size:15px;
+       white-space:nowrap;
+      ">${money(loan.balance)}</b>
      </div>
 
-     <div class="muted">
-      Rate: ${safe(loan.rate)}% •
-      Monthly payment: ${money(loan.payment)} •
-      ${safe(loan.months || "—")} months
+     <div style="
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:5px 10px;
+      margin-top:8px;
+      padding-top:7px;
+      border-top:1px solid rgba(255,255,255,.07);
+     ">
+      <div>
+       <small style="color:#9fb2ca;font-size:10px;">Interest Rate</small>
+       <div style="color:#fff;font-size:12px;">
+        ${safe(loan.rate)}%
+       </div>
+      </div>
+
+      <div>
+       <small style="color:#9fb2ca;font-size:10px;">Monthly EMI</small>
+       <div style="color:#fff;font-size:12px;">
+        ${money(loan.payment)}
+       </div>
+      </div>
+
+      <div>
+       <small style="color:#9fb2ca;font-size:10px;">Remaining Months</small>
+       <div style="color:#fff;font-size:12px;">
+        ${safe(loan.months || "—")}
+       </div>
+      </div>
      </div>
 
-     <div class="actions">
+     <div style="
+      display:flex;
+      justify-content:flex-end;
+      gap:6px;
+      border-top:1px solid rgba(255,255,255,.07);
+      padding-top:7px;
+      margin-top:7px;
+     ">
       <button class="btn secondary small"
+       style="padding:4px 11px;font-size:10px;"
        onclick="editLoan('${loan.id}')">Edit</button>
 
       <button class="btn danger small"
+       style="padding:4px 11px;font-size:10px;"
        onclick="deleteItem('loans','${loan.id}')">Delete</button>
      </div>
+
     </div>
    `;
 

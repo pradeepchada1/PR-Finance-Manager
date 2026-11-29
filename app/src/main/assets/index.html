@@ -1805,7 +1805,8 @@ const entries = transactions.map(t => ({
   return;
  }
 
- list.innerHTML=entries.map(t=>`
+ 
+list.innerHTML=entries.map(t=>`
 
   <div class="item">
 
@@ -1821,13 +1822,20 @@ const entries = transactions.map(t => ({
     <small>${safe(t.displayType||t.type)}</small>
 
     ${t.scheduled
-     ? '<small>Scheduled / Not marked as paid</small>'
-     : `
-      <button class="btn"
-       onclick="editTransaction('${t.id}')">Edit</button>
+     ? `
+       <small>Scheduled / Not marked as paid</small>
 
-      <button class="btn danger"
-       onclick="deleteItem('transactions','${t.id}')">Delete</button>
+       <button class="btn"
+        onclick="showPage('${String(t.id).startsWith("scheduled_emi_") ? "loans" : "bills"}')">
+        ${String(t.id).startsWith("scheduled_emi_") ? "Manage Loan" : "Manage Bill"}
+       </button>
+     `
+     : `
+       <button class="btn"
+        onclick="editTransaction('${t.id}')">Edit</button>
+
+       <button class="btn danger"
+        onclick="deleteItem('transactions','${t.id}')">Delete</button>
      `
     }
 

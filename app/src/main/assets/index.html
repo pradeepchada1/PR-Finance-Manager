@@ -438,36 +438,67 @@ canvas{width:100%;height:170px}
 
     </div>
 
-    
-<!-- Mutual Fund Calculator -->
+<!-- Premium Mutual Fund Calculator Bar -->
 <div class="card"
-     style="background:linear-gradient(135deg,#10294d,#173d68);
-            border:1px solid rgba(110,170,255,.25);
-            border-radius:14px;
-            padding:12px;
-            margin:10px 0;">
+     style="
+       background:linear-gradient(110deg,#24466b 0%,#142f50 60%,#0a1c34 100%);
+       border:1px solid rgba(233,185,79,.65);
+       border-radius:12px;
+       padding:11px 13px;
+       margin:10px 0;
+       box-shadow:0 3px 12px rgba(0,0,0,.20);
+       cursor:pointer;
+     "
+     onclick="showPage('mfCalculator',null); showMFCalculator('SIP')">
 
-    <div style="display:flex;align-items:center;gap:12px;">
+    <div style="display:flex;align-items:center;gap:11px;">
 
-        <div style="font-size:24px;">📈</div>
+        <div style="
+             width:38px;
+             height:38px;
+             min-width:38px;
+             display:flex;
+             align-items:center;
+             justify-content:center;
+             border-radius:10px;
+             background:linear-gradient(145deg,#51472f,#302d25);
+             border:1px solid rgba(233,185,79,.55);
+             font-size:20px;
+             box-shadow:inset 0 1px 5px rgba(255,255,255,.08);
+        ">🧮</div>
 
         <div style="flex:1;min-width:0;">
-            <h3 style="margin:0;color:white;font-size:15px;">
-                Mutual Fund Calculator
-            </h3>
-            <small style="color:#b8cce8;">
-                SIP • Lumpsum • SWP
-            </small>
+            <div style="
+                 color:#fff;
+                 font-size:14px;
+                 font-weight:700;
+                 letter-spacing:.15px;
+            ">Mutual Fund Calculator</div>
+
+            <div style="
+                 color:#e9c66e;
+                 font-size:11px;
+                 font-weight:600;
+                 margin-top:3px;
+                 letter-spacing:.35px;
+            ">SIP · Lumpsum · SWP</div>
         </div>
 
-        <button class="btn"
-                style="padding:9px 13px;background:#4b91e8;color:white;"
-                onclick="showPage('mfCalculator',null); showMFCalculator('SIP')">
-            Open →
-        </button>
+        <div style="
+             width:30px;
+             height:30px;
+             min-width:30px;
+             display:flex;
+             align-items:center;
+             justify-content:center;
+             border-radius:50%;
+             background:rgba(233,185,79,.13);
+             color:#f3d486;
+             font-size:21px;
+             font-weight:600;
+        ">›</div>
 
     </div>
-
 </div>
 
     <!-- 3. Add Investment Form -->

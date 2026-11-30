@@ -2429,6 +2429,25 @@ if(due.getTime()>Date.now()){
 
  }
 }
+ 
+function cancelCardReminder(card){
+ if(!window.FinUniQNotifications || !card || !card.id) return;
+
+ let hash=0;
+ const cardId=String(card.id);
+
+ for(let i=0;i<cardId.length;i++){
+  hash=((hash<<5)-hash+cardId.charCodeAt(i))|0;
+ }
+
+ const baseId=(hash&0x3fffffff)||1;
+ const reminderId=baseId*2;
+ const dueId=baseId*2+1;
+
+ FinUniQNotifications.cancelNotification(reminderId);
+ FinUniQNotifications.cancelNotification(dueId);
+}
+
 function scheduleCardReminder(card){
  if(!window.FinUniQNotifications)return;
  if(!card.id)return;

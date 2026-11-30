@@ -6045,6 +6045,19 @@ function deleteItem(group, id) {
   if (bill) cancelBillReminder(bill);
  }
 
+ if (group === "recharges") {
+
+ const recharge = data.recharges.find(x =>
+  x &&
+  typeof x === "object" &&
+  String(x.id) === String(id)
+ );
+
+ if (recharge) {
+  cancelRechargeReminder(recharge);
+ }
+ }
+
  if (group === "loans") {
 
   const loan = data.loans.find(x =>

@@ -2145,26 +2145,43 @@ function renderTransactions(){
   }
  });
 
- // Display upcoming bills separately from paid expenses.
+ 
+ // Display upcoming bills only when no matching expense exists.
  (Array.isArray(data.bills) ? data.bills : []).forEach(bill=>{
 
   if (
    !bill ||
    typeof bill !== "object" ||
-   Array.isArray(bill)
+   Array.isArray(bill) ||
+   !bill.date
   ) return;
 
-  if(!bill.date)return;
+  const normalizeName = value =>
+   String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g,"");
 
-  entries.push({
-   id:"scheduled_bill_"+bill.id,
-   name:bill.name,
-   amount:bill.amount,
-   category:"Bills",
-   date:bill.date,
-   displayType:"Upcoming Bill",
-   scheduled:true
-  });
+  const billName = normalizeName(bill.name);
+  const billMonth = String(bill.date).slice(0,7);
+
+  const alreadyPaid = transactions.some(t=>
+   String(t.type || "").toLowerCase() === "expense" &&
+   normalizeName(t.name) === billName &&
+   Number(t.amount) === Number(bill.amount) &&
+   String(t.date || "").slice(0,7) === billMonth
+  );
+
+  if(!alreadyPaid){
+   entries.push({
+    id:"scheduled_bill_"+bill.id,
+    name:bill.name,
+    amount:bill.amount,
+    category:"Bills",
+    date:bill.date,
+    displayType:"Upcoming Bill",
+    scheduled:true
+   });
+  }
  });
 
  entries.sort((a,b)=>

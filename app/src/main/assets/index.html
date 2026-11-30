@@ -6024,11 +6024,20 @@ recharges.forEach(recharge => {
  });
 
  items.push(`
-  <div class="list-item row">
-   <span>${safe(recharge.operator)} • ${safe(recharge.mobile)} • Expires ${expiryText}</span>
+ <div class="list-item">
+  <div class="row">
+   <span>${safe(recharge.operator)} • ${safe(recharge.mobile)}</span>
    <b>${money(recharge.amount)}</b>
   </div>
- `);
+  <div class="row">
+   <span>Expires ${expiryText}</span>
+   <button type="button" onclick="editRecharge(this.dataset.id)"
+    data-id="${safe(recharge.id)}">Edit</button>
+   <button type="button" onclick="deleteItem('recharges',this.dataset.id)"
+    data-id="${safe(recharge.id)}">Delete</button>
+  </div>
+ </div>
+`);
 });
  el("reminderList").innerHTML = items.join("") ||
   "<div class='empty'>Add loan, card, bill, recharge, or SIP details to see reminders here.</div>";

@@ -6246,6 +6246,10 @@ function resetData(){
  // Reset financial data
  data=JSON.parse(JSON.stringify(defaults));
 
+ if (!Array.isArray(data.recharges)) {
+ data.recharges = [];
+ }
+
  save();
  alert("This Version data reset.");
  }

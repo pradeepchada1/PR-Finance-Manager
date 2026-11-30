@@ -2784,142 +2784,255 @@ if (
 
 function drawMFInvestmentChart(canvasId,invested,profit){
 
- const canvas = el(canvasId);
- if(!canvas) return;
+ const canvas=el(canvasId);
+ if(!canvas)return;
 
- const size = 480;
+ const size=480;
 
- canvas.width = size;
- canvas.height = size;
+ canvas.width=size;
+ canvas.height=size;
 
- canvas.style.width = "min(100%,320px)";
- canvas.style.height = "auto";
- canvas.style.aspectRatio = "1 / 1";
- canvas.style.display = "block";
- canvas.style.margin = "20px auto";
+ canvas.style.width="min(100%,320px)";
+ canvas.style.height="auto";
+ canvas.style.aspectRatio="1 / 1";
+ canvas.style.display="block";
+ canvas.style.margin="12px auto";
 
- const ctx = canvas.getContext("2d");
- if(!ctx) return;
+ const ctx=canvas.getContext("2d");
+ if(!ctx)return;
 
  ctx.clearRect(0,0,size,size);
 
- const total = invested + profit;
- if(total <= 0) return;
+ invested=Math.max(0,Number(invested)||0);
+ profit=Math.max(0,Number(profit)||0);
 
- const cx = size/2;
- const cy = size/2;
+ const total=invested+profit;
 
- const outerRadius = 190;
- const innerRadius = 112;
+ if(total<=0)return;
 
- const investedAngle =
-   (invested/total)*Math.PI*2;
+ const cx=240;
+ const cy=205;
 
- const startAngle = -Math.PI/2;
- const splitAngle = startAngle + investedAngle;
+ const outerRadius=145;
+ const lineWidth=43;
+ const innerRadius=outerRadius-lineWidth/2;
 
- // Soft background shadow.
+ const investedRatio=invested/total;
+ const profitRatio=profit/total;
+
+ const startAngle=-Math.PI/2;
+ const fullCircle=Math.PI*2;
+ const gap=profit>0?0.045:0;
+
+ const investedEnd=
+  startAngle+(fullCircle*investedRatio)-gap/2;
+
+ const profitStart=
+  startAngle+(fullCircle*investedRatio)+gap/2;
+
+ const profitEnd=
+  startAngle+fullCircle-gap/2;
+
+ const formatAmount=value=>
+  "₹"+value.toLocaleString("en-IN",{
+   maximumFractionDigits:0
+  });
+
+ // Subtle outer glow.
  ctx.save();
- ctx.shadowColor = "rgba(0,0,0,.35)";
- ctx.shadowBlur = 24;
- ctx.shadowOffsetY = 8;
+
+ ctx.shadowColor="rgba(233,185,79,.22)";
+ ctx.shadowBlur=28;
 
  ctx.beginPath();
- ctx.arc(cx,cy,outerRadius,0,Math.PI*2);
- ctx.fillStyle = "#172A43";
- ctx.fill();
+ ctx.arc(cx,cy,outerRadius+4,0,fullCircle);
+
+ ctx.strokeStyle="rgba(233,185,79,.08)";
+ ctx.lineWidth=2;
+ ctx.stroke();
 
  ctx.restore();
 
- // Invested amount segment.
- const investedGradient =
-   ctx.createLinearGradient(90,100,380,390);
+ // Background track.
+ ctx.beginPath();
+ ctx.arc(cx,cy,outerRadius,startAngle,startAngle+fullCircle);
 
- investedGradient.addColorStop(0,"#75D7B2");
- investedGradient.addColorStop(1,"#258B70");
+ ctx.strokeStyle="#263e5d";
+ ctx.lineWidth=lineWidth;
+ ctx.stroke();
+
+ // Soft inner ring.
+ ctx.beginPath();
+ ctx.arc(cx,cy,innerRadius-5,0,fullCircle);
+
+ ctx.strokeStyle="rgba(255,255,255,.035)";
+ ctx.lineWidth=2;
+ ctx.stroke();
+
+ // Gold invested amount.
+ const goldGradient=ctx.createLinearGradient(
+  cx-outerRadius,
+  cy-outerRadius,
+  cx+outerRadius,
+  cy+outerRadius
+ );
+
+ goldGradient.addColorStop(0,"#fff0b0");
+ goldGradient.addColorStop(.45,"#e9c779");
+ goldGradient.addColorStop(1,"#b77e28");
+
+ ctx.save();
 
  ctx.beginPath();
  ctx.arc(
+  cx,cy,outerRadius,
+  startAngle,
+  profit>0?investedEnd:startAngle+fullCircle
+ );
+
+ ctx.strokeStyle=goldGradient;
+ ctx.lineWidth=lineWidth;
+ ctx.lineCap="round";
+
+ ctx.shadowColor="rgba(233,185,79,.4)";
+ ctx.shadowBlur=13;
+
+ ctx.stroke();
+ ctx.restore();
+
+ // Blue estimated profit.
+ if(profit>0){
+
+  const blueGradient=ctx.createLinearGradient(
+   cx-outerRadius,
+   cy+outerRadius,
+   cx+outerRadius,
+   cy-outerRadius
+  );
+
+  blueGradient.addColorStop(0,"#2867bb");
+  blueGradient.addColorStop(.5,"#55a8f5");
+  blueGradient.addColorStop(1,"#a0d4ff");
+
+  ctx.save();
+
+  ctx.beginPath();
+  ctx.arc(
    cx,cy,outerRadius,
-   startAngle,
-   splitAngle
- );
- ctx.arc(
-   cx,cy,innerRadius,
-   splitAngle,
-   startAngle,
-   true
- );
- ctx.closePath();
+   profitStart,
+   profitEnd
+  );
 
- ctx.fillStyle = investedGradient;
- ctx.fill();
+  ctx.strokeStyle=blueGradient;
+  ctx.lineWidth=lineWidth;
+  ctx.lineCap="round";
 
- // Estimated profit segment.
- if(profit > 0){
+  ctx.shadowColor="rgba(75,158,233,.4)";
+  ctx.shadowBlur=13;
 
-   const profitGradient =
-     ctx.createLinearGradient(100,380,380,90);
-
-   profitGradient.addColorStop(0,"#397FE0");
-   profitGradient.addColorStop(1,"#83B8FF");
-
-   ctx.beginPath();
-   ctx.arc(
-     cx,cy,outerRadius,
-     splitAngle,
-     startAngle + Math.PI*2
-   );
-   ctx.arc(
-     cx,cy,innerRadius,
-     startAngle + Math.PI*2,
-     splitAngle,
-     true
-   );
-   ctx.closePath();
-
-   ctx.fillStyle = profitGradient;
-   ctx.fill();
+  ctx.stroke();
+  ctx.restore();
  }
 
- // Dark centre.
- const centreGradient =
-   ctx.createRadialGradient(
-     cx-25,cy-30,10,
-     cx,cy,innerRadius
-   );
+ // Premium centre background.
+ const centreGradient=ctx.createRadialGradient(
+  cx-35,cy-40,5,
+  cx,cy,innerRadius
+ );
 
- centreGradient.addColorStop(0,"#203B5D");
- centreGradient.addColorStop(1,"#09182D");
+ centreGradient.addColorStop(0,"#234568");
+ centreGradient.addColorStop(.65,"#10294d");
+ centreGradient.addColorStop(1,"#071629");
 
  ctx.beginPath();
- ctx.arc(cx,cy,innerRadius-3,0,Math.PI*2);
- ctx.fillStyle = centreGradient;
+ ctx.arc(cx,cy,innerRadius-7,0,fullCircle);
+
+ ctx.fillStyle=centreGradient;
  ctx.fill();
 
+ ctx.strokeStyle="rgba(233,185,79,.22)";
+ ctx.lineWidth=1.5;
+ ctx.stroke();
+
  // Centre text.
- ctx.textAlign = "center";
- ctx.textBaseline = "middle";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
 
- ctx.fillStyle = "#AFC7E6";
- ctx.font = "600 18px Arial";
- ctx.fillText("TOTAL VALUE",cx,cy-25);
+ ctx.fillStyle="#d6c18e";
+ ctx.font="bold 14px Arial";
+ ctx.fillText("TOTAL VALUE",cx,cy-29);
 
- ctx.fillStyle = "#FFFFFF";
- ctx.font = "bold 25px Arial";
+ ctx.fillStyle="#ffffff";
 
- const formattedTotal =
-   "₹"+total.toLocaleString("en-IN",{
-     maximumFractionDigits:0
-   });
+ const totalText=formatAmount(total);
+ let totalFont=totalText.length>12?19:
+               totalText.length>10?22:26;
 
- ctx.fillText(formattedTotal,cx,cy+15);
+ ctx.font=`bold ${totalFont}px Arial`;
+ ctx.fillText(totalText,cx,cy+5);
 
- // Outer highlight.
+ ctx.fillStyle="#9fc5e8";
+ ctx.font="12px Arial";
+ ctx.fillText("ESTIMATED VALUE",cx,cy+33);
+
+ // Top chart heading.
+ ctx.fillStyle="#e9c779";
+ ctx.font="bold 14px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("INVESTMENT BREAKDOWN",cx,28);
+
+ ctx.fillStyle="#91a9c7";
+ ctx.font="11px Arial";
+ ctx.fillText("Invested amount vs estimated returns",cx,48);
+
+ // Legend row helper.
+ function drawLegend(y,color,label,value,percentage){
+
+  ctx.beginPath();
+  ctx.arc(43,y,7,0,fullCircle);
+
+  ctx.fillStyle=color;
+  ctx.fill();
+
+  ctx.textAlign="left";
+  ctx.fillStyle="#dce7f5";
+  ctx.font="bold 14px Arial";
+  ctx.fillText(label,61,y-5);
+
+  ctx.fillStyle="#91a9c7";
+  ctx.font="11px Arial";
+  ctx.fillText(percentage,y?61:61,y+12);
+
+  ctx.textAlign="right";
+  ctx.fillStyle="#ffffff";
+  ctx.font="bold 14px Arial";
+  ctx.fillText(formatAmount(value),435,y+3);
+ }
+
+ // Bottom legend.
+ drawLegend(
+  390,
+  "#e9c779",
+  "Invested Amount",
+  invested,
+  (investedRatio*100).toFixed(1)+"% of total"
+ );
+
+ drawLegend(
+  447,
+  "#55a8f5",
+  "Estimated Profit",
+  profit,
+  (profitRatio*100).toFixed(1)+"% of total"
+ );
+
+ // Subtle bottom separator.
  ctx.beginPath();
- ctx.arc(cx,cy,outerRadius,0,Math.PI*2);
- ctx.strokeStyle = "rgba(255,255,255,.12)";
- ctx.lineWidth = 2;
+ ctx.moveTo(42,420);
+ ctx.lineTo(438,420);
+
+ ctx.strokeStyle="rgba(160,190,225,.12)";
+ ctx.lineWidth=1;
  ctx.stroke();
 }
 

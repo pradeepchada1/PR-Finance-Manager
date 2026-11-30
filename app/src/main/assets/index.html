@@ -4813,7 +4813,7 @@ function updateGoal(id){
 
  ctx.font="bold 15px Arial";
  ctx.fillText(
-  "₹"+total.toLocaleString("en-IN",{maximumFractionDigits:0}),
+  "₹"+total.toLocaleString("en-IN",{maximumFractionDigits:2}),
   160,175
  );
  }
@@ -4883,7 +4883,7 @@ function renderCategoryPieChart(canvasId,categories,label){
  ctx.font="bold 15px Arial";
  ctx.fillText(
   "₹"+total.toLocaleString("en-IN",{
-   maximumFractionDigits:0
+   maximumFractionDigits:2
   }),
   160,175
  );

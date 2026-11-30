@@ -444,28 +444,13 @@ fun cancelLoanAdvanceReminder(id: Int) {
     )
 }
 
+
 @JavascriptInterface
 fun cancelNotification(id: Int) {
-
-    val intent = Intent(
+    PaymentNotificationReceiver.cancelNotification(
         this@MainActivity,
-        PaymentNotificationReceiver::class.java
+        id
     )
-
-    val pendingIntent = PendingIntent.getBroadcast(
-        this@MainActivity,
-        id,
-        intent,
-        PendingIntent.FLAG_UPDATE_CURRENT or
-            PendingIntent.FLAG_IMMUTABLE
-    )
-
-    val alarmManager = getSystemService(
-        Context.ALARM_SERVICE
-    ) as AlarmManager
-
-    alarmManager.cancel(pendingIntent)
-    pendingIntent.cancel()
 }
 
         @JavascriptInterface

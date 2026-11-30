@@ -572,6 +572,58 @@ fun schedule(
                 calendar.add(Calendar.MONTH, 1)
             }
         }
+        
+fun restoreOneTimeAlarms(context: Context) {
+
+    val prefs = context.getSharedPreferences(
+        ONE_TIME_PREFS,
+        Context.MODE_PRIVATE
+    )
+
+    val entries = prefs.all.toMap()
+
+    for ((key, value) in entries) {
+
+        if (!key.endsWith("_time") || value !is Long) {
+            continue
+        }
+
+        val id = key.removeSuffix("_time")
+            .toIntOrNull() ?: continue
+
+        val title = prefs.getString(
+            "${id}_title",
+            "Fin UniQ Reminder"
+        ) ?: "Fin UniQ Reminder"
+
+        val message = prefs.getString(
+            "${id}_message",
+            "Payment is due."
+        ) ?: "Payment is due."
+
+        if (value > System.currentTimeMillis()) {
+
+            setAlarm(
+                context,
+                id,
+                title,
+                message,
+                value,
+                false
+            )
+
+        } else {
+
+            cancelNotification(context, id)
+
+            prefs.edit()
+                .remove("${id}_time")
+                .remove("${id}_title")
+                .remove("${id}_message")
+                .apply()
+        }
+    }
+}
 
         fun restoreMonthlyAlarms(context: Context) {
 

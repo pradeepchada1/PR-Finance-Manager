@@ -1308,6 +1308,10 @@ function save(){
  // Save data first. Storage errors will be reported to the caller.
  localStorage.setItem(KEY, JSON.stringify(data));
 
+ if (typeof ReminderCoordinator !== "undefined") {
+ ReminderCoordinator.syncAll();
+ }
+
  // A display error should not undo a successful save.
  try {
   render();

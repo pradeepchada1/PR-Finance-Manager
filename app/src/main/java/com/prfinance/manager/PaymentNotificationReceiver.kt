@@ -23,6 +23,7 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
         private const val CHANNEL_ID = "fin_uniq_payments"
         private const val PREFS = "fin_uniq_monthly_reminders"
         private const val LOAN_EMI_PREFS = "fin_uniq_loan_emi_events"
+        private const val ONE_TIME_PREFS = "fin_uniq_one_time_reminders"
 
         private fun createPendingIntent(
             context: Context,
@@ -133,24 +134,37 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             alarmManager.cancel(pendingIntent)
             pendingIntent.cancel()
         }
+        
+// Regular one-time notification with persistent storage.
+fun schedule(
+    context: Context,
+    notificationId: Int,
+    title: String,
+    message: String,
+    triggerAtMillis: Long
+) {
+    if (triggerAtMillis <= System.currentTimeMillis()) return
 
-        // Regular one-time notification.
-        fun schedule(
-            context: Context,
-            notificationId: Int,
-            title: String,
-            message: String,
-            triggerAtMillis: Long
-        ) {
-            setAlarm(
-                context,
-                notificationId,
-                title,
-                message,
-                triggerAtMillis,
-                false
-            )
-        }
+    val prefs = context.getSharedPreferences(
+        ONE_TIME_PREFS,
+        Context.MODE_PRIVATE
+    )
+
+    prefs.edit()
+        .putString("${notificationId}_title", title)
+        .putString("${notificationId}_message", message)
+        .putLong("${notificationId}_time", triggerAtMillis)
+        .apply()
+
+    setAlarm(
+        context,
+        notificationId,
+        title,
+        message,
+        triggerAtMillis,
+        false
+    )
+}
 
         // Schedule automatic EMI event.
         fun scheduleLoanEmi(

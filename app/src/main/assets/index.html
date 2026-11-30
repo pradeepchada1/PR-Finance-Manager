@@ -6505,6 +6505,19 @@ function restoreBackup() {
 
 }
 
+ // Cancel previous Recharge reminders after successful saving.
+if (Array.isArray(data.recharges)) {
+ data.recharges.forEach(recharge => {
+  try {
+   if (recharge && recharge.id) {
+    cancelRechargeReminder(recharge);
+   }
+  } catch (error) {
+   console.error("Recharge reminder cancellation failed:", error);
+  }
+ });
+}
+
 function resetData(){
  if(!confirm("This permanently clears data of this version on this device. Export a backup first. Continue?"))return;
 

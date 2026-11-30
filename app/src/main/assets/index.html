@@ -6478,12 +6478,37 @@ if (Array.isArray(data.recharges)) {
 
 function resetData(){
  if(!confirm("This permanently clears data of this version on this device. Export a backup first. Continue?"))return;
-
+ 
  // Cancel all existing loan reminders.
  if(Array.isArray(data.loans)){
   data.loans.forEach(loan=>{
    try {
-    if(loan) scheduleLoanReminderCancellation(loan);
+    if(!loan || !loan.id) return;
+
+    let hash=0;
+    const loanId=String(loan.id);
+
+    for(let i=0;i<loanId.length;i++){
+     hash=((hash<<5)-hash+loanId.charCodeAt(i))|0;
+    }
+
+    const baseId=(hash&0x3fffffff)||1;
+    const reminderId=baseId*2;
+    const dueId=baseId*2+1;
+
+    if(typeof FinUniQNotifications!=="undefined"){
+     if(typeof FinUniQNotifications.cancelLoanAdvanceReminder==="function"){
+      FinUniQNotifications.cancelLoanAdvanceReminder(reminderId);
+     }else{
+      FinUniQNotifications.cancelNotification(reminderId);
+     }
+
+     if(typeof FinUniQNotifications.cancelLoanEmi==="function"){
+      FinUniQNotifications.cancelLoanEmi(dueId);
+     }else{
+      FinUniQNotifications.cancelNotification(dueId);
+     }
+    }
    } catch(error) {
     console.error("Loan reminder cancellation failed:",error);
    }

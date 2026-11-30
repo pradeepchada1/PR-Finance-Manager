@@ -5958,8 +5958,32 @@ function renderReminders() {
 
 
  // Display reminders
+ const recharges = Array.isArray(data.recharges) ? data.recharges : [];
+
+recharges.forEach(recharge => {
+ if (!recharge || typeof recharge !== "object") return;
+
+ const expiry = recharge.expiryDate
+  ? new Date(recharge.expiryDate + "T00:00:00")
+  : null;
+
+ if (!expiry || Number.isNaN(expiry.getTime())) return;
+
+ const expiryText = expiry.toLocaleDateString("en-IN", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric"
+ });
+
+ items.push(`
+  <div class="list-item row">
+   <span>${safe(recharge.operator)} • ${safe(recharge.mobile)} • Expires ${expiryText}</span>
+   <b>${money(recharge.amount)}</b>
+  </div>
+ `);
+});
  el("reminderList").innerHTML = items.join("") ||
-  "<div class='empty'>Add loan, card, bill, or SIP details to see reminders here.</div>";
+  "<div class='empty'>Add loan, card, bill, recharge, or SIP details to see reminders here.</div>";
 
  }
 

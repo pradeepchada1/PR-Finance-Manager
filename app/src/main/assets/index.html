@@ -2513,6 +2513,121 @@ function updateRechargeExpiryPreview() {
   : "Enter a valid recharge date and validity.";
 }
  
+function saveRecharge() {
+ const mobile = val("rechargeMobile").trim();
+ const operator = val("rechargeOperator");
+ const amount = num("rechargeAmount");
+ const date = val("rechargeDate");
+ const validity = Number(val("rechargeValidity"));
+ const expiry = calculateRechargeExpiry(date, validity);
+
+ if (!/^\d{10}$/.test(mobile))
+  return alert("Enter a valid 10-digit mobile number.");
+
+ if (!operator)
+  return alert("Select your mobile operator.");
+
+ if (!Number.isFinite(amount) || amount <= 0)
+  return alert("Enter a valid recharge amount.");
+
+ if (!expiry)
+  return alert("Enter a valid recharge date and validity.");
+
+ const existing = editingRechargeId
+  ? data.recharges.find(r => String(r.id) === String(editingRechargeId))
+  : null;
+
+ if (editingRechargeId && !existing)
+  return alert("Recharge record not found.");
+
+ const item = {
+  id: existing?.id || uid(),
+  mobile,
+  operator,
+  amount,
+  rechargeDate: date,
+  validity,
+  expiryDate: [
+   expiry.getFullYear(),
+   String(expiry.getMonth() + 1).padStart(2, "0"),
+   String(expiry.getDate()).padStart(2, "0")
+  ].join("-"),
+  status: existing?.status || "active"
+ };
+
+ if (existing) Object.assign(existing, item);
+ else data.recharges.push(item);
+
+ cancelRechargeEdit();
+ save();
+ alert("Recharge saved successfully.");
+}
+
+ function cancelRechargeEdit() {
+ editingRechargeId = null;
+
+ ["rechargeMobile", "rechargeAmount", "rechargeDate", "rechargeValidity"]
+  .forEach(id => {
+   if (el(id)) el(id).value = "";
+  });
+
+ if (el("rechargeOperator")) el("rechargeOperator").value = "";
+
+ if (el("rechargeSaveButton"))
+  el("rechargeSaveButton").textContent = "Save Recharge";
+
+ if (el("rechargeCancelButton"))
+  el("rechargeCancelButton").style.display = "none";
+
+ updateRechargeExpiryPreview();
+ }
+
+function scheduleRechargeReminder(recharge) {
+ if (!window.FinUniQNotifications || !recharge?.id) return;
+
+ let hash = 0;
+ const key = "recharge-" + recharge.id;
+
+ for (let i = 0; i < key.length; i++) {
+  hash = ((hash << 5) - hash + key.charCodeAt(i)) | 0;
+ }
+
+ const baseId = (hash & 0x3fffffff) || 1;
+ const reminderId = baseId * 2;
+ const dueId = baseId * 2 + 1;
+
+ FinUniQNotifications.cancelNotification(reminderId);
+ FinUniQNotifications.cancelNotification(dueId);
+
+ if (recharge.status !== "active" || !recharge.expiryDate) return;
+
+ const expiry = new Date(recharge.expiryDate + "T09:00:00");
+ if (Number.isNaN(expiry.getTime())) return;
+
+ const twoDaysBefore = new Date(expiry);
+ twoDaysBefore.setDate(twoDaysBefore.getDate() - 2);
+
+ const details = recharge.operator + " recharge for " + recharge.mobile;
+
+ if (twoDaysBefore.getTime() > Date.now()) {
+  FinUniQNotifications.scheduleNotification(
+   reminderId,
+   "Fin UniQ Recharge Expiry Reminder",
+   details + " expires in 2 days.",
+   twoDaysBefore.getTime()
+  );
+ }
+
+ if (expiry.getTime() > Date.now()) {
+  FinUniQNotifications.scheduleNotification(
+   dueId,
+   "Fin UniQ Recharge Expires Today",
+   details + " validity expires today.",
+   expiry.getTime()
+  );
+ }
+}
+
 function saveLoan(){
 
  const name=val("loanName").trim();

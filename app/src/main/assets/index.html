@@ -6439,39 +6439,101 @@ function restoreBackup() {
    localStorage.setItem(KEY, JSON.stringify(restoredData));
 
    // Cancel previous SIP reminders after successful saving.
-   if (Array.isArray(data.investments)) {
-
-    data.investments.forEach(investment => {
-
+   
+   // Cancel previous loan reminders.
+   if (Array.isArray(data.loans)) {
+    data.loans.forEach(loan => {
      try {
+      if (!loan || !loan.id) return;
 
+      let hash = 0;
+      const id = String(loan.id);
+
+      for (let i = 0; i < id.length; i++) {
+       hash = ((hash << 5) - hash + id.charCodeAt(i)) | 0;
+      }
+
+      const baseId = (hash & 0x3fffffff) || 1;
+      const reminderId = baseId * 2;
+      const dueId = baseId * 2 + 1;
+
+      if (typeof FinUniQNotifications !== "undefined") {
+       if (typeof FinUniQNotifications.cancelLoanAdvanceReminder === "function") {
+        FinUniQNotifications.cancelLoanAdvanceReminder(reminderId);
+       } else {
+        FinUniQNotifications.cancelNotification(reminderId);
+       }
+
+       if (typeof FinUniQNotifications.cancelLoanEmi === "function") {
+        FinUniQNotifications.cancelLoanEmi(dueId);
+       } else {
+        FinUniQNotifications.cancelNotification(dueId);
+       }
+      }
+     } catch (error) {
+      console.error("Loan reminder cancellation failed:", error);
+     }
+    });
+   }
+
+   // Cancel previous credit card reminders.
+   if (Array.isArray(data.cards)) {
+    data.cards.forEach(card => {
+     try {
+      cancelCardReminder(card);
+     } catch (error) {
+      console.error("Card reminder cancellation failed:", error);
+     }
+    });
+   }
+
+   // Cancel previous bill reminders.
+   if (Array.isArray(data.bills)) {
+    data.bills.forEach(bill => {
+     try {
+      cancelBillReminder(bill);
+     } catch (error) {
+      console.error("Bill reminder cancellation failed:", error);
+     }
+    });
+   }
+
+   // Cancel previous SIP reminders.
+   if (Array.isArray(data.investments)) {
+    data.investments.forEach(investment => {
+     try {
       if (investment && investment.id) {
        cancelInvestmentSipReminders(investment.id);
       }
-
      } catch (error) {
-      console.error(
-       "SIP reminder cancellation failed:",
-       error
-      );
+      console.error("SIP reminder cancellation failed:", error);
      }
-
     });
-
    }
 
-   // Apply restored data.
-   data = restoredData;
-
-   // Refresh the app.
-   try {
-    render();
-   } catch (error) {
-    console.error(
-     "Fin UniQ rendering error after restore:",
-     error
-    );
+   // Cancel previous Recharge reminders.
+   if (Array.isArray(data.recharges)) {
+    data.recharges.forEach(recharge => {
+     try {
+      cancelRechargeReminder(recharge);
+     } catch (error) {
+      console.error("Recharge reminder cancellation failed:", error);
+     }
+    });
    }
+
+ // Apply restored data.
+data = restoredData;
+
+// Refresh the app.
+try {
+render();
+} catch (error) {
+console.error(
+"Fin UniQ rendering error after restore:",
+error
+);
+}
 
    // Schedule all restored financial reminders centrally.
 try {

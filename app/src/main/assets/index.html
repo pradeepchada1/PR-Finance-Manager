@@ -6005,16 +6005,7 @@ function cancelBillReminder(bill){
 
 function deleteItem(group, id) {
 
- const allowedGroups = [
-  "transactions",
-  "loans",
-  "investments",
-  "cards",
-  "bills",
-  "budgets",
-  "goals"
- ];
-
+ const allowedGroups=["transactions","loans","investments","cards","bills","recharges","budgets","goals"];
  if (!allowedGroups.includes(group)) {
   alert("Invalid record type.");
   return;

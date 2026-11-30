@@ -2581,6 +2581,38 @@ function saveRecharge() {
 
  updateRechargeExpiryPreview();
  }
+ 
+function editRecharge(id) {
+ const recharge = data.recharges.find(
+  r => r && String(r.id) === String(id)
+ );
+
+ if (!recharge) {
+  alert("Recharge record not found.");
+  return;
+ }
+
+ editingRechargeId = recharge.id;
+
+ el("rechargeMobile").value = recharge.mobile || "";
+ el("rechargeOperator").value = recharge.operator || "";
+ el("rechargeAmount").value = recharge.amount ?? "";
+ el("rechargeDate").value = recharge.rechargeDate || "";
+ el("rechargeValidity").value = recharge.validity || "";
+
+ if (el("rechargeSaveButton"))
+  el("rechargeSaveButton").textContent = "Update Recharge";
+
+ if (el("rechargeCancelButton"))
+  el("rechargeCancelButton").style.display = "block";
+
+ updateRechargeExpiryPreview();
+
+ el("rechargeMobile").scrollIntoView({
+  behavior: "smooth",
+  block: "center"
+ });
+}
 
 function scheduleRechargeReminder(recharge) {
  if (!window.FinUniQNotifications || !recharge?.id) return;

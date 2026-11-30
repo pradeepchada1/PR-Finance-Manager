@@ -5593,12 +5593,6 @@ function renderReminders() {
 
   if (!Number.isFinite(payment) || payment <= 0) return;
 
-  try {
-   scheduleLoanReminder(loan);
-  } catch (error) {
-   console.error("Loan reminder scheduling failed:", error);
-  }
-
   items.push(`
    <div class="list-item row">
     <span>${safe(loan.name)} payment</span>
@@ -5606,7 +5600,6 @@ function renderReminders() {
    </div>
   `);
  });
-
 
  // Credit card reminders
  const cards = Array.isArray(data.cards)
@@ -5621,12 +5614,6 @@ function renderReminders() {
    Array.isArray(card)
   ) return;
 
-  try {
-   scheduleCardReminder(card);
-  } catch (error) {
-   console.error("Card reminder scheduling failed:", error);
-  }
-
   if (card.date) {
    items.push(`
     <div class="list-item row">
@@ -5638,7 +5625,6 @@ function renderReminders() {
    `);
   }
  });
-
 
  // Bill reminders
  const bills = Array.isArray(data.bills)
@@ -5653,12 +5639,6 @@ function renderReminders() {
    Array.isArray(bill)
   ) return;
 
-  try {
-   scheduleBillReminder(bill);
-  } catch (error) {
-   console.error("Bill reminder scheduling failed:", error);
-  }
-
   if (bill.date) {
    items.push(`
     <div class="list-item row">
@@ -5670,7 +5650,6 @@ function renderReminders() {
    `);
   }
  });
-
 
  // Mutual Fund SIP reminders
  const investments = Array.isArray(data.investments)

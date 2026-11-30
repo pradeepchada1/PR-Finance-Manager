@@ -6454,57 +6454,15 @@ function restoreBackup() {
     );
    }
 
-   // Schedule restored SIP reminders.
-   if (Array.isArray(data.investments)) {
-
-    data.investments.forEach(investment => {
-
-     try {
-      scheduleInvestmentSip(investment);
-     } catch (error) {
-      console.error(
-       "SIP reminder scheduling failed:",
-       investment.id,
-       error
-      );
-     }
-
-    });
-
-   }
-
-   alert("Backup restored successfully.");
-
-  } catch (error) {
-
-   alert("Could not restore this file: " + error.message);
-
-  } finally {
-
-   fileInput.value = "";
-
-  }
-
- };
-
- reader.onerror = () => {
-
-  fileInput.value = "";
-  alert("Unable to read the selected file. Please try again.");
-
- };
-
- reader.onabort = () => {
-
-  fileInput.value = "";
-  alert("File reading was cancelled.");
-
- };
-
- reader.readAsText(file);
-
-}
-
+   // Schedule all restored financial reminders centrally.
+try {
+ if (typeof ReminderCoordinator !== "undefined") {
+  ReminderCoordinator.syncAll();
+ }
+} catch (error) {
+ console.error("Reminder synchronization after restore failed:", error);
+    }
+   
  // Cancel previous Recharge reminders after successful saving.
 if (Array.isArray(data.recharges)) {
  data.recharges.forEach(recharge => {

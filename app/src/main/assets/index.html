@@ -2614,6 +2614,23 @@ function editRecharge(id) {
  });
 }
 
+ function markRechargeRenewed(id) {
+ const recharge = data.recharges.find(
+  r => r && String(r.id) === String(id)
+ );
+
+ if (!recharge) {
+  alert("Recharge record not found.");
+  return;
+ }
+
+ editRecharge(id);
+
+ // Prefill today's date for the new recharge.
+ el("rechargeDate").value = today();
+ updateRechargeExpiryPreview();
+ }
+
 function scheduleRechargeReminder(recharge) {
  if (!window.FinUniQNotifications || !recharge?.id) return;
 

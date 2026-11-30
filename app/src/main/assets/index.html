@@ -2476,6 +2476,42 @@ function scheduleCardReminder(card){
 }
  let editingLoanId = null;
  let editingRechargeId = null;
+
+function calculateRechargeExpiry(date, validity) {
+ if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+
+ const days = Number(validity);
+ if (!Number.isInteger(days) || days <= 0) return null;
+
+ const parts = date.split("-").map(Number);
+ const result = new Date(parts[0], parts[1] - 1, parts[2]);
+
+ if (
+  result.getFullYear() !== parts[0] ||
+  result.getMonth() !== parts[1] - 1 ||
+  result.getDate() !== parts[2]
+ ) return null;
+
+ result.setDate(result.getDate() + days);
+ return result;
+}
+
+function updateRechargeExpiryPreview() {
+ const date = val("rechargeDate");
+ const validity = val("rechargeValidity");
+ const expiry = calculateRechargeExpiry(date, validity);
+ const preview = el("rechargeExpiryPreview");
+
+ if (!preview) return;
+
+ preview.textContent = expiry
+  ? "Expiry date: " + expiry.toLocaleDateString("en-IN", {
+     day: "2-digit",
+     month: "short",
+     year: "numeric"
+    })
+  : "Enter a valid recharge date and validity.";
+}
  
 function saveLoan(){
 

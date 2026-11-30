@@ -365,6 +365,24 @@ canvas{width:100%;height:170px}
    </select></div>
    <div><label>Date</label><input id="txDate" type="date"></div>
   </div>
+<div id="txPaymentLinkBox" style="display:none">
+ <label>Payment For</label>
+ <select id="txPaymentLink" onchange="updatePaymentLinkDetails()">
+  <option value="">Select payment type</option>
+  <option value="card">Credit Card Payment</option>
+  <option value="bill">Bill Payment</option>
+ </select>
+
+ <div id="txLinkedRecordBox" style="display:none;margin-top:10px">
+  <label>Select Card / Bill</label>
+  <select id="txLinkedRecord">
+   <option value="">Select record</option>
+  </select>
+ </div>
+
+ <p id="txPaymentDetails"></p>
+</div>
+
   <button class="btn" id="txSaveButton" onclick="addTransaction()">Save Transaction</button>
 <button class="btn danger" id="txCancelButton" onclick="cancelTransactionEdit()" style="display:none">Cancel Edit</button>
  </div>

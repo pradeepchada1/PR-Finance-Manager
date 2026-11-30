@@ -6479,19 +6479,69 @@ if (Array.isArray(data.recharges)) {
 function resetData(){
  if(!confirm("This permanently clears data of this version on this device. Export a backup first. Continue?"))return;
 
- // Cancel all existing SIP reminders
- if(Array.isArray(data.investments)){
-  data.investments.forEach(investment=>{
-   cancelInvestmentSipReminders(investment.id);
+ // Cancel all existing loan reminders.
+ if(Array.isArray(data.loans)){
+  data.loans.forEach(loan=>{
+   try {
+    if(loan) scheduleLoanReminderCancellation(loan);
+   } catch(error) {
+    console.error("Loan reminder cancellation failed:",error);
+   }
   });
  }
 
- // Reset financial data
+ // Cancel all existing credit card reminders.
+ if(Array.isArray(data.cards)){
+  data.cards.forEach(card=>{
+   try {
+    if(card) cancelCardReminder(card);
+   } catch(error) {
+    console.error("Card reminder cancellation failed:",error);
+   }
+  });
+ }
+
+ // Cancel all existing bill reminders.
+ if(Array.isArray(data.bills)){
+  data.bills.forEach(bill=>{
+   try {
+    if(bill) cancelBillReminder(bill);
+   } catch(error) {
+    console.error("Bill reminder cancellation failed:",error);
+   }
+  });
+ }
+
+ // Cancel all existing SIP reminders.
+ if(Array.isArray(data.investments)){
+  data.investments.forEach(investment=>{
+   try {
+    if(investment && investment.id) {
+     cancelInvestmentSipReminders(investment.id);
+    }
+   } catch(error) {
+    console.error("SIP reminder cancellation failed:",error);
+   }
+  });
+ }
+
+ // Cancel all existing Recharge reminders.
+ if(Array.isArray(data.recharges)){
+  data.recharges.forEach(recharge=>{
+   try {
+    if(recharge) cancelRechargeReminder(recharge);
+   } catch(error) {
+    console.error("Recharge reminder cancellation failed:",error);
+   }
+  });
+ }
+
+ // Reset financial data.
  data=JSON.parse(JSON.stringify(defaults));
 
  save();
  alert("This Version data reset.");
- }
+}
  
 // ======================================
 // FIN UNIQ - OFFLINE RECORD SEARCH ENGINE

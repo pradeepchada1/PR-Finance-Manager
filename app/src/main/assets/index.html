@@ -4836,11 +4836,7 @@ function deleteInvestment(id) {
         console.error("SIP reminder cancellation failed:", error);
     }
 
-    data.investments = data.investments.filter(i =>
-        !i ||
-        typeof i !== "object" ||
-        String(i.id) !== String(id)
-    );
+    FinUniQDeleteCentralRecord("investments", id);
 
     if (String(editingInvestmentId) === String(id)) {
         resetInvestmentForm();

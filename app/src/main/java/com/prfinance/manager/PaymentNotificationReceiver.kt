@@ -26,6 +26,10 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
         private const val BILL_AUTO_PREFS = "fin_uniq_bill_auto_events"
         private const val ONE_TIME_PREFS = "fin_uniq_one_time_reminders"
 
+        // ---------------------------------------------------------
+        // PENDING INTENT
+        // ---------------------------------------------------------
+
         private fun createPendingIntent(
             context: Context,
             id: Int,
@@ -38,7 +42,12 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             loanName: String = "",
             amount: Double = 0.0,
             dueDate: String = "",
-            originalDueDay: Int = 0
+            originalDueDay: Int = 0,
+            billAutoPayment: Boolean = false,
+            billId: String = "",
+            billName: String = "",
+            billAmount: Double = 0.0,
+            billDueDate: String = ""
         ): PendingIntent {
 
             val intent = Intent(
@@ -50,12 +59,19 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
                 putExtra("message", message)
                 putExtra("monthly", monthly)
                 putExtra("trigger_at", triggerAtMillis)
+
                 putExtra("loan_emi", loanEmi)
                 putExtra("loan_id", loanId)
                 putExtra("loan_name", loanName)
                 putExtra("loan_amount", amount)
                 putExtra("loan_due_date", dueDate)
                 putExtra("loan_original_due_day", originalDueDay)
+
+                putExtra("bill_auto_payment", billAutoPayment)
+                putExtra("bill_id", billId)
+                putExtra("bill_name", billName)
+                putExtra("bill_amount", billAmount)
+                putExtra("bill_due_date", billDueDate)
             }
 
             return PendingIntent.getBroadcast(
@@ -66,6 +82,10 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
                     PendingIntent.FLAG_IMMUTABLE
             )
         }
+
+        // ---------------------------------------------------------
+        // ALARM
+        // ---------------------------------------------------------
 
         private fun setAlarm(
             context: Context,
@@ -79,7 +99,12 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             loanName: String = "",
             amount: Double = 0.0,
             dueDate: String = "",
-            originalDueDay: Int = 0
+            originalDueDay: Int = 0,
+            billAutoPayment: Boolean = false,
+            billId: String = "",
+            billName: String = "",
+            billAmount: Double = 0.0,
+            billDueDate: String = ""
         ) {
 
             if (time <= System.currentTimeMillis()) return
@@ -100,7 +125,12 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
                 loanName,
                 amount,
                 dueDate,
-                originalDueDay
+                originalDueDay,
+                billAutoPayment,
+                billId,
+                billName,
+                billAmount,
+                billDueDate
             )
 
             alarmManager.setAndAllowWhileIdle(
@@ -110,101 +140,340 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             )
         }
 
-private fun cancelAlarm(
-    context: Context,
-    notificationId: Int
-) {
-    val alarmManager =
-        context.getSystemService(Context.ALARM_SERVICE)
-            as AlarmManager
+        private fun cancelAlarm(
+            context: Context,
+            notificationId: Int
+        ) {
 
-    val intent = Intent(
-        context,
-        PaymentNotificationReceiver::class.java
-    )
+            val alarmManager =
+                context.getSystemService(Context.ALARM_SERVICE)
+                    as AlarmManager
 
-    val pendingIntent = PendingIntent.getBroadcast(
-        context,
-        notificationId,
-        intent,
-        PendingIntent.FLAG_UPDATE_CURRENT or
-            PendingIntent.FLAG_IMMUTABLE
-    )
+            val intent = Intent(
+                context,
+                PaymentNotificationReceiver::class.java
+            )
 
-    alarmManager.cancel(pendingIntent)
-    pendingIntent.cancel()
-}
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                notificationId,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or
+                    PendingIntent.FLAG_IMMUTABLE
+            )
 
-        // Cancel a notification alarm using its existing ID. 
-fun cancelNotification(
-    context: Context,
-    notificationId: Int
-) {
-    val alarmManager =
-        context.getSystemService(Context.ALARM_SERVICE)
-            as AlarmManager
+            alarmManager.cancel(pendingIntent)
+            pendingIntent.cancel()
+        }
 
-    val intent = Intent(
-        context,
-        PaymentNotificationReceiver::class.java
-    )
+        // ---------------------------------------------------------
+        // ORDINARY NOTIFICATIONS
+        // ---------------------------------------------------------
 
-    val pendingIntent = PendingIntent.getBroadcast(
-        context,
-        notificationId,
-        intent,
-        PendingIntent.FLAG_UPDATE_CURRENT or
-            PendingIntent.FLAG_IMMUTABLE
-    )
+        fun cancelNotification(
+            context: Context,
+            notificationId: Int
+        ) {
 
-    alarmManager.cancel(pendingIntent)
-    pendingIntent.cancel()
+            cancelAlarm(context, notificationId)
 
-    // Remove saved ordinary reminder details.
-    val prefs = context.getSharedPreferences(
-        ONE_TIME_PREFS,
-        Context.MODE_PRIVATE
-    )
+            val prefs = context.getSharedPreferences(
+                ONE_TIME_PREFS,
+                Context.MODE_PRIVATE
+            )
 
-    prefs.edit()
-        .remove("${notificationId}_time")
-        .remove("${notificationId}_title")
-        .remove("${notificationId}_message")
-        .apply()
-}
-        
-// Regular one-time notification with persistent storage.
-fun schedule(
-    context: Context,
-    notificationId: Int,
-    title: String,
-    message: String,
-    triggerAtMillis: Long
-) {
-    if (triggerAtMillis <= System.currentTimeMillis()) return
+            prefs.edit()
+                .remove("${notificationId}_time")
+                .remove("${notificationId}_title")
+                .remove("${notificationId}_message")
+                .apply()
+        }
 
-    val prefs = context.getSharedPreferences(
-        ONE_TIME_PREFS,
-        Context.MODE_PRIVATE
-    )
+        fun schedule(
+            context: Context,
+            notificationId: Int,
+            title: String,
+            message: String,
+            triggerAtMillis: Long
+        ) {
 
-    prefs.edit()
-        .putString("${notificationId}_title", title)
-        .putString("${notificationId}_message", message)
-        .putLong("${notificationId}_time", triggerAtMillis)
-        .apply()
+            if (triggerAtMillis <= System.currentTimeMillis()) return
 
-    setAlarm(
-        context,
-        notificationId,
-        title,
-        message,
-        triggerAtMillis,
-        false
-    )
-}
+            val prefs = context.getSharedPreferences(
+                ONE_TIME_PREFS,
+                Context.MODE_PRIVATE
+            )
 
-        // Schedule automatic EMI event.
+            prefs.edit()
+                .putString("${notificationId}_title", title)
+                .putString("${notificationId}_message", message)
+                .putLong("${notificationId}_time", triggerAtMillis)
+                .apply()
+
+            setAlarm(
+                context,
+                notificationId,
+                title,
+                message,
+                triggerAtMillis,
+                false
+            )
+        }
+
+        // ---------------------------------------------------------
+        // AUTOMATIC BILL PAYMENT
+        // ---------------------------------------------------------
+
+        fun scheduleBillAutoPayment(
+            context: Context,
+            notificationId: Int,
+            billId: String,
+            billName: String,
+            amount: Double,
+            dueDate: String,
+            triggerAtMillis: Long
+        ) {
+
+            if (
+                notificationId == 0 ||
+                billId.isBlank() ||
+                billName.isBlank() ||
+                amount <= 0 ||
+                dueDate.isBlank()
+            ) {
+                return
+            }
+
+            if (triggerAtMillis <= System.currentTimeMillis()) return
+
+            val prefs = context.getSharedPreferences(
+                BILL_AUTO_PREFS,
+                Context.MODE_PRIVATE
+            )
+
+            prefs.edit()
+                .putString("${notificationId}_bill_id", billId)
+                .putString("${notificationId}_bill_name", billName)
+                .putString("${notificationId}_amount", amount.toString())
+                .putString("${notificationId}_due_date", dueDate)
+                .putLong("${notificationId}_bill_time", triggerAtMillis)
+                .apply()
+
+            setAlarm(
+                context = context,
+                id = notificationId,
+                title = "Fin UniQ Bill Payment",
+                message = "$billName payment is due today.",
+                time = triggerAtMillis,
+                monthly = false,
+                billAutoPayment = true,
+                billId = billId,
+                billName = billName,
+                billAmount = amount,
+                billDueDate = dueDate
+            )
+        }
+
+        fun cancelBillAutoPayment(
+            context: Context,
+            notificationId: Int
+        ) {
+
+            cancelAlarm(context, notificationId)
+
+            val prefs = context.getSharedPreferences(
+                BILL_AUTO_PREFS,
+                Context.MODE_PRIVATE
+            )
+
+            prefs.edit()
+                .remove("${notificationId}_bill_id")
+                .remove("${notificationId}_bill_name")
+                .remove("${notificationId}_amount")
+                .remove("${notificationId}_due_date")
+                .remove("${notificationId}_bill_time")
+                .apply()
+        }
+
+        // Save a bill event for JavaScript processing.
+        fun savePendingBillAutoPayment(
+            context: Context,
+            billId: String,
+            billName: String,
+            amount: Double,
+            dueDate: String
+        ) {
+
+            if (
+                billId.isBlank() ||
+                billName.isBlank() ||
+                amount <= 0 ||
+                dueDate.isBlank()
+            ) {
+                return
+            }
+
+            val prefs = context.getSharedPreferences(
+                BILL_AUTO_PREFS,
+                Context.MODE_PRIVATE
+            )
+
+            val events = try {
+                JSONArray(
+                    prefs.getString("pending_bill_events", "[]")
+                )
+            } catch (_: Exception) {
+                JSONArray()
+            }
+
+            val eventId = "${billId}_${dueDate}"
+
+            // Prevent duplicate bill events.
+            for (i in 0 until events.length()) {
+
+                val existing = events.optJSONObject(i) ?: continue
+
+                if (existing.optString("id") == eventId) {
+                    return
+                }
+            }
+
+            val event = JSONObject().apply {
+                put("id", eventId)
+                put("billId", billId)
+                put("billName", billName)
+                put("amount", amount)
+                put("dueDate", dueDate)
+            }
+
+            events.put(event)
+
+            prefs.edit()
+                .putString("pending_bill_events", events.toString())
+                .apply()
+        }
+
+        fun getPendingBillAutoPayments(context: Context): String {
+
+            val prefs = context.getSharedPreferences(
+                BILL_AUTO_PREFS,
+                Context.MODE_PRIVATE
+            )
+
+            return prefs.getString(
+                "pending_bill_events",
+                "[]"
+            ) ?: "[]"
+        }
+
+        fun acknowledgeBillAutoPayment(
+            context: Context,
+            eventId: String
+        ) {
+
+            val prefs = context.getSharedPreferences(
+                BILL_AUTO_PREFS,
+                Context.MODE_PRIVATE
+            )
+
+            val events = try {
+                JSONArray(
+                    prefs.getString("pending_bill_events", "[]")
+                )
+            } catch (_: Exception) {
+                JSONArray()
+            }
+
+            val remaining = JSONArray()
+
+            for (i in 0 until events.length()) {
+
+                val event = events.optJSONObject(i) ?: continue
+
+                if (event.optString("id") != eventId) {
+                    remaining.put(event)
+                }
+            }
+
+            prefs.edit()
+                .putString("pending_bill_events", remaining.toString())
+                .apply()
+        }
+
+        // Restore automatic bill alarms after phone restart.
+        fun restoreBillAutoPaymentAlarms(context: Context) {
+
+            val prefs = context.getSharedPreferences(
+                BILL_AUTO_PREFS,
+                Context.MODE_PRIVATE
+            )
+
+            val savedEntries = prefs.all.toMap()
+
+            for ((key, value) in savedEntries) {
+
+                if (
+                    !key.endsWith("_bill_time") ||
+                    value !is Long
+                ) {
+                    continue
+                }
+
+                val id = key.removeSuffix("_bill_time")
+                    .toIntOrNull() ?: continue
+
+                val billId = prefs.getString(
+                    "${id}_bill_id",
+                    ""
+                ) ?: ""
+
+                val billName = prefs.getString(
+                    "${id}_bill_name",
+                    ""
+                ) ?: ""
+
+                val amount = prefs.getString(
+                    "${id}_amount",
+                    "0"
+                )?.toDoubleOrNull() ?: 0.0
+
+                val dueDate = prefs.getString(
+                    "${id}_due_date",
+                    ""
+                ) ?: ""
+
+                if (
+                    billId.isBlank() ||
+                    billName.isBlank() ||
+                    amount <= 0 ||
+                    dueDate.isBlank()
+                ) {
+                    continue
+                }
+
+                val triggerTime =
+                    if (value <= System.currentTimeMillis()) {
+                        System.currentTimeMillis() + 2000
+                    } else {
+                        value
+                    }
+
+                scheduleBillAutoPayment(
+                    context,
+                    id,
+                    billId,
+                    billName,
+                    amount,
+                    dueDate,
+                    triggerTime
+                )
+            }
+        }
+
+        // ---------------------------------------------------------
+        // AUTOMATIC LOAN EMI
+        // ---------------------------------------------------------
+
         fun scheduleLoanEmi(
             context: Context,
             notificationId: Int,
@@ -255,7 +524,6 @@ fun schedule(
             )
         }
 
-        // Schedule persistent 2-day-before EMI reminder.
         fun scheduleLoanAdvanceReminder(
             context: Context,
             notificationId: Int,
@@ -296,7 +564,6 @@ fun schedule(
             )
         }
 
-        // Cancel persistent 2-day-before reminder.
         fun cancelLoanAdvanceReminder(
             context: Context,
             notificationId: Int
@@ -316,7 +583,6 @@ fun schedule(
                 .apply()
         }
 
-        // Cancel automatic EMI alarm and its saved details.
         fun cancelLoanEmi(
             context: Context,
             notificationId: Int
@@ -341,7 +607,6 @@ fun schedule(
                 .apply()
         }
 
-        // Save an EMI event for JavaScript processing.
         fun savePendingLoanEmi(
             context: Context,
             loanId: String,
@@ -365,11 +630,11 @@ fun schedule(
 
             val eventId = "${loanId}_${dueDate}"
 
-            // Prevent duplicate events.
             for (i in 0 until events.length()) {
-                if (
-                    events.getJSONObject(i).optString("id") == eventId
-                ) {
+
+                val event = events.optJSONObject(i) ?: continue
+
+                if (event.optString("id") == eventId) {
                     return
                 }
             }
@@ -420,7 +685,8 @@ fun schedule(
             val remaining = JSONArray()
 
             for (i in 0 until events.length()) {
-                val event = events.getJSONObject(i)
+
+                val event = events.optJSONObject(i) ?: continue
 
                 if (event.optString("id") != eventId) {
                     remaining.put(event)
@@ -432,7 +698,10 @@ fun schedule(
                 .apply()
         }
 
-        // Calculate next EMI date using the original due day.
+        // ---------------------------------------------------------
+        // LOAN DATE CALCULATION
+        // ---------------------------------------------------------
+
         private fun getNextLoanDueDate(
             dueDate: String,
             originalDueDay: Int
@@ -469,7 +738,10 @@ fun schedule(
             )
         }
 
-        // Schedule monthly SIP reminders.
+        // ---------------------------------------------------------
+        // MONTHLY SIP REMINDERS
+        // ---------------------------------------------------------
+
         fun scheduleMonthly(
             context: Context,
             notificationId: Int,
@@ -610,58 +882,66 @@ fun schedule(
                 calendar.add(Calendar.MONTH, 1)
             }
         }
-        
-fun restoreOneTimeAlarms(context: Context) {
 
-    val prefs = context.getSharedPreferences(
-        ONE_TIME_PREFS,
-        Context.MODE_PRIVATE
-    )
+        // ---------------------------------------------------------
+        // RESTORE ONE-TIME ALARMS
+        // ---------------------------------------------------------
 
-    val entries = prefs.all.toMap()
+        fun restoreOneTimeAlarms(context: Context) {
 
-    for ((key, value) in entries) {
-
-        if (!key.endsWith("_time") || value !is Long) {
-            continue
-        }
-
-        val id = key.removeSuffix("_time")
-            .toIntOrNull() ?: continue
-
-        val title = prefs.getString(
-            "${id}_title",
-            "Fin UniQ Reminder"
-        ) ?: "Fin UniQ Reminder"
-
-        val message = prefs.getString(
-            "${id}_message",
-            "Payment is due."
-        ) ?: "Payment is due."
-
-        if (value > System.currentTimeMillis()) {
-
-            setAlarm(
-                context,
-                id,
-                title,
-                message,
-                value,
-                false
+            val prefs = context.getSharedPreferences(
+                ONE_TIME_PREFS,
+                Context.MODE_PRIVATE
             )
 
-        } else {
+            val entries = prefs.all.toMap()
 
-            cancelNotification(context, id)
+            for ((key, value) in entries) {
 
-            prefs.edit()
-                .remove("${id}_time")
-                .remove("${id}_title")
-                .remove("${id}_message")
-                .apply()
+                if (!key.endsWith("_time") || value !is Long) {
+                    continue
+                }
+
+                val id = key.removeSuffix("_time")
+                    .toIntOrNull() ?: continue
+
+                val title = prefs.getString(
+                    "${id}_title",
+                    "Fin UniQ Reminder"
+                ) ?: "Fin UniQ Reminder"
+
+                val message = prefs.getString(
+                    "${id}_message",
+                    "Payment is due."
+                ) ?: "Payment is due."
+
+                if (value > System.currentTimeMillis()) {
+
+                    setAlarm(
+                        context,
+                        id,
+                        title,
+                        message,
+                        value,
+                        false
+                    )
+
+                } else {
+
+                    cancelNotification(context, id)
+
+                    prefs.edit()
+                        .remove("${id}_time")
+                        .remove("${id}_title")
+                        .remove("${id}_message")
+                        .apply()
+                }
+            }
         }
-    }
-}
+
+        // ---------------------------------------------------------
+        // RESTORE MONTHLY SIP ALARMS
+        // ---------------------------------------------------------
 
         fun restoreMonthlyAlarms(context: Context) {
 
@@ -739,7 +1019,10 @@ fun restoreOneTimeAlarms(context: Context) {
             }
         }
 
-        // Restore automatic EMI alarms after reboot.
+        // ---------------------------------------------------------
+        // RESTORE LOAN EMI ALARMS
+        // ---------------------------------------------------------
+
         fun restoreLoanEmiAlarms(context: Context) {
 
             val prefs = context.getSharedPreferences(
@@ -825,7 +1108,10 @@ fun restoreOneTimeAlarms(context: Context) {
             }
         }
 
-        // Restore 2-day-before EMI reminders after reboot.
+        // ---------------------------------------------------------
+        // RESTORE LOAN ADVANCE REMINDERS
+        // ---------------------------------------------------------
+
         fun restoreLoanAdvanceAlarms(context: Context) {
 
             val prefs = context.getSharedPreferences(
@@ -882,6 +1168,10 @@ fun restoreOneTimeAlarms(context: Context) {
             }
         }
 
+        // ---------------------------------------------------------
+        // NOTIFICATION CHANNEL
+        // ---------------------------------------------------------
+
         fun createChannel(context: Context) {
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -903,6 +1193,10 @@ fun restoreOneTimeAlarms(context: Context) {
             }
         }
     }
+
+    // =============================================================
+    // RECEIVER
+    // =============================================================
 
     override fun onReceive(
         context: Context,
@@ -932,179 +1226,189 @@ fun restoreOneTimeAlarms(context: Context) {
             false
         )
 
-val isBillAutoPayment = intent.getBooleanExtra(
-    "bill_auto_payment",
-    false
-)
-
-if (isBillAutoPayment) {
-    val billId = intent.getStringExtra("bill_id") ?: ""
-    val billName = intent.getStringExtra("bill_name") ?: ""
-
-    val amount = intent.getDoubleExtra(
-        "bill_amount",
-        0.0
-    )
-
-    val dueDate = intent.getStringExtra(
-        "bill_due_date"
-    ) ?: ""
-
-    if (
-        billId.isNotBlank() &&
-        billName.isNotBlank() &&
-        amount > 0 &&
-        dueDate.isNotBlank()
-    ) {
-        savePendingBillAutoPayment(
-            context,
-            billId,
-            billName,
-            amount,
-            dueDate
+        val isBillAutoPayment = intent.getBooleanExtra(
+            "bill_auto_payment",
+            false
         )
-    }
 
-    // The event is safely queued. Remove its alarm metadata.
-    val prefs = context.getSharedPreferences(
-        BILL_AUTO_PREFS,
-        Context.MODE_PRIVATE
-    )
+        // ---------------------------------------------------------
+        // BILL AUTO-PAYMENT EVENT
+        // ---------------------------------------------------------
 
-    prefs.edit()
-        .remove("${id}_bill_id")
-        .remove("${id}_bill_name")
-        .remove("${id}_amount")
-        .remove("${id}_due_date")
-        .remove("${id}_time")
-        .apply()
+        if (isBillAutoPayment) {
 
-    // The existing JavaScript bill reminder handles the notification.
-    return
-}
-        
-if (isLoanEmi) {
+            val billId = intent.getStringExtra("bill_id") ?: ""
+            val billName = intent.getStringExtra("bill_name") ?: ""
 
-    val loanId = intent.getStringExtra("loan_id") ?: ""
-    val loanName = intent.getStringExtra("loan_name") ?: ""
+            val amount = intent.getDoubleExtra(
+                "bill_amount",
+                0.0
+            )
 
-    val amount = intent.getDoubleExtra(
-        "loan_amount",
-        0.0
-    )
+            val dueDate = intent.getStringExtra(
+                "bill_due_date"
+            ) ?: ""
 
-    val dueDate = intent.getStringExtra(
-        "loan_due_date"
-    ) ?: ""
+            if (
+                billId.isNotBlank() &&
+                billName.isNotBlank() &&
+                amount > 0 &&
+                dueDate.isNotBlank()
+            ) {
 
-    val originalDueDay = intent.getIntExtra(
-        "loan_original_due_day",
-        dueDate.substringAfterLast("-")
-            .toIntOrNull() ?: 1
-    )
-
-    if (
-        loanId.isNotBlank() &&
-        loanName.isNotBlank() &&
-        amount > 0 &&
-        dueDate.isNotBlank()
-    ) {
-
-        var nextDueDate = dueDate
-        val now = System.currentTimeMillis()
-
-        // Record every EMI whose 9 AM due time has passed.
-        while (true) {
-
-            val parts = nextDueDate.split("-")
-
-            if (parts.size != 3) break
-
-            val dueCalendar = Calendar.getInstance().apply {
-                clear()
-
-                set(
-                    parts[0].toInt(),
-                    parts[1].toInt() - 1,
-                    parts[2].toInt(),
-                    9,
-                    0,
-                    0
+                savePendingBillAutoPayment(
+                    context,
+                    billId,
+                    billName,
+                    amount,
+                    dueDate
                 )
             }
 
-            if (dueCalendar.timeInMillis > now) {
-                break
-            }
-
-            // Save this EMI using its original due date.
-            savePendingLoanEmi(
-                context,
-                loanId,
-                loanName,
-                amount,
-                nextDueDate
+            // Remove the alarm's saved details after queuing the event.
+            val prefs = context.getSharedPreferences(
+                BILL_AUTO_PREFS,
+                Context.MODE_PRIVATE
             )
 
-            // Move to the next month's EMI date.
-            nextDueDate = getNextLoanDueDate(
-                nextDueDate,
-                originalDueDay
-            )
+            prefs.edit()
+                .remove("${id}_bill_id")
+                .remove("${id}_bill_name")
+                .remove("${id}_amount")
+                .remove("${id}_due_date")
+                .remove("${id}_bill_time")
+                .apply()
 
-            if (nextDueDate.isBlank()) break
+            // JavaScript processes the queued event on app launch.
+            return
         }
 
-        val nextParts = nextDueDate.split("-")
+        // ---------------------------------------------------------
+        // AUTOMATIC LOAN EMI EVENT
+        // ---------------------------------------------------------
 
-        if (nextParts.size == 3) {
+        if (isLoanEmi) {
 
-            val nextCalendar = Calendar.getInstance().apply {
-                clear()
+            val loanId = intent.getStringExtra("loan_id") ?: ""
+            val loanName = intent.getStringExtra("loan_name") ?: ""
 
-                set(
-                    nextParts[0].toInt(),
-                    nextParts[1].toInt() - 1,
-                    nextParts[2].toInt(),
-                    9,
-                    0,
-                    0
-                )
+            val amount = intent.getDoubleExtra(
+                "loan_amount",
+                0.0
+            )
+
+            val dueDate = intent.getStringExtra(
+                "loan_due_date"
+            ) ?: ""
+
+            val originalDueDay = intent.getIntExtra(
+                "loan_original_due_day",
+                dueDate.substringAfterLast("-")
+                    .toIntOrNull() ?: 1
+            )
+
+            if (
+                loanId.isNotBlank() &&
+                loanName.isNotBlank() &&
+                amount > 0 &&
+                dueDate.isNotBlank()
+            ) {
+
+                var nextDueDate = dueDate
+                val now = System.currentTimeMillis()
+
+                // Record every EMI whose 9 AM due time has passed.
+                while (true) {
+
+                    val parts = nextDueDate.split("-")
+
+                    if (parts.size != 3) break
+
+                    val dueCalendar = Calendar.getInstance().apply {
+                        clear()
+
+                        set(
+                            parts[0].toInt(),
+                            parts[1].toInt() - 1,
+                            parts[2].toInt(),
+                            9,
+                            0,
+                            0
+                        )
+                    }
+
+                    if (dueCalendar.timeInMillis > now) {
+                        break
+                    }
+
+                    savePendingLoanEmi(
+                        context,
+                        loanId,
+                        loanName,
+                        amount,
+                        nextDueDate
+                    )
+
+                    nextDueDate = getNextLoanDueDate(
+                        nextDueDate,
+                        originalDueDay
+                    )
+
+                    if (nextDueDate.isBlank()) break
+                }
+
+                val nextParts = nextDueDate.split("-")
+
+                if (nextParts.size == 3) {
+
+                    val nextCalendar = Calendar.getInstance().apply {
+                        clear()
+
+                        set(
+                            nextParts[0].toInt(),
+                            nextParts[1].toInt() - 1,
+                            nextParts[2].toInt(),
+                            9,
+                            0,
+                            0
+                        )
+                    }
+
+                    scheduleLoanEmi(
+                        context,
+                        id,
+                        title,
+                        message,
+                        nextCalendar.timeInMillis,
+                        loanId,
+                        loanName,
+                        amount,
+                        nextDueDate,
+                        originalDueDay
+                    )
+
+                    val reminderCalendar =
+                        nextCalendar.clone() as Calendar
+
+                    reminderCalendar.add(
+                        Calendar.DAY_OF_MONTH,
+                        -2
+                    )
+
+                    scheduleLoanAdvanceReminder(
+                        context,
+                        id - 1,
+                        "Fin UniQ EMI Reminder",
+                        "$loanName EMI is due in 2 days.",
+                        reminderCalendar.timeInMillis
+                    )
+                }
             }
-
-            // Schedule the next future automatic EMI.
-            scheduleLoanEmi(
-                context,
-                id,
-                title,
-                message,
-                nextCalendar.timeInMillis,
-                loanId,
-                loanName,
-                amount,
-                nextDueDate,
-                originalDueDay
-            )
-
-            // Schedule its 2-day-before reminder.
-            val reminderCalendar =
-                nextCalendar.clone() as Calendar
-
-            reminderCalendar.add(
-                Calendar.DAY_OF_MONTH,
-                -2
-            )
-
-            scheduleLoanAdvanceReminder(
-                context,
-                id - 1,
-                "Fin UniQ EMI Reminder",
-                "$loanName EMI is due in 2 days.",
-                reminderCalendar.timeInMillis
-            )
         }
-    }
-}
+
+        // ---------------------------------------------------------
+        // SHOW NOTIFICATION
+        // ---------------------------------------------------------
 
         val notification = NotificationCompat.Builder(
             context,
@@ -1130,7 +1434,10 @@ if (isLoanEmi) {
             // Notification permission has not been granted.
         }
 
-        // Schedule the next monthly SIP reminder.
+        // ---------------------------------------------------------
+        // NEXT MONTHLY SIP REMINDER
+        // ---------------------------------------------------------
+
         if (isMonthly) {
 
             val prefs = context.getSharedPreferences(

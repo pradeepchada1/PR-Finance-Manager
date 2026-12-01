@@ -8121,6 +8121,17 @@ function ensureMonthlySalaryTransaction(){
   existingSalary.amount=amount;
   return true;
  }
+ // Do not create automatic salary if a salary
+// transaction has already been entered manually.
+const manualSalaryExists = data.transactions.some(t=>
+  t &&
+  t.source!=="FinUniQ_AutoSalary" &&
+  isIncomeTransaction(t) &&
+  String(t.category||"").toLowerCase()==="salary" &&
+  String(t.date||"").slice(0,7)===currentMonth
+);
+
+if(manualSalaryExists)return false;
 
  // Create one automatic salary transaction per month.
  data.transactions.unshift({

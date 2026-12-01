@@ -7578,6 +7578,49 @@ function askAssistant(presetQuestion) {
   }
    }
  
+function isLoanEmiRecordedForLoan(loan, dueDate, transactions) {
+  if (!loan || !loan.id || !dueDate) return false;
+
+  const loanId = String(loan.id);
+  const eventId = loanId + "_" + dueDate;
+  const loanName = String(loan.name || "").trim().toLowerCase();
+  const expectedAmount = Number(loan.payment || 0);
+
+  return transactions.some(t => {
+    if (!t || String(t.date || "") !== dueDate) return false;
+
+    const amount = Number(t.amount || 0);
+
+    if (!Number.isFinite(amount) ||
+        Math.abs(amount - expectedAmount) > 0.01) {
+      return false;
+    }
+
+    // Exact loan identification is preferred.
+    if (String(t.loanId || "") === loanId) return true;
+    if (String(t.emiEventId || "") === eventId) return true;
+
+    // Legacy records without loan identifiers.
+    if (t.loanId || t.emiEventId) return false;
+
+    const name = String(t.name || "").trim().toLowerCase();
+    const category = String(t.category || "").trim().toLowerCase();
+    const type = String(t.type || "").trim().toLowerCase();
+
+    return (
+      loanName !== "" &&
+      (
+        name === loanName ||
+        name === loanName + " - emi"
+      ) &&
+      (
+        type === "loan" ||
+        category.includes("loan")
+      )
+    );
+  });
+}
+
 function FinUniQAIProcessQuestion(question) {
   const input = document.getElementById("assistantQuestion");
 const output = document.getElementById("assistantAnswer");

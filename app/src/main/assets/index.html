@@ -2017,11 +2017,11 @@ function updatePaymentLinkDetails(){
 
  if(!box || !select || !details) return;
 
- select.innerHTML='<option value="">Select record</option>';
- details.textContent="";
+ const selectedId=select.value;
 
  if(!type){
   box.style.display="none";
+  details.textContent="";
   return;
  }
 
@@ -2029,22 +2029,42 @@ function updatePaymentLinkDetails(){
   ? (data.cards||[])
   : (data.bills||[]);
 
- records.forEach(record=>{
-  if(!record || !record.id) return;
+ if(!selectedId){
+  select.innerHTML='<option value="">Select record</option>';
 
-  const option=document.createElement("option");
-  option.value=record.id;
-  option.textContent=record.name||"Unnamed";
-  select.appendChild(option);
- });
+  records.forEach(record=>{
+   if(!record || !record.id) return;
+   const option=document.createElement("option");
+   option.value=record.id;
+   option.textContent=record.name||"Unnamed";
+   select.appendChild(option);
+  });
 
- box.style.display="block";
-
- if(records.length===0){
-  details.textContent=type==="card"
-   ? "No credit cards found. Add a card first."
-   : "No bills found. Add a bill first.";
+  box.style.display="block";
+  details.textContent="";
+  return;
  }
+
+ const record=records.find(r=>
+  String(r.id)===String(selectedId)
+ );
+
+ if(!record){
+  details.textContent="Selected record not found.";
+  return;
+ }
+
+ const amount=type==="card"
+  ? Number(record.due||0)
+  : Number(record.amount||record.due||0);
+
+ const dueDate=record.date||record.dueDate||"";
+
+ details.textContent=
+  "Outstanding: ₹"+amount.toLocaleString("en-IN")+
+  (dueDate
+   ? " • Due: "+new Date(dueDate+"T00:00:00").toLocaleDateString("en-IN")
+   : "");
  }
 
 function addTransaction(){

@@ -1446,6 +1446,53 @@ if (
 } else {
   data.income = Number(data.income);
 }
+
+ // =====================================
+// FIN UNIQ CENTRAL RECORD SAVE METHOD
+// =====================================
+
+function FinUniQUpsertCentralRecord(
+ collection,
+ record,
+ insertAtStart = false
+) {
+
+ if (!FinUniQRecordCollections.includes(collection)) {
+  throw new Error("Invalid record collection.");
+ }
+
+ if (!record || typeof record !== "object" || Array.isArray(record)) {
+  throw new Error("Invalid financial record.");
+ }
+
+ if (record.id === undefined || record.id === null || record.id === "") {
+  throw new Error("Financial record ID is required.");
+ }
+
+ if (!Array.isArray(data[collection])) {
+  data[collection] = [];
+ }
+
+ const existing = FinUniQFindCentralRecord(
+  collection,
+  record.id
+ );
+
+ if (existing) {
+  Object.assign(existing, record);
+  return existing;
+ }
+
+ const newRecord = { ...record };
+
+ if (insertAtStart) {
+  data[collection].unshift(newRecord);
+ } else {
+  data[collection].push(newRecord);
+ }
+
+ return newRecord;
+ }
  
 function save(){
 

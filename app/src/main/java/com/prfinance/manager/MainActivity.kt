@@ -500,6 +500,49 @@ fun cancelNotification(id: Int) {
                 eventId
             )
         }
+        
+@JavascriptInterface
+fun scheduleBillAutoPayment(
+    id: Int,
+    billId: String,
+    billName: String,
+    amount: Double,
+    dueDate: String,
+    triggerAtMillis: Long
+) {
+    PaymentNotificationReceiver.scheduleBillAutoPayment(
+        this@MainActivity,
+        id,
+        billId,
+        billName,
+        amount,
+        dueDate,
+        triggerAtMillis
+    )
+}
+
+@JavascriptInterface
+fun cancelBillAutoPayment(id: Int) {
+    PaymentNotificationReceiver.cancelBillAutoPayment(
+        this@MainActivity,
+        id
+    )
+}
+
+@JavascriptInterface
+fun getPendingBillAutoPayments(): String {
+    return PaymentNotificationReceiver.getPendingBillAutoPayments(
+        this@MainActivity
+    )
+}
+
+@JavascriptInterface
+fun acknowledgeBillAutoPayment(eventId: String) {
+    PaymentNotificationReceiver.acknowledgeBillAutoPayment(
+        this@MainActivity,
+        eventId
+    )
+}
     }
 
     inner class DownloadBridge {

@@ -3332,8 +3332,7 @@ const item={
   )
 };
 
- if(old)Object.assign(old,item);
- else data.loans.push(item);
+ FinUniQUpsertCentralRecord("loans", item);
 
  save();
  alert("Loan saved successfully.");

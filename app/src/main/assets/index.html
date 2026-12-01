@@ -8062,7 +8062,6 @@ answer +=
       "Estimated net worth: " + moneyText(netWorth) +
       "\n\nThis estimate excludes property, bank balances, cash and other assets or liabilities not recorded in the app.";
   }
-
   
 else {
 
@@ -8098,7 +8097,7 @@ function ensureMonthlySalaryTransaction(){
 
  const amount=Number(data.income||0);
 
- if(amount<=0)return false;
+ if(!Number.isFinite(amount)||amount<=0)return false;
 
  if(!Array.isArray(data.transactions)){
   data.transactions=[];
@@ -8107,11 +8106,11 @@ function ensureMonthlySalaryTransaction(){
  const currentDate=today();
  const currentMonth=currentDate.slice(0,7);
 
- // Find any current-month Salary transaction.
+ // Find only the automatically generated salary record.
  const existingSalary=data.transactions.find(t=>
-  isIncomeTransaction(t) &&
-  String(t.category||"").toLowerCase()==="salary" &&
-  String(t.date||"").slice(0,7)===currentMonth
+  t &&
+  t.source==="FinUniQ_AutoSalary" &&
+  String(t.salaryMonth||"")===currentMonth
  );
 
  if(existingSalary){
@@ -8123,7 +8122,7 @@ function ensureMonthlySalaryTransaction(){
   return true;
  }
 
- // Create one Salary transaction if none exists.
+ // Create one automatic salary transaction per month.
  data.transactions.unshift({
   id:uid(),
   name:"Monthly Salary",

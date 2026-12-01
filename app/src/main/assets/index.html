@@ -5525,7 +5525,11 @@ function addGoal(){
   );
 
   if(old){
-   Object.assign(old,item);
+   FinUniQUpsertCentralRecord("goals", {
+ ...old,
+ ...item,
+ id: old.id
+});
   }
 
   editingGoalId=null;
@@ -5533,10 +5537,10 @@ function addGoal(){
   el("goalCancelButton").style.display="none";
   alert("Goal updated.");
  }else{
-  data.goals.push({
-   id:uid(),
-   ...item
-  });
+  FinUniQUpsertCentralRecord("goals", {
+ id: uid(),
+ ...item
+});
 
   alert("Goal saved.");
  }

@@ -2631,43 +2631,34 @@ function renderTransactions(){
  });
 
  
- // Display upcoming bills only when no matching expense exists.
- (Array.isArray(data.bills) ? data.bills : []).forEach(bill=>{
+// Display bills with their actual remaining balance.
+(Array.isArray(data.bills) ? data.bills : []).forEach(bill=>{
 
-  if (
-   !bill ||
-   typeof bill !== "object" ||
-   Array.isArray(bill) ||
-   !bill.date
-  ) return;
+ if(
+  !bill ||
+  typeof bill!=="object" ||
+  Array.isArray(bill) ||
+  !bill.date
+ ) return;
 
-  const normalizeName = value =>
-   String(value || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g,"");
+ const amount=Number(bill.amount||0);
+ const paid=Number(bill.paidAmount||0);
+ const remaining=Math.max(0,amount-paid);
 
-  const billName = normalizeName(bill.name);
-  const billMonth = String(bill.date).slice(0,7);
+ if(remaining<=0) return;
 
-  const alreadyPaid = transactions.some(t=>
-   String(t.type || "").toLowerCase() === "expense" &&
-   normalizeName(t.name) === billName &&
-   Number(t.amount) === Number(bill.amount) &&
-   String(t.date || "").slice(0,7) === billMonth
-  );
-
-  if(!alreadyPaid){
-   entries.push({
-    id:"scheduled_bill_"+bill.id,
-    name:bill.name,
-    amount:bill.amount,
-    category:"Bills",
-    date:bill.date,
-    displayType:"Upcoming Bill",
-    scheduled:true
-   });
-  }
+ entries.push({
+  id:"scheduled_bill_"+bill.id,
+  name:bill.name+" - Remaining",
+  amount:remaining,
+  category:"Bills",
+  date:bill.date,
+  displayType:paid>0
+   ? "Partially Paid Bill"
+   : "Upcoming Bill",
+  scheduled:true
  });
+});
 
  entries.sort((a,b)=>
   String(b.date||"").localeCompare(String(a.date||""))

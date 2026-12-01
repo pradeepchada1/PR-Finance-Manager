@@ -5424,7 +5424,20 @@ function saveBudget(){
  const category=val("budgetCategory"),amount=num("budgetAmount");
  if(!amount)return alert("Enter a budget amount.");
  let b=data.budgets.find(x=>x.category===category);
- if(b)b.amount=amount;else data.budgets.push({id:uid(),category,amount});
+ if (b) {
+ FinUniQUpsertCentralRecord("budgets", {
+  ...b,
+  id: b.id || uid(),
+  category,
+  amount
+ });
+} else {
+ FinUniQUpsertCentralRecord("budgets", {
+  id: uid(),
+  category,
+  amount
+ });
+  }
  save();alert("Budget saved.");
 }
 

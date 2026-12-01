@@ -2045,7 +2045,6 @@ function updatePaymentLinkDetails(){
 
  box.style.display="block";
 
- // Reload options only when payment type changes.
  if(select.dataset.paymentType!==type){
   select.innerHTML='<option value="">Select record</option>';
   select.dataset.paymentType=type;
@@ -2080,21 +2079,25 @@ function updatePaymentLinkDetails(){
   return;
  }
 
- const amount=Number(
-  type==="card" ? record.due||0 : record.amount||0
- );
+ let amount=0;
 
- const dueDate=type==="card"
-  ? record.date
-  : record.date;
+ if(type==="card"){
+  amount=Number(record.due||0);
+ }else{
+  amount=Math.max(
+   0,
+   Number(record.amount||0)-Number(record.paidAmount||0)
+  );
+ }
+
+ const dueDate=record.date||"";
 
  details.textContent=
-  "Outstanding: ₹"+amount.toLocaleString("en-IN")+
+  "Remaining: ₹"+amount.toLocaleString("en-IN")+
   (dueDate
    ? " • Due: "+new Date(dueDate+"T00:00:00").toLocaleDateString("en-IN")
    : "");
-}
-
+ }
  
 function nextMonthlyDueDate(dateString){
  if(!dateString) return "";

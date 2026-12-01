@@ -8229,8 +8229,17 @@ if(!transaction){
   save();
   loansToUpdate.forEach(loan=>scheduleLoanReminder(loan));
  }
- if(window.FinUniQNotifications){
-  processedIds.forEach(eventId=>FinUniQNotifications.acknowledgeLoanEmi(eventId));
+ if(
+  window.FinUniQNotifications &&
+  typeof FinUniQNotifications.acknowledgeLoanEmi === "function"
+){
+  processedIds.forEach(eventId => {
+    try {
+      FinUniQNotifications.acknowledgeLoanEmi(eventId);
+    } catch(error) {
+      console.error("EMI acknowledgement failed:", error);
+    }
+  });
  }
 }
 

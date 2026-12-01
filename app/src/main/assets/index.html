@@ -2458,6 +2458,10 @@ if(
    String(b.id)===paymentLink.paymentLinkId
   );
 
+ if(!bill){
+ return alert("Linked bill was not found.");
+ }
+
   const oldPayment=existing &&
    existing.paymentLinkType==="bill" &&
    String(existing.paymentLinkId)===String(bill.id)

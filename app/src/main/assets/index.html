@@ -7484,50 +7484,9 @@ if (!input) {
 
   question = (question || input.value || "").trim();
 
-FinUniQAISelectLanguage(question);
-
 const originalQuestion = question;
 
 question = FinUniQAIResolveFollowUp(question).toLowerCase();
-
-// Convert common Telugu and Hindi financial questions
-// into English keywords for offline intent matching.
-const languagePatterns = [
-  // Telugu
-  [/ఖర్చులు|ఖర్చు|వ్యయాలు/g, "expenses"],
-  [/ఆదాయం|జీతం|సంపాదన/g, "income salary"],
-  [/రుణాలు|అప్పులు|లోన్/g, "loans debt"],
-  [/ఈఎంఐ|కిస్తీ/g, "emi"],
-  [/పెట్టుబడులు|పెట్టుబడి/g, "investments"],
-  [/లాభం|నష్టం/g, "profit loss"],
-  [/బడ్జెట్/g, "budget"],
-  [/లక్ష్యాలు|లక్ష్యం/g, "goals"],
-
-  // Hindi
-  [/खर्च|खर्चे/g, "expenses"],
-  [/आय|वेतन|सैलरी/g, "income salary"],
-  [/कर्ज|ऋण|लोन/g, "loans debt"],
-  [/ईएमआई|किस्त/g, "emi"],
-  [/निवेश/g, "investments"],
-  [/मुनाफा|लाभ|नुकसान/g, "profit loss"],
-  [/बजट/g, "budget"],
-    [/लक्ष्य/g, "goals"],
-
-  // Financial summary
-  [/సారాంశం|మొత్తం వివరాలు/g, "summary"],
-  [/वित्तीय सारांश|कुल विवरण/g, "summary"],
-
-  // Credit cards
-  [/క్రెడిట్ కార్డు|కార్డులు/g, "credit card"],
-  [/क्रेडिट कार्ड|कार्ड/g, "credit card"],
-
-  // Net worth
-  [/నికర విలువ|మొత్తం ఆస్తులు/g, "net worth"],
-  [/कुल संपत्ति|नेट वर्थ/g, "net worth"]
-];
-languagePatterns.forEach(([pattern, replacement]) => {
-  question = question.replace(pattern, replacement);
-});
   
   const formatMoney = value => {
   const amount = Number(value);

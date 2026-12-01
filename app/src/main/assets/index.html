@@ -1493,6 +1493,31 @@ function FinUniQUpsertCentralRecord(
 
  return newRecord;
  }
+
+ // =====================================
+// FIN UNIQ CENTRAL RECORD DELETE METHOD
+// =====================================
+
+function FinUniQDeleteCentralRecord(collection, id) {
+
+ if (!FinUniQRecordCollections.includes(collection)) {
+  throw new Error("Invalid record collection.");
+ }
+
+ if (!Array.isArray(data[collection])) {
+  return false;
+ }
+
+ const before = data[collection].length;
+
+ data[collection] = data[collection].filter(item =>
+  !item ||
+  typeof item !== "object" ||
+  String(item.id) !== String(id)
+ );
+
+ return data[collection].length < before;
+  }
  
 function save(){
 

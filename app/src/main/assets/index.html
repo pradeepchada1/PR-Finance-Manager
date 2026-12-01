@@ -2500,47 +2500,58 @@ function cancelTransactionEdit(){
 
  render();
  }
+ 
 function editTransaction(id){
- const t = (Array.isArray(data.transactions)
- ? data.transactions
- : []
-).find(x =>
- x &&
- typeof x === "object" &&
- !Array.isArray(x) &&
- String(x.id) === String(id)
-);
+ const t=(Array.isArray(data.transactions)?data.transactions:[])
+  .find(x=>
+   x &&
+   typeof x==="object" &&
+   !Array.isArray(x) &&
+   String(x.id)===String(id)
+  );
 
- if(!t)return alert("Transaction not found.");
+ if(!t) return alert("Transaction not found.");
 
  editingTransactionId=String(id);
 
  el("txName").value=t.name||"";
  el("txAmount").value=t.amount||"";
- const savedType = String(t.type || "Expense").trim();
 
-const matchingType = Object.keys(transactionCategories).find(
-  type => type.toLowerCase() === savedType.toLowerCase()
-);
+ const savedType=String(t.type||"Expense").trim();
+ const matchingType=Object.keys(transactionCategories)
+  .find(type=>type.toLowerCase()===savedType.toLowerCase());
 
-el("txType").value = matchingType
-  ? matchingType.charAt(0).toUpperCase() + matchingType.slice(1)
+ el("txType").value=matchingType
+  ? matchingType.charAt(0).toUpperCase()+matchingType.slice(1)
   : "Expense";
 
-updateTransactionCategories(t.category || "");
+ updateTransactionCategories(t.category||"");
+
  el("txDate").value=t.date||today();
 
+ // Restore linked card or bill payment.
+ if(el("txPaymentLink")){
+  el("txPaymentLink").value=t.paymentLinkType||"";
+  el("txLinkedRecord").dataset.paymentType="";
+  updateTransactionPaymentVisibility();
+  updatePaymentLinkDetails();
+
+  if(t.paymentLinkType && t.paymentLinkId){
+   el("txLinkedRecord").value=String(t.paymentLinkId);
+   updatePaymentLinkDetails();
+  }
+ }
+
  if(el("txSaveButton"))
-   el("txSaveButton").textContent="Update Transaction";
+  el("txSaveButton").textContent="Update Transaction";
 
  if(el("txCancelButton"))
-   el("txCancelButton").style.display="inline-block";
+  el("txCancelButton").style.display="inline-block";
 
  showPage("transactions");
-
  window.scrollTo(0,0);
 }
-
+ 
 function renderTransactions(){
 
  const list=el("txList");

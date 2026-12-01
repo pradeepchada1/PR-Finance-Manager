@@ -375,7 +375,8 @@ canvas{width:100%;height:170px}
 
  <div id="txLinkedRecordBox" style="display:none;margin-top:10px">
   <label>Select Card / Bill</label>
-  <select id="txLinkedRecord">
+  <select id="txLinkedRecord"
+   onchange="updatePaymentLinkDetails()">
    <option value="">Select record</option>
   </select>
  </div>

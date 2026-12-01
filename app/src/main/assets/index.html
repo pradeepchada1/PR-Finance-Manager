@@ -2424,6 +2424,10 @@ if(
    String(c.id)===paymentLink.paymentLinkId
   );
 
+ if(!card){
+ return alert("Linked credit card was not found.");
+ }
+
   const cycle=card.paymentCycles?.find(c=>
    String(c.dueDate)===String(paymentLink.paymentCycleDate)
   );

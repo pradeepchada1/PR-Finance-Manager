@@ -5246,14 +5246,21 @@ function saveBill(){
    return alert("Bill not found.");
   }
 
-  Object.assign(bill,record);
+  FinUniQUpsertCentralRecord("bills", {
+ ...record,
+ id: bill.id
+});
   recalculateBillPayments(bill);
 
   editingBillId=null;
   alert("Bill updated.");
  }else{
-  const bill={id:uid(),...record};
-  data.bills.push(bill);
+  const bill={
+ id:uid(),
+ ...record
+};
+
+FinUniQUpsertCentralRecord("bills", bill);
   recalculateBillPayments(bill);
   alert("Bill saved.");
  }

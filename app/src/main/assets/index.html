@@ -2077,6 +2077,82 @@ function updatePaymentLinkDetails(){
    : "");
 }
 
+ 
+function nextMonthlyDueDate(dateString){
+ if(!dateString) return "";
+
+ const date=new Date(dateString+"T00:00:00");
+ if(Number.isNaN(date.getTime())) return "";
+
+ const originalDay=date.getDate();
+
+ date.setDate(1);
+ date.setMonth(date.getMonth()+1);
+
+ const lastDay=new Date(
+  date.getFullYear(),
+  date.getMonth()+1,
+  0
+ ).getDate();
+
+ date.setDate(Math.min(originalDay,lastDay));
+
+ return [
+  date.getFullYear(),
+  String(date.getMonth()+1).padStart(2,"0"),
+  String(date.getDate()).padStart(2,"0")
+ ].join("-");
+}
+
+function recalculateCardPayments(card){
+ if(!card || !card.id) return;
+
+ if(card.paymentCycleDate===undefined){
+  card.paymentCycleDate=card.date||"";
+  card.paymentCycleBaseDue=Number(card.due||0);
+ }
+
+ const cycleDate=card.paymentCycleDate;
+
+ const payments=(data.transactions||[]).filter(t=>
+  t &&
+  t.paymentLinkType==="card" &&
+  String(t.paymentLinkId)===String(card.id) &&
+  t.paymentCycleDate===cycleDate
+ );
+
+ const paid=payments.reduce(
+  (sum,t)=>sum+Number(t.amount||0),0
+ );
+
+ const base=Number(card.paymentCycleBaseDue||0);
+ const remaining=Math.max(0,base-paid);
+
+ card.due=Number(remaining.toFixed(2));
+
+ if(base>0 && remaining===0){
+  card.date=nextMonthlyDueDate(cycleDate);
+ }else{
+  card.date=cycleDate;
+ }
+}
+
+function recalculateBillPayments(bill){
+ if(!bill || !bill.id) return;
+
+ const payments=(data.transactions||[]).filter(t=>
+  t &&
+  t.paymentLinkType==="bill" &&
+  String(t.paymentLinkId)===String(bill.id)
+ );
+
+ bill.paidAmount=Number(
+  payments.reduce((sum,t)=>sum+Number(t.amount||0),0).toFixed(2)
+ );
+
+ bill.isPaid=bill.paidAmount>=Number(bill.amount||0);
+}
+
 function addTransaction(){
  const name=val("txName").trim();
  const amount=num("txAmount");

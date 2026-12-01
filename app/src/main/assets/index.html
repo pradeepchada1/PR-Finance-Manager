@@ -1855,90 +1855,22 @@ function FinUniQAIFormatMoney(value) {
 }
 
 // ======================================
-// FINUNIQ AI - LANGUAGE DETECTION
-// ======================================
-
-function FinUniQAIDetectLanguage(text) {
-  const value = String(text || "");
-
-  if (/[\u0C00-\u0C7F]/.test(value)) {
-    return "te";
-  }
-
-  if (/[\u0900-\u097F]/.test(value)) {
-    return "hi";
-  }
-
-  return FinUniQAI.language || "en";
-}
-
-function FinUniQAINormalize(text) {
-  return String(text || "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-// Automatically select the language of each question.
-function FinUniQAISelectLanguage(question) {
-  FinUniQAI.language = FinUniQAIDetectLanguage(question);
-  return FinUniQAI.language;
-}
-
-// ======================================
-// FINUNIQ AI - MULTILINGUAL RESPONSES
+// FINUNIQ AI - ENGLISH RESPONSES
 // ======================================
 
 const FinUniQAIText = {
-  greeting: {
-    en: "Hello! I'm FinUniQ AI. How can I help with your finances?",
-    te: "నమస్కారం! నేను FinUniQ AI. మీ ఆర్థిక విషయాల్లో ఎలా సహాయపడగలను?",
-    hi: "नमस्ते! मैं FinUniQ AI हूँ। मैं आपके वित्तीय मामलों में कैसे मदद कर सकता हूँ?"
-  },
-
-  noRecords: {
-    en: "I couldn't find matching information in your saved records.",
-    te: "మీరు సేవ్ చేసిన రికార్డుల్లో సరిపోలే సమాచారం కనుగొనలేకపోయాను.",
-    hi: "मुझे आपके सेव किए गए रिकॉर्ड में मिलती-जुलती जानकारी नहीं मिली।"
-  },
-
-  enterQuestion: {
-    en: "Please enter a question.",
-    te: "దయచేసి ఒక ప్రశ్న నమోదు చేయండి.",
-    hi: "कृपया अपना सवाल लिखें।"
-  },
-
-  summary: {
-    en: "YOUR FINANCIAL SUMMARY",
-    te: "మీ ఆర్థిక సారాంశం",
-    hi: "आपका वित्तीय सारांश"
-  },
-
-  expenses: {
-    en: "EXPENSES THIS MONTH",
-    te: "ఈ నెల ఖర్చులు",
-    hi: "इस महीने के खर्च"
-  },
-
-  loans: {
-    en: "LOAN DETAILS",
-    te: "రుణ వివరాలు",
-    hi: "ऋण का विवरण"
-  },
-
-  investments: {
-    en: "INVESTMENT DETAILS",
-    te: "పెట్టుబడి వివరాలు",
-    hi: "निवेश का विवरण"
-  }
+  greeting: "Hello! I'm Fin UniQ AI. How can I help with your finances?",
+  noRecords: "I couldn't find matching information in your saved records.",
+  enterQuestion: "Please enter a question.",
+  summary: "YOUR FINANCIAL SUMMARY",
+  expenses: "EXPENSES THIS MONTH",
+  loans: "LOAN DETAILS",
+  investments: "INVESTMENT DETAILS"
 };
 
 function FinUniQAITranslate(key) {
-  const language = FinUniQAI.language || "en";
-
-  return FinUniQAIText[key]?.[language] ||
-    FinUniQAIText[key]?.en || "";
-}
+  return FinUniQAIText[key] || "";
+ }
 
 function FinUniQAIAddMemory(question, answer) {
   FinUniQAI.conversation.push({

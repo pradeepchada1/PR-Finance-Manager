@@ -2644,6 +2644,26 @@ if(
  save();
 }
 
+ function toggleTransactionBillFields(){
+
+ const type = document.getElementById("txType").value;
+ const paymentLink = document.getElementById("txPaymentLink").value;
+ const checkbox = document.getElementById("txTrackBill");
+ const optionBox = document.getElementById("txTrackBillBox");
+ const dueBox = document.getElementById("txBillDueDateBox");
+
+ const allowed = type === "Expense" && !paymentLink;
+
+ optionBox.style.display = allowed ? "block" : "none";
+
+ if(!allowed){
+  checkbox.checked = false;
+ }
+
+ dueBox.style.display =
+  allowed && checkbox.checked ? "block" : "none";
+ }
+
 function cancelTransactionEdit(){
  editingTransactionId=null;
 

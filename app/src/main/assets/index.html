@@ -2007,7 +2007,44 @@ function updateTransactionCategories(selectedCategory = "") {
     categorySelect.value = selectedCategory;
   }
 }
+ 
+function updatePaymentLinkDetails(){
+ const type=val("txPaymentLink");
+ const box=el("txLinkedRecordBox");
+ const select=el("txLinkedRecord");
+ const details=el("txPaymentDetails");
 
+ if(!box || !select || !details) return;
+
+ select.innerHTML='<option value="">Select record</option>';
+ details.textContent="";
+
+ if(!type){
+  box.style.display="none";
+  return;
+ }
+
+ const records=type==="card"
+  ? (data.cards||[])
+  : (data.bills||[]);
+
+ records.forEach(record=>{
+  if(!record || !record.id) return;
+
+  const option=document.createElement("option");
+  option.value=record.id;
+  option.textContent=record.name||"Unnamed";
+  select.appendChild(option);
+ });
+
+ box.style.display="block";
+
+ if(records.length===0){
+  details.textContent=type==="card"
+   ? "No credit cards found. Add a card first."
+   : "No bills found. Add a bill first.";
+ }
+ }
 
 function addTransaction(){
  const name=val("txName").trim();

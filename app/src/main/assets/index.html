@@ -844,19 +844,33 @@ canvas{width:100%;height:170px}
   </button>
    </div>
 
-    <input id="assistantQuestion"
-      type="text"
-      placeholder="Ask your finance question..."
-      style="width:100%;box-sizing:border-box;padding:13px;
-      margin-top:15px;border-radius:8px;border:1px solid #294568;
-      background:#071a38;color:white;">
+    
+<select id="assistantQuestion"
+  style="width:100%;box-sizing:border-box;padding:13px;
+  margin-top:15px;border-radius:8px;border:1px solid #294568;
+  background:#071a38;color:white;">
 
-    <button onclick="askAssistant()"
-      style="width:100%;padding:13px;margin-top:10px;
-      background:#e9b94f;color:#071a38;font-weight:bold;
-      border:0;border-radius:8px;">
-      Ask Assistant
-    </button>
+  <option value="Give me my financial summary">💰 Financial Summary</option>
+  <option value="How much did I spend this month?">📊 Monthly Expenses</option>
+  <option value="What is my total income this month?">💵 Monthly Income</option>
+  <option value="Show my expense breakdown">📉 Expense Breakdown</option>
+  <option value="How much money is left this month?">💰 Remaining Balance</option>
+  <option value="Analyze my loans and EMIs">🏦 Loans & EMIs</option>
+  <option value="Analyze my investments">📈 Investments</option>
+  <option value="What is my current net worth?">💎 Net Worth</option>
+  <option value="Am I over my budget?">🎯 Budget Analysis</option>
+  <option value="Calculate my financial health score">❤️ Financial Health</option>
+  <option value="Which expenses can I reduce?">💡 Saving Suggestions</option>
+  <option value="Show my upcoming payments">🔔 Upcoming Payments</option>
+
+</select>
+
+<button onclick="askAssistant(document.getElementById('assistantQuestion').value)"
+  style="width:100%;padding:13px;margin-top:10px;
+  background:#e9b94f;color:#071a38;font-weight:bold;
+  border:0;border-radius:8px;">
+  Ask Fin UniQ AI
+</button>
   </div>
 </div>
 

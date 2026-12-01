@@ -1945,6 +1945,19 @@ function FinUniQAIClearMemory() {
       "Conversation memory cleared.\nYour financial records are safe.";
   }
 }
+
+ // ======================================
+// FINUNIQ AI - TEXT NORMALIZATION
+// ======================================
+
+function FinUniQAINormalize(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+ }
+ 
  // ======================================
 // FINUNIQ AI - FOLLOW-UP UNDERSTANDING
 // ======================================

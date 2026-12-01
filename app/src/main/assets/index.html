@@ -8039,50 +8039,6 @@ if (input) {
   input.value = "";
 }
 }
- 
-// Floating Finance Assistant button
-(function () {
-  const assistantButton = document.createElement("button");
-
-  assistantButton.innerHTML = `
-    <span style="
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      width:58px;
-      height:58px;
-      border-radius:50%;
-      background:linear-gradient(135deg,#F7971E,#FFD200);
-      border:2px solid #FFE7A3;
-      box-shadow:0 4px 16px rgba(247,151,30,0.45);
-      font-size:29px;
-    ">🛸</span>
-    <span style="
-      display:block;
-      margin-top:5px;
-      font-size:10px;
-      font-weight:800;
-      letter-spacing:0.5px;
-      color:#FFD66B;
-      white-space:nowrap;
-    ">FinUniQ AI</span>
-  `;
-
-  assistantButton.type = "button";
-
-  assistantButton.style.cssText =
-    "position:fixed;bottom:85px;right:15px;z-index:9999;" +
-    "display:flex;flex-direction:column;align-items:center;" +
-    "justify-content:center;background:transparent;" +
-    "padding:0;border:0;border-radius:50%;" +
-    "cursor:pointer;";
-
-  assistantButton.onclick = function () {
-    showPage("assistant", this);
-  };
-
-    document.body.appendChild(assistantButton);
-})();
 
 // Automatically create one Salary transaction per month.
 function ensureMonthlySalaryTransaction(){

@@ -6627,6 +6627,34 @@ function deleteItem(group,id){
     FinUniQNotifications.cancelLoanEmi(dueId);
   }
  }
+ 
+ // Preserve payment history when deleting a bill or card.
+ if(group==="bills" || group==="cards"){
+
+  const linkType = group==="bills" ? "bill" : "card";
+
+  // Cancel the card reminder before deleting the card.
+  if(group==="cards"){
+   const card=data.cards.find(c=>
+    c && String(c.id)===String(id)
+   );
+
+   if(card) cancelCardReminder(card);
+  }
+
+  // Detach old transactions without deleting them.
+  (data.transactions||[]).forEach(t=>{
+   if(
+    t &&
+    t.paymentLinkType===linkType &&
+    String(t.paymentLinkId)===String(id)
+   ){
+    t.paymentLinkType="";
+    t.paymentLinkId="";
+    t.paymentCycleDate="";
+   }
+  });
+ }
 
  FinUniQDeleteCentralRecord(group, id);
 

@@ -23,6 +23,7 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
         private const val CHANNEL_ID = "fin_uniq_payments"
         private const val PREFS = "fin_uniq_monthly_reminders"
         private const val LOAN_EMI_PREFS = "fin_uniq_loan_emi_events"
+        private const val BILL_AUTO_PREFS = "fin_uniq_bill_auto_events"
         private const val ONE_TIME_PREFS = "fin_uniq_one_time_reminders"
 
         private fun createPendingIntent(

@@ -6801,9 +6801,7 @@ function deleteItem(group,id){
   }
  }
 
- data[group]=data[group].filter(x=>
-  !x || typeof x!=="object" || String(x.id)!==String(id)
- );
+ FinUniQDeleteCentralRecord(group, id);
 
  // Recalculate the balance after deleting a linked payment.
  if(group==="transactions" && linkedPayment){

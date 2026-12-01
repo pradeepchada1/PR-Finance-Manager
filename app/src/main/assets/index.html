@@ -2290,22 +2290,102 @@ function recalculateBillPayments(bill){
 function addTransaction(){
  const name=val("txName").trim();
  const amount=num("txAmount");
+ const type=val("txType");
+ const category=val("txCategory");
 
- if(!name||!amount)
-   return alert("Enter a description and valid amount.");
+ if(!name || !amount || amount<=0)
+  return alert("Enter a description and valid amount.");
+
+ const existing=editingTransactionId
+  ? data.transactions.find(t=>
+     String(t.id)===String(editingTransactionId)
+    )
+  : null;
+
+ if(editingTransactionId && !existing){
+  editingTransactionId=null;
+  return alert("Transaction not found.");
+ }
+
+ let paymentLink;
+
+ try{
+  paymentLink=getTransactionPaymentLink(existing);
+ }catch(error){
+  return alert(error.message);
+ }
 
  const record={
-   name,
-   amount,
-   type:val("txType"),
-   category:val("txCategory"),
-   date:val("txDate")||today()
+  name,
+  amount,
+  type,
+  category,
+  date:val("txDate")||today(),
+  ...paymentLink
  };
+
+ // Validate linked payment amounts.
+ if(paymentLink.paymentLinkType==="card"){
+  const card=data.cards.find(c=>
+   String(c.id)===paymentLink.paymentLinkId
+  );
+
+  const cycle=card.paymentCycles?.find(c=>
+   String(c.dueDate)===String(paymentLink.paymentCycleDate)
+  );
+
+  const oldPayment=existing &&
+   existing.paymentLinkType==="card" &&
+   String(existing.paymentLinkId)===String(card.id) &&
+   String(existing.paymentCycleDate)===String(paymentLink.paymentCycleDate)
+    ? Number(existing.amount||0)
+    : 0;
+
+  const available=Number(
+   (cycle ? cycle.remaining : card.due)||0
+  )+oldPayment;
+
+  if(amount>available){
+   return alert(
+    "Payment exceeds the available outstanding balance of ₹"+
+    available.toLocaleString("en-IN")
+   );
+  }
+
+  record.category="Credit Card Payment";
+ }
+
+ if(paymentLink.paymentLinkType==="bill"){
+  const bill=data.bills.find(b=>
+   String(b.id)===paymentLink.paymentLinkId
+  );
+
+  const oldPayment=existing &&
+   existing.paymentLinkType==="bill" &&
+   String(existing.paymentLinkId)===String(bill.id)
+    ? Number(existing.amount||0)
+    : 0;
+
+  const available=Math.max(
+   0,
+   Number(bill.amount||0)-
+   Number(bill.paidAmount||0)+oldPayment
+  );
+
+  if(amount>available){
+   return alert(
+    "Payment exceeds the remaining bill amount of ₹"+
+    available.toLocaleString("en-IN")
+   );
+  }
+
+  record.category="Bills";
+ }
 
  const currentMonth=today().slice(0,7);
 
  if(
-  !editingTransactionId &&
+  !existing &&
   String(record.type).toLowerCase()==="income" &&
   String(record.category).toLowerCase()==="salary"
  ){
@@ -2317,61 +2397,93 @@ function addTransaction(){
    String(t.date||"").startsWith(selectedMonth)
   );
 
-  if(duplicateSalary){
+  if(duplicateSalary)
    return alert("A Salary transaction already exists for this month.");
-  }
  }
 
- if(editingTransactionId){
-   const existing=data.transactions.find(
-     t=>String(t.id)===String(editingTransactionId)
-   );
+ let oldLink=null;
 
-   if(!existing){
-     editingTransactionId=null;
-     return alert("Transaction not found.");
-   }
+ if(existing){
+  oldLink={
+   type:existing.paymentLinkType,
+   id:existing.paymentLinkId
+  };
 
-   // Identify an existing current-month Salary transaction.
-   const isCurrentMonthSalary =
-     String(existing.type||"").toLowerCase()==="income" &&
-     String(existing.category||"").toLowerCase()==="salary" &&
-     String(existing.date||"").slice(0,7)===currentMonth;
+  const isCurrentMonthSalary=
+   String(existing.type||"").toLowerCase()==="income" &&
+   String(existing.category||"").toLowerCase()==="salary" &&
+   String(existing.date||"").slice(0,7)===currentMonth;
 
-   Object.assign(existing,record);
+  Object.assign(existing,record);
 
-   // Synchronize Settings only when that current-month
-   // Salary transaction is still a current-month Salary.
-   if(
-     isCurrentMonthSalary &&
-     String(record.type).toLowerCase()==="income" &&
-     String(record.category).toLowerCase()==="salary" &&
-     record.date.slice(0,7)===currentMonth
-   ){
-     data.income=Number(record.amount);
-   }
+  if(
+   isCurrentMonthSalary &&
+   String(record.type).toLowerCase()==="income" &&
+   String(record.category).toLowerCase()==="salary" &&
+   record.date.slice(0,7)===currentMonth
+  ){
+   data.income=Number(record.amount);
+  }
 
-   editingTransactionId=null;
-   alert("Transaction updated.");
-
+  editingTransactionId=null;
+  alert("Transaction updated.");
  }else{
-   data.transactions.unshift({
-     id:uid(),
-     ...record
-   });
+  data.transactions.unshift({
+   id:uid(),
+   ...record
+  });
 
-   alert("Transaction saved.");
+  alert("Transaction saved.");
+ }
+
+ // Recalculate the previously linked record if necessary.
+ if(oldLink?.type==="card"){
+  const oldCard=data.cards.find(c=>
+   String(c.id)===String(oldLink.id)
+  );
+  if(oldCard) recalculateCardPayments(oldCard);
+ }
+
+ if(oldLink?.type==="bill"){
+  const oldBill=data.bills.find(b=>
+   String(b.id)===String(oldLink.id)
+  );
+  if(oldBill) recalculateBillPayments(oldBill);
+ }
+
+ // Recalculate the newly linked record.
+ if(paymentLink.paymentLinkType==="card"){
+  const card=data.cards.find(c=>
+   String(c.id)===paymentLink.paymentLinkId
+  );
+  if(card) recalculateCardPayments(card);
+ }
+
+ if(paymentLink.paymentLinkType==="bill"){
+  const bill=data.bills.find(b=>
+   String(b.id)===paymentLink.paymentLinkId
+  );
+  if(bill) recalculateBillPayments(bill);
  }
 
  el("txName").value="";
  el("txAmount").value="";
  el("txDate").value=today();
 
+ el("txPaymentLink").value="";
+ el("txLinkedRecord").innerHTML=
+  '<option value="">Select record</option>';
+ el("txLinkedRecord").dataset.paymentType="";
+ el("txLinkedRecordBox").style.display="none";
+ el("txPaymentDetails").textContent="";
+
+ updateTransactionPaymentVisibility();
+
  if(el("txSaveButton"))
-   el("txSaveButton").textContent="Save Transaction";
+  el("txSaveButton").textContent="Save Transaction";
 
  if(el("txCancelButton"))
-   el("txCancelButton").style.display="none";
+  el("txCancelButton").style.display="none";
 
  save();
 }

@@ -3151,8 +3151,7 @@ function saveRecharge() {
   status: existing?.status || "active"
  };
 
- if (existing) Object.assign(existing, item);
- else data.recharges.push(item);
+ FinUniQUpsertCentralRecord("recharges", item);
 
  cancelRechargeEdit();
  save();

@@ -8193,7 +8193,7 @@ if(!transaction){
    if(!transaction){
     transaction={id:uid(),name:String(loan.name||"Loan")+" - EMI",amount:actualPaid,type:"Expense",category:"Loan EMI",date:dueDate,source:"FinUniQ_AutoLoanEMI",emiEventId:eventId,transactionRole:"loan_emi",loanId:String(loan.id),interestAmount:interest,principalAmount:principal,openingLoanBalance:openingBalance,closingLoanBalance:closingBalance};
     data.transactions.unshift(transaction);
-   }else if(!transaction.principalAmount&&!transaction.loanBalanceApplied){
+   }else if(!transaction.loanBalanceApplied){
     // Upgrade legacy auto-EMI entries without creating a duplicate transaction.
     transaction.type="Expense";
     transaction.category="Loan EMI";

@@ -4708,15 +4708,16 @@ function addInvestment() {
             return;
         }
 
-        Object.assign(investment, {
-            name,
-            amount,
-            current,
-            type,
-            sipEnabled,
-            sipAmount: sipEnabled ? sipAmount : 0,
-            sipDate: sipEnabled ? sipDate : ""
-        });
+        FinUniQUpsertCentralRecord("investments", {
+    name,
+    amount,
+    current,
+    type,
+    sipEnabled,
+    sipAmount: sipEnabled ? sipAmount : 0,
+    sipDate: sipEnabled ? sipDate : "",
+    id: investment.id
+});
 
         } else {
         investment = {
@@ -4730,7 +4731,7 @@ function addInvestment() {
             sipDate: sipEnabled ? sipDate : ""
         };
 
-        data.investments.push(investment);
+        FinUniQUpsertCentralRecord("investments", investment);
 
         // Automatically record the initial investment contribution.
         data.transactions.unshift({

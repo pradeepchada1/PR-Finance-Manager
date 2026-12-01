@@ -403,7 +403,7 @@ canvas{width:100%;height:170px}
 </div>
 <div id="txPaymentLinkBox" style="display:none">
  <label>Payment For</label>
- <select id="txPaymentLink" onchange="updatePaymentLinkDetails()">
+ <select id="txPaymentLink" onchange="updatePaymentLinkDetails();toggleTransactionBillFields()">
   <option value="">Select payment type</option>
   <option value="card">Credit Card Payment</option>
   <option value="bill">Bill Payment</option>

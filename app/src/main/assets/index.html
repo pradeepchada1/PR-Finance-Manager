@@ -2495,11 +2495,22 @@ function cancelTransactionEdit(){
  el("txAmount").value="";
  el("txDate").value=today();
 
+ // Reset payment-link controls.
+ el("txPaymentLink").value="";
+ el("txLinkedRecord").innerHTML=
+  '<option value="">Select record</option>';
+ el("txLinkedRecord").value="";
+ el("txLinkedRecord").dataset.paymentType="";
+ el("txLinkedRecordBox").style.display="none";
+ el("txPaymentDetails").textContent="";
+
+ updateTransactionPaymentVisibility();
+
  el("txSaveButton").textContent="Save Transaction";
  el("txCancelButton").style.display="none";
 
  render();
- }
+}
  
 function editTransaction(id){
  const t=(Array.isArray(data.transactions)?data.transactions:[])

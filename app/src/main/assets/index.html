@@ -360,7 +360,7 @@ canvas{width:100%;height:170px}
  <div>
   <label>Type</label>
   <select id="txType"
-   onchange="toggleTransactionBillFields()">
+ onchange="updateTransactionCategories();updateTransactionPaymentVisibility();toggleTransactionBillFields()">
    <option>Expense</option>
    <option>Income</option>
    <option>Investment</option>

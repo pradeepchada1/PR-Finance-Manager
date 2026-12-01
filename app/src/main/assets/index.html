@@ -351,22 +351,40 @@ canvas{width:100%;height:170px}
  <div class="card">
   <h3>Add Transaction</h3>
   <label>Description</label><input id="txName" placeholder="e.g. Groceries">
-  <div class="formgrid">
-   <div><label>Amount (₹)</label><input id="txAmount" type="number" min="0"></div>
-   <div><label>Type</label><select id="txType" onchange="updateTransactionCategories();updateTransactionPaymentVisibility()">
-  <option>Expense</option>
-  <option>Income</option>
-  <option>Investment</option>
-</select></div>
-  </div>
-  <div class="formgrid">
-   <div><label>Category</label><select id="txCategory">
-    <option>Household</option><option>Food</option><option>Travel</option>
-    <option>Utilities</option><option>Loan EMI</option><option>Insurance</option>
-    <option>Investment</option><option>Shopping</option><option>Other</option>
-   </select></div>
-   <div><label>Date</label><input id="txDate" type="date"></div>
-  </div>
+  
+<div class="formgrid">
+ <div>
+  <label>Category</label>
+  <select id="txCategory">
+   <option>Household</option>
+   <option>Food</option>
+   <option>Travel</option>
+   <option>Utilities</option>
+   <option>Loan EMI</option>
+   <option>Insurance</option>
+   <option>Investment</option>
+   <option>Shopping</option>
+   <option>Other</option>
+  </select>
+ </div>
+ <div>
+  <label>Transaction Date</label>
+  <input id="txDate" type="date">
+ </div>
+</div>
+
+<div style="margin-top:12px">
+ <label>
+  <input type="checkbox" id="txTrackBill"
+   onchange="toggleTransactionBillFields()">
+  Track as Bill / Set Reminder
+ </label>
+</div>
+
+<div id="txBillDueDateBox" style="display:none;margin-top:10px">
+ <label>Bill Due Date</label>
+ <input id="txBillDueDate" type="date">
+</div>
 <div id="txPaymentLinkBox" style="display:none">
  <label>Payment For</label>
  <select id="txPaymentLink" onchange="updatePaymentLinkDetails()">

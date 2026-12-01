@@ -8171,9 +8171,20 @@ function processPendingLoanEmis(){
    const emi=Number(loan.payment||0);
    if(!Number.isFinite(emi)||emi<=0)break;
    let transaction=data.transactions.find(t=>t&&t.emiEventId===eventId);
-   if(!transaction){
-    transaction=data.transactions.find(t=>t&&t.source==="FinUniQ_AutoLoanEMI"&&String(t.name||"").toLowerCase()===String(loan.name||"loan").toLowerCase()+" - emi"&&String(t.date||"")===dueDate);
-   }
+   
+if(!transaction){
+  transaction=data.transactions.find(t=>
+    t &&
+    t.source==="FinUniQ_AutoLoanEMI" &&
+    String(t.date||"")===dueDate &&
+    String(t.name||"").toLowerCase()===
+      (String(loan.name||"loan").toLowerCase()+" - emi") &&
+    (
+      !t.loanId ||
+      String(t.loanId)===String(loan.id)
+    )
+  );
+}
    const openingBalance=Math.max(0,Number(loan.balance||0));
    const interest=Math.round(openingBalance*(Math.max(0,Number(loan.rate||0))/1200)*100)/100;
    const actualPaid=Math.min(emi,Math.round((openingBalance+interest)*100)/100);

@@ -12,6 +12,9 @@ class BootReceiver : BroadcastReceiver() {
             PaymentNotificationReceiver.restoreMonthlyAlarms(context)
             PaymentNotificationReceiver.restoreLoanEmiAlarms(context)
             PaymentNotificationReceiver.restoreLoanAdvanceAlarms(context)
+
+            // Restore Bill Auto-Payment alarms
+            PaymentNotificationReceiver.restoreBillAutoPaymentAlarms(context)
         }
     }
 }

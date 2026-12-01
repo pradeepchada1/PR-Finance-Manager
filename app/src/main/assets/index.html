@@ -8149,7 +8149,9 @@ function processPendingLoanEmis(){
    pendingEvents=typeof raw==="string"?JSON.parse(raw||"[]"):(Array.isArray(raw)?raw:[]);
   }
  }catch(error){console.error("Pending EMI read error:",error);}
- const processedIds=pendingEvents.map(event=>event.id).filter(Boolean);
+ const processedIds = pendingEvents
+  .filter(event => event && event.id)
+  .map(event => String(event.id));
  let changed=false;
  const loansToUpdate=[];
  function nextEmiDate(date,originalDay){

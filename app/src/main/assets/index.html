@@ -2312,10 +2312,11 @@ function addTransaction(){
 
  let paymentLink;
 
- try{
-  paymentLink=getTransactionPaymentLink(existing);
- }catch(error){
-  return alert(error.message);
+ if(
+ paymentLink.paymentLinkType &&
+ String(type).toLowerCase()!=="expense"
+){
+ return alert("Card and bill payments must be recorded as expenses.");
  }
 
  const record={

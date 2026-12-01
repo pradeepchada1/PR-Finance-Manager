@@ -2816,6 +2816,7 @@ function renderTransactions(){
         : String(t.displayType||"").toLowerCase().includes("scheduled")
           || String(t.type||"").toLowerCase()==="expense"
           || String(t.type||"").toLowerCase()==="investment"
+|| String(t.type||"").toLowerCase()==="loan"
           ? "−"
           : ""
       }${money(t.amount)}

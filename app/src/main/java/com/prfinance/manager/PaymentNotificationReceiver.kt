@@ -932,6 +932,56 @@ fun restoreOneTimeAlarms(context: Context) {
             false
         )
 
+val isBillAutoPayment = intent.getBooleanExtra(
+    "bill_auto_payment",
+    false
+)
+
+if (isBillAutoPayment) {
+    val billId = intent.getStringExtra("bill_id") ?: ""
+    val billName = intent.getStringExtra("bill_name") ?: ""
+
+    val amount = intent.getDoubleExtra(
+        "bill_amount",
+        0.0
+    )
+
+    val dueDate = intent.getStringExtra(
+        "bill_due_date"
+    ) ?: ""
+
+    if (
+        billId.isNotBlank() &&
+        billName.isNotBlank() &&
+        amount > 0 &&
+        dueDate.isNotBlank()
+    ) {
+        savePendingBillAutoPayment(
+            context,
+            billId,
+            billName,
+            amount,
+            dueDate
+        )
+    }
+
+    // The event is safely queued. Remove its alarm metadata.
+    val prefs = context.getSharedPreferences(
+        BILL_AUTO_PREFS,
+        Context.MODE_PRIVATE
+    )
+
+    prefs.edit()
+        .remove("${id}_bill_id")
+        .remove("${id}_bill_name")
+        .remove("${id}_amount")
+        .remove("${id}_due_date")
+        .remove("${id}_time")
+        .apply()
+
+    // The existing JavaScript bill reminder handles the notification.
+    return
+}
         
 if (isLoanEmi) {
 

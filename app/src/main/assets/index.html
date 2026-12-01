@@ -354,6 +354,22 @@ canvas{width:100%;height:170px}
   
 <div class="formgrid">
  <div>
+  <label>Amount (₹)</label>
+  <input id="txAmount" type="number" min="0">
+ </div>
+ <div>
+  <label>Type</label>
+  <select id="txType"
+   onchange="toggleTransactionBillFields()">
+   <option>Expense</option>
+   <option>Income</option>
+   <option>Investment</option>
+  </select>
+ </div>
+</div>
+  
+<div class="formgrid">
+ <div>
   <label>Category</label>
   <select id="txCategory">
    <option>Household</option>

@@ -7685,24 +7685,12 @@ const scheduledMonthlyEMI = loans.reduce((total, loan) => {
 
   if (!dueDate.startsWith(month)) return total;
 
-  const alreadyRecorded = monthlyTransactions.some(t => {
-    const type = String(t.type || "").toLowerCase();
-    const category = String(t.category || "").toLowerCase();
-    const name = String(t.name || "").toLowerCase();
-
-    return (
-      t.date === dueDate &&
-      safeNumber(t.amount) === safeNumber(loan.payment) &&
-      (
- type === "loan" ||
- category.includes("loan") ||
- (
-  String(loan.name || "").trim() !== "" &&
-  name.includes(String(loan.name).toLowerCase())
- )
-)
-    );
-  });
+  const alreadyRecorded =
+  isLoanEmiRecordedForLoan(
+    loan,
+    dueDate,
+    monthlyTransactions
+  );
 
   return alreadyRecorded
     ? total

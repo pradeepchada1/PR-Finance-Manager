@@ -2008,6 +2008,24 @@ function updateTransactionCategories(selectedCategory = "") {
     categorySelect.value = selectedCategory;
   }
 }
+ function updateTransactionPaymentVisibility(){
+ const type=String(val("txType")||"").toLowerCase();
+ const box=el("txPaymentLinkBox");
+
+ if(!box) return;
+
+ const show=type==="expense";
+
+ box.style.display=show?"block":"none";
+
+ if(!show){
+  el("txPaymentLink").value="";
+  el("txLinkedRecord").value="";
+  el("txLinkedRecord").dataset.paymentType="";
+  el("txLinkedRecordBox").style.display="none";
+  el("txPaymentDetails").textContent="";
+ }
+ }
  
 function updatePaymentLinkDetails(){
  const type=val("txPaymentLink");

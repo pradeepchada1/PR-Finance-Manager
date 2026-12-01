@@ -351,7 +351,7 @@ canvas{width:100%;height:170px}
   <label>Description</label><input id="txName" placeholder="e.g. Groceries">
   <div class="formgrid">
    <div><label>Amount (₹)</label><input id="txAmount" type="number" min="0"></div>
-   <div><label>Type</label><select id="txType" onchange="updateTransactionCategories()">
+   <div><label>Type</label><select id="txType" onchange="updateTransactionCategories();updateTransactionPaymentVisibility()">
   <option>Expense</option>
   <option>Income</option>
   <option>Investment</option>

@@ -2318,9 +2318,19 @@ function addTransaction(){
 
  let paymentLink;
 
- if(
+try{
+ paymentLink = getTransactionPaymentLink(existing);
+}catch(error){
+ return alert(
+  error && error.message
+   ? error.message
+   : "Unable to validate the linked payment."
+ );
+}
+
+if(
  paymentLink.paymentLinkType &&
- String(type).toLowerCase()!=="expense"
+ String(type).toLowerCase() !== "expense"
 ){
  return alert("Card and bill payments must be recorded as expenses.");
  }

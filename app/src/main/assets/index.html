@@ -5078,14 +5078,14 @@ function saveBill(){
  const date=val("billDate");
 
  if(!name)return alert("Enter bill name.");
- if(!amount)return alert("Enter a valid bill amount.");
+ if(!amount || amount<=0)return alert("Enter a valid bill amount.");
  if(!date)return alert("Select bill due date.");
 
  const record={name,amount,date};
 
  if(editingBillId){
-  const bill=data.bills.find(
-   b=>String(b.id)===String(editingBillId)
+  const bill=data.bills.find(b=>
+   String(b.id)===String(editingBillId)
   );
 
   if(!bill){
@@ -5094,20 +5094,20 @@ function saveBill(){
   }
 
   Object.assign(bill,record);
+  recalculateBillPayments(bill);
+
   editingBillId=null;
   alert("Bill updated.");
  }else{
-  data.bills.push({
-   id:uid(),
-   ...record
-  });
+  const bill={id:uid(),...record};
+  data.bills.push(bill);
+  recalculateBillPayments(bill);
   alert("Bill saved.");
  }
 
  el("billName").value="";
  el("billAmount").value="";
  el("billDate").value="";
-
  el("billSaveButton").textContent="Save Bill";
  el("billCancelButton").style.display="none";
 

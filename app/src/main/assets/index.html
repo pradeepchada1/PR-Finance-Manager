@@ -2834,13 +2834,15 @@ function addTransaction() {
   const typeLower = type.toLowerCase();
 
   let record = {
-    id: existing?.id || uid(),
-    name,
-    amount,
-    type,
-    category,
-    date
-  };
+  id: existing?.id || uid(),
+  name,
+  amount,
+  type,
+  category,
+  date
+};
+
+let rechargeRecord = null;
 
   // BILL PAYMENT
   if (typeLower === "expense" && category === "Bill") {
@@ -2978,12 +2980,70 @@ function addTransaction() {
     );
   }
 
-  // RECHARGE: handled separately with recharge validity and expiry.
-  else if (typeLower === "expense" && category === "Recharge") {
+  
+// RECHARGE
+else if (typeLower === "expense" && category === "Recharge") {
+  const identifier = val("txRechargeMobile").trim();
+  const operator = val("txRechargeOperator");
+  const validity = Number(val("txRechargeValidity"));
+
+  const isDth = subcategory === "DTH Recharge";
+
+  if (!identifier) {
     return alert(
-      "Recharge integration is being added separately with expiry-date tracking."
+      isDth
+        ? "Enter the DTH customer or account number."
+        : "Enter the mobile number."
     );
   }
+
+  if (!isDth && !/^\d{10}$/.test(identifier)) {
+    return alert("Enter a valid 10-digit mobile number.");
+  }
+
+  if (!operator) {
+    return alert("Select the operator.");
+  }
+
+  if (!Number.isInteger(validity) || validity <= 0) {
+    return alert("Enter a valid recharge validity.");
+  }
+
+  const expiry = calculateRechargeExpiry(date, validity);
+
+  if (!expiry) {
+    return alert("Invalid recharge date or validity.");
+  }
+
+  const expiryDate = [
+    expiry.getFullYear(),
+    String(expiry.getMonth() + 1).padStart(2, "0"),
+    String(expiry.getDate()).padStart(2, "0")
+  ].join("-");
+
+  const rechargeId =
+    existing?.rechargeId ||
+    uid();
+
+  rechargeRecord = {
+    id: rechargeId,
+    serviceType: subcategory,
+    mobile: isDth ? "" : identifier,
+    accountNumber: isDth ? identifier : "",
+    operator,
+    amount,
+    rechargeDate: date,
+    validity,
+    expiryDate,
+    status: "active"
+  };
+
+  record.category = subcategory;
+  record.rechargeId = rechargeId;
+  record.paymentLinkType = "recharge";
+  record.paymentLinkId = String(rechargeId);
+  record.transactionRole = "recharge";
+}
 
   // DAILY EXPENSES
   else if (typeLower === "expense" && category === "Daily Expenses") {
@@ -3029,6 +3089,14 @@ function addTransaction() {
     record,
     true
   );
+
+ if (rechargeRecord) {
+  FinUniQUpsertCentralRecord(
+    "recharges",
+    rechargeRecord,
+    true
+  );
+ }
 
   // Recalculate previously linked records.
   if (oldLink?.type === "bill") {

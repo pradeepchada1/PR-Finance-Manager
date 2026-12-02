@@ -3405,15 +3405,22 @@ if (investmentRecord) {
     ].includes(String(t.transactionRole || ""))
   );
 
+  const history = Array.isArray(loan.paymentHistory)
+    ? loan.paymentHistory
+    : [];
+
+  const transactionIds = new Set();
+
   for (const payment of payments) {
 
     const amount = Number(payment.amount);
-    const paymentDate = String(payment.date || "");
+    const date = String(payment.date || "");
 
     if (
       !Number.isFinite(amount) ||
       amount <= 0 ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(paymentDate)
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      new Date(date + "T00:00:00").toISOString().slice(0, 10) !== date
     ) {
       return {
         allowed: false,
@@ -3421,18 +3428,49 @@ if (investmentRecord) {
       };
     }
 
+    if (transactionIds.has(String(payment.id))) {
+      return {
+        allowed: false,
+        reason: "Duplicate loan payment records were found."
+      };
+    }
+
+    transactionIds.add(String(payment.id));
+
     if (
       payment.transactionRole !== "loan_prepayment" &&
       (
         !Number.isFinite(Number(payment.loanRateAtPayment)) ||
-        !Number.isFinite(Number(payment.loanEmiAtPayment))
+        !Number.isFinite(Number(payment.loanEmiAtPayment)) ||
+        Number(payment.loanEmiAtPayment) <= 0
       )
     ) {
       return {
         allowed: false,
-        reason: "A historical EMI is missing its original interest rate or EMI amount."
+        reason: "A historical EMI is missing its original loan terms."
       };
     }
+  }
+
+  for (const entry of history) {
+
+    if (
+      !entry ||
+      !entry.transactionId ||
+      !transactionIds.has(String(entry.transactionId))
+    ) {
+      return {
+        allowed: false,
+        reason: "Loan payment history does not match the saved transactions."
+      };
+    }
+  }
+
+  if (history.length !== payments.length) {
+    return {
+      allowed: false,
+      reason: "Some loan payments are missing from payment history."
+    };
   }
 
   return {

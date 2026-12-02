@@ -2393,7 +2393,13 @@ function updateTransactionRechargeExpiry() {
 
 function populateTransactionLinkedRecords() {
 
-  // Bills
+  const editingRecord = editingTransactionId
+    ? (data.transactions || []).find(
+        t => String(t.id) === String(editingTransactionId)
+      )
+    : null;
+
+  // BILL
   const billSelect = el("txBillRecord");
 
   if (billSelect) {
@@ -2401,16 +2407,23 @@ function populateTransactionLinkedRecords() {
 
     (data.bills || []).forEach(bill => {
       const paid = Number(bill.paidAmount || 0);
-      const remaining = Math.max(0, Number(bill.amount || 0) - paid);
+      const remaining = Math.max(
+        0,
+        Number(bill.amount || 0) - paid
+      );
 
       billSelect.add(new Option(
         `${bill.name} — Remaining ₹${remaining.toLocaleString("en-IN")}`,
         String(bill.id)
       ));
     });
+
+    if (editingRecord?.paymentLinkType === "bill") {
+      billSelect.value = String(editingRecord.paymentLinkId);
+    }
   }
 
-  // Credit Cards
+  // CREDIT CARDS
   const cardSelect = el("txCardRecord");
 
   if (cardSelect) {
@@ -2422,9 +2435,18 @@ function populateTransactionLinkedRecords() {
         String(card.id)
       ));
     });
+
+    if (
+      editingRecord &&
+      ["card", "card_purchase", "card_refund"].includes(
+        editingRecord.paymentLinkType
+      )
+    ) {
+      cardSelect.value = String(editingRecord.paymentLinkId);
+    }
   }
 
-  // Loans
+  // LOANS
   const loanSelect = el("txLoanRecord");
 
   if (loanSelect) {
@@ -2436,9 +2458,13 @@ function populateTransactionLinkedRecords() {
         String(loan.id)
       ));
     });
+
+    if (editingRecord?.loanId) {
+      loanSelect.value = String(editingRecord.loanId);
+    }
   }
 
-  // Investments
+  // INVESTMENTS
   const investmentSelect = el("txInvestmentRecord");
 
   if (investmentSelect) {
@@ -2450,6 +2476,10 @@ function populateTransactionLinkedRecords() {
         String(investment.id)
       ));
     });
+
+    if (editingRecord?.investmentId) {
+      investmentSelect.value = String(editingRecord.investmentId);
+    }
   }
 }
 

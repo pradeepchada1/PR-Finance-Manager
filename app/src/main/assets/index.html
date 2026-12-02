@@ -2143,6 +2143,7 @@ function updateTransactionSubcategories(selectedSubcategory = "") {
 }
 
 function updateTransactionSubcategoryFields() {
+
   const type = val("txType").toLowerCase();
   const category = val("txCategory");
   const subcategory = val("txSubcategory");
@@ -2155,75 +2156,42 @@ function updateTransactionSubcategoryFields() {
   // RECHARGE
   if (type === "expense" && category === "Recharge") {
 
-    if (subcategory === "DTH Recharge") {
-      box.innerHTML = `
-        <div class="field">
-          <label>DTH Customer / Account Number</label>
-          <input id="txRechargeMobile"
-            type="text"
-            placeholder="Enter customer or account number">
-        </div>
+    const isDth = subcategory === "DTH Recharge";
 
-        <div class="field">
-          <label>DTH Operator</label>
-          <select id="txRechargeOperator">
-            <option value="">Select Operator</option>
-            <option>Tata Play</option>
-            <option>Airtel Digital TV</option>
-            <option>Dish TV</option>
-            <option>Sun Direct</option>
-            <option>d2h</option>
-            <option>Other</option>
-          </select>
-        </div>
+    box.innerHTML = `
+      <div class="field">
+        <label>${isDth ? "DTH Customer / Account Number" : "Mobile Number"}</label>
+        <input id="txRechargeMobile"
+          type="${isDth ? "text" : "tel"}"
+          ${isDth ? "" : 'maxlength="10"'}
+          placeholder="${isDth ? "Enter customer or account number" : "Enter 10-digit mobile number"}">
+      </div>
 
-        <div class="field">
-          <label>Validity (Days)</label>
-          <input id="txRechargeValidity" type="number"
-            min="1" step="1"
-            oninput="updateTransactionRechargeExpiry()"
-            placeholder="Example: 30">
-        </div>
+      <div class="field">
+        <label>${isDth ? "DTH Operator" : "Operator"}</label>
+        <select id="txRechargeOperator">
+          <option value="">Select Operator</option>
+          ${
+            (isDth
+              ? ["Tata Play", "Airtel Digital TV", "Dish TV", "Sun Direct", "d2h", "Other"]
+              : ["Jio", "Airtel", "Vi", "BSNL", "Other"]
+            ).map(operator => `<option value="${operator}">${operator}</option>`).join("")
+          }
+        </select>
+      </div>
 
-        <p id="txRechargeExpiryPreview">
-          Enter validity to calculate expiry date.
-        </p>
-      `;
-    } else {
-      box.innerHTML = `
-        <div class="field">
-          <label>Mobile Number</label>
-          <input id="txRechargeMobile"
-            type="tel"
-            maxlength="10"
-            placeholder="Enter 10-digit mobile number">
-        </div>
+      <div class="field">
+        <label>Validity (Days)</label>
+        <input id="txRechargeValidity"
+          type="number" min="1" step="1"
+          oninput="updateTransactionRechargeExpiry()"
+          placeholder="Example: 28">
+      </div>
 
-        <div class="field">
-          <label>Operator</label>
-          <select id="txRechargeOperator">
-            <option value="">Select Operator</option>
-            <option>Jio</option>
-            <option>Airtel</option>
-            <option>Vi</option>
-            <option>BSNL</option>
-            <option>Other</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Validity (Days)</label>
-          <input id="txRechargeValidity" type="number"
-            min="1" step="1"
-            oninput="updateTransactionRechargeExpiry()"
-            placeholder="Example: 28">
-        </div>
-
-        <p id="txRechargeExpiryPreview">
-          Enter validity to calculate expiry date.
-        </p>
-      `;
-    }
+      <p id="txRechargeExpiryPreview">
+        Enter validity to calculate expiry date.
+      </p>
+    `;
   }
 
   // BILL
@@ -2241,33 +2209,33 @@ function updateTransactionSubcategoryFields() {
   }
 
   // CREDIT CARD
-else if (type === "expense" && category === "Credit Card") {
-  box.innerHTML = `
-    <div class="field">
-      <label>Select Credit Card</label>
-      <select id="txCardRecord"
-        onchange="populateTransactionCardPurchases();updateTransactionLinkedRecordDetails()">
-        <option value="">Select Credit Card</option>
-      </select>
-    </div>
+  else if (type === "expense" && category === "Credit Card") {
+    box.innerHTML = `
+      <div class="field">
+        <label>Select Credit Card</label>
+        <select id="txCardRecord"
+          onchange="populateTransactionCardPurchases();updateTransactionLinkedRecordDetails()">
+          <option value="">Select Credit Card</option>
+        </select>
+      </div>
 
-    ${
-      subcategory === "Credit Card Refund"
-        ? `
-          <div class="field">
-            <label>Select Original Purchase</label>
-            <select id="txCardOriginalPurchase">
-              <option value="">Select Purchase</option>
-            </select>
-          </div>
-        `
-        : ""
-    }
+      ${
+        subcategory === "Credit Card Refund"
+          ? `
+            <div class="field">
+              <label>Select Original Purchase</label>
+              <select id="txCardOriginalPurchase">
+                <option value="">Select Purchase</option>
+              </select>
+            </div>
+          `
+          : ""
+      }
 
-    <p id="txCardRecordDetails"></p>
-  `;
- }
-  
+      <p id="txCardRecordDetails"></p>
+    `;
+  }
+
   // LOAN EMI
   else if (type === "expense" && category === "Loan EMI") {
     box.innerHTML = `
@@ -2305,7 +2273,8 @@ else if (type === "expense" && category === "Credit Card") {
 
       <div class="field">
         <label>Contribution Type</label>
-        <select id="txInvestmentContributionType">
+        <select id="txInvestmentContributionType"
+          onchange="updateTransactionLinkedRecordDetails()">
           <option value="lumpsum">Lump-sum Contribution</option>
           <option value="sip">SIP Contribution</option>
         </select>
@@ -2316,9 +2285,14 @@ else if (type === "expense" && category === "Credit Card") {
   }
 
   populateTransactionLinkedRecords();
+
+  // Restore original purchase choices for refunds.
+  if (subcategory === "Credit Card Refund") {
+    populateTransactionCardPurchases();
+  }
+
   updateTransactionLinkedRecordDetails();
 }
-
 
 function updateTransactionLinkedRecordDetails() {
 

@@ -3374,8 +3374,73 @@ if (investmentRecord) {
     : "Transaction saved successfully."
   );
 }
-
  
+ function canRebuildLoanLedger(loan) {
+
+  if (!loan) {
+    return {
+      allowed: false,
+      reason: "Loan record not found."
+    };
+  }
+
+  if (
+    loan.originalBalanceVerified !== true ||
+    !Number.isFinite(Number(loan.originalBalance)) ||
+    Number(loan.originalBalance) < 0
+  ) {
+    return {
+      allowed: false,
+      reason: "The original loan balance is not verified."
+    };
+  }
+
+  const payments = (data.transactions || []).filter(t =>
+    t &&
+    String(t.loanId || "") === String(loan.id) &&
+    [
+      "loan_emi",
+      "loan_emi_manual",
+      "loan_prepayment"
+    ].includes(String(t.transactionRole || ""))
+  );
+
+  for (const payment of payments) {
+
+    const amount = Number(payment.amount);
+    const paymentDate = String(payment.date || "");
+
+    if (
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(paymentDate)
+    ) {
+      return {
+        allowed: false,
+        reason: "A loan payment has an invalid amount or date."
+      };
+    }
+
+    if (
+      payment.transactionRole !== "loan_prepayment" &&
+      (
+        !Number.isFinite(Number(payment.loanRateAtPayment)) ||
+        !Number.isFinite(Number(payment.loanEmiAtPayment))
+      )
+    ) {
+      return {
+        allowed: false,
+        reason: "A historical EMI is missing its original interest rate or EMI amount."
+      };
+    }
+  }
+
+  return {
+    allowed: true,
+    reason: ""
+  };
+ }
+
 function applyManualLoanPayment(transaction, loan, paymentType) {
   if (!transaction || !loan) return false;
 

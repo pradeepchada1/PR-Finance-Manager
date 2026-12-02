@@ -2827,230 +2827,296 @@ function recalculateBillPayments(bill){
  };
  }
 
-function addTransaction(){
- const name=val("txName").trim();
- const amount=num("txAmount");
- const type=val("txType");
- const category=val("txCategory");
 
- if(!name || !amount || amount<=0)
-  return alert("Enter a description and valid amount.");
+function addTransaction() {
+  const name = val("txName").trim();
+  const amount = num("txAmount");
+  const type = val("txType");
+  const category = val("txCategory");
+  const subcategory = val("txSubcategory");
+  const date = val("txDate") || today();
 
- const existing=editingTransactionId
-  ? data.transactions.find(t=>
-     String(t.id)===String(editingTransactionId)
-    )
-  : null;
-
- if(editingTransactionId && !existing){
-  editingTransactionId=null;
-  return alert("Transaction not found.");
- }
-
- let paymentLink;
-
-try{
- paymentLink = getTransactionPaymentLink(existing);
-}catch(error){
- return alert(
-  error && error.message
-   ? error.message
-   : "Unable to validate the linked payment."
- );
-}
-
-if(
- paymentLink.paymentLinkType &&
- String(type).toLowerCase() !== "expense"
-){
- return alert("Card and bill payments must be recorded as expenses.");
- }
-
- const record={
-  name,
-  amount,
-  type,
-  category,
-  date:val("txDate")||today(),
-  ...paymentLink,
-  transactionRole: paymentLink.paymentLinkType === "card"
-   ? "card_settlement"
-   : (existing?.transactionRole || "")
- };
-
- // Validate linked payment amounts.
- if(paymentLink.paymentLinkType==="card"){
-  const card=data.cards.find(c=>
-   String(c.id)===paymentLink.paymentLinkId
-  );
-
- if(!card){
- return alert("Linked credit card was not found.");
- }
-
-  const cycle=card.paymentCycles?.find(c=>
-   String(c.dueDate)===String(paymentLink.paymentCycleDate)
-  );
-
-  const oldPayment=existing &&
-   existing.paymentLinkType==="card" &&
-   String(existing.paymentLinkId)===String(card.id) &&
-   String(existing.paymentCycleDate)===String(paymentLink.paymentCycleDate)
-    ? Number(existing.amount||0)
-    : 0;
-
-  const available=Number(
-   (cycle ? cycle.remaining : card.due)||0
-  )+oldPayment;
-
-  if(amount>available){
-   return alert(
-    "Payment exceeds the available outstanding balance of ₹"+
-    available.toLocaleString("en-IN")
-   );
+  if (!name || !Number.isFinite(amount) || amount <= 0) {
+    return alert("Enter a description and valid amount.");
   }
 
-  record.category="Credit Card Payment";
- }
+  const existing = editingTransactionId
+    ? data.transactions.find(t =>
+        String(t.id) === String(editingTransactionId)
+      )
+    : null;
 
- if(paymentLink.paymentLinkType==="bill"){
-  const bill=data.bills.find(b=>
-   String(b.id)===paymentLink.paymentLinkId
-  );
-
- if(!bill){
- return alert("Linked bill was not found.");
- }
-
-  const oldPayment=existing &&
-   existing.paymentLinkType==="bill" &&
-   String(existing.paymentLinkId)===String(bill.id)
-    ? Number(existing.amount||0)
-    : 0;
-
-  const available=Math.max(
-   0,
-   Number(bill.amount||0)-
-   Number(bill.paidAmount||0)+oldPayment
-  );
-
-  if(amount>available){
-   return alert(
-    "Payment exceeds the remaining bill amount of ₹"+
-    available.toLocaleString("en-IN")
-   );
+  if (editingTransactionId && !existing) {
+    editingTransactionId = null;
+    return alert("Transaction not found.");
   }
 
-  record.category="Bills";
- }
+  const typeLower = type.toLowerCase();
 
- const currentMonth=today().slice(0,7);
-
- if(
-  !existing &&
-  String(record.type).toLowerCase()==="income" &&
-  String(record.category).toLowerCase()==="salary"
- ){
-  const selectedMonth=record.date.slice(0,7);
-
-  const duplicateSalary=data.transactions.some(t=>
-   isIncomeTransaction(t) &&
-   String(t.category||"").toLowerCase()==="salary" &&
-   String(t.date||"").startsWith(selectedMonth)
-  );
-
-  if(duplicateSalary)
-   return alert("A Salary transaction already exists for this month.");
- }
-
- let oldLink=null;
-
- if(existing){
-  oldLink={
-   type:existing.paymentLinkType,
-   id:existing.paymentLinkId
+  let record = {
+    id: existing?.id || uid(),
+    name,
+    amount,
+    type,
+    category,
+    date
   };
 
-  const isCurrentMonthSalary=
-   String(existing.type||"").toLowerCase()==="income" &&
-   String(existing.category||"").toLowerCase()==="salary" &&
-   String(existing.date||"").slice(0,7)===currentMonth;
+  // BILL PAYMENT
+  if (typeLower === "expense" && category === "Bill") {
+    const billId = val("txBillRecord");
 
-  FinUniQUpsertCentralRecord("transactions", {
- ...record,
- id: existing.id
-}, true);
+    const bill = (data.bills || []).find(
+      b => String(b.id) === String(billId)
+    );
 
-  if(
-   isCurrentMonthSalary &&
-   String(record.type).toLowerCase()==="income" &&
-   String(record.category).toLowerCase()==="salary" &&
-   record.date.slice(0,7)===currentMonth
-  ){
-   data.income=Number(record.amount);
+    if (!bill) return alert("Select an existing bill.");
+
+    const oldPayment = existing &&
+      existing.paymentLinkType === "bill" &&
+      String(existing.paymentLinkId) === String(bill.id)
+        ? Number(existing.amount || 0)
+        : 0;
+
+    const available = Math.max(
+      0,
+      Number(bill.amount || 0) -
+      Number(bill.paidAmount || 0) +
+      oldPayment
+    );
+
+    if (amount > available) {
+      return alert(
+        "Payment exceeds remaining bill amount of ₹" +
+        available.toLocaleString("en-IN")
+      );
+    }
+
+    record.category = "Bills";
+    record.paymentLinkType = "bill";
+    record.paymentLinkId = String(bill.id);
+    record.transactionRole = "bill_payment";
   }
 
-  editingTransactionId=null;
-  alert("Transaction updated.");
- }else{
-  FinUniQUpsertCentralRecord("transactions", {
- id:uid(),
- ...record
-}, true);
+  // CREDIT CARD
+  else if (typeLower === "expense" && category === "Credit Card") {
+    const cardId = val("txCardRecord");
 
-  alert("Transaction saved.");
- }
+    const card = (data.cards || []).find(
+      c => String(c.id) === String(cardId)
+    );
 
- // Recalculate the previously linked record if necessary.
- if(oldLink?.type==="card"){
-  const oldCard=data.cards.find(c=>
-   String(c.id)===String(oldLink.id)
+    if (!card) return alert("Select an existing credit card.");
+
+    if (
+      subcategory === "Credit Card Refund"
+    ) {
+      return alert(
+        "Credit Card Refund will be connected in the next step. " +
+        "It requires selecting the original purchase."
+      );
+    }
+
+    if (!Array.isArray(card.paymentCycles) ||
+        !card.paymentCycles.length) {
+      card.paymentCycles = [{
+        dueDate: card.date || date,
+        baseDue: Number(card.due || 0),
+        openingBaseDue: Number(card.due || 0),
+        autoGenerated: false
+      }];
+    }
+
+    const cycle = card.paymentCycles[
+      card.paymentCycles.length - 1
+    ];
+
+    const cycleDate = String(cycle.dueDate || card.date || date);
+
+    if (subcategory === "Credit Card Payment") {
+      const oldPayment = existing &&
+        existing.paymentLinkType === "card" &&
+        String(existing.paymentLinkId) === String(card.id) &&
+        String(existing.paymentCycleDate || "") === cycleDate
+          ? Number(existing.amount || 0)
+          : 0;
+
+      const available =
+        Number(cycle.remaining ?? card.due ?? 0) + oldPayment;
+
+      if (amount > available) {
+        return alert(
+          "Payment exceeds outstanding balance of ₹" +
+          available.toLocaleString("en-IN")
+        );
+      }
+
+      record.category = "Credit Card Payment";
+      record.paymentLinkType = "card";
+      record.paymentLinkId = String(card.id);
+      record.paymentCycleDate = cycleDate;
+      record.transactionRole = "card_settlement";
+    }
+
+    else if (subcategory === "Credit Card Purchase") {
+      const oldPurchase = existing &&
+        existing.paymentLinkType === "card_purchase" &&
+        String(existing.paymentLinkId) === String(card.id)
+          ? Number(existing.amount || 0)
+          : 0;
+
+      const available = Math.max(
+        0,
+        Number(card.limit || 0) -
+        Number(card.due || 0) +
+        oldPurchase
+      );
+
+      if (Number(card.limit || 0) > 0 && amount > available) {
+        return alert(
+          "Purchase exceeds available credit limit of ₹" +
+          available.toLocaleString("en-IN")
+        );
+      }
+
+      record.category = "Shopping";
+      record.paymentLinkType = "card_purchase";
+      record.paymentLinkId = String(card.id);
+      record.paymentCycleDate = cycleDate;
+      record.transactionRole = "card_purchase";
+    }
+
+    else {
+      return alert("Select a valid credit card transaction type.");
+    }
+  }
+
+  // LOAN EMI: handled separately to protect automatic EMI processing.
+  else if (typeLower === "expense" && category === "Loan EMI") {
+    return alert(
+      "Loan EMI integration is being added separately to prevent duplicate EMI entries."
+    );
+  }
+
+  // RECHARGE: handled separately with recharge validity and expiry.
+  else if (typeLower === "expense" && category === "Recharge") {
+    return alert(
+      "Recharge integration is being added separately with expiry-date tracking."
+    );
+  }
+
+  // DAILY EXPENSES
+  else if (typeLower === "expense" && category === "Daily Expenses") {
+    record.category = subcategory || "Other";
+    record.transactionRole = "daily_expense";
+  }
+
+  // SALARY DUPLICATE CHECK
+  if (
+    !existing &&
+    typeLower === "income" &&
+    category.toLowerCase() === "salary"
+  ) {
+    const selectedMonth = date.slice(0, 7);
+
+    const duplicateSalary = data.transactions.some(t =>
+      isIncomeTransaction(t) &&
+      String(t.category || "").toLowerCase() === "salary" &&
+      String(t.date || "").startsWith(selectedMonth)
+    );
+
+    if (duplicateSalary) {
+      return alert(
+        "A Salary transaction already exists for this month."
+      );
+    }
+  }
+
+  // INVESTMENT LINKING: contribution logic will be connected separately.
+  if (typeLower === "investment") {
+    return alert(
+      "Investment contribution integration is being added separately to preserve invested totals."
+    );
+  }
+
+  const oldLink = existing ? {
+    type: existing.paymentLinkType,
+    id: existing.paymentLinkId
+  } : null;
+
+  FinUniQUpsertCentralRecord(
+    "transactions",
+    record,
+    true
   );
-  if(oldCard) recalculateCardPayments(oldCard);
- }
 
- if(oldLink?.type==="bill"){
-  const oldBill=data.bills.find(b=>
-   String(b.id)===String(oldLink.id)
+  // Recalculate previously linked records.
+  if (oldLink?.type === "bill") {
+    const oldBill = data.bills.find(
+      b => String(b.id) === String(oldLink.id)
+    );
+    if (oldBill) recalculateBillPayments(oldBill);
+  }
+
+  if (
+    ["card", "card_purchase", "card_refund"].includes(oldLink?.type)
+  ) {
+    const oldCard = data.cards.find(
+      c => String(c.id) === String(oldLink.id)
+    );
+    if (oldCard) recalculateCardPayments(oldCard);
+  }
+
+  // Recalculate newly linked records.
+  if (record.paymentLinkType === "bill") {
+    const bill = data.bills.find(
+      b => String(b.id) === String(record.paymentLinkId)
+    );
+    if (bill) recalculateBillPayments(bill);
+  }
+
+  if (
+    ["card", "card_purchase"].includes(record.paymentLinkType)
+  ) {
+    const card = data.cards.find(
+      c => String(c.id) === String(record.paymentLinkId)
+    );
+    if (card) recalculateCardPayments(card);
+  }
+
+  editingTransactionId = null;
+
+  // Reset form.
+  el("txName").value = "";
+  el("txAmount").value = "";
+  el("txDate").value = today();
+
+  if (el("txSubcategoryFields")) {
+    el("txSubcategoryFields").innerHTML = "";
+  }
+
+  if (el("txSubcategoryBox")) {
+    el("txSubcategoryBox").style.display = "none";
+  }
+
+  if (el("txSubcategory")) {
+    el("txSubcategory").innerHTML = "";
+  }
+
+  if (el("txSaveButton")) {
+    el("txSaveButton").textContent = "Save Transaction";
+  }
+
+  if (el("txCancelButton")) {
+    el("txCancelButton").style.display = "none";
+  }
+
+  save();
+
+  alert(existing
+    ? "Transaction updated successfully."
+    : "Transaction saved successfully."
   );
-  if(oldBill) recalculateBillPayments(oldBill);
- }
-
- // Recalculate the newly linked record.
- if(paymentLink.paymentLinkType==="card"){
-  const card=data.cards.find(c=>
-   String(c.id)===paymentLink.paymentLinkId
-  );
-  if(card) recalculateCardPayments(card);
- }
-
- if(paymentLink.paymentLinkType==="bill"){
-  const bill=data.bills.find(b=>
-   String(b.id)===paymentLink.paymentLinkId
-  );
-  if(bill) recalculateBillPayments(bill);
- }
-
- el("txName").value="";
- el("txAmount").value="";
- el("txDate").value=today();
-
- el("txPaymentLink").value="";
- el("txLinkedRecord").innerHTML=
-  '<option value="">Select record</option>';
- el("txLinkedRecord").dataset.paymentType="";
- el("txLinkedRecordBox").style.display="none";
- el("txPaymentDetails").textContent="";
-
- updateTransactionPaymentVisibility();
-
- if(el("txSaveButton"))
-  el("txSaveButton").textContent="Save Transaction";
-
- if(el("txCancelButton"))
-  el("txCancelButton").style.display="none";
-
- save();
 }
 
  function toggleTransactionBillFields(){

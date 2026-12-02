@@ -3526,7 +3526,10 @@ function editTransaction(id) {
   el("txDate").value = t.date || today();
 
   // RESTORE TRANSACTION TYPE
-  const savedType = String(t.type || "Expense").trim();
+  const savedType =
+  t.paymentLinkType === "card_refund"
+    ? "Expense"
+    : String(t.type || "Expense").trim();
 
   const matchingType = Object.keys(transactionCategories)
     .find(type =>

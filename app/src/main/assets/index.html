@@ -4284,55 +4284,82 @@ function cancelRechargeReminder(recharge) {
  FinUniQNotifications.cancelNotification(baseId * 2 + 1);
 }
 
-function saveLoan(){
 
- const name=val("loanName").trim();
- const balance=num("loanBalance");
- const rate=num("loanRate");
- const payment=num("loanPayment");
+function saveLoan() {
 
- if(!name)return alert("Enter loan name.");
+  const name = val("loanName").trim();
+  const balance = num("loanBalance");
+  const rate = num("loanRate");
+  const payment = num("loanPayment");
 
- let old;
+  if (!name) return alert("Enter loan name.");
 
- if(editingLoanId){
-  old=data.loans.find(
-   l=>String(l.id)===String(editingLoanId)
-  );
-
-  if(!old){
-   alert("Loan record not found. Please try again.");
-   cancelLoanEdit();
-   return;
+  if (
+    !Number.isFinite(balance) ||
+    balance < 0 ||
+    !Number.isFinite(rate) ||
+    rate < 0 ||
+    !Number.isFinite(payment) ||
+    payment < 0
+  ) {
+    return alert("Enter valid loan details.");
   }
- }else{
-  old=data.loans.find(
-   l=>l.name.toLowerCase()===name.toLowerCase()
-  );
- }
 
- const selectedDueDate=val("loanDueDate")||old?.dueDate||"";
+  let old;
 
-const item={
-  id:old?.id||uid(),
-  name,
-  balance,
-  rate,
-  payment,
-  months:num("loanMonths"),
-  dueDate:selectedDueDate,
-  emiDueDay:Number(
-    old?.emiDueDay ||
-    (selectedDueDate ? selectedDueDate.split("-")[2] : 0)
-  )
-};
+  if (editingLoanId) {
+    old = data.loans.find(
+      l => String(l.id) === String(editingLoanId)
+    );
 
- FinUniQUpsertCentralRecord("loans", item);
+    if (!old) {
+      alert("Loan record not found. Please try again.");
+      cancelLoanEdit();
+      return;
+    }
+  } else {
+    old = data.loans.find(
+      l => String(l.name).toLowerCase() === name.toLowerCase()
+    );
+  }
 
- save();
- alert("Loan saved successfully.");
- cancelLoanEdit();
- }
+  const selectedDueDate =
+    val("loanDueDate") || old?.dueDate || "";
+
+  const item = {
+    ...old,
+
+    id: old?.id || uid(),
+    name,
+    balance,
+    rate,
+    payment,
+    months: num("loanMonths"),
+    dueDate: selectedDueDate,
+
+    emiDueDay: Number(
+      old?.emiDueDay ||
+      (selectedDueDate ? selectedDueDate.split("-")[2] : 0)
+    ),
+
+    // Preserve verified original principal.
+    originalBalance: old
+      ? (old.originalBalance ?? null)
+      : balance,
+
+    originalBalanceVerified: old
+      ? (old.originalBalanceVerified === true)
+      : true
+  };
+
+  FinUniQUpsertCentralRecord("loans", item);
+
+  save();
+
+  alert("Loan saved successfully.");
+
+  cancelLoanEdit();
+}
 
 function renderLoans() {
 

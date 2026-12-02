@@ -7803,91 +7803,192 @@ function cancelBillReminder(bill){
  FinUniQNotifications.cancelNotification(baseId*2+1);
 }
 
-function deleteItem(group,id){
- const allowedGroups=[
-  "transactions","loans","investments","cards",
-  "bills","recharges","budgets","goals"
- ];
+function deleteItem(group, id) {
 
- if(!allowedGroups.includes(group)){
-  alert("Invalid record type.");
-  return;
- }
+  const allowedGroups = [
+    "transactions", "loans", "investments", "cards",
+    "bills", "recharges", "budgets", "goals"
+  ];
 
- if(!Array.isArray(data[group])){
-  alert("Unable to find records.");
-  return;
- }
-
- if(!confirm("Delete this record?")) return;
-
- let linkedPayment=null;
-
- if(group==="transactions"){
-  linkedPayment=data.transactions.find(t=>
-   t && String(t.id)===String(id)
-  );
- }
-
- if(group==="bills"){
-  const bill=data.bills.find(x=>
-   x && typeof x==="object" && String(x.id)===String(id)
-  );
-  if(bill) cancelBillReminder(bill);
- }
-
- if(group==="recharges"){
-  const recharge=data.recharges.find(x=>
-   x && typeof x==="object" && String(x.id)===String(id)
-  );
-  if(recharge) cancelRechargeReminder(recharge);
- }
-
- if(group==="loans"){
-  const loan=data.loans.find(x=>
-   x && typeof x==="object" && String(x.id)===String(id)
-  );
-
-  if(loan){
-   let hash=0;
-   const loanId=String(loan.id);
-
-   for(let i=0;i<loanId.length;i++)
-    hash=((hash<<5)-hash+loanId.charCodeAt(i))|0;
-
-   const baseId=(hash&0x3fffffff)||1;
-   const reminderId=baseId*2;
-   const dueId=baseId*2+1;
-
-   FinUniQNotifications.cancelLoanAdvanceReminder(reminderId);
-   FinUniQNotifications.cancelNotification(dueId);
-
-   if(typeof FinUniQNotifications.cancelLoanEmi==="function")
-    FinUniQNotifications.cancelLoanEmi(dueId);
-  }
- }
-
- FinUniQDeleteCentralRecord(group, id);
-
- // Recalculate the balance after deleting a linked payment.
- if(group==="transactions" && linkedPayment){
-  if(linkedPayment.paymentLinkType==="card"){
-   const card=data.cards.find(c=>
-    c && String(c.id)===String(linkedPayment.paymentLinkId)
-   );
-   if(card) recalculateCardPayments(card);
+  if (!allowedGroups.includes(group)) {
+    alert("Invalid record type.");
+    return;
   }
 
-  if(linkedPayment.paymentLinkType==="bill"){
-   const bill=data.bills.find(b=>
-    b && String(b.id)===String(linkedPayment.paymentLinkId)
-   );
-   if(bill) recalculateBillPayments(bill);
+  if (!Array.isArray(data[group])) {
+    alert("Unable to find records.");
+    return;
   }
- }
 
- save();
- }
+  const linkedPayment = group === "transactions"
+    ? data.transactions.find(t =>
+        t && String(t.id) === String(id)
+      )
+    : null;
+
+  if (group === "transactions" && !linkedPayment) {
+    alert("Transaction not found.");
+    return;
+  }
+
+  // Protect loan accounting from accidental balance corruption.
+  if (
+    group === "transactions" &&
+    (
+      linkedPayment.loanId ||
+      [
+        "loan_emi",
+        "loan_emi_manual",
+        "loan_prepayment"
+      ].includes(linkedPayment.transactionRole)
+    )
+  ) {
+    alert(
+      "Loan payment transactions cannot be deleted directly because this could affect the loan balance and payment history. Please use the loan correction workflow."
+    );
+    return;
+  }
+
+  // Validate investment reversal before deletion.
+  let linkedInvestment = null;
+
+  if (
+    group === "transactions" &&
+    linkedPayment.investmentId
+  ) {
+    linkedInvestment = (data.investments || []).find(i =>
+      String(i.id) === String(linkedPayment.investmentId)
+    );
+
+    if (!linkedInvestment) {
+      alert("Linked investment record not found. Transaction was not deleted.");
+      return;
+    }
+
+    const contribution = Number(linkedPayment.amount || 0);
+
+    if (
+      !Number.isFinite(contribution) ||
+      contribution < 0 ||
+      Number(linkedInvestment.amount || 0) < contribution
+    ) {
+      alert("Investment contribution cannot be safely reversed.");
+      return;
+    }
+  }
+
+  if (!confirm("Delete this record?")) return;
+
+  // Cancel bill reminders.
+  if (group === "bills") {
+    const bill = data.bills.find(x =>
+      x && String(x.id) === String(id)
+    );
+
+    if (bill) cancelBillReminder(bill);
+  }
+
+  // Cancel recharge reminders.
+  if (group === "recharges") {
+    const recharge = data.recharges.find(x =>
+      x && String(x.id) === String(id)
+    );
+
+    if (recharge) cancelRechargeReminder(recharge);
+  }
+
+  // Cancel loan reminders.
+  if (group === "loans") {
+    const loan = data.loans.find(x =>
+      x && String(x.id) === String(id)
+    );
+
+    if (loan) {
+      let hash = 0;
+      const loanId = String(loan.id);
+
+      for (let i = 0; i < loanId.length; i++) {
+        hash = ((hash << 5) - hash + loanId.charCodeAt(i)) | 0;
+      }
+
+      const baseId = (hash & 0x3fffffff) || 1;
+      const reminderId = baseId * 2;
+      const dueId = baseId * 2 + 1;
+
+      FinUniQNotifications.cancelLoanAdvanceReminder(reminderId);
+      FinUniQNotifications.cancelNotification(dueId);
+
+      if (typeof FinUniQNotifications.cancelLoanEmi === "function") {
+        FinUniQNotifications.cancelLoanEmi(dueId);
+      }
+    }
+  }
+
+  // Delete the selected record.
+  FinUniQDeleteCentralRecord(group, id);
+
+  if (group === "transactions" && linkedPayment) {
+
+    // Recalculate linked credit card.
+    if (
+      [
+        "card",
+        "card_purchase",
+        "card_refund"
+      ].includes(linkedPayment.paymentLinkType)
+    ) {
+      const card = (data.cards || []).find(c =>
+        String(c.id) === String(linkedPayment.paymentLinkId)
+      );
+
+      if (card) recalculateCardPayments(card);
+    }
+
+    // Recalculate linked bill.
+    if (linkedPayment.paymentLinkType === "bill") {
+      const bill = (data.bills || []).find(b =>
+        String(b.id) === String(linkedPayment.paymentLinkId)
+      );
+
+      if (bill) recalculateBillPayments(bill);
+    }
+
+    // Reverse investment contribution.
+    if (linkedInvestment) {
+      const contribution = Number(linkedPayment.amount || 0);
+
+      linkedInvestment.amount = Number((
+        Number(linkedInvestment.amount || 0) - contribution
+      ).toFixed(2));
+
+      linkedInvestment.current = Number((
+        Number(linkedInvestment.current || 0) - contribution
+      ).toFixed(2));
+    }
+
+    // Delete linked recharge record.
+    if (linkedPayment.rechargeId) {
+      const recharge = (data.recharges || []).find(r =>
+        String(r.id) === String(linkedPayment.rechargeId)
+      );
+
+      if (recharge) {
+        if (typeof cancelRechargeReminder === "function") {
+          cancelRechargeReminder(recharge);
+        }
+
+        FinUniQDeleteCentralRecord(
+          "recharges",
+          linkedPayment.rechargeId
+        );
+      }
+    }
+  }
+
+  save();
+
+  render();
+}
  
  function saveName(){
  const name=val("settingName").trim();

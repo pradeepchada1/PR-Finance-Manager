@@ -2245,22 +2245,18 @@ else if (type === "expense" && category === "Credit Card") {
       </select>
     </div>
 
-    <div class="field" id="txCardActionBox">
-      <label>Transaction Type</label>
-      <select id="txCardActionDetails"
-        onchange="toggleTransactionCardRefundFields()">
-        <option value="Credit Card Payment">Credit Card Payment</option>
-        <option value="Credit Card Purchase">Credit Card Purchase</option>
-        <option value="Credit Card Refund">Credit Card Refund</option>
-      </select>
-    </div>
-
-    <div class="field" id="txCardPurchaseBox" style="display:none">
-      <label>Select Original Purchase</label>
-      <select id="txCardOriginalPurchase">
-        <option value="">Select Purchase</option>
-      </select>
-    </div>
+    ${
+      subcategory === "Credit Card Refund"
+        ? `
+          <div class="field">
+            <label>Select Original Purchase</label>
+            <select id="txCardOriginalPurchase">
+              <option value="">Select Purchase</option>
+            </select>
+          </div>
+        `
+        : ""
+    }
 
     <p id="txCardRecordDetails"></p>
   `;

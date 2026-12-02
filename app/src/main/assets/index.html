@@ -408,6 +408,16 @@ canvas{width:100%;height:170px}
   <label>Transaction Date</label>
   <input id="txDate" type="date">
  </div>
+ 
+<div id="txSubcategoryBox" style="display:none;margin-top:12px">
+  <label>Subcategory</label>
+  <select id="txSubcategory"
+   onchange="updateTransactionSubcategoryFields()">
+  </select>
+</div>
+
+<div id="txSubcategoryFields"></div>
+
 </div>
 
 <div id="txTrackBillBox" style="margin-top:12px">

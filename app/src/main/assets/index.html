@@ -2094,6 +2094,7 @@ const transactionSubcategories = {
 };
 
 function updateTransactionSubcategories(selectedSubcategory = "") {
+
   const type = val("txType").toLowerCase();
   const category = val("txCategory");
 
@@ -2105,15 +2106,15 @@ function updateTransactionSubcategories(selectedSubcategory = "") {
   const options =
     transactionSubcategories[type]?.[category] || [];
 
-  if (!options.length) {
-  box.style.display = "none";
   select.innerHTML = "";
-  updateTransactionSubcategoryFields();
-  return;
- }
+
+  if (!options.length) {
+    box.style.display = "none";
+    updateTransactionSubcategoryFields();
+    return;
+  }
 
   box.style.display = "block";
-  select.innerHTML = "";
 
   options.forEach(item => {
     select.add(new Option(item, item));
@@ -2131,7 +2132,12 @@ function updateTransactionSubcategories(selectedSubcategory = "") {
     );
   }
 
-  select.value = selectedSubcategory || options[0];
+  select.value =
+    selectedSubcategory && select.querySelector(
+      `option[value="${CSS.escape(selectedSubcategory)}"]`
+    )
+      ? selectedSubcategory
+      : options[0];
 
   updateTransactionSubcategoryFields();
 }

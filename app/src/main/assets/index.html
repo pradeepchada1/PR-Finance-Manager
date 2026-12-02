@@ -3481,30 +3481,68 @@ function applyManualLoanPayment(transaction, loan, paymentType) {
   allowed && checkbox.checked ? "block" : "none";
  }
 
-function cancelTransactionEdit(){
- editingTransactionId=null;
+function cancelTransactionEdit() {
 
- el("txName").value="";
- el("txAmount").value="";
- el("txDate").value=today();
+  editingTransactionId = null;
 
- // Reset payment-link controls.
- el("txPaymentLink").value="";
- el("txLinkedRecord").innerHTML=
-  '<option value="">Select record</option>';
- el("txLinkedRecord").value="";
- el("txLinkedRecord").dataset.paymentType="";
- el("txLinkedRecordBox").style.display="none";
- el("txPaymentDetails").textContent="";
+  // Reset basic fields.
+  el("txName").value = "";
+  el("txAmount").value = "";
+  el("txDate").value = today();
 
- updateTransactionPaymentVisibility();
+  // Reset transaction type.
+  el("txType").value = "Expense";
 
- el("txSaveButton").textContent="Save Transaction";
- el("txCancelButton").style.display="none";
+  // Reset categories and subcategories.
+  updateTransactionCategories();
 
- render();
-}
- 
+  if (el("txSubcategoryBox")) {
+    el("txSubcategoryBox").style.display = "none";
+  }
+
+  if (el("txSubcategory")) {
+    el("txSubcategory").innerHTML = "";
+  }
+
+  if (el("txSubcategoryFields")) {
+    el("txSubcategoryFields").innerHTML = "";
+  }
+
+  // Reset old payment-link controls if present.
+  if (el("txPaymentLink")) {
+    el("txPaymentLink").value = "";
+  }
+
+  if (el("txLinkedRecord")) {
+    el("txLinkedRecord").innerHTML =
+      '<option value="">Select record</option>';
+    el("txLinkedRecord").value = "";
+    el("txLinkedRecord").dataset.paymentType = "";
+  }
+
+  if (el("txLinkedRecordBox")) {
+    el("txLinkedRecordBox").style.display = "none";
+  }
+
+  if (el("txPaymentDetails")) {
+    el("txPaymentDetails").textContent = "";
+  }
+
+  if (typeof updateTransactionPaymentVisibility === "function") {
+    updateTransactionPaymentVisibility();
+  }
+
+  // Restore buttons.
+  if (el("txSaveButton")) {
+    el("txSaveButton").textContent = "Save Transaction";
+  }
+
+  if (el("txCancelButton")) {
+    el("txCancelButton").style.display = "none";
+  }
+
+  render();
+} 
 
 function editTransaction(id) {
 

@@ -2845,6 +2845,51 @@ function recalculateBillPayments(bill){
  };
  }
 
+ function populateTransactionCardPurchases() {
+  const select = el("txCardOriginalPurchase");
+  if (!select) return;
+
+  select.innerHTML = '<option value="">Select Purchase</option>';
+
+  const cardId = val("txCardRecord");
+
+  const purchases = (data.transactions || []).filter(t =>
+    t &&
+    t.paymentLinkType === "card_purchase" &&
+    String(t.paymentLinkId) === String(cardId)
+  );
+
+  purchases.forEach(purchase => {
+    const refunded = (data.transactions || [])
+      .filter(t =>
+        t &&
+        t.paymentLinkType === "card_refund" &&
+        String(t.refundOf) === String(purchase.id)
+      )
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+    const refundable = Math.max(
+      0,
+      Number(purchase.amount || 0) - refunded
+    );
+
+    if (refundable > 0) {
+      select.add(new Option(
+        `${purchase.name} — Refundable ₹${refundable.toLocaleString("en-IN")}`,
+        String(purchase.id)
+      ));
+    }
+  });
+}
+
+function toggleTransactionCardRefundFields() {
+  const refund = val("txCardActionDetails") === "Credit Card Refund";
+
+  const box = el("txCardPurchaseBox");
+  if (box) box.style.display = refund ? "block" : "none";
+
+  populateTransactionCardPurchases();
+ }
 
 function addTransaction() {
   const name = val("txName").trim();

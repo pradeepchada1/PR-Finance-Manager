@@ -2249,6 +2249,7 @@ function updateTransactionSubcategoryFields() {
     `;
   }
 
+  
   // LOAN EMI
   else if (type === "expense" && category === "Loan EMI") {
     box.innerHTML = `
@@ -2259,6 +2260,16 @@ function updateTransactionSubcategoryFields() {
           <option value="">Select Loan</option>
         </select>
       </div>
+
+      <div class="field">
+        <label>Payment Type</label>
+        <select id="txLoanPaymentType"
+          onchange="updateTransactionLinkedRecordDetails()">
+          <option value="regular_emi">Regular EMI</option>
+          <option value="partial_prepayment">Part-Payment</option>
+        </select>
+      </div>
+
       <p id="txLoanRecordDetails"></p>
     `;
   }

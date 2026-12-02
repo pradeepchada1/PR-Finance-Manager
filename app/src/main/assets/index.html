@@ -2135,10 +2135,99 @@ function updateTransactionSubcategories(selectedSubcategory = "") {
   updateTransactionSubcategoryFields();
 }
 
-function updateTransactionSubcategoryFields() {
-  // Category-specific fields will be added in the next step.
-}
 
+function updateTransactionSubcategoryFields() {
+  const type = val("txType").toLowerCase();
+  const category = val("txCategory");
+  const subcategory = val("txSubcategory");
+  const box = el("txSubcategoryFields");
+
+  if (!box) return;
+
+  box.innerHTML = "";
+
+  if (type !== "expense") return;
+
+  // Recharge fields
+  if (category === "Recharge") {
+    box.innerHTML = `
+      <div class="field">
+        <label>Mobile Number</label>
+        <input id="txRechargeMobile"
+          type="tel"
+          maxlength="10"
+          placeholder="Enter 10-digit mobile number">
+      </div>
+
+      <div class="field">
+        <label>Operator</label>
+        <select id="txRechargeOperator">
+          <option value="">Select Operator</option>
+          <option>Jio</option>
+          <option>Airtel</option>
+          <option>Vi</option>
+          <option>BSNL</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Validity (Days)</label>
+        <input id="txRechargeValidity"
+          type="number"
+          min="1"
+          step="1"
+          placeholder="Example: 28">
+      </div>
+
+      <p id="txRechargeExpiryPreview">
+        Enter validity to calculate expiry date.
+      </p>
+    `;
+  }
+
+  // Bill fields
+  else if (category === "Bill") {
+    box.innerHTML = `
+      <div class="field">
+        <label>Select Bill Record</label>
+        <select id="txBillRecord">
+          <option value="">Select Bill</option>
+        </select>
+      </div>
+
+      <p id="txBillRecordDetails"></p>
+    `;
+  }
+
+  // Credit card fields
+  else if (category === "Credit Card") {
+    box.innerHTML = `
+      <div class="field">
+        <label>Select Credit Card</label>
+        <select id="txCardRecord">
+          <option value="">Select Credit Card</option>
+        </select>
+      </div>
+
+      <p id="txCardRecordDetails"></p>
+    `;
+  }
+
+  // Loan EMI fields
+  else if (category === "Loan EMI") {
+    box.innerHTML = `
+      <div class="field">
+        <label>Select Loan</label>
+        <select id="txLoanRecord">
+          <option value="">Select Loan</option>
+        </select>
+      </div>
+
+      <p id="txLoanRecordDetails"></p>
+    `;
+  }
+}
 
 // Only genuine purchases/consumption count toward spending and budgets.
 // Card settlements and loan-principal prepayments are cash outflows, not new expenses.

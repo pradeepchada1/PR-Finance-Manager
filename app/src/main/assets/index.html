@@ -1999,23 +1999,14 @@ function FinUniQAIResolveFollowUp(question) {
 
   return previous.question + " " + question;
 }
- const transactionCategories = {
+ 
+const transactionCategories = {
   expense: [
-    "Household",
-    "Food",
-    "Fuel",
-    "Transportation",
-    "Utilities",
-    "Rent",
+    "Recharge",
+    "Bill",
+    "Credit Card",
     "Loan EMI",
-    "Insurance",
-    "Medical",
-    "Shopping",
-    "Education",
-    "Travel",
-    "Entertainment",
-    "Personal Care",
-    "Other"
+    "Daily Expenses"
   ],
 
   income: [
@@ -2032,8 +2023,7 @@ function FinUniQAIResolveFollowUp(question) {
     "ETFs",
     "Fixed Deposits (FD)",
     "Recurring Deposits (RD)",
-    "PPF",
-    "EPF / VPF",
+    "PPF / EPF / VPF",
     "NPS",
     "Gold",
     "Bonds & Debentures",

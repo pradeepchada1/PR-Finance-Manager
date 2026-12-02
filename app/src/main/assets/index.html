@@ -2909,7 +2909,11 @@ function addTransaction() {
   amount,
   type,
   category,
-  date
+  date,
+
+  // Preserve the original Add Transaction selections.
+  transactionCategory: category,
+  transactionSubcategory: subcategory
 };
 
 let rechargeRecord = null;

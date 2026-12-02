@@ -2214,7 +2214,7 @@ function updateTransactionSubcategoryFields() {
     `;
   }
 
-  // Loan EMI fields
+    // Loan EMI fields
   else if (category === "Loan EMI") {
     box.innerHTML = `
       <div class="field">
@@ -2227,8 +2227,23 @@ function updateTransactionSubcategoryFields() {
       <p id="txLoanRecordDetails"></p>
     `;
   }
-}
 
+  // Investment fields
+  if (type === "investment") {
+    box.innerHTML = `
+      <div class="field">
+        <label>Select Existing Investment</label>
+        <select id="txInvestmentRecord">
+          <option value="">Select Investment</option>
+        </select>
+      </div>
+
+      <p id="txInvestmentRecordDetails"></p>
+    `;
+  }
+
+  populateTransactionLinkedRecords();
+ }
  
 function populateTransactionLinkedRecords() {
 

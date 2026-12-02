@@ -2355,9 +2355,11 @@ function updateTransactionLinkedRecordDetails() {
   const loanBox = el("txLoanRecordDetails");
 
   if (loanBox) {
-    loanBox.textContent = loan
-      ? `Loan: ${loan.name} | Balance: ${money(loan.balance)} | EMI: ${money(loan.payment)} | Rate: ${loan.rate || 0}%`
-      : "";
+    const paymentType = val("txLoanPaymentType");
+
+loanBox.textContent = loan
+  ? `Loan: ${loan.name} | Balance: ${money(loan.balance)} | EMI: ${money(loan.payment)} | Rate: ${loan.rate || 0}% | Next EMI: ${loan.dueDate || "Not set"} | Payment Type: ${paymentType === "partial_prepayment" ? "Part-Payment" : "Regular EMI"}`
+  : "";
   }
 
   // Investment details

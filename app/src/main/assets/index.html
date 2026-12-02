@@ -2878,15 +2878,6 @@ function recalculateBillPayments(bill){
   });
 }
 
-function toggleTransactionCardRefundFields() {
-  const refund = val("txCardActionDetails") === "Credit Card Refund";
-
-  const box = el("txCardPurchaseBox");
-  if (box) box.style.display = refund ? "block" : "none";
-
-  populateTransactionCardPurchases();
- }
-
 function addTransaction() {
   const name = val("txName").trim();
   const amount = num("txAmount");

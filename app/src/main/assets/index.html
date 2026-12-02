@@ -2974,15 +2974,51 @@ let rechargeRecord = null;
 
     if (!card) return alert("Select an existing credit card.");
 
-    if (
-      subcategory === "Credit Card Refund"
-    ) {
-      return alert(
-        "Credit Card Refund will be connected in the next step. " +
-        "It requires selecting the original purchase."
-      );
-    }
+    if (subcategory === "Credit Card Refund") {
 
+  const purchaseId = val("txCardOriginalPurchase");
+
+  const purchase = (data.transactions || []).find(t =>
+    t &&
+    String(t.id) === String(purchaseId) &&
+    t.paymentLinkType === "card_purchase" &&
+    String(t.paymentLinkId) === String(card.id)
+  );
+
+  if (!purchase) {
+    return alert("Select a valid original card purchase.");
+  }
+
+  const alreadyRefunded = (data.transactions || [])
+    .filter(t =>
+      t &&
+      t.paymentLinkType === "card_refund" &&
+      String(t.refundOf) === String(purchase.id)
+    )
+    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+  const refundable = Math.max(
+    0,
+    Number(purchase.amount || 0) - alreadyRefunded
+  );
+
+  if (amount > refundable) {
+    return alert(
+      "Refund exceeds refundable purchase balance of ₹" +
+      refundable.toLocaleString("en-IN")
+    );
+  }
+
+  record.type = "Income";
+  record.category = "Other";
+  record.name = "Refund: " + name;
+  record.transactionRole = "card_refund";
+  record.paymentLinkType = "card_refund";
+  record.paymentLinkId = String(card.id);
+  record.paymentCycleDate =
+    purchase.paymentCycleDate || card.date || date;
+  record.refundOf = String(purchase.id);
+ }
     if (!Array.isArray(card.paymentCycles) ||
         !card.paymentCycles.length) {
       card.paymentCycles = [{

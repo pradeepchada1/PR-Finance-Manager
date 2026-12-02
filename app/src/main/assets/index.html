@@ -4467,29 +4467,73 @@ function renderLoans() {
   : "<div class='empty'>No loans entered yet</div>";
 }
 
-function recordLoanPartPayment(id){
- const loan=data.loans.find(item=>String(item.id)===String(id));
- if(!loan)return alert("Loan record not found.");
- const amountText=prompt("Enter part-payment amount (₹). No charges will be added:","");
- if(amountText===null)return;
- const amount=Number(String(amountText).replace(/,/g,"").trim());
- if(!Number.isFinite(amount)||amount<=0)return alert("Enter a valid part-payment amount.");
- const balance=Math.max(0,Number(loan.balance||0));
- if(amount>balance)return alert("Part-payment cannot exceed the outstanding principal of ₹"+balance.toLocaleString("en-IN"));
- const date=today();
- const remaining=Math.max(0,Math.round((balance-amount)*100)/100);
- if(!Array.isArray(loan.paymentHistory))loan.paymentHistory=[];
- const transaction={
-  id:uid(),name:String(loan.name||"Loan")+" - Loan Part-Payment",amount,
-  type:"Expense",category:"Loan Part-Payment",date,
-  source:"FinUniQ_LoanPartPayment",transactionRole:"loan_prepayment",
-  loanId:String(loan.id),loanPaymentType:"partial_prepayment"
- };
- loan.balance=remaining;
- loan.paymentHistory.push({id:transaction.id,date,amount,label:"Part-Payment",principal:amount,interest:0,charges:0,remainingBalance:remaining,transactionId:transaction.id});
- data.transactions.unshift(transaction);
- save();
- alert("Part-payment recorded. Outstanding principal reduced by ₹"+amount.toLocaleString("en-IN")+". New balance: ₹"+remaining.toLocaleString("en-IN"));
+function recordLoanPartPayment(id) {
+
+  const loan = (data.loans || []).find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!loan) {
+    return alert("Loan record not found.");
+  }
+
+  const amountText = prompt(
+    "Enter part-payment amount (₹). No charges will be added:",
+    ""
+  );
+
+  if (amountText === null) return;
+
+  const amount = Number(
+    String(amountText).replace(/,/g, "").trim()
+  );
+
+  const balance = Math.max(0, Number(loan.balance || 0));
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return alert("Enter a valid part-payment amount.");
+  }
+
+  if (amount > balance) {
+    return alert(
+      "Part-payment cannot exceed outstanding principal of ₹" +
+      balance.toLocaleString("en-IN")
+    );
+  }
+
+  const transaction = {
+    id: uid(),
+    name: String(loan.name || "Loan") + " - Loan Part-Payment",
+    amount,
+    type: "Expense",
+    category: "Loan Part-Payment",
+    date: today(),
+    source: "FinUniQ_LoanPartPayment",
+    transactionRole: "loan_prepayment",
+    loanId: String(loan.id),
+    loanPaymentType: "partial_prepayment"
+  };
+
+  if (!applyManualLoanPayment(
+    transaction,
+    loan,
+    "partial_prepayment"
+  )) {
+    return;
+  }
+
+  data.transactions.unshift(transaction);
+
+  save();
+
+  alert(
+    "Part-payment recorded successfully.\n\n" +
+    "Amount: ₹" + amount.toLocaleString("en-IN") +
+    "\nNew balance: ₹" +
+    Number(loan.balance).toLocaleString("en-IN")
+  );
+
+  render();
 }
 
 function editLoan(id){

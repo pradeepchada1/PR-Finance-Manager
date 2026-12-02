@@ -7957,13 +7957,19 @@ function deleteItem(group, id) {
     if (linkedInvestment) {
       const contribution = Number(linkedPayment.amount || 0);
 
-      linkedInvestment.amount = Number((
-        Number(linkedInvestment.amount || 0) - contribution
-      ).toFixed(2));
+      linkedInvestment.amount = Math.max(
+  0,
+  Number((
+    Number(linkedInvestment.amount || 0) - contribution
+  ).toFixed(2))
+);
 
-      linkedInvestment.current = Number((
-        Number(linkedInvestment.current || 0) - contribution
-      ).toFixed(2));
+linkedInvestment.current = Math.max(
+  0,
+  Number((
+    Number(linkedInvestment.current || 0) - contribution
+  ).toFixed(2))
+);
     }
 
     // Delete linked recharge record.

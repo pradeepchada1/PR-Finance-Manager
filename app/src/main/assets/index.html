@@ -2313,6 +2313,7 @@ else if (type === "expense" && category === "Credit Card") {
   updateTransactionLinkedRecordDetails();
 }
 
+
 function updateTransactionLinkedRecordDetails() {
 
   const billId = val("txBillRecord");
@@ -2320,7 +2321,7 @@ function updateTransactionLinkedRecordDetails() {
   const loanId = val("txLoanRecord");
   const investmentId = val("txInvestmentRecord");
 
-  // Bill details
+  // BILL DETAILS
   const bill = (data.bills || []).find(
     b => String(b.id) === String(billId)
   );
@@ -2333,7 +2334,8 @@ function updateTransactionLinkedRecordDetails() {
     } else {
       const paid = Number(bill.paidAmount || 0);
       const remaining = Math.max(
-        0, Number(bill.amount || 0) - paid
+        0,
+        Number(bill.amount || 0) - paid
       );
 
       billBox.textContent =
@@ -2341,7 +2343,7 @@ function updateTransactionLinkedRecordDetails() {
     }
   }
 
-  // Credit Card details
+  // CREDIT CARD DETAILS
   const card = (data.cards || []).find(
     c => String(c.id) === String(cardId)
   );
@@ -2349,26 +2351,12 @@ function updateTransactionLinkedRecordDetails() {
   const cardBox = el("txCardRecordDetails");
 
   if (cardBox) {
-    if (!card) {
-      cardBox.textContent = "";
-    } else {
-      cardBox.textContent =
-        `Card: ${card.name} | Outstanding: ${money(card.due)} | Limit: ${money(card.limit)} | Due date: ${card.date || "Not set"}`;
-    }
+    cardBox.textContent = card
+      ? `Card: ${card.name} | Outstanding: ${money(card.due)} | Limit: ${money(card.limit)} | Due date: ${card.date || "Not set"}`
+      : "";
   }
 
-  const actionBox = el("txCardActionDetails");
-
-  if (actionBox) {
-    actionBox.textContent =
-      val("txSubcategory") === "Credit Card Purchase"
-        ? "Purchase will increase card outstanding."
-        : val("txSubcategory") === "Credit Card Refund"
-          ? "Refund will reduce card outstanding."
-          : "Payment will reduce card outstanding.";
-  }
-
-  // Loan details
+  // LOAN DETAILS
   const loan = (data.loans || []).find(
     l => String(l.id) === String(loanId)
   );
@@ -2378,12 +2366,12 @@ function updateTransactionLinkedRecordDetails() {
   if (loanBox) {
     const paymentType = val("txLoanPaymentType");
 
-loanBox.textContent = loan
-  ? `Loan: ${loan.name} | Balance: ${money(loan.balance)} | EMI: ${money(loan.payment)} | Rate: ${loan.rate || 0}% | Next EMI: ${loan.dueDate || "Not set"} | Payment Type: ${paymentType === "partial_prepayment" ? "Part-Payment" : "Regular EMI"}`
-  : "";
+    loanBox.textContent = loan
+      ? `Loan: ${loan.name} | Balance: ${money(loan.balance)} | EMI: ${money(loan.payment)} | Rate: ${loan.rate || 0}% | Next EMI: ${loan.dueDate || "Not set"} | Payment Type: ${paymentType === "partial_prepayment" ? "Part-Payment" : "Regular EMI"}`
+      : "";
   }
 
-  // Investment details
+  // INVESTMENT DETAILS
   const investment = (data.investments || []).find(
     i => String(i.id) === String(investmentId)
   );
@@ -2391,8 +2379,10 @@ loanBox.textContent = loan
   const investmentBox = el("txInvestmentRecordDetails");
 
   if (investmentBox) {
+    const contributionType = val("txInvestmentContributionType");
+
     investmentBox.textContent = investment
-      ? `Investment: ${investment.name} | Type: ${investment.type} | Invested: ${money(investment.amount)} | Current value: ${money(investment.current)}`
+      ? `Investment: ${investment.name} | Type: ${investment.type} | Invested: ${money(investment.amount)} | Current value: ${money(investment.current)} | Contribution: ${contributionType === "sip" ? "SIP" : "Lump-sum"}`
       : "";
   }
 }

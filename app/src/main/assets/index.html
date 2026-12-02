@@ -3340,8 +3340,8 @@ if (investmentRecord) {
   }
 
   if (
-    ["card", "card_purchase"].includes(record.paymentLinkType)
-  ) {
+  ["card", "card_purchase", "card_refund"].includes(record.paymentLinkType)
+) {
     const card = data.cards.find(
       c => String(c.id) === String(record.paymentLinkId)
     );

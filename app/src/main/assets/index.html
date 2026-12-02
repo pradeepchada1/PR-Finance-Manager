@@ -3088,9 +3088,9 @@ let rechargeRecord = null;
       record.transactionRole = "card_purchase";
     }
 
-    else {
-      return alert("Select a valid credit card transaction type.");
-    }
+    else if (subcategory !== "Credit Card Refund") {
+  return alert("Select a valid credit card transaction type.");
+ }
   }
 
   

@@ -2235,20 +2235,36 @@ function updateTransactionSubcategoryFields() {
   }
 
   // CREDIT CARD
-  else if (type === "expense" && category === "Credit Card") {
-    box.innerHTML = `
-      <div class="field">
-        <label>Select Credit Card</label>
-        <select id="txCardRecord"
-          onchange="updateTransactionLinkedRecordDetails()">
-          <option value="">Select Credit Card</option>
-        </select>
-      </div>
-      <p id="txCardRecordDetails"></p>
-      <p id="txCardActionDetails"></p>
-    `;
-  }
+else if (type === "expense" && category === "Credit Card") {
+  box.innerHTML = `
+    <div class="field">
+      <label>Select Credit Card</label>
+      <select id="txCardRecord"
+        onchange="populateTransactionCardPurchases();updateTransactionLinkedRecordDetails()">
+        <option value="">Select Credit Card</option>
+      </select>
+    </div>
 
+    <div class="field" id="txCardActionBox">
+      <label>Transaction Type</label>
+      <select id="txCardActionDetails"
+        onchange="toggleTransactionCardRefundFields()">
+        <option value="Credit Card Payment">Credit Card Payment</option>
+        <option value="Credit Card Purchase">Credit Card Purchase</option>
+        <option value="Credit Card Refund">Credit Card Refund</option>
+      </select>
+    </div>
+
+    <div class="field" id="txCardPurchaseBox" style="display:none">
+      <label>Select Original Purchase</label>
+      <select id="txCardOriginalPurchase">
+        <option value="">Select Purchase</option>
+      </select>
+    </div>
+
+    <p id="txCardRecordDetails"></p>
+  `;
+ }
   
   // LOAN EMI
   else if (type === "expense" && category === "Loan EMI") {

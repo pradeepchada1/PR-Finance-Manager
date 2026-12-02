@@ -3480,6 +3480,163 @@ new Date(date + "T00:00:00").toISOString().slice(0, 10) !== date
   };
  }
 
+ 
+function rebuildLoanLedger(loan) {
+
+  const validation = canRebuildLoanLedger(loan);
+
+  if (!validation.allowed) {
+    return {
+      success: false,
+      reason: validation.reason
+    };
+  }
+
+  const payments = (data.transactions || [])
+    .filter(t =>
+      t &&
+      String(t.loanId || "") === String(loan.id) &&
+      [
+        "loan_emi",
+        "loan_emi_manual",
+        "loan_prepayment"
+      ].includes(String(t.transactionRole || ""))
+    )
+    .slice()
+    .sort((a, b) =>
+      String(a.date).localeCompare(String(b.date))
+    );
+
+  // Same-day payments need a reliable sequence.
+  for (let i = 1; i < payments.length; i++) {
+    if (payments[i].date === payments[i - 1].date) {
+      return {
+        success: false,
+        reason: "Multiple loan payments share the same date. Their order must be verified first."
+      };
+    }
+  }
+
+  let balance = Math.round(
+    Number(loan.originalBalance) * 100
+  ) / 100;
+
+  const updatedPayments = [];
+  const newHistory = [];
+
+  for (const payment of payments) {
+
+    const amount = Number(payment.amount);
+    const role = String(payment.transactionRole);
+
+    const openingBalance = balance;
+
+    let interest = 0;
+    let principal = 0;
+    let closingBalance = balance;
+
+    if (role === "loan_prepayment") {
+
+      if (amount > openingBalance) {
+        return {
+          success: false,
+          reason: "A part-payment exceeds the remaining loan balance."
+        };
+      }
+
+      principal = amount;
+      closingBalance = Math.max(
+        0,
+        Math.round((openingBalance - principal) * 100) / 100
+      );
+
+    } else {
+
+      const rate = Number(payment.loanRateAtPayment);
+      const savedEmi = Number(payment.loanEmiAtPayment);
+
+      if (
+        !Number.isFinite(rate) ||
+        rate < 0 ||
+        !Number.isFinite(savedEmi) ||
+        savedEmi <= 0
+      ) {
+        return {
+          success: false,
+          reason: "Invalid historical EMI details."
+        };
+      }
+
+      interest = Math.round(
+        openingBalance * rate / 1200 * 100
+      ) / 100;
+
+      const actualPaid = Math.min(
+        amount,
+        Math.round((openingBalance + interest) * 100) / 100
+      );
+
+      principal = Math.min(
+        openingBalance,
+        Math.max(
+          0,
+          Math.round((actualPaid - interest) * 100) / 100
+        )
+      );
+
+      closingBalance = Math.max(
+        0,
+        Math.round((openingBalance - principal) * 100) / 100
+      );
+    }
+
+    balance = closingBalance;
+
+    updatedPayments.push({
+      transaction: payment,
+      openingBalance,
+      interest,
+      principal,
+      closingBalance
+    });
+
+    newHistory.push({
+      id: payment.id,
+      transactionId: payment.id,
+      date: payment.date,
+      amount,
+      label: role === "loan_prepayment"
+        ? "Part-Payment"
+        : "EMI",
+      principal,
+      interest,
+      charges: 0,
+      remainingBalance: closingBalance
+    });
+  }
+
+  // Apply changes only after every payment passes validation.
+  updatedPayments.forEach(item => {
+
+    const payment = item.transaction;
+
+    payment.openingLoanBalance = item.openingBalance;
+    payment.interestAmount = item.interest;
+    payment.principalAmount = item.principal;
+    payment.closingLoanBalance = item.closingBalance;
+    payment.loanBalanceApplied = true;
+  });
+
+  loan.balance = balance;
+  loan.paymentHistory = newHistory;
+
+  return {
+    success: true,
+    balance,
+    paymentCount: updatedPayments.length
+  };
+}
+
 function applyManualLoanPayment(transaction, loan, paymentType) {
   if (!transaction || !loan) return false;
 

@@ -2106,10 +2106,11 @@ function updateTransactionSubcategories(selectedSubcategory = "") {
     transactionSubcategories[type]?.[category] || [];
 
   if (!options.length) {
-    box.style.display = "none";
-    select.innerHTML = "";
-    return;
-  }
+  box.style.display = "none";
+  select.innerHTML = "";
+  updateTransactionSubcategoryFields();
+  return;
+ }
 
   box.style.display = "block";
   select.innerHTML = "";
@@ -2221,29 +2222,190 @@ function updateTransactionSubcategoryFields() {
         <label>Select Loan</label>
         <select id="txLoanRecord">
           <option value="">Select Loan</option>
+
+function updateTransactionSubcategoryFields() {
+  const type = val("txType").toLowerCase();
+  const category = val("txCategory");
+  const subcategory = val("txSubcategory");
+  const box = el("txSubcategoryFields");
+
+  if (!box) return;
+
+  box.innerHTML = "";
+
+  // Recharge
+  if (type === "expense" && category === "Recharge") {
+    box.innerHTML = `
+      <div class="field">
+        <label>Mobile Number</label>
+        <input id="txRechargeMobile" type="tel"
+          maxlength="10" placeholder="10-digit mobile number">
+      </div>
+      <div class="field">
+        <label>Operator</label>
+        <select id="txRechargeOperator">
+          <option value="">Select Operator</option>
+          <option>Jio</option>
+          <option>Airtel</option>
+          <option>Vi</option>
+          <option>BSNL</option>
+          <option>Other</option>
         </select>
       </div>
+      <div class="field">
+        <label>Validity (Days)</label>
+        <input id="txRechargeValidity" type="number"
+          min="1" placeholder="Example: 28">
+      </div>
+      <p id="txRechargeExpiryPreview">
+        Enter validity to calculate expiry date.
+      </p>
+    `;
+  }
 
+  // Bill
+  else if (type === "expense" && category === "Bill") {
+    box.innerHTML = `
+      <div class="field">
+        <label>Select Bill Record</label>
+        <select id="txBillRecord"
+          onchange="updateTransactionLinkedRecordDetails()">
+          <option value="">Select Bill</option>
+        </select>
+      </div>
+      <p id="txBillRecordDetails"></p>
+    `;
+  }
+
+  // Credit Card
+  else if (type === "expense" && category === "Credit Card") {
+    box.innerHTML = `
+      <div class="field">
+        <label>Select Credit Card</label>
+        <select id="txCardRecord"
+          onchange="updateTransactionLinkedRecordDetails()">
+          <option value="">Select Credit Card</option>
+        </select>
+      </div>
+      <p id="txCardRecordDetails"></p>
+      <p id="txCardActionDetails"></p>
+    `;
+  }
+
+  // Loan EMI
+  else if (type === "expense" && category === "Loan EMI") {
+    box.innerHTML = `
+      <div class="field">
+        <label>Select Loan</label>
+        <select id="txLoanRecord"
+          onchange="updateTransactionLinkedRecordDetails()">
+          <option value="">Select Loan</option>
+        </select>
+      </div>
       <p id="txLoanRecordDetails"></p>
     `;
   }
 
-  // Investment fields
-  if (type === "investment") {
+  // Investment
+  else if (type === "investment") {
     box.innerHTML = `
       <div class="field">
         <label>Select Existing Investment</label>
-        <select id="txInvestmentRecord">
+        <select id="txInvestmentRecord"
+          onchange="updateTransactionLinkedRecordDetails()">
           <option value="">Select Investment</option>
         </select>
       </div>
-
       <p id="txInvestmentRecordDetails"></p>
     `;
   }
 
   populateTransactionLinkedRecords();
- }
+  updateTransactionLinkedRecordDetails();
+}
+
+
+function updateTransactionLinkedRecordDetails() {
+
+  const billId = val("txBillRecord");
+  const cardId = val("txCardRecord");
+  const loanId = val("txLoanRecord");
+  const investmentId = val("txInvestmentRecord");
+
+  // Bill details
+  const bill = (data.bills || []).find(
+    b => String(b.id) === String(billId)
+  );
+
+  const billBox = el("txBillRecordDetails");
+
+  if (billBox) {
+    if (!bill) {
+      billBox.textContent = "";
+    } else {
+      const paid = Number(bill.paidAmount || 0);
+      const remaining = Math.max(
+        0, Number(bill.amount || 0) - paid
+      );
+
+      billBox.textContent =
+        `Total: ${money(bill.amount)} | Paid: ${money(paid)} | Remaining: ${money(remaining)} | Due: ${bill.date || "Not set"}`;
+    }
+  }
+
+  // Credit Card details
+  const card = (data.cards || []).find(
+    c => String(c.id) === String(cardId)
+  );
+
+  const cardBox = el("txCardRecordDetails");
+
+  if (cardBox) {
+    if (!card) {
+      cardBox.textContent = "";
+    } else {
+      cardBox.textContent =
+        `Card: ${card.name} | Outstanding: ${money(card.due)} | Limit: ${money(card.limit)} | Due date: ${card.date || "Not set"}`;
+    }
+  }
+
+  const actionBox = el("txCardActionDetails");
+
+  if (actionBox) {
+    actionBox.textContent =
+      val("txSubcategory") === "Credit Card Purchase"
+        ? "Purchase will increase card outstanding."
+        : val("txSubcategory") === "Credit Card Refund"
+          ? "Refund will reduce card outstanding."
+          : "Payment will reduce card outstanding.";
+  }
+
+  // Loan details
+  const loan = (data.loans || []).find(
+    l => String(l.id) === String(loanId)
+  );
+
+  const loanBox = el("txLoanRecordDetails");
+
+  if (loanBox) {
+    loanBox.textContent = loan
+      ? `Loan: ${loan.name} | Balance: ${money(loan.balance)} | EMI: ${money(loan.payment)} | Rate: ${loan.rate || 0}%`
+      : "";
+  }
+
+  // Investment details
+  const investment = (data.investments || []).find(
+    i => String(i.id) === String(investmentId)
+  );
+
+  const investmentBox = el("txInvestmentRecordDetails");
+
+  if (investmentBox) {
+    investmentBox.textContent = investment
+      ? `Investment: ${investment.name} | Type: ${investment.type} | Invested: ${money(investment.amount)} | Current value: ${money(investment.current)}`
+      : "";
+  }
+}
  
 function populateTransactionLinkedRecords() {
 

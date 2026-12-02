@@ -3382,6 +3382,9 @@ function applyManualLoanPayment(transaction, loan, paymentType) {
   if (transaction.loanBalanceApplied) return true;
 
   const amount = Number(transaction.amount || 0);
+ // Preserve the loan terms used for this payment.
+transaction.loanRateAtPayment = Number(loan.rate || 0);
+transaction.loanEmiAtPayment = Number(loan.payment || 0);
   const openingBalance = Math.max(0, Number(loan.balance || 0));
 
   if (!Number.isFinite(amount) || amount <= 0) {

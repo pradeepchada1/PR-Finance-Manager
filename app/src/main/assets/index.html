@@ -3027,13 +3027,12 @@ let rechargeRecord = null;
     record.source = "FinUniQ_ManualLoanPayment";
 
     if (
-      paymentType === "regular_emi" &&
-      String(loan.dueDate || "") === date
-    ) {
-      // Let automatic EMI processing recognize this payment
-      // and advance the due date without reducing the balance twice.
-      record.emiEventId = String(loan.id) + "_" + date;
-    }
+  paymentType === "regular_emi" &&
+  loan.dueDate
+) {
+  record.emiEventId =
+    String(loan.id) + "_" + String(loan.dueDate);
+ }
 
     if (!applyManualLoanPayment(record, loan, paymentType)) {
       return;

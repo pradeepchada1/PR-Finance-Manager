@@ -9356,7 +9356,24 @@ if(!transaction){
    const principal=Math.min(openingBalance,Math.max(0,Math.round((actualPaid-interest)*100)/100));
    const closingBalance=Math.max(0,Math.round((openingBalance-principal)*100)/100);
    if(!transaction){
-    transaction={id:uid(),name:String(loan.name||"Loan")+" - EMI",amount:actualPaid,type:"Expense",category:"Loan EMI",date:dueDate,source:"FinUniQ_AutoLoanEMI",emiEventId:eventId,transactionRole:"loan_emi",loanId:String(loan.id),interestAmount:interest,principalAmount:principal,openingLoanBalance:openingBalance,closingLoanBalance:closingBalance};
+    transaction={
+  id:uid(),
+  name:String(loan.name||"Loan")+" - EMI",
+  amount:actualPaid,
+  type:"Expense",
+  category:"Loan EMI",
+  date:dueDate,
+  source:"FinUniQ_AutoLoanEMI",
+  emiEventId:eventId,
+  transactionRole:"loan_emi",
+  loanId:String(loan.id),
+  interestAmount:interest,
+  principalAmount:principal,
+  openingLoanBalance:openingBalance,
+  closingLoanBalance:closingBalance,
+  loanRateAtPayment:Number(loan.rate||0),
+  loanEmiAtPayment:Number(loan.payment||0)
+};
     data.transactions.unshift(transaction);
    }else if(!transaction.loanBalanceApplied){
     // Upgrade legacy auto-EMI entries without creating a duplicate transaction.
@@ -9370,6 +9387,8 @@ if(!transaction){
     transaction.closingLoanBalance=closingBalance;
     transaction.emiEventId=eventId;
     transaction.amount=actualPaid;
+    transaction.loanRateAtPayment=Number(loan.rate||0);
+transaction.loanEmiAtPayment=Number(loan.payment||0);
    }
    if(!transaction.loanBalanceApplied){
     loan.balance=closingBalance;

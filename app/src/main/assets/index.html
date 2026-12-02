@@ -2865,6 +2865,7 @@ function addTransaction() {
 };
 
 let rechargeRecord = null;
+ let investmentRecord = null;
 
   // BILL PAYMENT
   if (typeLower === "expense" && category === "Bill") {
@@ -3141,12 +3142,52 @@ else if (typeLower === "expense" && category === "Recharge") {
     }
   }
 
-  // INVESTMENT LINKING: contribution logic will be connected separately.
-  if (typeLower === "investment") {
+  // INVESTMENT CONTRIBUTION
+if (typeLower === "investment") {
+
+  if (existing) {
     return alert(
-      "Investment contribution integration is being added separately to preserve invested totals."
+      "Please add a new investment contribution instead of editing an existing transaction."
     );
   }
+
+  const investmentId = val("txInvestmentRecord");
+  const contributionType = val("txInvestmentContributionType");
+
+  const investment = (data.investments || []).find(
+    i => String(i.id) === String(investmentId)
+  );
+
+  if (!investment) {
+    return alert("Select an existing investment.");
+  }
+
+  if (!["lumpsum", "sip"].includes(contributionType)) {
+    return alert("Select a valid contribution type.");
+  }
+
+  const previousInvested = Number(investment.amount || 0);
+  const previousCurrent = Number(investment.current || 0);
+
+  if (
+    !Number.isFinite(previousInvested) ||
+    !Number.isFinite(previousCurrent)
+  ) {
+    return alert("Invalid investment balance.");
+  }
+
+  investmentRecord = {
+    ...investment,
+    amount: Number((previousInvested + amount).toFixed(2)),
+    current: Number((previousCurrent + amount).toFixed(2))
+  };
+
+  record.category = category;
+  record.investmentId = String(investment.id);
+  record.investmentContributionType = contributionType;
+  record.transactionRole = "investment_contribution";
+  record.source = "FinUniQ_InvestmentContribution";
+ }
 
   const oldLink = existing ? {
     type: existing.paymentLinkType,
@@ -3158,6 +3199,15 @@ else if (typeLower === "expense" && category === "Recharge") {
     record,
     true
   );
+
+ // Update the existing investment's contribution totals.
+if (investmentRecord) {
+  FinUniQUpsertCentralRecord(
+    "investments",
+    investmentRecord,
+    true
+  );
+}
 
  if (rechargeRecord) {
   FinUniQUpsertCentralRecord(

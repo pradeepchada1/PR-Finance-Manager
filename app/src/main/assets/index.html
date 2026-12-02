@@ -3504,55 +3504,169 @@ function cancelTransactionEdit(){
  render();
 }
  
-function editTransaction(id){
- const t=(Array.isArray(data.transactions)?data.transactions:[])
-  .find(x=>
-   x &&
-   typeof x==="object" &&
-   !Array.isArray(x) &&
-   String(x.id)===String(id)
+
+function editTransaction(id) {
+
+  const t = (Array.isArray(data.transactions)
+    ? data.transactions
+    : []
+  ).find(x =>
+    x &&
+    typeof x === "object" &&
+    !Array.isArray(x) &&
+    String(x.id) === String(id)
   );
 
- if(!t) return alert("Transaction not found.");
+  if (!t) return alert("Transaction not found.");
 
- editingTransactionId=String(id);
+  editingTransactionId = String(id);
 
- el("txName").value=t.name||"";
- el("txAmount").value=t.amount||"";
+  el("txName").value = t.name || "";
+  el("txAmount").value = t.amount || "";
+  el("txDate").value = t.date || today();
 
- const savedType=String(t.type||"Expense").trim();
- const matchingType=Object.keys(transactionCategories)
-  .find(type=>type.toLowerCase()===savedType.toLowerCase());
+  // RESTORE TRANSACTION TYPE
+  const savedType = String(t.type || "Expense").trim();
 
- el("txType").value=matchingType
-  ? matchingType.charAt(0).toUpperCase()+matchingType.slice(1)
-  : "Expense";
+  const matchingType = Object.keys(transactionCategories)
+    .find(type =>
+      type.toLowerCase() === savedType.toLowerCase()
+    );
 
- updateTransactionCategories(t.category||"");
+  const type = matchingType || "expense";
 
- el("txDate").value=t.date||today();
+  el("txType").value =
+    type.charAt(0).toUpperCase() + type.slice(1);
 
- // Restore linked card or bill payment.
- if(el("txPaymentLink")){
-  el("txPaymentLink").value=t.paymentLinkType||"";
-  el("txLinkedRecord").dataset.paymentType="";
-  updateTransactionPaymentVisibility();
-  updatePaymentLinkDetails();
+  // RESTORE ORIGINAL CATEGORY
+  let savedCategory = t.transactionCategory || t.category || "";
+  let savedSubcategory = t.transactionSubcategory || "";
 
-  if(t.paymentLinkType && t.paymentLinkId){
-   el("txLinkedRecord").value=String(t.paymentLinkId);
-   updatePaymentLinkDetails();
+  // Compatibility with older linked transactions.
+  if (!t.transactionCategory) {
+
+    if (t.paymentLinkType === "bill") {
+      savedCategory = "Bill";
+      savedSubcategory = "Other Bill";
+    }
+
+    else if ([
+      "card",
+      "card_purchase",
+      "card_refund"
+    ].includes(t.paymentLinkType)) {
+
+      savedCategory = "Credit Card";
+
+      if (t.paymentLinkType === "card_purchase") {
+        savedSubcategory = "Credit Card Purchase";
+      } else if (t.paymentLinkType === "card_refund") {
+        savedSubcategory = "Credit Card Refund";
+      } else {
+        savedSubcategory = "Credit Card Payment";
+      }
+    }
+
+    else if (
+      t.loanId ||
+      ["loan_emi", "loan_emi_manual", "loan_prepayment"]
+        .includes(t.transactionRole)
+    ) {
+      savedCategory = "Loan EMI";
+      savedSubcategory = "Other Loan EMI";
+    }
+
+    else if (
+      t.paymentLinkType === "recharge" ||
+      t.rechargeId
+    ) {
+      savedCategory = "Recharge";
+      const recharge = (data.recharges || []).find(
+        r => String(r.id) === String(t.rechargeId)
+      );
+      savedSubcategory = recharge?.serviceType || "Mobile Recharge";
+    }
+
+    else if (t.transactionRole === "daily_expense") {
+      savedCategory = "Daily Expenses";
+      savedSubcategory = t.category || "Other";
+    }
   }
- }
 
- if(el("txSaveButton"))
-  el("txSaveButton").textContent="Update Transaction";
+  // RESTORE CATEGORY AND SUBCATEGORY FIELDS
+  updateTransactionCategories(
+    savedCategory,
+    savedSubcategory
+  );
 
- if(el("txCancelButton"))
-  el("txCancelButton").style.display="inline-block";
+  // RESTORE LINKED RECORD DROPDOWNS
+  populateTransactionLinkedRecords();
 
- showPage("transactions");
- window.scrollTo(0,0);
+  // RESTORE CREDIT CARD REFUND PURCHASE
+  if (t.paymentLinkType === "card_refund") {
+    populateTransactionCardPurchases();
+
+    const purchaseSelect = el("txCardOriginalPurchase");
+
+    if (purchaseSelect) {
+      purchaseSelect.value = String(t.refundOf || "");
+    }
+  }
+
+  // RESTORE LOAN PAYMENT TYPE
+  if (el("txLoanPaymentType")) {
+    el("txLoanPaymentType").value =
+      t.loanPaymentType ||
+      (t.transactionRole === "loan_prepayment"
+        ? "partial_prepayment"
+        : "regular_emi");
+  }
+
+  // RESTORE INVESTMENT CONTRIBUTION TYPE
+  if (el("txInvestmentContributionType")) {
+    el("txInvestmentContributionType").value =
+      t.investmentContributionType || "lumpsum";
+  }
+
+  // RESTORE RECHARGE DETAILS
+  if (t.rechargeId) {
+    const recharge = (data.recharges || []).find(
+      r => String(r.id) === String(t.rechargeId)
+    );
+
+    if (recharge) {
+      if (el("txRechargeMobile")) {
+        el("txRechargeMobile").value =
+          recharge.mobile || recharge.accountNumber || "";
+      }
+
+      if (el("txRechargeOperator")) {
+        el("txRechargeOperator").value =
+          recharge.operator || "";
+      }
+
+      if (el("txRechargeValidity")) {
+        el("txRechargeValidity").value =
+          recharge.validity || "";
+      }
+
+      updateTransactionRechargeExpiry();
+    }
+  }
+
+  updateTransactionLinkedRecordDetails();
+
+  // UPDATE BUTTONS
+  if (el("txSaveButton")) {
+    el("txSaveButton").textContent = "Update Transaction";
+  }
+
+  if (el("txCancelButton")) {
+    el("txCancelButton").style.display = "inline-block";
+  }
+
+  showPage("transactions");
+  window.scrollTo(0, 0);
 }
  
 function renderTransactions(){

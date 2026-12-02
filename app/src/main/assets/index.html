@@ -2234,6 +2234,7 @@ function updateTransactionSubcategoryFields() {
   box.innerHTML = "";
 
   // Recharge
+  
   if (type === "expense" && category === "Recharge") {
     box.innerHTML = `
       <div class="field">
@@ -2241,6 +2242,7 @@ function updateTransactionSubcategoryFields() {
         <input id="txRechargeMobile" type="tel"
           maxlength="10" placeholder="10-digit mobile number">
       </div>
+
       <div class="field">
         <label>Operator</label>
         <select id="txRechargeOperator">
@@ -2252,11 +2254,15 @@ function updateTransactionSubcategoryFields() {
           <option>Other</option>
         </select>
       </div>
+
       <div class="field">
         <label>Validity (Days)</label>
         <input id="txRechargeValidity" type="number"
-          min="1" placeholder="Example: 28">
+          min="1" step="1"
+          oninput="updateTransactionRechargeExpiry()"
+          placeholder="Example: 28">
       </div>
+
       <p id="txRechargeExpiryPreview">
         Enter validity to calculate expiry date.
       </p>
@@ -2406,7 +2412,31 @@ function updateTransactionLinkedRecordDetails() {
       : "";
   }
 }
- 
+
+function updateTransactionRechargeExpiry() {
+  const validity = Number(val("txRechargeValidity"));
+  const date = val("txDate") || today();
+  const preview = el("txRechargeExpiryPreview");
+
+  if (!preview) return;
+
+  if (!Number.isInteger(validity) || validity <= 0 || !date) {
+    preview.textContent = "Enter validity to calculate expiry date.";
+    return;
+  }
+
+  const expiry = calculateRechargeExpiry(date, validity);
+
+  if (!expiry) {
+    preview.textContent = "Invalid recharge date or validity.";
+    return;
+  }
+
+  preview.textContent =
+    "Expected expiry: " +
+    expiry.toLocaleDateString("en-IN");
+}
+
 function populateTransactionLinkedRecords() {
 
   // Bills

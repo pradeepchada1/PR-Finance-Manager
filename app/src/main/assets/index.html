@@ -2042,6 +2042,103 @@ const transactionCategories = {
   ]
 };
 
+ 
+const transactionSubcategories = {
+  expense: {
+    "Recharge": [
+      "Mobile Recharge",
+      "DTH Recharge",
+      "Data Pack"
+    ],
+
+    "Bill": [
+      "Electricity Bill",
+      "Internet Bill",
+      "Water Bill",
+      "Gas Bill",
+      "Insurance Bill",
+      "Other Bill"
+    ],
+
+    "Credit Card": [
+      "Credit Card Payment",
+      "Credit Card Purchase",
+      "Credit Card Refund"
+    ],
+
+    "Loan EMI": [
+      "Home Loan EMI",
+      "Personal Loan EMI",
+      "Gold Loan EMI",
+      "Other Loan EMI"
+    ],
+
+    "Daily Expenses": [
+      "Household",
+      "Food",
+      "Fuel",
+      "Transportation",
+      "Utilities",
+      "Rent",
+      "Insurance",
+      "Medical",
+      "Shopping",
+      "Education",
+      "Travel",
+      "Entertainment",
+      "Personal Care",
+      "Other"
+    ]
+  }
+};
+
+function updateTransactionSubcategories(selectedSubcategory = "") {
+  const type = val("txType").toLowerCase();
+  const category = val("txCategory");
+
+  const box = el("txSubcategoryBox");
+  const select = el("txSubcategory");
+
+  if (!box || !select) return;
+
+  const options =
+    transactionSubcategories[type]?.[category] || [];
+
+  if (!options.length) {
+    box.style.display = "none";
+    select.innerHTML = "";
+    return;
+  }
+
+  box.style.display = "block";
+  select.innerHTML = "";
+
+  options.forEach(item => {
+    select.add(new Option(item, item));
+  });
+
+  if (
+    selectedSubcategory &&
+    !options.includes(selectedSubcategory)
+  ) {
+    select.add(
+      new Option(
+        "Existing: " + selectedSubcategory,
+        selectedSubcategory
+      )
+    );
+  }
+
+  select.value = selectedSubcategory || options[0];
+
+  updateTransactionSubcategoryFields();
+}
+
+function updateTransactionSubcategoryFields() {
+  // Category-specific fields will be added in the next step.
+}
+
+
 // Only genuine purchases/consumption count toward spending and budgets.
 // Card settlements and loan-principal prepayments are cash outflows, not new expenses.
 function isSpendingExpense(transaction) {

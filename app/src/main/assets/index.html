@@ -2229,6 +2229,69 @@ function updateTransactionSubcategoryFields() {
   }
 }
 
+ 
+function populateTransactionLinkedRecords() {
+
+  // Bills
+  const billSelect = el("txBillRecord");
+
+  if (billSelect) {
+    billSelect.innerHTML = '<option value="">Select Bill</option>';
+
+    (data.bills || []).forEach(bill => {
+      const paid = Number(bill.paidAmount || 0);
+      const remaining = Math.max(0, Number(bill.amount || 0) - paid);
+
+      billSelect.add(new Option(
+        `${bill.name} — Remaining ₹${remaining.toLocaleString("en-IN")}`,
+        String(bill.id)
+      ));
+    });
+  }
+
+  // Credit Cards
+  const cardSelect = el("txCardRecord");
+
+  if (cardSelect) {
+    cardSelect.innerHTML = '<option value="">Select Credit Card</option>';
+
+    (data.cards || []).forEach(card => {
+      cardSelect.add(new Option(
+        `${card.name} — Outstanding ₹${Number(card.due || 0).toLocaleString("en-IN")}`,
+        String(card.id)
+      ));
+    });
+  }
+
+  // Loans
+  const loanSelect = el("txLoanRecord");
+
+  if (loanSelect) {
+    loanSelect.innerHTML = '<option value="">Select Loan</option>';
+
+    (data.loans || []).forEach(loan => {
+      loanSelect.add(new Option(
+        `${loan.name} — Balance ₹${Number(loan.balance || 0).toLocaleString("en-IN")}`,
+        String(loan.id)
+      ));
+    });
+  }
+
+  // Investments
+  const investmentSelect = el("txInvestmentRecord");
+
+  if (investmentSelect) {
+    investmentSelect.innerHTML = '<option value="">Select Investment</option>';
+
+    (data.investments || []).forEach(investment => {
+      investmentSelect.add(new Option(
+        `${investment.name} (${investment.type})`,
+        String(investment.id)
+      ));
+    });
+  }
+}
+
 // Only genuine purchases/consumption count toward spending and budgets.
 // Card settlements and loan-principal prepayments are cash outflows, not new expenses.
 function isSpendingExpense(transaction) {

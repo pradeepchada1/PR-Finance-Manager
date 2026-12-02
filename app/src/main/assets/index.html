@@ -2984,14 +2984,62 @@ let rechargeRecord = null;
     }
   }
 
-  // LOAN EMI: handled separately to protect automatic EMI processing.
+  
+  // LOAN EMI
   else if (typeLower === "expense" && category === "Loan EMI") {
-    return alert(
-      "Loan EMI integration is being added separately to prevent duplicate EMI entries."
+
+    if (existing) {
+      return alert(
+        "Please add a new loan payment instead of editing an existing transaction."
+      );
+    }
+
+    const loanId = val("txLoanRecord");
+    const paymentType = val("txLoanPaymentType");
+
+    const loan = (data.loans || []).find(
+      l => String(l.id) === String(loanId)
     );
+
+    if (!loan) return alert("Select an existing loan.");
+
+    if (!["regular_emi", "partial_prepayment"].includes(paymentType)) {
+      return alert("Select a valid loan payment type.");
+    }
+
+    const duplicate = (data.transactions || []).some(t =>
+      t &&
+      String(t.loanId || "") === String(loan.id) &&
+      String(t.date || "") === date &&
+      (
+        paymentType === "regular_emi"
+          ? ["loan_emi", "loan_emi_manual"].includes(t.transactionRole)
+          : t.transactionRole === "loan_prepayment"
+      )
+    );
+
+    if (duplicate) {
+      return alert(
+        "A payment of this type is already recorded for this loan on this date."
+      );
+    }
+
+    record.source = "FinUniQ_ManualLoanPayment";
+
+    if (
+      paymentType === "regular_emi" &&
+      String(loan.dueDate || "") === date
+    ) {
+      // Let automatic EMI processing recognize this payment
+      // and advance the due date without reducing the balance twice.
+      record.emiEventId = String(loan.id) + "_" + date;
+    }
+
+    if (!applyManualLoanPayment(record, loan, paymentType)) {
+      return;
+    }
   }
 
-  
 // RECHARGE
 else if (typeLower === "expense" && category === "Recharge") {
   const identifier = val("txRechargeMobile").trim();

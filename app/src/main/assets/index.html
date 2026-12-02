@@ -2156,8 +2156,11 @@ function isIncomeTransaction(transaction) {
   String(transaction.transactionRole||"").toLowerCase()!=="card_refund";
 }
 
-function updateTransactionCategories(selectedCategory = "") {
-    const type = el("txType").value.toLowerCase();
+function updateTransactionCategories(
+  selectedCategory = "",
+  selectedSubcategory = ""
+) {
+  const type = el("txType").value.toLowerCase();
   const categorySelect = el("txCategory");
 
   const categories = transactionCategories[type] || [];
@@ -2165,22 +2168,29 @@ function updateTransactionCategories(selectedCategory = "") {
   categorySelect.innerHTML = "";
 
   categories.forEach(category => {
-    categorySelect.add(new Option(category, category));
+    categorySelect.add(
+      new Option(category, category)
+    );
   });
 
-  // Preserve an older saved category while editing.
+  // Preserve older categories while editing existing records.
   if (
     selectedCategory &&
     !categories.includes(selectedCategory)
   ) {
     categorySelect.add(
-      new Option("Existing: " + selectedCategory, selectedCategory)
+      new Option(
+        "Existing: " + selectedCategory,
+        selectedCategory
+      )
     );
   }
 
   if (selectedCategory) {
     categorySelect.value = selectedCategory;
   }
+
+  updateTransactionSubcategories(selectedSubcategory);
 }
 
 function toggleTransactionBillFields(){

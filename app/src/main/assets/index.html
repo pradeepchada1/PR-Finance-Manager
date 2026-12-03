@@ -3123,6 +3123,25 @@ let existingLoanTransactionSnapshot = null;
       return alert("Select a valid loan payment type.");
     }
 
+   // Preserve the original payment type when editing.
+if (existing) {
+
+  const originalPaymentType =
+    existing.loanPaymentType ||
+    (
+      existing.transactionRole === "loan_prepayment"
+        ? "partial_prepayment"
+        : "regular_emi"
+    );
+
+  if (originalPaymentType !== paymentType) {
+    return alert(
+      "You cannot change an existing EMI into a part-payment, " +
+      "or a part-payment into an EMI. Keep the original payment type."
+    );
+  }
+}
+
     // Existing loan payments cannot be moved to another loan.
     if (
       existing &&

@@ -2919,6 +2919,9 @@ function addTransaction() {
 
 let rechargeRecord = null;
  let investmentRecord = null;
+ let loanForLedgerRebuild = null;
+let loanLedgerSnapshot = null;
+let existingLoanTransactionSnapshot = null;
 
   // BILL PAYMENT
   if (typeLower === "expense" && category === "Bill") {

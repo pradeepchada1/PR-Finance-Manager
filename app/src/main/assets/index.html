@@ -3370,6 +3370,33 @@ if (loanForLedgerRebuild) {
 
   const result = rebuildLoanLedger(loanForLedgerRebuild);
 
+ // Keep payment history matched while the ledger is being rebuilt.
+if (!Array.isArray(loanForLedgerRebuild.paymentHistory)) {
+  loanForLedgerRebuild.paymentHistory = [];
+}
+
+const historyEntryIndex =
+  loanForLedgerRebuild.paymentHistory.findIndex(p =>
+    p &&
+    String(p.transactionId || p.id || "") === String(record.id)
+  );
+
+const temporaryHistoryEntry = {
+  id: record.id,
+  transactionId: record.id,
+  date: record.date,
+  amount: record.amount
+};
+
+if (historyEntryIndex >= 0) {
+  loanForLedgerRebuild.paymentHistory[historyEntryIndex] =
+    temporaryHistoryEntry;
+} else {
+  loanForLedgerRebuild.paymentHistory.push(
+    temporaryHistoryEntry
+  );
+}
+
   if (!result.success) {
 
     // Restore the original loan details and payment history.

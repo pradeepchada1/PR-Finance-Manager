@@ -3088,15 +3088,8 @@ let existingLoanTransactionSnapshot = null;
  }
   }
 
-  
   // LOAN EMI
   else if (typeLower === "expense" && category === "Loan EMI") {
-
-    if (existing) {
-      return alert(
-        "Please add a new loan payment instead of editing an existing transaction."
-      );
-    }
 
     const loanId = val("txLoanRecord");
     const paymentType = val("txLoanPaymentType");
@@ -3111,8 +3104,48 @@ let existingLoanTransactionSnapshot = null;
       return alert("Select a valid loan payment type.");
     }
 
+    // Existing loan payments cannot be moved to another loan.
+    if (
+      existing &&
+      existing.loanId &&
+      String(existing.loanId) !== String(loan.id)
+    ) {
+      return alert("An existing loan payment cannot be transferred to another loan.");
+    }
+
+    // Verify the existing loan ledger before making changes.
+    const validation = canRebuildLoanLedger(loan);
+
+    if (!validation.allowed) {
+      return alert(
+        "Loan payment correction is blocked:\n" +
+        validation.reason
+      );
+    }
+
+    // Preserve the current ledger for rollback.
+    loanForLedgerRebuild = loan;
+    loanLedgerSnapshot = JSON.parse(JSON.stringify(loan));
+
+    existingLoanTransactionSnapshot = existing
+      ? JSON.parse(JSON.stringify(existing))
+      : null;
+
+    // Do not allow changing the date of an automatically generated EMI.
+    if (
+      existing &&
+      existing.source === "FinUniQ_AutoLoanEMI" &&
+      String(existing.date || "") !== String(date)
+    ) {
+      return alert(
+        "The date of an automatically generated EMI cannot be changed."
+      );
+    }
+
+    // Prevent duplicate payments, excluding the transaction being edited.
     const duplicate = (data.transactions || []).some(t =>
       t &&
+      String(t.id) !== String(existing?.id || "") &&
       String(t.loanId || "") === String(loan.id) &&
       String(t.date || "") === date &&
       (
@@ -3123,23 +3156,63 @@ let existingLoanTransactionSnapshot = null;
     );
 
     if (duplicate) {
+      loanForLedgerRebuild = null;
+      loanLedgerSnapshot = null;
+      existingLoanTransactionSnapshot = null;
+
       return alert(
         "A payment of this type is already recorded for this loan on this date."
       );
     }
 
-    record.source = "FinUniQ_ManualLoanPayment";
+    // Preserve original terms when editing historical payments.
+    record.loanRateAtPayment = existing
+      ? Number(existing.loanRateAtPayment)
+      : Number(loan.rate || 0);
+
+    record.loanEmiAtPayment = existing
+      ? Number(existing.loanEmiAtPayment)
+      : Number(loan.payment || 0);
 
     if (
-  paymentType === "regular_emi" &&
-  loan.dueDate
-) {
-  record.emiEventId =
-    String(loan.id) + "_" + String(loan.dueDate);
- }
+      paymentType === "regular_emi" &&
+      (
+        !Number.isFinite(record.loanRateAtPayment) ||
+        record.loanRateAtPayment < 0 ||
+        !Number.isFinite(record.loanEmiAtPayment) ||
+        record.loanEmiAtPayment <= 0
+      )
+    ) {
+      return alert("Valid original loan interest rate and EMI details are required.");
+    }
 
-    if (!applyManualLoanPayment(record, loan, paymentType)) {
-      return;
+    record.loanId = String(loan.id);
+    record.loanPaymentType = paymentType;
+    record.loanBalanceApplied = true;
+
+    if (paymentType === "partial_prepayment") {
+      record.category = "Loan Part-Payment";
+      record.transactionRole = "loan_prepayment";
+      record.interestAmount = 0;
+      record.principalAmount = amount;
+    } else {
+      record.category = "Loan EMI";
+      record.transactionRole =
+        existing?.transactionRole === "loan_emi"
+          ? "loan_emi"
+          : existing?.transactionRole === "loan_emi_manual"
+            ? "loan_emi_manual"
+            : "loan_emi_manual";
+    }
+
+    record.source = existing?.source ||
+      "FinUniQ_ManualLoanPayment";
+
+    if (existing?.emiEventId) {
+      record.emiEventId = existing.emiEventId;
+    } else if (paymentType === "regular_emi" && loan.dueDate) {
+      record.emiEventId =
+        String(loan.id) + "_" + String(loan.dueDate);
     }
   }
 

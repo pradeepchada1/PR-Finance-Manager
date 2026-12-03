@@ -3119,6 +3119,17 @@ let existingLoanTransactionSnapshot = null;
 
     if (!loan) return alert("Select an existing loan.");
 
+   // Protect automatically generated EMI transactions.
+if (
+  existing &&
+  existing.source === "FinUniQ_AutoLoanEMI"
+) {
+  return alert(
+    "Automatically generated EMI transactions cannot be edited. " +
+    "This protects the EMI schedule and payment history."
+  );
+ }
+
     if (!["regular_emi", "partial_prepayment"].includes(paymentType)) {
       return alert("Select a valid loan payment type.");
     }

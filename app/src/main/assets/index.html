@@ -8531,6 +8531,43 @@ if (
   // Delete the selected record.
   FinUniQDeleteCentralRecord(group, id);
 
+ // Rebuild loan ledger after deleting a manual payment.
+if (loanPaymentLoan) {
+
+  // Remove the deleted payment from loan history.
+  loanPaymentLoan.paymentHistory =
+    (loanPaymentLoan.paymentHistory || []).filter(p =>
+      p &&
+      String(p.transactionId || p.id || "") !==
+        String(linkedPayment.id)
+    );
+
+  const result = rebuildLoanLedger(loanPaymentLoan);
+
+  if (!result.success) {
+
+    // Restore the original loan and payment.
+    Object.assign(
+      loanPaymentLoan,
+      loanPaymentSnapshot
+    );
+
+    FinUniQUpsertCentralRecord(
+      "transactions",
+      loanTransactionSnapshot,
+      true
+    );
+
+    alert(
+      "Loan payment could not be deleted:\n" +
+      result.reason +
+      "\n\nOriginal records have been restored."
+    );
+
+    return;
+  }
+}
+
   if (group === "transactions" && linkedPayment) {
 
     // Recalculate linked credit card.

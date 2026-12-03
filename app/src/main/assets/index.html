@@ -3473,19 +3473,42 @@ const validDate =
     }
   }
 
-  for (const entry of history) {
+  const paymentById = new Map(
+  payments.map(payment => [
+    String(payment.id),
+    payment
+  ])
+);
 
-    if (
-      !entry ||
-      !entry.transactionId ||
-      !transactionIds.has(String(entry.transactionId))
-    ) {
-      return {
-        allowed: false,
-        reason: "Loan payment history does not match the saved transactions."
-      };
-    }
+const historyIds = new Set();
+
+for (const entry of history) {
+
+  const transactionId = String(
+    entry?.transactionId || entry?.id || ""
+  );
+
+  const payment = paymentById.get(transactionId);
+
+  if (!payment || historyIds.has(transactionId)) {
+    return {
+      allowed: false,
+      reason: "Loan payment history does not match the saved transactions."
+    };
   }
+
+  if (
+    Number(entry.amount) !== Number(payment.amount) ||
+    String(entry.date || "") !== String(payment.date || "")
+  ) {
+    return {
+      allowed: false,
+      reason: "A loan payment's amount or date does not match its history."
+    };
+  }
+
+  historyIds.add(transactionId);
+ }
 
   if (history.length !== payments.length) {
     return {

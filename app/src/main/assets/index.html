@@ -3403,78 +3403,77 @@ if (typeLower === "investment") {
     true
   );
 
- // Rebuild the loan ledger after adding or editing a payment.
-if (loanForLedgerRebuild) {
+  // Rebuild the loan ledger after adding or editing a payment.
+  if (loanForLedgerRebuild) {
 
-  const result = rebuildLoanLedger(loanForLedgerRebuild);
+    // Keep payment history matched while the ledger is rebuilt.
+    if (!Array.isArray(loanForLedgerRebuild.paymentHistory)) {
+      loanForLedgerRebuild.paymentHistory = [];
+    }
 
- // Keep payment history matched while the ledger is being rebuilt.
-if (!Array.isArray(loanForLedgerRebuild.paymentHistory)) {
-  loanForLedgerRebuild.paymentHistory = [];
-}
-
-const historyEntryIndex =
-  loanForLedgerRebuild.paymentHistory.findIndex(p =>
-    p &&
-    String(p.transactionId || p.id || "") === String(record.id)
-  );
-
-const temporaryHistoryEntry = {
-  id: record.id,
-  transactionId: record.id,
-  date: record.date,
-  amount: record.amount
-};
-
-if (historyEntryIndex >= 0) {
-  loanForLedgerRebuild.paymentHistory[historyEntryIndex] =
-    temporaryHistoryEntry;
-} else {
-  loanForLedgerRebuild.paymentHistory.push(
-    temporaryHistoryEntry
-  );
-}
-
-  if (!result.success) {
-
-    // Restore the original loan details and payment history.
-    Object.assign(
-      loanForLedgerRebuild,
-      loanLedgerSnapshot
-    );
-
-    // Restore the original transaction or remove the new one.
-    if (existingLoanTransactionSnapshot) {
-
-      FinUniQUpsertCentralRecord(
-        "transactions",
-        existingLoanTransactionSnapshot,
-        true
+    const historyEntryIndex =
+      loanForLedgerRebuild.paymentHistory.findIndex(p =>
+        p &&
+        String(p.transactionId || p.id || "") === String(record.id)
       );
 
-    } else {
+    const temporaryHistoryEntry = {
+      id: record.id,
+      transactionId: record.id,
+      date: record.date,
+      amount: record.amount
+    };
 
-      FinUniQDeleteCentralRecord(
-        "transactions",
-        record.id
+    if (historyEntryIndex >= 0) {
+      loanForLedgerRebuild.paymentHistory[historyEntryIndex] =
+        temporaryHistoryEntry;
+    } else {
+      loanForLedgerRebuild.paymentHistory.push(
+        temporaryHistoryEntry
+      );
+    }
+
+    // Rebuild only after the temporary history entry exists.
+    const result = rebuildLoanLedger(loanForLedgerRebuild);
+
+    if (!result.success) {
+
+      Object.assign(
+        loanForLedgerRebuild,
+        loanLedgerSnapshot
+      );
+
+      if (existingLoanTransactionSnapshot) {
+
+        FinUniQUpsertCentralRecord(
+          "transactions",
+          existingLoanTransactionSnapshot,
+          true
+        );
+
+      } else {
+
+        FinUniQDeleteCentralRecord(
+          "transactions",
+          record.id
+        );
+      }
+
+      loanForLedgerRebuild = null;
+      loanLedgerSnapshot = null;
+      existingLoanTransactionSnapshot = null;
+
+      return alert(
+        "Loan ledger could not be rebuilt:\n" +
+        result.reason +
+        "\n\nNo changes were saved."
       );
     }
 
     loanForLedgerRebuild = null;
     loanLedgerSnapshot = null;
     existingLoanTransactionSnapshot = null;
-
-    return alert(
-      "Loan ledger could not be rebuilt:\n" +
-      result.reason +
-      "\n\nNo changes were saved."
-    );
   }
-
-  loanForLedgerRebuild = null;
-  loanLedgerSnapshot = null;
-  existingLoanTransactionSnapshot = null;
-}
 
  // Update the existing investment's contribution totals.
 if (investmentRecord) {

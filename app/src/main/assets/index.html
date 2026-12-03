@@ -3365,6 +3365,52 @@ if (typeLower === "investment") {
     true
   );
 
+ // Rebuild the loan ledger after adding or editing a payment.
+if (loanForLedgerRebuild) {
+
+  const result = rebuildLoanLedger(loanForLedgerRebuild);
+
+  if (!result.success) {
+
+    // Restore the original loan details and payment history.
+    Object.assign(
+      loanForLedgerRebuild,
+      loanLedgerSnapshot
+    );
+
+    // Restore the original transaction or remove the new one.
+    if (existingLoanTransactionSnapshot) {
+
+      FinUniQUpsertCentralRecord(
+        "transactions",
+        existingLoanTransactionSnapshot,
+        true
+      );
+
+    } else {
+
+      FinUniQDeleteCentralRecord(
+        "transactions",
+        record.id
+      );
+    }
+
+    loanForLedgerRebuild = null;
+    loanLedgerSnapshot = null;
+    existingLoanTransactionSnapshot = null;
+
+    return alert(
+      "Loan ledger could not be rebuilt:\n" +
+      result.reason +
+      "\n\nNo changes were saved."
+    );
+  }
+
+  loanForLedgerRebuild = null;
+  loanLedgerSnapshot = null;
+  existingLoanTransactionSnapshot = null;
+}
+
  // Update the existing investment's contribution totals.
 if (investmentRecord) {
   FinUniQUpsertCentralRecord(

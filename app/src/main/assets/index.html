@@ -8396,23 +8396,62 @@ function deleteItem(group, id) {
     return;
   }
 
-  // Protect loan accounting from accidental balance corruption.
+  // Prepare safe loan payment deletion.
+let loanPaymentLoan = null;
+let loanPaymentSnapshot = null;
+let loanTransactionSnapshot = null;
+
+if (
+  group === "transactions" &&
+  (
+    linkedPayment.loanId ||
+    [
+      "loan_emi",
+      "loan_emi_manual",
+      "loan_prepayment"
+    ].includes(linkedPayment.transactionRole)
+  )
+) {
+
+  loanPaymentLoan = (data.loans || []).find(l =>
+    String(l.id) === String(linkedPayment.loanId)
+  );
+
+  if (!loanPaymentLoan) {
+    alert("Linked loan record not found. Cannot delete this payment.");
+    return;
+  }
+
+  // Protect automatic EMI scheduling.
   if (
-    group === "transactions" &&
-    (
-      linkedPayment.loanId ||
-      [
-        "loan_emi",
-        "loan_emi_manual",
-        "loan_prepayment"
-      ].includes(linkedPayment.transactionRole)
-    )
+    linkedPayment.source === "FinUniQ_AutoLoanEMI" ||
+    linkedPayment.emiEventId
   ) {
     alert(
-      "Loan payment transactions cannot be deleted directly because this could affect the loan balance and payment history. Please use the loan correction workflow."
+      "This payment is connected to the automatic EMI scheduler. " +
+      "Scheduler-safe deletion must be implemented before deleting it."
     );
     return;
   }
+
+  const validation = canRebuildLoanLedger(loanPaymentLoan);
+
+  if (!validation.allowed) {
+    alert(
+      "Loan payment deletion is blocked:\n" +
+      validation.reason
+    );
+    return;
+  }
+
+  loanPaymentSnapshot = JSON.parse(
+    JSON.stringify(loanPaymentLoan)
+  );
+
+  loanTransactionSnapshot = JSON.parse(
+    JSON.stringify(linkedPayment)
+  );
+}
 
   // Validate investment reversal before deletion.
   let linkedInvestment = null;

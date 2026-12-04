@@ -3650,23 +3650,33 @@ const validDate =
       };
     }
 
-    if (transactionIds.has(String(payment.id))) {
-      return {
-        allowed: false,
-        reason: "Duplicate loan payment records were found."
-      };
-    }
+    const paymentId = String(payment.id || "").trim();
 
-    transactionIds.add(String(payment.id));
+if (!paymentId) {
+  return {
+    allowed: false,
+    reason: "A loan payment is missing its transaction ID."
+  };
+}
 
+if (transactionIds.has(paymentId)) {
+  return {
+    allowed: false,
+    reason: "Duplicate loan payment records were found."
+  };
+}
+
+transactionIds.add(paymentId);
+   
     if (
-      payment.transactionRole !== "loan_prepayment" &&
-      (
-        !Number.isFinite(Number(payment.loanRateAtPayment)) ||
-        !Number.isFinite(Number(payment.loanEmiAtPayment)) ||
-        Number(payment.loanEmiAtPayment) <= 0
-      )
-    ) {
+  payment.transactionRole !== "loan_prepayment" &&
+  (
+    !Number.isFinite(Number(payment.loanRateAtPayment)) ||
+    Number(payment.loanRateAtPayment) < 0 ||
+    !Number.isFinite(Number(payment.loanEmiAtPayment)) ||
+    Number(payment.loanEmiAtPayment) <= 0
+  )
+) {
       return {
         allowed: false,
         reason: "A historical EMI is missing its original loan terms."

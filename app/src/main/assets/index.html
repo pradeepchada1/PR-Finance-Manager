@@ -3256,13 +3256,6 @@ if (existing) {
 
     record.source = existing?.source ||
       "FinUniQ_ManualLoanPayment";
-
-    if (existing?.emiEventId) {
-      record.emiEventId = existing.emiEventId;
-    } else if (paymentType === "regular_emi" && loan.dueDate) {
-      record.emiEventId =
-        String(loan.id) + "_" + String(loan.dueDate);
-    }
   }
 
 // RECHARGE

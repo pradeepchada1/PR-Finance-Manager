@@ -8425,17 +8425,16 @@ if (
     return;
   }
 
-  // Protect automatic EMI scheduling.
-  if (
-    linkedPayment.source === "FinUniQ_AutoLoanEMI" ||
-    linkedPayment.emiEventId
-  ) {
-    alert(
-      "This payment is connected to the automatic EMI scheduler. " +
-      "Scheduler-safe deletion must be implemented before deleting it."
-    );
-    return;
-  }
+  // Protect automatically generated EMI transactions.
+if (
+  linkedPayment.source === "FinUniQ_AutoLoanEMI"
+) {
+  alert(
+    "Automatically generated EMI transactions cannot be deleted. " +
+    "This protects the automatic EMI schedule and payment history."
+  );
+  return;
+}
 
   const validation = canRebuildLoanLedger(loanPaymentLoan);
 

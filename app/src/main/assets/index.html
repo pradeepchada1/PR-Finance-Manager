@@ -3256,10 +3256,16 @@ if (existing) {
 
     record.source = existing?.source ||
       "FinUniQ_ManualLoanPayment";
-   // Link regular manual EMI to its scheduled due date.
-if (paymentType === "regular_emi" && loan.dueDate) {
-  record.emiEventId =
-    String(loan.id) + "_" + String(loan.dueDate);
+   // Preserve the original scheduler link when editing an EMI.
+if (paymentType === "regular_emi") {
+
+  if (existing?.emiEventId) {
+    record.emiEventId = existing.emiEventId;
+
+  } else if (loan.dueDate) {
+    record.emiEventId =
+      String(loan.id) + "_" + String(loan.dueDate);
+  }
  }
   }
 

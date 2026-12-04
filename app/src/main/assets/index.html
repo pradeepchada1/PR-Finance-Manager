@@ -5012,6 +5012,38 @@ function recordLoanPartPayment(id) {
     return alert("Loan record not found.");
   }
 
+ // Verify that the existing loan ledger is safe to update.
+const validation = canRebuildLoanLedger(loan);
+
+if (!validation.allowed) {
+  return alert(
+    "Part-payment cannot be recorded:\n" +
+    validation.reason
+  );
+}
+
+// Use one consistent date for this payment.
+const paymentDate = today();
+
+// Prevent multiple loan payments on the same date.
+const sameDatePayment = (data.transactions || []).some(t =>
+  t &&
+  String(t.loanId || "") === String(loan.id) &&
+  String(t.date || "") === paymentDate &&
+  [
+    "loan_emi",
+    "loan_emi_manual",
+    "loan_prepayment"
+  ].includes(String(t.transactionRole || ""))
+);
+
+if (sameDatePayment) {
+  return alert(
+    "Another payment is already recorded for this loan today. " +
+    "Please use a different date to preserve payment order."
+  );
+}
+
   const amountText = prompt(
     "Enter part-payment amount (₹). No charges will be added:",
     ""

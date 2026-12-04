@@ -5074,7 +5074,7 @@ if (sameDatePayment) {
     amount,
     type: "Expense",
     category: "Loan Part-Payment",
-    date: today(),
+    date: paymentDate,
     source: "FinUniQ_LoanPartPayment",
     transactionRole: "loan_prepayment",
     loanId: String(loan.id),

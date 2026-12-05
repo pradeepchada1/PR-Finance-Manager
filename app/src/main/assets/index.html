@@ -4849,7 +4849,8 @@ function saveLoan() {
 
     id: old?.id || uid(),
     name,
-    balance,
+    // Preserve the calculated balance when editing an existing loan.
+balance: old ? Number(old.balance || 0) : balance,
     rate,
     payment,
     months: num("loanMonths"),

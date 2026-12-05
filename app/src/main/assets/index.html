@@ -5124,6 +5124,11 @@ function renderLoans() {
      <div style="margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.07);">
       <button class="btn small" style="padding:5px 10px;font-size:10px;"
        onclick="recordLoanPartPayment('${loan.id}')">Record Part-Payment</button>
+       <button class="btn secondary small"
+ style="padding:5px 10px;font-size:10px;margin-left:5px;"
+ onclick="reconcileLoanBalance('${loan.id}')">
+ Reconcile Bank Balance
+</button>
       ${(Array.isArray(loan.paymentHistory) && loan.paymentHistory.length) ? `
        <div style="margin-top:7px;color:#9fb2ca;font-size:10px;">RECENT PAYMENT HISTORY</div>
        ${loan.paymentHistory.slice(-4).reverse().map(payment => `

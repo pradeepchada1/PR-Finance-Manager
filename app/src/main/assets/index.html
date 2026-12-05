@@ -4891,6 +4891,88 @@ bankReconciliationHistory: Array.isArray(
   cancelLoanEdit();
 }
 
+ function reconcileLoanBalance(id) {
+
+  const loan = (data.loans || []).find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!loan) {
+    return alert("Loan record not found.");
+  }
+
+  const balanceText = prompt(
+    "Enter outstanding principal as shown in your latest bank statement (₹):",
+    loan.bankVerifiedBalance != null
+      ? String(loan.bankVerifiedBalance)
+      : String(loan.balance || 0)
+  );
+
+  if (balanceText === null) return;
+
+  const bankBalance = Number(
+    String(balanceText).replace(/,/g, "").trim()
+  );
+
+  if (!Number.isFinite(bankBalance) || bankBalance < 0) {
+    return alert("Enter a valid bank outstanding balance.");
+  }
+
+  const statementDate = prompt(
+    "Enter bank statement date (YYYY-MM-DD):",
+    today()
+  );
+
+  if (statementDate === null) return;
+
+  const dateParts = String(statementDate).trim().split("-");
+
+  if (
+    dateParts.length !== 3 ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(String(statementDate).trim()) ||
+    !Number.isFinite(Date.parse(statementDate + "T00:00:00")) ||
+    new Date(statementDate + "T00:00:00").toISOString().slice(0, 10) !==
+      String(statementDate).trim()
+  ) {
+    return alert("Enter a valid date in YYYY-MM-DD format.");
+  }
+
+  const reconciliation = {
+    id: uid(),
+    date: String(statementDate).trim(),
+    bankBalance: Math.round(bankBalance * 100) / 100,
+    calculatedBalance: Math.round(
+      Number(loan.balance || 0) * 100
+    ) / 100,
+    difference: Math.round(
+      (bankBalance - Number(loan.balance || 0)) * 100
+    ) / 100
+  };
+
+  if (!Array.isArray(loan.bankReconciliationHistory)) {
+    loan.bankReconciliationHistory = [];
+  }
+
+  loan.bankReconciliationHistory.push(reconciliation);
+
+  loan.bankVerifiedBalance = reconciliation.bankBalance;
+  loan.bankVerifiedDate = reconciliation.date;
+
+  save();
+
+  alert(
+    "Bank balance reconciled successfully.\n\n" +
+    "Bank balance: ₹" +
+    reconciliation.bankBalance.toLocaleString("en-IN") +
+    "\nCalculated balance: ₹" +
+    reconciliation.calculatedBalance.toLocaleString("en-IN") +
+    "\nDifference: ₹" +
+    reconciliation.difference.toLocaleString("en-IN")
+  );
+
+  render();
+ }
+
 function renderLoans() {
 
  const loans = Array.isArray(data.loans)

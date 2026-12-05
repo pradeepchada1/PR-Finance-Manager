@@ -4866,8 +4866,19 @@ function saveLoan() {
       : balance,
 
     originalBalanceVerified: old
-      ? (old.originalBalanceVerified === true)
-      : true
+  ? (old.originalBalanceVerified === true)
+  : true,
+
+// Bank reconciliation details.
+bankVerifiedBalance: old?.bankVerifiedBalance ?? null,
+
+bankVerifiedDate: old?.bankVerifiedDate || "",
+
+bankReconciliationHistory: Array.isArray(
+  old?.bankReconciliationHistory
+)
+  ? old.bankReconciliationHistory
+  : []
   };
 
   FinUniQUpsertCentralRecord("loans", item);

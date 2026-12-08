@@ -3937,8 +3937,14 @@ function rebuildLoanLedger(loan) {
       date: payment.date,
       amount,
       label: role === "loan_prepayment"
-        ? "Part-Payment"
-        : "EMI",
+  ? "Part-Payment"
+  : (
+      loan.paymentHistory.find(p =>
+        p &&
+        String(p.transactionId || p.id || "") ===
+          String(payment.id)
+      )?.label || "EMI"
+    ),
       principal,
       interest,
       charges: 0,

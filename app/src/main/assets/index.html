@@ -5053,6 +5053,32 @@ if (!validStatementDate) {
   return alert("Enter a valid date in YYYY-MM-DD format.");
 }
 
+ // Keep reconciliation records in chronological order.
+const previousReconciliations = Array.isArray(
+  loan.bankReconciliationHistory
+)
+  ? loan.bankReconciliationHistory
+  : [];
+
+const latestReconciliationDate =
+  previousReconciliations.length
+    ? String(
+        previousReconciliations[
+          previousReconciliations.length - 1
+        ].date || ""
+      )
+    : "";
+
+if (
+  latestReconciliationDate &&
+  normalizedStatementDate < latestReconciliationDate
+) {
+  return alert(
+    "This statement date is older than your latest bank reconciliation. " +
+    "Please enter a newer statement date."
+  );
+}
+
   const reconciliation = {
     id: uid(),
     date: normalizedStatementDate,

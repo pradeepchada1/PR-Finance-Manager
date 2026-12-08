@@ -5451,6 +5451,8 @@ function editLoan(id){
 
  el("loanName").value=l.name||"";
  el("loanBalance").value=l.balance??"";
+ el("loanBalance").readOnly = true;
+el("loanBalance").style.opacity = "0.7";
  el("loanRate").value=l.rate??"";
  el("loanPayment").value=l.payment??"";
  el("loanMonths").value=l.months??"";

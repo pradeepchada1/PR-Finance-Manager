@@ -4246,6 +4246,9 @@ function editTransaction(id) {
   ["loan_emi", "loan_emi_manual", "loan_prepayment"]
     .includes(t.transactionRole)
 ) {
+  savedCategory = "Loan EMI";
+  savedSubcategory = "Other Loan EMI";
+ }
 
   const isPartPayment =
     t.transactionRole === "loan_prepayment" ||

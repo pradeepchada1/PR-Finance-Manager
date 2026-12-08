@@ -2465,10 +2465,17 @@ function populateTransactionLinkedRecords() {
       ));
     });
 
-    if (editingRecord?.loanId) {
-      loanSelect.value = String(editingRecord.loanId);
-    }
+    if (editingRecord?.loanId != null) {
+  loanSelect.value = String(editingRecord.loanId);
+
+  if (!loanSelect.value) {
+    console.warn(
+      "The linked loan could not be found for this transaction:",
+      editingRecord.id
+    );
   }
+  }
+ }
 
   // INVESTMENTS
   const investmentSelect = el("txInvestmentRecord");

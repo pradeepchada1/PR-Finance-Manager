@@ -3855,6 +3855,17 @@ function rebuildLoanLedger(loan) {
   const updatedPayments = [];
   const newHistory = [];
 
+ // Preserve bank reconciliation data during ledger rebuilding.
+const bankReconciliationSnapshot = {
+  bankVerifiedBalance: loan.bankVerifiedBalance ?? null,
+  bankVerifiedDate: loan.bankVerifiedDate || "",
+  bankReconciliationHistory: Array.isArray(
+    loan.bankReconciliationHistory
+  )
+    ? JSON.parse(JSON.stringify(loan.bankReconciliationHistory))
+    : []
+};
+
   for (const payment of payments) {
 
     const amount = Number(payment.amount);

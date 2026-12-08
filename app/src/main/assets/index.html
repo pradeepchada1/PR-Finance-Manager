@@ -8823,6 +8823,30 @@ if (linkedPayment.emiEventId) {
     }
   }
 
+ // Prevent deleting a loan that still has linked payment records.
+if (group === "loans") {
+
+  const linkedLoanPayments = (data.transactions || []).filter(t =>
+    t &&
+    String(t.loanId || "") === String(id) &&
+    [
+      "loan_emi",
+      "loan_emi_manual",
+      "loan_prepayment"
+    ].includes(String(t.transactionRole || ""))
+  );
+
+  if (linkedLoanPayments.length > 0) {
+    alert(
+      "This loan has " + linkedLoanPayments.length +
+      " linked payment transaction(s).\n\n" +
+      "You cannot delete the loan until its payment records " +
+      "have been handled."
+    );
+    return;
+  }
+}
+
   if (!confirm("Delete this record?")) return;
 
   // Cancel bill reminders.

@@ -3976,7 +3976,17 @@ const bankReconciliationSnapshot = {
   });
 
   loan.balance = balance;
-  loan.paymentHistory = newHistory;
+loan.paymentHistory = newHistory;
+
+// Restore bank reconciliation data unchanged.
+loan.bankVerifiedBalance =
+  bankReconciliationSnapshot.bankVerifiedBalance;
+
+loan.bankVerifiedDate =
+  bankReconciliationSnapshot.bankVerifiedDate;
+
+loan.bankReconciliationHistory =
+  bankReconciliationSnapshot.bankReconciliationHistory;
 
   return {
     success: true,

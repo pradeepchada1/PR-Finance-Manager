@@ -5029,17 +5029,29 @@ bankReconciliationHistory: Array.isArray(
 
   if (statementDate === null) return;
 
-  const dateParts = String(statementDate).trim().split("-");
+  const normalizedStatementDate = String(statementDate).trim();
 
-  if (
-    dateParts.length !== 3 ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(String(statementDate).trim()) ||
-    !Number.isFinite(Date.parse(statementDate + "T00:00:00")) ||
-    new Date(statementDate + "T00:00:00").toISOString().slice(0, 10) !==
-      String(statementDate).trim()
-  ) {
-    return alert("Enter a valid date in YYYY-MM-DD format.");
-  }
+const validStatementDate =
+  /^\d{4}-\d{2}-\d{2}$/.test(normalizedStatementDate) &&
+  (() => {
+    const parts = normalizedStatementDate.split("-").map(Number);
+
+    const parsed = new Date(Date.UTC(
+      parts[0],
+      parts[1] - 1,
+      parts[2]
+    ));
+
+    return (
+      parsed.getUTCFullYear() === parts[0] &&
+      parsed.getUTCMonth() === parts[1] - 1 &&
+      parsed.getUTCDate() === parts[2]
+    );
+  })();
+
+if (!validStatementDate) {
+  return alert("Enter a valid date in YYYY-MM-DD format.");
+}
 
   const reconciliation = {
     id: uid(),

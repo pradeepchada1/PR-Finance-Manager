@@ -3721,6 +3721,36 @@ for (const entry of history) {
   historyIds.add(transactionId);
  }
 
+  // Ensure the latest bank verification matches its history.
+if (reconciliationHistory.length > 0) {
+
+  const latest = reconciliationHistory[
+    reconciliationHistory.length - 1
+  ];
+
+  if (
+    Number(loan.bankVerifiedBalance) !==
+      Number(latest.bankBalance) ||
+    String(loan.bankVerifiedDate || "") !==
+      String(latest.date)
+  ) {
+    return {
+      allowed: false,
+      reason: "Latest bank verification does not match reconciliation history."
+    };
+  }
+
+} else if (
+  loan.bankVerifiedBalance != null ||
+  String(loan.bankVerifiedDate || "") !== ""
+) {
+
+  return {
+    allowed: false,
+    reason: "Bank verification details exist without reconciliation history."
+  };
+ }
+
   if (history.length !== payments.length) {
     return {
       allowed: false,

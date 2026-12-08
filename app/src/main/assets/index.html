@@ -5055,7 +5055,7 @@ if (!validStatementDate) {
 
   const reconciliation = {
     id: uid(),
-    date: String(statementDate).trim(),
+    date: normalizedStatementDate,
     bankBalance: Math.round(bankBalance * 100) / 100,
     calculatedBalance: Math.round(
       Number(loan.balance || 0) * 100

@@ -3277,9 +3277,15 @@ if (existing) {
 if (paymentType === "regular_emi") {
 
   if (existing?.emiEventId) {
+
     record.emiEventId = existing.emiEventId;
 
-  } else if (loan.dueDate) {
+  } else if (
+    loan.dueDate &&
+    String(date) === String(loan.dueDate)
+  ) {
+
+    // Link only when the transaction date matches the scheduled EMI date.
     record.emiEventId =
       String(loan.id) + "_" + String(loan.dueDate);
   }

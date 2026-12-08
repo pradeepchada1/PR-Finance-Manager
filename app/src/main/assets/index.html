@@ -4945,11 +4945,23 @@ function saveLoan() {
       cancelLoanEdit();
       return;
     }
-  } else {
-    old = data.loans.find(
-      l => String(l.name).toLowerCase() === name.toLowerCase()
+    } else {
+
+    const duplicateLoan = (data.loans || []).find(
+      l =>
+        String(l.name || "").trim().toLowerCase() ===
+        name.trim().toLowerCase()
     );
-  }
+
+    if (duplicateLoan) {
+      return alert(
+        "A loan with this name already exists.\n\n" +
+        "Please use a different loan name or edit the existing loan."
+      );
+    }
+
+    old = null;
+     }
 
   const selectedDueDate =
     val("loanDueDate") || old?.dueDate || "";

@@ -5463,21 +5463,25 @@ el("loanBalance").style.opacity = "0.7";
  el("loanCancelButton").style.display="block";
  }
 
- function cancelLoanEdit(){
+function cancelLoanEdit(){
 
- editingLoanId=null;
+ editingLoanId = null;
 
- el("loanName").value="";
- el("loanBalance").value="";
- el("loanRate").value="";
- el("loanPayment").value="";
- el("loanMonths").value="";
- el("loanDueDate").value="";
+ // Restore balance field for adding a new loan.
+ el("loanBalance").readOnly = false;
+ el("loanBalance").style.opacity = "1";
 
- el("loanSaveButton").style.display="block";
- el("loanUpdateButton").style.display="none";
- el("loanCancelButton").style.display="none";
- }
+ el("loanName").value = "";
+ el("loanBalance").value = "";
+ el("loanRate").value = "";
+ el("loanPayment").value = "";
+ el("loanMonths").value = "";
+ el("loanDueDate").value = "";
+
+ el("loanSaveButton").style.display = "block";
+ el("loanUpdateButton").style.display = "none";
+ el("loanCancelButton").style.display = "none";
+}
  
 function calculateLoan(){
  let balance=num("calcBalance"),rate=num("calcRate")/1200;

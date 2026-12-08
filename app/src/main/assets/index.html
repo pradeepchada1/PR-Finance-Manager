@@ -3117,11 +3117,28 @@ let existingLoanTransactionSnapshot = null;
  }
   }
 
-  // LOAN EMI
-  else if (typeLower === "expense" && category === "Loan EMI") {
+  // LOAN EMI AND PART-PAYMENT
+else if (
+  typeLower === "expense" &&
+  (
+    category === "Loan EMI" ||
+    category === "Loan Part-Payment"
+  )
+) {
 
     const loanId = val("txLoanRecord");
     const paymentType = val("txLoanPaymentType");
+
+ // Ensure the selected category matches the payment type.
+if (
+  (category === "Loan EMI" && paymentType !== "regular_emi") ||
+  (category === "Loan Part-Payment" && paymentType !== "partial_prepayment")
+) {
+  return alert(
+    "The selected loan category and payment type do not match. " +
+    "Please select the correct payment type."
+  );
+ }
 
     const loan = (data.loans || []).find(
       l => String(l.id) === String(loanId)

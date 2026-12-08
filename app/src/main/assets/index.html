@@ -4238,13 +4238,23 @@ function editTransaction(id) {
     }
 
     else if (
-      t.loanId ||
-      ["loan_emi", "loan_emi_manual", "loan_prepayment"]
-        .includes(t.transactionRole)
-    ) {
-      savedCategory = "Loan EMI";
-      savedSubcategory = "Other Loan EMI";
-    }
+  t.loanId ||
+  ["loan_emi", "loan_emi_manual", "loan_prepayment"]
+    .includes(t.transactionRole)
+) {
+
+  const isPartPayment =
+    t.transactionRole === "loan_prepayment" ||
+    t.loanPaymentType === "partial_prepayment";
+
+  savedCategory = isPartPayment
+    ? "Loan Part-Payment"
+    : "Loan EMI";
+
+  savedSubcategory = isPartPayment
+    ? "Part-Payment"
+    : "Other Loan EMI";
+             }
 
     else if (
       t.paymentLinkType === "recharge" ||

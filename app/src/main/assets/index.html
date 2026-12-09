@@ -2927,16 +2927,12 @@ if (
   ].includes(String(existing.transactionRole || "")) &&
   !(
     typeLower === "expense" &&
-    (
-      category === "Loan EMI" ||
-      category === "Loan Part-Payment"
-    )
+    category === "Loan EMI"
   )
 ) {
   return alert(
-  "A loan payment must remain under Expense → Loan EMI " +
-  "or Expense → Loan Part-Payment. " +
-  "Correct or delete it through the appropriate category."
+  "A loan payment must remain under Expense → Loan EMI. " +
+  "Use the Payment Type selection to choose Regular EMI or Part-Payment."
 );
 }
 

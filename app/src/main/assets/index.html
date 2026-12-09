@@ -3455,12 +3455,23 @@ if (typeLower === "investment") {
         String(p.transactionId || p.id || "") === String(record.id)
       );
 
-    const temporaryHistoryEntry = {
-      id: record.id,
-      transactionId: record.id,
-      date: record.date,
-      amount: record.amount
-    };
+    const previousHistoryEntry =
+  historyEntryIndex >= 0
+    ? loanForLedgerRebuild.paymentHistory[historyEntryIndex]
+    : null;
+
+const temporaryHistoryEntry = {
+  id: record.id,
+  transactionId: record.id,
+  date: record.date,
+  amount: record.amount,
+  label: previousHistoryEntry?.label ||
+    (
+      record.transactionRole === "loan_prepayment"
+        ? "Part-Payment"
+        : "EMI"
+    )
+};
 
     if (historyEntryIndex >= 0) {
       loanForLedgerRebuild.paymentHistory[historyEntryIndex] =

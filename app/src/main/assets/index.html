@@ -10484,7 +10484,7 @@ if(!transaction){
   openingLoanBalance:openingBalance,
   closingLoanBalance:closingBalance,
   loanRateAtPayment:Number(loan.rate||0),
-  loanEmiAtPayment:Number(loan.payment||0)
+  loanEmiAtPayment: emiAmount
 };
     data.transactions.unshift(transaction);
    }else if(!transaction.loanBalanceApplied){

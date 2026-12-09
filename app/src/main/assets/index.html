@@ -10444,8 +10444,7 @@ if (
   while((dueDate<todayDate||(dueDate===todayDate&&(now.getHours()*60+now.getMinutes())>=540))&&safetyCount<600&&Number(loan.balance||0)>0){
    safetyCount++;
    const eventId=String(loan.id)+"_"+dueDate;
-   const emi=Number(loan.payment||0);
-   if(!Number.isFinite(emi)||emi<=0)break;
+   const emi = emiAmount;
    let transaction=data.transactions.find(t=>t&&t.emiEventId===eventId);
    
 if(!transaction){

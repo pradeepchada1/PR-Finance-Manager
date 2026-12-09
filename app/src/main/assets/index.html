@@ -10439,7 +10439,7 @@ if (
 ) {
   return;
     }
-  if(!originalDay)return;
+ 
   let loanChanged=false,safetyCount=0;
   while((dueDate<todayDate||(dueDate===todayDate&&(now.getHours()*60+now.getMinutes())>=540))&&safetyCount<600&&Number(loan.balance||0)>0){
    safetyCount++;

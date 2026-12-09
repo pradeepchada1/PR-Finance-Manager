@@ -10445,7 +10445,15 @@ if (
    safetyCount++;
    const eventId=String(loan.id)+"_"+dueDate;
    const emi = emiAmount;
-   let transaction=data.transactions.find(t=>t&&t.emiEventId===eventId);
+   let transaction = data.transactions.find(t =>
+  t &&
+  String(t.emiEventId || "") === eventId &&
+  String(t.loanId || "") === String(loan.id) &&
+  String(t.date || "") === dueDate &&
+  ["loan_emi", "loan_emi_manual"].includes(
+    String(t.transactionRole || "")
+  )
+);
    
 if(!transaction){
   transaction=data.transactions.find(t=>

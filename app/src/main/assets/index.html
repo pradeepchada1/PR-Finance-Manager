@@ -10461,7 +10461,9 @@ if(!transaction){
   );
 }
    const openingBalance=Math.max(0,Number(loan.balance||0));
-   const interest=Math.round(openingBalance*(Math.max(0,Number(loan.rate||0))/1200)*100)/100;
+   const interest = Math.round(
+  openingBalance * (interestRate / 1200) * 100
+) / 100;
    const actualPaid=Math.min(emi,Math.round((openingBalance+interest)*100)/100);
    const principal=Math.min(openingBalance,Math.max(0,Math.round((actualPaid-interest)*100)/100));
    const closingBalance=Math.max(0,Math.round((openingBalance-principal)*100)/100);

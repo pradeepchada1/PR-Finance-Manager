@@ -10363,216 +10363,381 @@ if(manualSalaryExists)return false;
  return true;
 }
 
-function processPendingLoanEmis(){
- if (
-  !Array.isArray(data.loans) ||
-  !Array.isArray(data.transactions)
-) {
-  return;
- }
- const now=new Date();
- const todayDate=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
- let pendingEvents=[];
- try{
-  if(window.FinUniQNotifications){
-   const raw=FinUniQNotifications.getPendingLoanEmis();
-   pendingEvents=typeof raw==="string"?JSON.parse(raw||"[]"):(Array.isArray(raw)?raw:[]);
-  }
- }catch(error){console.error("Pending EMI read error:",error);}
- const processedIds = pendingEvents
-  .filter(event => event && event.id)
-  .map(event => String(event.id));
- const successfullyProcessedIds = new Set();
- let changed=false;
- const loansToUpdate=[];
- function nextEmiDate(date,originalDay){
-  const parts=String(date).split("-").map(Number);
-  const year=parts[0],month=parts[1];
-  const nextYear=year+(month===12?1:0),nextMonth=month===12?1:month+1;
-  const lastDay=new Date(Date.UTC(nextYear,nextMonth,0)).getUTCDate();
-  return nextYear+"-"+String(nextMonth).padStart(2,"0")+"-"+String(Math.min(originalDay,lastDay)).padStart(2,"0");
- }
- data.loans.forEach(loan=>{
+
+function processPendingLoanEmis() {
   if (
-  !loan ||
-  loan.id == null ||
-  !String(loan.id).trim() ||
-  !loan.dueDate
-) {
-  return;
-}
-
-const loanBalance = Number(loan.balance);
-const emiAmount = Number(loan.payment);
-const interestRate = Number(loan.rate);
-
-if (
-  !Number.isFinite(loanBalance) ||
-  loanBalance <= 0 ||
-  !Number.isFinite(emiAmount) ||
-  emiAmount <= 0 ||
-  !Number.isFinite(interestRate) ||
-  interestRate < 0
-) {
-  return;
-}
-
-const dueDateText = String(loan.dueDate);
-
-if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDateText)) {
-  return;
-}
-
-const dueParts = dueDateText.split("-").map(Number);
-
-if (dueParts.length !== 3 || !dueParts.every(Number.isInteger)) {
-  return;
-}
-
-const [dueYear, dueMonth, dueDay] = dueParts;
-const checkedDate = new Date(Date.UTC(dueYear, dueMonth - 1, dueDay));
-
-if (
-  checkedDate.getUTCFullYear() !== dueYear ||
-  checkedDate.getUTCMonth() !== dueMonth - 1 ||
-  checkedDate.getUTCDate() !== dueDay
-) {
-  return;
-}
-  let dueDate=String(loan.dueDate);
-  const originalDay = Number(
-  loan.emiDueDay || dueDate.split("-")[2]
-);
-
-if (
-  !Number.isInteger(originalDay) ||
-  originalDay < 1 ||
-  originalDay > 31
-) {
-  return;
-    }
- 
-  let loanChanged=false,safetyCount=0;
-  while((dueDate<todayDate||(dueDate===todayDate&&(now.getHours()*60+now.getMinutes())>=540))&&safetyCount<600&&Number(loan.balance||0)>0){
-   safetyCount++;
-   const eventId=String(loan.id)+"_"+dueDate;
-   const emi = emiAmount;
-   let transaction = data.transactions.find(t =>
-  t &&
-  String(t.emiEventId || "") === eventId &&
-  String(t.loanId || "") === String(loan.id) &&
-  String(t.date || "") === dueDate &&
-  ["loan_emi", "loan_emi_manual"].includes(
-    String(t.transactionRole || "")
-  )
-);
-   
-if (!transaction) {
-  const legacyMatches = data.transactions.filter(t =>
-    t &&
-    t.source === "FinUniQ_AutoLoanEMI" &&
-    String(t.date || "") === dueDate &&
-    String(t.name || "").toLowerCase() ===
-      (String(loan.name || "loan").toLowerCase() + " - emi") &&
-    (
-      !t.loanId ||
-      String(t.loanId) === String(loan.id)
-    )
-  );
-
-  if (legacyMatches.length > 1) {
-  console.error(
-    "Multiple legacy EMI transactions found. Processing stopped for loan:",
-    loan.id,
-    dueDate
-  );
-  return;
-}
-
-if (legacyMatches.length === 1) {
-  transaction = legacyMatches[0];
-}
-    }
-   const openingBalance=Math.max(0,Number(loan.balance||0));
-   const interest = Math.round(
-  openingBalance * (interestRate / 1200) * 100
-) / 100;
-   const actualPaid=Math.min(emi,Math.round((openingBalance+interest)*100)/100);
-   const principal=Math.min(openingBalance,Math.max(0,Math.round((actualPaid-interest)*100)/100));
-   const closingBalance=Math.max(0,Math.round((openingBalance-principal)*100)/100);
-   if(!transaction){
-    transaction={
-  id:uid(),
-  name:String(loan.name||"Loan")+" - EMI",
-  amount:actualPaid,
-  type:"Expense",
-  category:"Loan EMI",
-  date:dueDate,
-  source:"FinUniQ_AutoLoanEMI",
-  emiEventId:eventId,
-  transactionRole:"loan_emi",
-  loanId:String(loan.id),
-  interestAmount:interest,
-  principalAmount:principal,
-  openingLoanBalance:openingBalance,
-  closingLoanBalance:closingBalance,
-  loanRateAtPayment: interestRate,
-  loanEmiAtPayment: emiAmount
-};
-    data.transactions.unshift(transaction);
-   }else if(!transaction.loanBalanceApplied){
-    // Upgrade legacy auto-EMI entries without creating a duplicate transaction.
-    transaction.type="Expense";
-    transaction.category="Loan EMI";
-    transaction.transactionRole="loan_emi";
-    transaction.loanId=String(loan.id);
-    transaction.interestAmount=interest;
-    transaction.principalAmount=principal;
-    transaction.openingLoanBalance=openingBalance;
-    transaction.closingLoanBalance=closingBalance;
-    transaction.emiEventId=eventId;
-    transaction.amount=actualPaid;
-    transaction.loanRateAtPayment = interestRate;
-transaction.loanEmiAtPayment = emiAmount;
-   }
-   if(!transaction.loanBalanceApplied){
-    loan.balance=closingBalance;
-    transaction.loanBalanceApplied=true;
-    if(!Array.isArray(loan.paymentHistory))loan.paymentHistory=[];
-    if(!loan.paymentHistory.some(p=>p&&p.transactionId===transaction.id)){
-     loan.paymentHistory.push({id:transaction.id,date:dueDate,amount:actualPaid,label:"EMI",principal,interest,charges:0,remainingBalance:closingBalance,transactionId:transaction.id});
-    }
-   }
-   if (processedIds.includes(eventId)) {
-  successfullyProcessedIds.add(eventId);
-   }
-   dueDate = nextEmiDate(dueDate, originalDay);
-   loan.dueDate=dueDate;
-   loan.emiDueDay=originalDay;
-   loanChanged=true;
-   changed=true;
-   if(closingBalance<=0)break;
+    !Array.isArray(data.loans) ||
+    !Array.isArray(data.transactions)
+  ) {
+    return;
   }
-  if(loanChanged)loansToUpdate.push(loan);
- });
- if(changed){
-  save();
-  loansToUpdate.forEach(loan=>scheduleLoanReminder(loan));
- }
- if(
-  window.FinUniQNotifications &&
-  typeof FinUniQNotifications.acknowledgeLoanEmi === "function"
-){
-  processedIds.forEach(eventId => {
-  if (!successfullyProcessedIds.has(eventId)) return;
+
+  const now = new Date();
+
+  const todayDate =
+    now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" +
+    String(now.getDate()).padStart(2, "0");
+
+  let pendingEvents = [];
 
   try {
-    FinUniQNotifications.acknowledgeLoanEmi(eventId);
-  } catch(error) {
-    console.error("EMI acknowledgement failed:", error);
+    if (window.FinUniQNotifications) {
+      const raw = FinUniQNotifications.getPendingLoanEmis();
+
+      pendingEvents =
+        typeof raw === "string"
+          ? JSON.parse(raw || "[]")
+          : (Array.isArray(raw) ? raw : []);
+
+      if (!Array.isArray(pendingEvents)) {
+        pendingEvents = [];
+      }
+    }
+  } catch (error) {
+    console.error("Pending EMI read error:", error);
   }
-});
- }
+
+  const processedIds = pendingEvents
+    .filter(event => event && event.id)
+    .map(event => String(event.id));
+
+  const successfullyProcessedIds = new Set();
+
+  let changed = false;
+  const loansToUpdate = [];
+
+  function nextEmiDate(date, originalDay) {
+    const parts = String(date).split("-").map(Number);
+
+    const year = parts[0];
+    const month = parts[1];
+
+    const nextYear = year + (month === 12 ? 1 : 0);
+    const nextMonth = month === 12 ? 1 : month + 1;
+
+    const lastDay = new Date(
+      Date.UTC(nextYear, nextMonth, 0)
+    ).getUTCDate();
+
+    return (
+      nextYear + "-" +
+      String(nextMonth).padStart(2, "0") + "-" +
+      String(Math.min(originalDay, lastDay)).padStart(2, "0")
+    );
+  }
+
+  data.loans.forEach(loan => {
+
+    if (
+      !loan ||
+      loan.id == null ||
+      !String(loan.id).trim() ||
+      !loan.dueDate
+    ) {
+      return;
+    }
+
+    const loanBalance = Number(loan.balance);
+    const emiAmount = Number(loan.payment);
+    const interestRate = Number(loan.rate);
+
+    if (
+      !Number.isFinite(loanBalance) ||
+      loanBalance <= 0 ||
+      !Number.isFinite(emiAmount) ||
+      emiAmount <= 0 ||
+      !Number.isFinite(interestRate) ||
+      interestRate < 0
+    ) {
+      return;
+    }
+
+    const dueDateText = String(loan.dueDate);
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDateText)) {
+      return;
+    }
+
+    const dueParts = dueDateText.split("-").map(Number);
+
+    if (
+      dueParts.length !== 3 ||
+      !dueParts.every(Number.isInteger)
+    ) {
+      return;
+    }
+
+    const [dueYear, dueMonth, dueDay] = dueParts;
+
+    const checkedDate = new Date(
+      Date.UTC(dueYear, dueMonth - 1, dueDay)
+    );
+
+    if (
+      checkedDate.getUTCFullYear() !== dueYear ||
+      checkedDate.getUTCMonth() !== dueMonth - 1 ||
+      checkedDate.getUTCDate() !== dueDay
+    ) {
+      return;
+    }
+
+    let dueDate = dueDateText;
+
+    const originalDay = Number(
+      loan.emiDueDay || dueDate.split("-")[2]
+    );
+
+    if (
+      !Number.isInteger(originalDay) ||
+      originalDay < 1 ||
+      originalDay > 31
+    ) {
+      return;
+    }
+
+    let loanChanged = false;
+    let safetyCount = 0;
+
+    while (
+      (
+        dueDate < todayDate ||
+        (
+          dueDate === todayDate &&
+          (now.getHours() * 60 + now.getMinutes()) >= 540
+        )
+      ) &&
+      safetyCount < 600 &&
+      Number(loan.balance || 0) > 0
+    ) {
+
+      safetyCount++;
+
+      const eventId = String(loan.id) + "_" + dueDate;
+      const emi = emiAmount;
+
+      let transaction = data.transactions.find(t =>
+        t &&
+        String(t.emiEventId || "") === eventId &&
+        String(t.loanId || "") === String(loan.id) &&
+        String(t.date || "") === dueDate &&
+        ["loan_emi", "loan_emi_manual"].includes(
+          String(t.transactionRole || "")
+        )
+      );
+
+      // Find an existing legacy EMI without creating duplicates.
+      if (!transaction) {
+
+        const legacyMatches = data.transactions.filter(t =>
+          t &&
+          t.source === "FinUniQ_AutoLoanEMI" &&
+          String(t.date || "") === dueDate &&
+          String(t.name || "").toLowerCase() ===
+            (String(loan.name || "loan").toLowerCase() + " - emi") &&
+          (
+            !t.loanId ||
+            String(t.loanId) === String(loan.id)
+          )
+        );
+
+        if (legacyMatches.length > 1) {
+          console.error(
+            "Multiple legacy EMI transactions found. Processing stopped for loan:",
+            loan.id,
+            dueDate
+          );
+
+          return;
+        }
+
+        if (legacyMatches.length === 1) {
+
+          const candidate = legacyMatches[0];
+
+          // If the old transaction has no loan ID,
+          // ensure that the loan name is unique.
+          if (!candidate.loanId) {
+
+            const normalizedLoanName =
+              String(loan.name || "loan")
+                .trim()
+                .toLowerCase();
+
+            const sameNameLoans = data.loans.filter(other =>
+              other &&
+              String(other.name || "loan")
+                .trim()
+                .toLowerCase() === normalizedLoanName
+            );
+
+            if (sameNameLoans.length !== 1) {
+              console.error(
+                "Legacy EMI cannot be safely matched because multiple loans have the same name:",
+                loan.name,
+                dueDate
+              );
+
+              return;
+            }
+          }
+
+          transaction = candidate;
+        }
+      }
+
+      const openingBalance = Math.max(
+        0,
+        Number(loan.balance || 0)
+      );
+
+      const interest = Math.round(
+        openingBalance * (interestRate / 1200) * 100
+      ) / 100;
+
+      const actualPaid = Math.min(
+        emi,
+        Math.round((openingBalance + interest) * 100) / 100
+      );
+
+      const principal = Math.min(
+        openingBalance,
+        Math.max(
+          0,
+          Math.round((actualPaid - interest) * 100) / 100
+        )
+      );
+
+      const closingBalance = Math.max(
+        0,
+        Math.round((openingBalance - principal) * 100) / 100
+      );
+
+      if (!transaction) {
+
+        transaction = {
+          id: uid(),
+          name: String(loan.name || "Loan") + " - EMI",
+          amount: actualPaid,
+          type: "Expense",
+          category: "Loan EMI",
+          date: dueDate,
+          source: "FinUniQ_AutoLoanEMI",
+          emiEventId: eventId,
+          transactionRole: "loan_emi",
+          loanId: String(loan.id),
+          interestAmount: interest,
+          principalAmount: principal,
+          openingLoanBalance: openingBalance,
+          closingLoanBalance: closingBalance,
+          loanRateAtPayment: interestRate,
+          loanEmiAtPayment: emiAmount
+        };
+
+        data.transactions.unshift(transaction);
+
+      } else if (!transaction.loanBalanceApplied) {
+
+        // Upgrade legacy auto-EMI entries without
+        // creating a duplicate transaction.
+
+        transaction.type = "Expense";
+        transaction.category = "Loan EMI";
+        transaction.transactionRole = "loan_emi";
+        transaction.loanId = String(loan.id);
+
+        transaction.interestAmount = interest;
+        transaction.principalAmount = principal;
+        transaction.openingLoanBalance = openingBalance;
+        transaction.closingLoanBalance = closingBalance;
+
+        transaction.emiEventId = eventId;
+        transaction.amount = actualPaid;
+
+        transaction.loanRateAtPayment = interestRate;
+        transaction.loanEmiAtPayment = emiAmount;
+      }
+
+      if (!transaction.loanBalanceApplied) {
+
+        loan.balance = closingBalance;
+
+        transaction.loanBalanceApplied = true;
+
+        if (!Array.isArray(loan.paymentHistory)) {
+          loan.paymentHistory = [];
+        }
+
+        if (
+          !loan.paymentHistory.some(
+            p => p && p.transactionId === transaction.id
+          )
+        ) {
+          loan.paymentHistory.push({
+            id: transaction.id,
+            date: dueDate,
+            amount: actualPaid,
+            label: "EMI",
+            principal: principal,
+            interest: interest,
+            charges: 0,
+            remainingBalance: closingBalance,
+            transactionId: transaction.id
+          });
+        }
+      }
+
+      // Mark this queued event only after its transaction
+      // and loan-balance handling have completed.
+      if (processedIds.includes(eventId)) {
+        successfullyProcessedIds.add(eventId);
+      }
+
+      dueDate = nextEmiDate(dueDate, originalDay);
+
+      loan.dueDate = dueDate;
+      loan.emiDueDay = originalDay;
+
+      loanChanged = true;
+      changed = true;
+
+      if (closingBalance <= 0) {
+        break;
+      }
+    }
+
+    if (loanChanged) {
+      loansToUpdate.push(loan);
+    }
+  });
+
+  if (changed) {
+    save();
+
+    loansToUpdate.forEach(loan => {
+      scheduleLoanReminder(loan);
+    });
+  }
+
+  // Acknowledge only events successfully handled above.
+  if (
+    window.FinUniQNotifications &&
+    typeof FinUniQNotifications.acknowledgeLoanEmi === "function"
+  ) {
+
+    processedIds.forEach(eventId => {
+
+      if (!successfullyProcessedIds.has(eventId)) {
+        return;
+      }
+
+      try {
+        FinUniQNotifications.acknowledgeLoanEmi(eventId);
+      } catch (error) {
+        console.error("EMI acknowledgement failed:", error);
+      }
+    });
+  }
 }
 
 // Render saved financial data when the app starts.

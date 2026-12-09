@@ -4038,7 +4038,7 @@ const openingBalance = balance;
       label: role === "loan_prepayment"
   ? "Part-Payment"
   : (
-      loan.paymentHistory.find(p =>
+      (Array.isArray(loan.paymentHistory) ? loan.paymentHistory : []).find(p =>
         p &&
         String(p.transactionId || p.id || "") ===
           String(payment.id)

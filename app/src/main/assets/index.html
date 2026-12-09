@@ -4588,12 +4588,6 @@ function scheduleLoanReminder(loan){
    return;
  }
 
- const emiAmount = Number(loan.payment);
-
- if (!Number.isFinite(emiAmount) || emiAmount <= 0) {
-   return;
- }
-
  let hash=0;
  for(let i=0;i<loan.id.length;i++){
   hash=((hash<<5)-hash+loan.id.charCodeAt(i))|0;
@@ -4615,7 +4609,15 @@ if(typeof FinUniQNotifications.cancelLoanEmi==="function"){
     FinUniQNotifications.cancelLoanEmi(dueId);
 }
 
- if(!loan.dueDate)return;
+ const emiAmount = Number(loan.payment);
+
+if (
+  !loan.dueDate ||
+  !Number.isFinite(emiAmount) ||
+  emiAmount <= 0
+) {
+  return;
+ }
 
  // EMI due date at 9:00 AM
  const due=new Date(loan.dueDate+"T09:00:00");

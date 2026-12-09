@@ -10377,6 +10377,7 @@ function processPendingLoanEmis(){
  const processedIds = pendingEvents
   .filter(event => event && event.id)
   .map(event => String(event.id));
+ const successfullyProcessedIds = new Set();
  let changed=false;
  const loansToUpdate=[];
  function nextEmiDate(date,originalDay){

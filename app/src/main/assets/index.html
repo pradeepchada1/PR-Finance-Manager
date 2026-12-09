@@ -10538,6 +10538,9 @@ transaction.loanEmiAtPayment = emiAmount;
      loan.paymentHistory.push({id:transaction.id,date:dueDate,amount:actualPaid,label:"EMI",principal,interest,charges:0,remainingBalance:closingBalance,transactionId:transaction.id});
     }
    }
+   if (processedIds.includes(eventId)) {
+  successfullyProcessedIds.add(eventId);
+   }
    dueDate = nextEmiDate(dueDate, originalDay);
    loan.dueDate=dueDate;
    loan.emiDueDay=originalDay;

@@ -10510,19 +10510,7 @@ transaction.loanEmiAtPayment = emiAmount;
      loan.paymentHistory.push({id:transaction.id,date:dueDate,amount:actualPaid,label:"EMI",principal,interest,charges:0,remainingBalance:closingBalance,transactionId:transaction.id});
     }
    }
-   const nextDate = nextEmiDate(dueDate, originalDay);
-
-const nextDateParts = nextDate.split("-").map(Number);
-
-if (
-  nextDateParts.length !== 3 ||
-  !nextDateParts.every(Number.isInteger)
-) {
-  console.error("Invalid next EMI date:", nextDate);
-  break;
-}
-
-dueDate = nextDate;
+   dueDate = nextEmiDate(dueDate, originalDay);
    loan.dueDate=dueDate;
    loan.emiDueDay=originalDay;
    loanChanged=true;

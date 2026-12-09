@@ -4578,7 +4578,21 @@ function renderTransactions(){
 }
  
 function scheduleLoanReminder(loan){
- if(!window.FinUniQNotifications)return;
+
+ if (
+   !loan ||
+   loan.id == null ||
+   !String(loan.id).trim() ||
+   !window.FinUniQNotifications
+ ) {
+   return;
+ }
+
+ const emiAmount = Number(loan.payment);
+
+ if (!Number.isFinite(emiAmount) || emiAmount <= 0) {
+   return;
+ }
 
  let hash=0;
  for(let i=0;i<loan.id.length;i++){
@@ -4615,7 +4629,7 @@ if(typeof FinUniQNotifications.cancelLoanEmi==="function"){
    reminderId,
    "Fin UniQ EMI Reminder",
    loan.name+" EMI of ₹"+
-   Number(loan.payment).toLocaleString("en-IN")+
+   emiAmount.toLocaleString("en-IN")+
    " is due in 2 days.",
    twoDaysBefore.getTime()
 );
@@ -4628,12 +4642,12 @@ if(due.getTime()>Date.now()){
     dueId,
     "Fin UniQ EMI Due Today",
     loan.name+" EMI of ₹"+
-    Number(loan.payment).toLocaleString("en-IN")+
+    emiAmount.toLocaleString("en-IN")+
     " is due today. Please ensure sufficient bank balance.",
     due.getTime(),
     String(loan.id),
     String(loan.name),
-    Number(loan.payment),
+    emiAmount,
     loan.dueDate,
     Number(loan.emiDueDay || loan.dueDate.split("-")[2])
 );

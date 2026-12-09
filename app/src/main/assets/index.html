@@ -10491,7 +10491,7 @@ if(!transaction){
   principalAmount:principal,
   openingLoanBalance:openingBalance,
   closingLoanBalance:closingBalance,
-  loanRateAtPayment:Number(loan.rate||0),
+  loanRateAtPayment: interestRate,
   loanEmiAtPayment: emiAmount
 };
     data.transactions.unshift(transaction);
@@ -10507,7 +10507,7 @@ if(!transaction){
     transaction.closingLoanBalance=closingBalance;
     transaction.emiEventId=eventId;
     transaction.amount=actualPaid;
-    transaction.loanRateAtPayment=Number(loan.rate||0);
+    transaction.loanRateAtPayment = interestRate;
 transaction.loanEmiAtPayment = emiAmount;
    }
    if(!transaction.loanBalanceApplied){

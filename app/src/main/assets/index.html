@@ -10500,7 +10500,7 @@ if(!transaction){
     transaction.emiEventId=eventId;
     transaction.amount=actualPaid;
     transaction.loanRateAtPayment=Number(loan.rate||0);
-transaction.loanEmiAtPayment=Number(loan.payment||0);
+transaction.loanEmiAtPayment = emiAmount;
    }
    if(!transaction.loanBalanceApplied){
     loan.balance=closingBalance;

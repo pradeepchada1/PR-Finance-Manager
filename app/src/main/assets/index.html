@@ -10559,12 +10559,14 @@ transaction.loanEmiAtPayment = emiAmount;
   typeof FinUniQNotifications.acknowledgeLoanEmi === "function"
 ){
   processedIds.forEach(eventId => {
-    try {
-      FinUniQNotifications.acknowledgeLoanEmi(eventId);
-    } catch(error) {
-      console.error("EMI acknowledgement failed:", error);
-    }
-  });
+  if (!successfullyProcessedIds.has(eventId)) return;
+
+  try {
+    FinUniQNotifications.acknowledgeLoanEmi(eventId);
+  } catch(error) {
+    console.error("EMI acknowledgement failed:", error);
+  }
+});
  }
 }
 

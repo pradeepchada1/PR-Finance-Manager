@@ -10364,7 +10364,12 @@ if(manualSalaryExists)return false;
 }
 
 function processPendingLoanEmis(){
- if(!Array.isArray(data.loans))return;
+ if (
+  !Array.isArray(data.loans) ||
+  !Array.isArray(data.transactions)
+) {
+  return;
+ }
  const now=new Date();
  const todayDate=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
  let pendingEvents=[];

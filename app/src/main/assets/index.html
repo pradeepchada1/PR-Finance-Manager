@@ -4588,9 +4588,12 @@ function scheduleLoanReminder(loan){
    return;
  }
 
- let hash=0;
- for(let i=0;i<loan.id.length;i++){
-  hash=((hash<<5)-hash+loan.id.charCodeAt(i))|0;
+ const loanId = String(loan.id);
+
+let hash = 0;
+
+for (let i = 0; i < loanId.length; i++) {
+  hash = ((hash << 5) - hash + loanId.charCodeAt(i)) | 0;
  }
 
  const baseId=(hash&0x3fffffff)||1;

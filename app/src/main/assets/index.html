@@ -10387,7 +10387,46 @@ function processPendingLoanEmis(){
   return nextYear+"-"+String(nextMonth).padStart(2,"0")+"-"+String(Math.min(originalDay,lastDay)).padStart(2,"0");
  }
  data.loans.forEach(loan=>{
-  if(!loan||!loan.dueDate)return;
+  if (
+  !loan ||
+  loan.id == null ||
+  !String(loan.id).trim() ||
+  !loan.dueDate
+) {
+  return;
+}
+
+const loanBalance = Number(loan.balance);
+const emiAmount = Number(loan.payment);
+const interestRate = Number(loan.rate);
+
+if (
+  !Number.isFinite(loanBalance) ||
+  loanBalance <= 0 ||
+  !Number.isFinite(emiAmount) ||
+  emiAmount <= 0 ||
+  !Number.isFinite(interestRate) ||
+  interestRate < 0
+) {
+  return;
+}
+
+const dueParts = String(loan.dueDate).split("-").map(Number);
+
+if (dueParts.length !== 3 || !dueParts.every(Number.isInteger)) {
+  return;
+}
+
+const [dueYear, dueMonth, dueDay] = dueParts;
+const checkedDate = new Date(Date.UTC(dueYear, dueMonth - 1, dueDay));
+
+if (
+  checkedDate.getUTCFullYear() !== dueYear ||
+  checkedDate.getUTCMonth() !== dueMonth - 1 ||
+  checkedDate.getUTCDate() !== dueDay
+) {
+  return;
+}
   let dueDate=String(loan.dueDate);
   const originalDay=Number(loan.emiDueDay||dueDate.split("-")[2]);
   if(!originalDay)return;

@@ -3892,9 +3892,16 @@ const bankReconciliationSnapshot = {
   for (const payment of payments) {
 
     const amount = Number(payment.amount);
-    const role = String(payment.transactionRole);
+const role = String(payment.transactionRole);
 
-    const openingBalance = balance;
+if (!Number.isFinite(amount) || amount <= 0) {
+  return {
+    success: false,
+    reason: "A loan payment has an invalid amount."
+  };
+}
+
+const openingBalance = balance;
 
     let interest = 0;
     let principal = 0;

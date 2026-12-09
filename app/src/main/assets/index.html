@@ -10455,19 +10455,23 @@ if (
   )
 );
    
-if(!transaction){
-  transaction=data.transactions.find(t=>
+if (!transaction) {
+  const legacyMatches = data.transactions.filter(t =>
     t &&
-    t.source==="FinUniQ_AutoLoanEMI" &&
-    String(t.date||"")===dueDate &&
-    String(t.name||"").toLowerCase()===
-      (String(loan.name||"loan").toLowerCase()+" - emi") &&
+    t.source === "FinUniQ_AutoLoanEMI" &&
+    String(t.date || "") === dueDate &&
+    String(t.name || "").toLowerCase() ===
+      (String(loan.name || "loan").toLowerCase() + " - emi") &&
     (
       !t.loanId ||
-      String(t.loanId)===String(loan.id)
+      String(t.loanId) === String(loan.id)
     )
   );
-}
+
+  if (legacyMatches.length === 1) {
+    transaction = legacyMatches[0];
+  }
+    }
    const openingBalance=Math.max(0,Number(loan.balance||0));
    const interest = Math.round(
   openingBalance * (interestRate / 1200) * 100

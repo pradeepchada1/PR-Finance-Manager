@@ -10468,9 +10468,18 @@ if (!transaction) {
     )
   );
 
-  if (legacyMatches.length === 1) {
-    transaction = legacyMatches[0];
-  }
+  if (legacyMatches.length > 1) {
+  console.error(
+    "Multiple legacy EMI transactions found. Processing stopped for loan:",
+    loan.id,
+    dueDate
+  );
+  return;
+}
+
+if (legacyMatches.length === 1) {
+  transaction = legacyMatches[0];
+}
     }
    const openingBalance=Math.max(0,Number(loan.balance||0));
    const interest = Math.round(

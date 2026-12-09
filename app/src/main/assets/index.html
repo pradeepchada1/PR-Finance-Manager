@@ -4650,7 +4650,7 @@ if(due.getTime()>Date.now()){
     emiAmount.toLocaleString("en-IN")+
     " is due today. Please ensure sufficient bank balance.",
     due.getTime(),
-    String(loan.id),
+    loanId,
     String(loan.name),
     emiAmount,
     loan.dueDate,

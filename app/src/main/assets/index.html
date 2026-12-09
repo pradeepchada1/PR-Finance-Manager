@@ -10428,7 +10428,17 @@ if (
   return;
 }
   let dueDate=String(loan.dueDate);
-  const originalDay=Number(loan.emiDueDay||dueDate.split("-")[2]);
+  const originalDay = Number(
+  loan.emiDueDay || dueDate.split("-")[2]
+);
+
+if (
+  !Number.isInteger(originalDay) ||
+  originalDay < 1 ||
+  originalDay > 31
+) {
+  return;
+    }
   if(!originalDay)return;
   let loanChanged=false,safetyCount=0;
   while((dueDate<todayDate||(dueDate===todayDate&&(now.getHours()*60+now.getMinutes())>=540))&&safetyCount<600&&Number(loan.balance||0)>0){

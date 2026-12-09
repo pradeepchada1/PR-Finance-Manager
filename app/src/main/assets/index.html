@@ -4620,6 +4620,26 @@ if (
   emiAmount <= 0
 ) {
   return;
+}
+
+const dueDateParts = String(loan.dueDate).split("-").map(Number);
+
+if (
+  dueDateParts.length !== 3 ||
+  !dueDateParts.every(Number.isInteger)
+) {
+  return;
+}
+
+const [year, month, day] = dueDateParts;
+const validDueDate = new Date(Date.UTC(year, month - 1, day));
+
+if (
+  validDueDate.getUTCFullYear() !== year ||
+  validDueDate.getUTCMonth() !== month - 1 ||
+  validDueDate.getUTCDate() !== day
+) {
+  return;
  }
 
  // EMI due date at 9:00 AM

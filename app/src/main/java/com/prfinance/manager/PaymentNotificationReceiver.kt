@@ -1370,18 +1370,36 @@ fun scheduleLoanEmi(
 
                     if (parts.size != 3) break
 
-                    val dueCalendar = Calendar.getInstance().apply {
-                        clear()
+val year = parts[0].toIntOrNull() ?: break
+val month = parts[1].toIntOrNull() ?: break
+val day = parts[2].toIntOrNull() ?: break
 
-                        set(
-                            parts[0].toInt(),
-                            parts[1].toInt() - 1,
-                            parts[2].toInt(),
-                            9,
-                            0,
-                            0
-                        )
-                    }
+if (
+    month !in 1..12 ||
+    day !in 1..31
+) {
+    break
+}
+
+val dueCalendar = try {
+    Calendar.getInstance().apply {
+        isLenient = false
+        clear()
+
+        set(
+            year,
+            month - 1,
+            day,
+            9,
+            0,
+            0
+        )
+
+        timeInMillis
+    }
+} catch (_: IllegalArgumentException) {
+    break
+}
 
                     if (dueCalendar.timeInMillis > now) {
                         break

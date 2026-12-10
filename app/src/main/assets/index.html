@@ -3540,10 +3540,11 @@ if (typeLower === "investment") {
   record.investmentId = String(investment.id);
   record.investmentContributionType = contributionType;
   record.transactionRole = "investment_contribution";
-  record.source = "FinUniQ_InvestmentContribution";
+    record.source = "FinUniQ_InvestmentContribution";
  }
- 
-  
+
+} // Close the transaction type/category selection block
+
   // SYNCHRONISE TRANSACTION BILL REMINDER
   const trackBill = !!el("txTrackBill")?.checked;
   const billDueDate = val("txBillDueDate");

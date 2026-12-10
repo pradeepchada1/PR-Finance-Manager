@@ -3614,13 +3614,16 @@ if (investmentRecord) {
   );
 }
 
- if (rechargeRecord) {
+ 
+if (rechargeRecord) {
   FinUniQUpsertCentralRecord(
     "recharges",
     rechargeRecord,
     true
   );
- }
+
+  scheduleRechargeReminder(rechargeRecord);
+}
 
   // Recalculate previously linked records.
   if (oldLink?.type === "bill") {

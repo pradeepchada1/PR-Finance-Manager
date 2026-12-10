@@ -3846,59 +3846,6 @@ if (reconciliationHistory.length > 0) {
     reason: "Bank verification details exist without reconciliation history."
   };
 }
-  // Validate bank reconciliation history separately.
-const reconciliationHistory = Array.isArray(
-  loan.bankReconciliationHistory
-)
-  ? loan.bankReconciliationHistory
-  : [];
-
-const reconciliationIds = new Set();
-
-for (const entry of reconciliationHistory) {
-
-  const reconciliationId = String(entry?.id || "").trim();
-  const bankBalance = Number(entry?.bankBalance);
-  const calculatedBalance = Number(entry?.calculatedBalance);
-  const difference = Number(entry?.difference);
-  const date = String(entry?.date || "");
-
-  if (
-    !reconciliationId ||
-    reconciliationIds.has(reconciliationId) ||
-    !Number.isFinite(bankBalance) ||
-    bankBalance < 0 ||
-    !Number.isFinite(calculatedBalance) ||
-    calculatedBalance < 0 ||
-    !Number.isFinite(difference) ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(date)
-  ) {
-    return {
-      allowed: false,
-      reason: "Bank reconciliation history contains invalid records."
-    };
-  }
-
-  reconciliationIds.add(reconciliationId);
-
-  const expectedDifference = Math.round(
-    (bankBalance - calculatedBalance) * 100
-  ) / 100;
-
-  if (Math.abs(expectedDifference - difference) > 0.01) {
-    return {
-      allowed: false,
-      reason: "A bank reconciliation difference does not match its saved balances."
-    };
-  }
- }
-
-  return {
-    allowed: true,
-    reason: ""
-  };
- }
-
  
 function rebuildLoanLedger(loan) {
 

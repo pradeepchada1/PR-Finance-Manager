@@ -9028,11 +9028,15 @@ recharges.forEach(recharge => {
   </div>
   <div class="row">
    <span>Expires ${expiryText}</span>
-   <button type="button" onclick="editRecharge(this.dataset.id)"
+   
    <button type="button"
- onclick="markRechargeRenewed(this.dataset.id)"
- data-id="${safe(recharge.id)}">Renew</button>
+    onclick="editRecharge(this.dataset.id)"
     data-id="${safe(recharge.id)}">Edit</button>
+
+   <button type="button"
+    onclick="markRechargeRenewed(this.dataset.id)"
+    data-id="${safe(recharge.id)}">Renew</button>
+
    <button type="button" onclick="deleteItem('recharges',this.dataset.id)"
     data-id="${safe(recharge.id)}">Delete</button>
   </div>

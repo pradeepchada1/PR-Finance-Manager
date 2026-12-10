@@ -4892,6 +4892,7 @@ function updateRechargeExpiryPreview() {
 }
  
 function saveRecharge() {
+
  const mobile = val("rechargeMobile").trim();
  const operator = val("rechargeOperator");
  const amount = num("rechargeAmount");
@@ -4899,7 +4900,7 @@ function saveRecharge() {
  const validity = Number(val("rechargeValidity"));
  const expiry = calculateRechargeExpiry(date, validity);
 
- if (!/^\d{10}$/.test(mobile))
+ if (!/^d{10}$/.test(mobile))
   return alert("Enter a valid 10-digit mobile number.");
 
  if (!operator)
@@ -4935,8 +4936,11 @@ function saveRecharge() {
 
  FinUniQUpsertCentralRecord("recharges", item);
 
+ scheduleRechargeReminder(item);
+
  cancelRechargeEdit();
  save();
+
  alert("Recharge saved successfully.");
 }
 

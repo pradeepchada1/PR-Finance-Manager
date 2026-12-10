@@ -7502,12 +7502,12 @@ function renderCards() {
  
 let editingBillId = null;
 
-
 function saveBill(){
 
  const name = val("billName").trim();
  const amount = num("billAmount");
  const date = val("billDate");
+ const autoPayEnabled = el("billAutoPayEnabled").checked;
 
  if(!name) return alert("Enter bill name.");
  if(!Number.isFinite(amount) || amount <= 0){
@@ -7544,11 +7544,13 @@ function saveBill(){
    );
   }
 
+  bill.name = name;
+  bill.amount = amount;
+  bill.date = date;
+  bill.autoPayEnabled = autoPayEnabled;
+
   FinUniQUpsertCentralRecord("bills",{
-   id: bill.id,
-   name,
-   amount,
-   date
+   ...bill
   });
 
   recalculateBillPayments(bill);
@@ -7566,7 +7568,8 @@ function saveBill(){
    amount,
    date,
    paidAmount: 0,
-   isPaid: false
+   isPaid: false,
+   autoPayEnabled
   };
 
   FinUniQUpsertCentralRecord("bills",bill);
@@ -7580,6 +7583,7 @@ function saveBill(){
  el("billName").value = "";
  el("billAmount").value = "";
  el("billDate").value = "";
+ el("billAutoPayEnabled").checked = false;
 
  el("billSaveButton").textContent = "Save Bill";
  el("billCancelButton").style.display = "none";
@@ -7588,33 +7592,38 @@ function saveBill(){
 }
 
 function editBill(id){
- const b=data.bills.find(
-  x=>String(x.id)===String(id)
+
+ const b = data.bills.find(
+  x => String(x.id) === String(id)
  );
 
- if(!b)return alert("Bill not found.");
+ if(!b) return alert("Bill not found.");
 
- editingBillId=String(id);
+ editingBillId = String(id);
 
- el("billName").value=b.name||"";
- el("billAmount").value=b.amount||0;
- el("billDate").value=b.date||"";
+ el("billName").value = b.name || "";
+ el("billAmount").value = b.amount || 0;
+ el("billDate").value = b.date || "";
+ el("billAutoPayEnabled").checked =
+  b.autoPayEnabled === true;
 
- el("billSaveButton").textContent="Update Bill";
- el("billCancelButton").style.display="inline-block";
+ el("billSaveButton").textContent = "Update Bill";
+ el("billCancelButton").style.display = "inline-block";
 
  showPage("bills");
 }
 
 function cancelBillEdit(){
- editingBillId=null;
 
- el("billName").value="";
- el("billAmount").value="";
- el("billDate").value="";
+ editingBillId = null;
 
- el("billSaveButton").textContent="Save Bill";
- el("billCancelButton").style.display="none";
+ el("billName").value = "";
+ el("billAmount").value = "";
+ el("billDate").value = "";
+ el("billAutoPayEnabled").checked = false;
+
+ el("billSaveButton").textContent = "Save Bill";
+ el("billCancelButton").style.display = "none";
 }
 
 function renderBills(){

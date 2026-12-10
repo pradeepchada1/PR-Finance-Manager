@@ -3279,24 +3279,33 @@ if (existing) {
 
     record.source = existing?.source ||
       "FinUniQ_ManualLoanPayment";
-   // Preserve the original scheduler link when editing an EMI.
+   // Protect the original scheduled EMI date and scheduler link.
+if (
+  paymentType === "regular_emi" &&
+  existing?.emiEventId &&
+  String(existing.date || "") !== String(date)
+) {
+  return alert(
+    "The date of a scheduled EMI cannot be changed because " +
+    "it is linked to the automatic EMI schedule.\n\n" +
+    "Keep the original date to avoid duplicate EMI transactions."
+  );
+}
+
+// Preserve the original scheduler link when editing an EMI.
 if (paymentType === "regular_emi") {
 
   if (existing?.emiEventId) {
-
     record.emiEventId = existing.emiEventId;
 
   } else if (
     loan.dueDate &&
     String(date) === String(loan.dueDate)
   ) {
-
-    // Link only when the transaction date matches the scheduled EMI date.
     record.emiEventId =
       String(loan.id) + "_" + String(loan.dueDate);
   }
- }
-  }
+}
 
 // RECHARGE
 else if (typeLower === "expense" && category === "Recharge") {

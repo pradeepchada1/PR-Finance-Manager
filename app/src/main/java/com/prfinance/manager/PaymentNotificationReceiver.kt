@@ -1380,6 +1380,7 @@ val month = parts[1].toIntOrNull() ?: break
 val day = parts[2].toIntOrNull() ?: break
 
 if (
+    year !in 1..9999 ||
     month !in 1..12 ||
     day !in 1..31
 ) {

@@ -7229,7 +7229,7 @@ function addCard(){
 });
 
   recalculateCardPayments(card);
-
+  scheduleCardReminder(card);
   editingCardId=null;
   alert("Credit card updated.");
  }else{

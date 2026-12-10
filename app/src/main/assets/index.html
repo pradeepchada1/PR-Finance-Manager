@@ -7008,14 +7008,13 @@ function editInvestment(id) {
     });
 }
 
+
 function deleteInvestment(id) {
 
     if (!Array.isArray(data.investments)) {
         alert("Unable to find investments.");
         return;
     }
-
-    if (!confirm("Delete this investment?")) return;
 
     const investment = data.investments.find(i =>
         i &&
@@ -7029,10 +7028,37 @@ function deleteInvestment(id) {
         return;
     }
 
+    // Protect linked contribution history.
+    const linkedContributions = (data.transactions || []).filter(t =>
+        t &&
+        (
+            String(t.investmentId || "") === String(id) ||
+            (
+                t.transactionRole === "investment_contribution" &&
+                String(t.investmentId || "") === String(id)
+            )
+        )
+    );
+
+    if (linkedContributions.length > 0) {
+        alert(
+            "Investment deletion is blocked.\n\n" +
+            linkedContributions.length +
+            " contribution transaction(s) are linked to this investment.\n\n" +
+            "Handle the linked contribution history first."
+        );
+        return;
+    }
+
+    if (!confirm("Delete this investment?")) return;
+
     try {
         cancelInvestmentSipReminders(investment.id);
     } catch (error) {
-        console.error("SIP reminder cancellation failed:", error);
+        console.error(
+            "SIP reminder cancellation failed:",
+            error
+        );
     }
 
     FinUniQDeleteCentralRecord("investments", id);
@@ -7042,7 +7068,7 @@ function deleteInvestment(id) {
     }
 
     save();
- }
+}
 
 function renderInvestments() {
 

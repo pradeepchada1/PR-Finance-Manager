@@ -4227,6 +4227,23 @@ function editTransaction(id) {
   el("txAmount").value = t.amount || "";
   el("txDate").value = t.date || today();
 
+   // RESTORE BILL REMINDER TRACKING
+  if (el("txTrackBill")) {
+    el("txTrackBill").checked = !!t.billReminderId;
+  }
+
+  if (el("txBillDueDate")) {
+    const linkedBill = (data.bills || []).find(b =>
+      String(b.id) === String(t.billReminderId || "")
+    );
+
+    el("txBillDueDate").value = linkedBill?.date || "";
+  }
+
+  if (typeof toggleTransactionBillFields === "function") {
+    toggleTransactionBillFields();
+  }
+
   // RESTORE TRANSACTION TYPE
   const savedType =
     t.paymentLinkType === "card_refund"

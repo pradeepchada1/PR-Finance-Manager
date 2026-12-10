@@ -10983,6 +10983,131 @@ if(manualSalaryExists)return false;
  return true;
 }
 
+function processPendingBillAutoPayments(){
+
+ if(
+  !Array.isArray(data.bills)||
+  !Array.isArray(data.transactions)||
+  !window.FinUniQNotifications||
+  typeof FinUniQNotifications.getPendingBillAutoPayments!=="function"
+ )return;
+
+ let events=[];
+
+ try{
+  const raw=FinUniQNotifications.getPendingBillAutoPayments();
+
+  events=typeof raw==="string"
+   ? JSON.parse(raw||"[]")
+   : (Array.isArray(raw)?raw:[]);
+
+  if(!Array.isArray(events))return;
+
+ }catch(error){
+  console.error("Pending bill event read error:",error);
+  return;
+ }
+
+ if(!events.length)return;
+
+ const now=new Date();
+ const todayDate=
+  now.getFullYear()+"-"+
+  String(now.getMonth()+1).padStart(2,"0")+"-"+
+  String(now.getDate()).padStart(2,"0");
+
+ const acknowledged=new Set();
+ let changed=false;
+
+ events.forEach(event=>{
+
+  if(!event||!event.id)return;
+
+  const eventId=String(event.id);
+  const bill=data.bills.find(b=>
+   b&&String(b.id)===String(event.billId)
+  );
+
+  // Safely discard events for deleted or disabled bills.
+  if(!bill||bill.autoPayEnabled!==true){
+   acknowledged.add(eventId);
+   return;
+  }
+
+  // Discard events belonging to an old due date.
+  if(
+   typeof event.dueDate!=="string"||
+   event.dueDate!==bill.date||
+   !/^\d{4}-\d{2}-\d{2}$/.test(event.dueDate)
+  ){
+   acknowledged.add(eventId);
+   return;
+  }
+
+  // Do not process a future-dated event.
+  if(event.dueDate>todayDate)return;
+
+  const duplicate=data.transactions.some(t=>
+   t&&String(t.billAutoEventId||"")===eventId
+  );
+
+  if(duplicate){
+   acknowledged.add(eventId);
+   return;
+  }
+
+  const amount=Number(bill.amount);
+  const paid=Number(bill.paidAmount||0);
+  const remaining=Math.max(0,amount-paid);
+
+  if(
+   !Number.isFinite(amount)||
+   !Number.isFinite(paid)||
+   remaining<=0
+  ){
+   acknowledged.add(eventId);
+   return;
+  }
+
+  const transaction={
+   id:uid(),
+   name:String(bill.name||"Bill")+" - Auto Payment",
+   amount:remaining,
+   type:"Expense",
+   category:"Bills",
+   date:event.dueDate,
+   source:"FinUniQ_AutoBillPayment",
+   transactionRole:"bill_payment",
+   paymentLinkType:"bill",
+   paymentLinkId:String(bill.id),
+   billAutoEventId:eventId
+  };
+
+  data.transactions.unshift(transaction);
+
+  recalculateBillPayments(bill);
+
+  changed=true;
+  acknowledged.add(eventId);
+
+ });
+
+ if(changed){
+  save();
+ }
+
+ if(
+  typeof FinUniQNotifications.acknowledgeBillAutoPayment==="function"
+ ){
+  acknowledged.forEach(eventId=>{
+   try{
+    FinUniQNotifications.acknowledgeBillAutoPayment(eventId);
+   }catch(error){
+    console.error("Bill event acknowledgement failed:",error);
+   }
+  });
+ }
+}
 
 function processPendingLoanEmis() {
   if (

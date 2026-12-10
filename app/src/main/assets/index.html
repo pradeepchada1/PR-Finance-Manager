@@ -4364,6 +4364,13 @@ function editTransaction(id) {
 
   editingTransactionId = String(id);
 
+   if (t.source === "FinUniQ_AutoSalary") {
+    return alert(
+      "Automatically generated salary transactions cannot be edited.\n\n" +
+      "Update your monthly income in Income settings instead."
+    );
+   }
+
   el("txName").value = t.name || "";
   el("txAmount").value = t.amount || "";
   el("txDate").value = t.date || today();

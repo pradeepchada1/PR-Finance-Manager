@@ -1522,6 +1522,63 @@ function FinUniQDeleteCentralRecord(collection, id) {
  return data[collection].length < before;
   }
  
+const ReminderCoordinator = {
+ syncAll() {
+  if (!window.FinUniQNotifications) return;
+
+  // Loan EMI reminders.
+  (Array.isArray(data.loans) ? data.loans : []).forEach(loan => {
+   if (!loan || typeof loan !== "object") return;
+   try {
+    scheduleLoanReminder(loan);
+   } catch (error) {
+    console.error("Loan reminder sync failed:", error);
+   }
+  });
+
+  // Credit card reminders.
+  (Array.isArray(data.cards) ? data.cards : []).forEach(card => {
+   if (!card || typeof card !== "object") return;
+   try {
+    scheduleCardReminder(card);
+   } catch (error) {
+    console.error("Card reminder sync failed:", error);
+   }
+  });
+
+  // Bill reminders.
+  (Array.isArray(data.bills) ? data.bills : []).forEach(bill => {
+   if (!bill || typeof bill !== "object") return;
+   try {
+    scheduleBillReminder(bill);
+   } catch (error) {
+    console.error("Bill reminder sync failed:", error);
+   }
+  });
+
+  // Mutual Fund SIP reminders.
+  (Array.isArray(data.investments) ? data.investments : []).forEach(investment => {
+   if (!investment || typeof investment !== "object") return;
+   try {
+    scheduleInvestmentSip(investment);
+   } catch (error) {
+    console.error("SIP reminder sync failed:", error);
+   }
+  });
+
+  // Mobile recharge expiry reminders.
+  (Array.isArray(data.recharges) ? data.recharges : []).forEach(recharge => {
+   if (!recharge || typeof recharge !== "object") return;
+   try {
+    scheduleRechargeReminder(recharge);
+   } catch (error) {
+    console.error("Recharge reminder sync failed:", error);
+   }
+  });
+ }
+};
+
+ 
 function save(){
 
  // Save data first. Storage errors will be reported to the caller.

@@ -2853,14 +2853,20 @@ function recalculateBillPayments(bill){
   paymentCycleDate:""
  };
  }
-
- function populateTransactionCardPurchases() {
+ 
+function populateTransactionCardPurchases() {
   const select = el("txCardOriginalPurchase");
   if (!select) return;
 
   select.innerHTML = '<option value="">Select Purchase</option>';
 
   const cardId = val("txCardRecord");
+
+  const editingRecord = (data.transactions || []).find(t =>
+    t &&
+    editingTransactionId != null &&
+    String(t.id) === String(editingTransactionId)
+  );
 
   const purchases = (data.transactions || []).filter(t =>
     t &&
@@ -2869,14 +2875,18 @@ function recalculateBillPayments(bill){
   );
 
   purchases.forEach(purchase => {
+
     const refunded = (data.transactions || [])
       .filter(t =>
-  t &&
-  String(t.id) !== String(existing?.id || "") &&
-  t.paymentLinkType === "card_refund" &&
-  String(t.refundOf) === String(purchase.id)
-)
-      .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+        t &&
+        String(t.id) !== String(editingRecord?.id || "") &&
+        t.paymentLinkType === "card_refund" &&
+        String(t.refundOf) === String(purchase.id)
+      )
+      .reduce((sum, t) => {
+        const amount = Number(t.amount || 0);
+        return sum + (Number.isFinite(amount) && amount > 0 ? amount : 0);
+      }, 0);
 
     const refundable = Math.max(
       0,

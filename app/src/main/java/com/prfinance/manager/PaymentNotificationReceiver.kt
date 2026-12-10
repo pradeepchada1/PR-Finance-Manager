@@ -900,7 +900,10 @@ fun scheduleLoanEmi(
                 set(Calendar.MILLISECOND, 0)
             }
 
-            while (true) {
+            var safetyCount = 0
+
+while (safetyCount < 600) {
+    safetyCount++
 
                 val candidate = Calendar.getInstance().apply {
                     timeInMillis = calendar.timeInMillis

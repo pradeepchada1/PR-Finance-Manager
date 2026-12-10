@@ -4430,6 +4430,11 @@ function editTransaction(id) {
   }
 
   updateTransactionLinkedRecordDetails();
+ 
+  // REFRESH BILL REMINDER VISIBILITY AFTER RESTORING FIELDS
+  if (typeof toggleTransactionBillFields === "function") {
+    toggleTransactionBillFields();
+  }
 
   // UPDATE BUTTONS
   if (el("txSaveButton")) {

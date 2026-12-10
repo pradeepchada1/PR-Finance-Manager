@@ -6898,6 +6898,7 @@ function cancelInvestmentEdit() {
     resetInvestmentForm();
 }
 
+
 function addInvestment() {
     const name = val("invName").trim();
     const amount = num("invAmount");
@@ -6933,17 +6934,17 @@ function addInvestment() {
         }
 
         FinUniQUpsertCentralRecord("investments", {
-    name,
-    amount,
-    current,
-    type,
-    sipEnabled,
-    sipAmount: sipEnabled ? sipAmount : 0,
-    sipDate: sipEnabled ? sipDate : "",
-    id: investment.id
-});
+            name,
+            amount,
+            current,
+            type,
+            sipEnabled,
+            sipAmount: sipEnabled ? sipAmount : 0,
+            sipDate: sipEnabled ? sipDate : "",
+            id: investment.id
+        });
 
-        } else {
+    } else {
         investment = {
             id: uid(),
             name,
@@ -6957,14 +6958,18 @@ function addInvestment() {
 
         FinUniQUpsertCentralRecord("investments", investment);
 
-        // Automatically record the initial investment contribution.
+        // Record the initial investment as a linked contribution.
         data.transactions.unshift({
             id: uid(),
             name: name + " - Investment",
             amount: amount,
             type: "Investment",
             category: type,
-            date: today()
+            date: today(),
+            investmentId: String(investment.id),
+            investmentContributionType: "lumpsum",
+            transactionRole: "investment_contribution",
+            source: "FinUniQ_InvestmentContribution"
         });
     }
 

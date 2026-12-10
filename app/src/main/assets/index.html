@@ -4348,19 +4348,19 @@ function editTransaction(id) {
 
   if (!t) return alert("Transaction not found.");
 
-   if (t.source === "FinUniQ_AutoSalary") {
-    return alert(
-      "Automatically generated salary transactions cannot be edited.\n\n" +
-      "Update your monthly income in Income settings instead."
-    );
-   }
-
    if (t.source === "FinUniQ_AutoBillPayment") {
     return alert(
       "Automatically generated bill-payment transactions cannot be edited.\n\n" +
       "This protects your bill payment history and automatic payment records."
     );
    }
+
+ if (t.source === "FinUniQ_AutoSalary"transactions) {
+    return alert(
+      "Automatically generated salary  cannot be edited.\n\n" +
+      "Update your monthly income in Income settings instead."
+    );
+ }
 
   editingTransactionId = String(id);
 

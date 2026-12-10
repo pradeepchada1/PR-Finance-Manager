@@ -8965,6 +8965,10 @@ function syncTransactionBillReminder(transaction, trackBill, dueDate) {
         // Preserve a bill that already has payment history.
         bill.sourceTransactionId = "";
         bill.isTransactionReminder = false;
+       
+        // Keep reminders active for the outstanding bill balance.
+        scheduleBillReminder(bill);
+
       } else {
         FinUniQDeleteCentralRecord("bills", bill.id);
       }

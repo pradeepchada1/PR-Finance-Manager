@@ -8847,6 +8847,130 @@ function cancelBillReminder(bill){
  FinUniQNotifications.cancelNotification(baseId*2+1);
 }
 
+function syncTransactionBillReminder(transaction, trackBill, dueDate) {
+
+  if (!transaction || !transaction.id) {
+    return {
+      success: false,
+      reason: "Transaction details are missing."
+    };
+  }
+
+  if (!Array.isArray(data.bills)) {
+    data.bills = [];
+  }
+
+  const reminderId = String(
+    transaction.billReminderId || ""
+  );
+
+  let bill = reminderId
+    ? data.bills.find(b =>
+        String(b.id) === reminderId
+      )
+    : null;
+
+  // Remove the reminder when tracking is disabled.
+  if (!trackBill) {
+
+    if (bill) {
+      const hasPayments = (data.transactions || []).some(t =>
+        t &&
+        t.paymentLinkType === "bill" &&
+        String(t.paymentLinkId) === String(bill.id)
+      );
+
+      cancelBillReminder(bill);
+
+      if (hasPayments) {
+        // Preserve a bill that already has payment history.
+        bill.sourceTransactionId = "";
+        bill.isTransactionReminder = false;
+      } else {
+        FinUniQDeleteCentralRecord("bills", bill.id);
+      }
+    }
+
+    delete transaction.billReminderId;
+    return {success: true};
+  }
+
+  // Only ordinary expenses can create bill reminders.
+  if (String(transaction.type).toLowerCase() !== "expense") {
+    return {
+      success: false,
+      reason: "Only expense transactions can be tracked as bills."
+    };
+  }
+
+  if (!dueDate || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+    return {
+      success: false,
+      reason: "Select a valid bill due date."
+    };
+  }
+
+  const parsedDate = new Date(dueDate + "T00:00:00");
+
+  if (
+    Number.isNaN(parsedDate.getTime()) ||
+    parsedDate.toISOString().slice(0, 10) !== dueDate
+  ) {
+    return {
+      success: false,
+      reason: "The bill due date is invalid."
+    };
+  }
+
+  if (!Number.isFinite(Number(transaction.amount)) ||
+      Number(transaction.amount) <= 0) {
+    return {
+      success: false,
+      reason: "The bill amount is invalid."
+    };
+  }
+
+  if (!bill) {
+    bill = {
+      id: uid(),
+      name: transaction.name,
+      amount: Number(transaction.amount),
+      date: dueDate,
+      paidAmount: 0,
+      isTransactionReminder: true,
+      sourceTransactionId: String(transaction.id)
+    };
+
+    data.bills.push(bill);
+  } else {
+
+    const paid = Number(bill.paidAmount || 0);
+
+    if (Number(transaction.amount) < paid) {
+      return {
+        success: false,
+        reason:
+          "The transaction amount cannot be lower than the " +
+          "payments already recorded against its bill."
+      };
+    }
+
+    bill.name = transaction.name;
+    bill.amount = Number(transaction.amount);
+    bill.date = dueDate;
+    bill.isTransactionReminder = true;
+    bill.sourceTransactionId = String(transaction.id);
+  }
+
+  transaction.billReminderId = String(bill.id);
+
+  recalculateBillPayments(bill);
+  scheduleBillReminder(bill);
+
+  return {success: true};
+}
+
+
 function deleteItem(group, id) {
 
   const allowedGroups = [

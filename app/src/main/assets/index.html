@@ -11490,11 +11490,13 @@ if(ensureMonthlySalaryTransaction()){
  save();
 }
 
-// Process EMI events received while the app was closed.
+// Process pending EMI and automatic bill events.
 processPendingLoanEmis();
+processPendingBillAutoPayments();
 
-// Check for new EMI events while the app is open.
+// Check for new events while the app is open.
 setInterval(processPendingLoanEmis, 30000);
+setInterval(processPendingBillAutoPayments, 30000);
 
 render();
 

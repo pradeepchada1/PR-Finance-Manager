@@ -1422,51 +1422,74 @@ val dueCalendar = try {
                 }
 
                 val nextParts = nextDueDate.split("-")
+                
+if (nextParts.size == 3) {
 
-                if (nextParts.size == 3) {
+    val nextYear = nextParts[0].toIntOrNull()
+    val nextMonth = nextParts[1].toIntOrNull()
+    val nextDay = nextParts[2].toIntOrNull()
 
-                    val nextCalendar = Calendar.getInstance().apply {
-                        clear()
+    if (
+        nextYear == null ||
+        nextMonth == null ||
+        nextDay == null ||
+        nextMonth !in 1..12 ||
+        nextDay !in 1..31 ||
+        originalDueDay !in 1..31
+    ) {
+        return
+    }
 
-                        set(
-                            nextParts[0].toInt(),
-                            nextParts[1].toInt() - 1,
-                            nextParts[2].toInt(),
-                            9,
-                            0,
-                            0
-                        )
-                    }
+    val nextCalendar = try {
+        Calendar.getInstance().apply {
+            isLenient = false
+            clear()
 
-                    scheduleLoanEmi(
-                        context,
-                        id,
-                        title,
-                        message,
-                        nextCalendar.timeInMillis,
-                        loanId,
-                        loanName,
-                        amount,
-                        nextDueDate,
-                        originalDueDay
-                    )
+            set(
+                nextYear,
+                nextMonth - 1,
+                nextDay,
+                9,
+                0,
+                0
+            )
 
-                    val reminderCalendar =
-                        nextCalendar.clone() as Calendar
+            timeInMillis
+        }
+    } catch (_: IllegalArgumentException) {
+        return
+    }
 
-                    reminderCalendar.add(
-                        Calendar.DAY_OF_MONTH,
-                        -2
-                    )
+    scheduleLoanEmi(
+        context,
+        id,
+        title,
+        message,
+        nextCalendar.timeInMillis,
+        loanId,
+        loanName,
+        amount,
+        nextDueDate,
+        originalDueDay
+    )
 
-                    scheduleLoanAdvanceReminder(
-                        context,
-                        id - 1,
-                        "Fin UniQ EMI Reminder",
-                        "$loanName EMI is due in 2 days.",
-                        reminderCalendar.timeInMillis
-                    )
-                }
+    val reminderCalendar =
+        nextCalendar.clone() as Calendar
+
+    reminderCalendar.add(
+        Calendar.DAY_OF_MONTH,
+        -2
+    )
+
+    scheduleLoanAdvanceReminder(
+        context,
+        id - 1,
+        "Fin UniQ EMI Reminder",
+        "$loanName EMI is due in 2 days.",
+        reminderCalendar.timeInMillis
+    )
+}
+
             }
         }
 

@@ -9935,6 +9935,38 @@ function restoreBackup() {
     });
    }
 
+      // Clear queued EMI events belonging to the previous data.
+   if (
+    window.FinUniQNotifications &&
+    typeof FinUniQNotifications.getPendingLoanEmis === "function" &&
+    typeof FinUniQNotifications.acknowledgeLoanEmi === "function"
+   ) {
+    try {
+     const rawPendingEmis =
+      FinUniQNotifications.getPendingLoanEmis();
+
+     const pendingEmis =
+      typeof rawPendingEmis === "string"
+       ? JSON.parse(rawPendingEmis || "[]")
+       : rawPendingEmis;
+
+     if (Array.isArray(pendingEmis)) {
+      pendingEmis.forEach(event => {
+       if (event && event.id) {
+        FinUniQNotifications.acknowledgeLoanEmi(
+         String(event.id)
+        );
+       }
+      });
+     }
+    } catch (error) {
+     console.error(
+      "Old pending EMI cleanup failed:",
+      error
+     );
+    }
+   }
+
    // Apply restored data only after validation and confirmation.
    data = restoredData;
 

@@ -4362,6 +4362,13 @@ function editTransaction(id) {
     );
   }
 
+   if (t.source === "FinUniQ_AutoLoanEMI") {
+    return alert(
+      "Automatically generated EMI transactions cannot be edited.\n\n" +
+      "Manage the EMI through Loan Manager instead."
+    );
+   }
+
   editingTransactionId = String(id);
 
   el("txName").value = t.name || "";

@@ -1354,11 +1354,13 @@ fun scheduleLoanEmi(
             )
 
             if (
-                loanId.isNotBlank() &&
-                loanName.isNotBlank() &&
-                amount > 0 &&
-                dueDate.isNotBlank()
-            ) {
+    loanId.isNotBlank() &&
+    loanName.isNotBlank() &&
+    amount.isFinite() &&
+    amount > 0.0 &&
+    dueDate.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$")) &&
+    originalDueDay in 1..31
+) {
 
                 var nextDueDate = dueDate
                 val now = System.currentTimeMillis()

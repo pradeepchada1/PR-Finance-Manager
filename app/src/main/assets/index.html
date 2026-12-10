@@ -7441,51 +7441,87 @@ function renderCards() {
  
 let editingBillId = null;
 
+
 function saveBill(){
- const name=val("billName").trim();
- const amount=num("billAmount");
- const date=val("billDate");
 
- if(!name)return alert("Enter bill name.");
- if(!amount || amount<=0)return alert("Enter a valid bill amount.");
- if(!date)return alert("Select bill due date.");
+ const name = val("billName").trim();
+ const amount = num("billAmount");
+ const date = val("billDate");
 
- const record={name,amount,date};
+ if(!name) return alert("Enter bill name.");
+ if(!Number.isFinite(amount) || amount <= 0){
+  return alert("Enter a valid bill amount.");
+ }
+ if(!date) return alert("Select bill due date.");
+
+ const parsedDate = new Date(date + "T00:00:00");
+
+ if(
+  Number.isNaN(parsedDate.getTime()) ||
+  parsedDate.toISOString().slice(0,10) !== date
+ ){
+  return alert("Select a valid bill due date.");
+ }
 
  if(editingBillId){
-  const bill=data.bills.find(b=>
-   String(b.id)===String(editingBillId)
+
+  const bill = data.bills.find(b =>
+   String(b.id) === String(editingBillId)
   );
 
   if(!bill){
-   editingBillId=null;
+   editingBillId = null;
    return alert("Bill not found.");
   }
 
-  FinUniQUpsertCentralRecord("bills", {
- ...record,
- id: bill.id
-});
-  recalculateBillPayments(bill);
+  const paid = Number(bill.paidAmount || 0);
 
-  editingBillId=null;
+  if(amount < paid){
+   return alert(
+    "Bill amount cannot be lower than payments already recorded (₹" +
+    paid.toLocaleString("en-IN") + ")."
+   );
+  }
+
+  FinUniQUpsertCentralRecord("bills",{
+   id: bill.id,
+   name,
+   amount,
+   date
+  });
+
+  recalculateBillPayments(bill);
+  scheduleBillReminder(bill);
+
+  editingBillId = null;
+
   alert("Bill updated.");
- }else{
-  const bill={
- id:uid(),
- ...record
-};
 
-FinUniQUpsertCentralRecord("bills", bill);
+ }else{
+
+  const bill = {
+   id: uid(),
+   name,
+   amount,
+   date,
+   paidAmount: 0,
+   isPaid: false
+  };
+
+  FinUniQUpsertCentralRecord("bills",bill);
+
   recalculateBillPayments(bill);
+  scheduleBillReminder(bill);
+
   alert("Bill saved.");
  }
 
- el("billName").value="";
- el("billAmount").value="";
- el("billDate").value="";
- el("billSaveButton").textContent="Save Bill";
- el("billCancelButton").style.display="none";
+ el("billName").value = "";
+ el("billAmount").value = "";
+ el("billDate").value = "";
+
+ el("billSaveButton").textContent = "Save Bill";
+ el("billCancelButton").style.display = "none";
 
  save();
 }

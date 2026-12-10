@@ -4348,6 +4348,13 @@ function editTransaction(id) {
 
   if (!t) return alert("Transaction not found.");
 
+   if (t.source === "FinUniQ_AutoBillPayment") {
+    return alert(
+      "Automatically generated bill-payment transactions cannot be edited.\n\n" +
+      "This protects your bill payment history and automatic payment records."
+    );
+   }
+
   editingTransactionId = String(id);
 
   el("txName").value = t.name || "";

@@ -9461,6 +9461,37 @@ function deleteItem(group, id) {
       if (typeof FinUniQNotifications.cancelLoanEmi === "function") {
         FinUniQNotifications.cancelLoanEmi(dueId);
       }
+           // Remove already-queued EMI events for this loan.
+      if (
+        typeof FinUniQNotifications.getPendingLoanEmis === "function" &&
+        typeof FinUniQNotifications.acknowledgeLoanEmi === "function"
+      ) {
+        try {
+          const rawEvents =
+            FinUniQNotifications.getPendingLoanEmis();
+
+          const pendingEvents =
+            typeof rawEvents === "string"
+              ? JSON.parse(rawEvents || "[]")
+              : rawEvents;
+
+          if (Array.isArray(pendingEvents)) {
+            pendingEvents.forEach(event => {
+              if (
+                event &&
+                String(event.loanId || "") === String(loan.id) &&
+                event.id
+              ) {
+                FinUniQNotifications.acknowledgeLoanEmi(
+                  String(event.id)
+                );
+              }
+            });
+          }
+        } catch (error) {
+          console.error("Deleted loan EMI cleanup failed:", error);
+        }
+      }
     }
   }
 

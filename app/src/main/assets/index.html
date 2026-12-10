@@ -9296,6 +9296,17 @@ function deleteItem(group, id) {
     return;
   }
 
+   if (
+    group === "transactions" &&
+    linkedPayment.source === "FinUniQ_AutoSalary"
+  ) {
+    alert(
+      "Automatically generated salary transactions cannot be deleted.\n\n" +
+      "Manage your monthly salary through Income settings."
+    );
+    return;
+   }
+
   // Prepare safe loan payment deletion.
   let loanPaymentLoan = null;
   let loanPaymentSnapshot = null;

@@ -4116,15 +4116,13 @@ function cancelTransactionEdit() {
 
   editingTransactionId = null;
 
-  // Reset basic fields.
+  // Reset basic transaction fields.
   el("txName").value = "";
   el("txAmount").value = "";
   el("txDate").value = today();
-
-  // Reset transaction type.
   el("txType").value = "Expense";
 
-  // Reset categories and subcategories.
+  // Reset categories and dynamic subcategory fields.
   updateTransactionCategories();
 
   if (el("txSubcategoryBox")) {
@@ -4139,10 +4137,23 @@ function cancelTransactionEdit() {
     el("txSubcategoryFields").innerHTML = "";
   }
 
-  // Reset old payment-link controls if present.
+  // Reset payment-link selection.
   if (el("txPaymentLink")) {
     el("txPaymentLink").value = "";
   }
+
+  const linkedSelects = [
+    "txBillRecord",
+    "txCardRecord",
+    "txLoanRecord",
+    "txInvestmentRecord",
+    "txCardOriginalPurchase"
+  ];
+
+  linkedSelects.forEach(id => {
+    const field = el(id);
+    if (field) field.value = "";
+  });
 
   if (el("txLinkedRecord")) {
     el("txLinkedRecord").innerHTML =
@@ -4151,9 +4162,51 @@ function cancelTransactionEdit() {
     el("txLinkedRecord").dataset.paymentType = "";
   }
 
-  if (el("txLinkedRecordBox")) {
-    el("txLinkedRecordBox").style.display = "none";
+  // Reset payment types.
+  if (el("txLoanPaymentType")) {
+    el("txLoanPaymentType").value = "regular_emi";
   }
+
+  if (el("txInvestmentContributionType")) {
+    el("txInvestmentContributionType").value = "lumpsum";
+  }
+
+  // Reset recharge details.
+  [
+    "txRechargeMobile",
+    "txRechargeOperator",
+    "txRechargeValidity"
+  ].forEach(id => {
+    if (el(id)) el(id).value = "";
+  });
+
+  if (el("txRechargeExpiryPreview")) {
+    el("txRechargeExpiryPreview").textContent = "";
+  }
+
+  // Reset bill tracking.
+  if (el("txTrackBill")) {
+    el("txTrackBill").checked = false;
+  }
+
+  if (el("txBillDueDate")) {
+    el("txBillDueDate").value = "";
+  }
+
+  if (el("txBillDueDateBox")) {
+    el("txBillDueDateBox").style.display = "none";
+  }
+
+  // Hide linked-record details and reset visibility.
+  [
+    "txLinkedRecordBox",
+    "txBillRecordDetails",
+    "txCardRecordDetails",
+    "txLoanRecordDetails",
+    "txInvestmentRecordDetails"
+  ].forEach(id => {
+    if (el(id)) el(id).style.display = "none";
+  });
 
   if (el("txPaymentDetails")) {
     el("txPaymentDetails").textContent = "";
@@ -4173,8 +4226,7 @@ function cancelTransactionEdit() {
   }
 
   render();
-} 
-
+}
 
 function editTransaction(id) {
 

@@ -9392,6 +9392,30 @@ function deleteItem(group, id) {
       return;
     }
   }
+ 
+  // Prevent deleting a recharge with linked transaction history.
+  if (group === "recharges") {
+    const linkedRechargeTransactions = (data.transactions || []).filter(t =>
+      t &&
+      (
+        (
+          t.paymentLinkType === "recharge" &&
+          String(t.paymentLinkId || "") === String(id)
+        ) ||
+        String(t.rechargeId || "") === String(id)
+      )
+    );
+
+    if (linkedRechargeTransactions.length > 0) {
+      alert(
+        "Recharge deletion is blocked.\n\n" +
+        linkedRechargeTransactions.length +
+        " transaction(s) are linked to this recharge.\n\n" +
+        "Handle the linked transaction history before deleting this recharge."
+      );
+      return;
+    }
+  }
 
   if (!confirm("Delete this record?")) return;
 

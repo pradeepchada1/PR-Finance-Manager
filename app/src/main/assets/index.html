@@ -4191,6 +4191,9 @@ function cancelTransactionEdit() {
   if (typeof updateTransactionPaymentVisibility === "function") {
     updateTransactionPaymentVisibility();
   }
+ if (typeof toggleTransactionBillFields === "function") {
+  toggleTransactionBillFields();
+ }
 
   // Restore buttons.
   if (el("txSaveButton")) {

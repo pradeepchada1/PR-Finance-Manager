@@ -7247,6 +7247,7 @@ function addCard(){
   };
 
   FinUniQUpsertCentralRecord("cards", card);
+  scheduleCardReminder(card);
   alert("Credit card saved.");
  }
 

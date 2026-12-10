@@ -9319,6 +9319,24 @@ function deleteItem(group, id) {
 
   if (group === "transactions" && linkedPayment) {
 
+    // REMOVE THE BILL REMINDER LINKED TO THIS TRANSACTION
+    if (linkedPayment.billReminderId) {
+      const reminderResult = syncTransactionBillReminder(
+        linkedPayment,
+        false,
+        ""
+      );
+
+      if (!reminderResult.success) {
+        alert(
+          "The linked bill reminder could not be removed:\\n" +
+          reminderResult.reason
+        );
+        return;
+      }
+    }
+
+
     // Recalculate linked credit card.
     if (
       [

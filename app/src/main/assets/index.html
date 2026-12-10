@@ -3599,32 +3599,8 @@ if (investmentRecord) {
     if (card) recalculateCardPayments(card);
   }
 
-  editingTransactionId = null;
-
-  // Reset form.
-  el("txName").value = "";
-  el("txAmount").value = "";
-  el("txDate").value = today();
-
-  if (el("txSubcategoryFields")) {
-    el("txSubcategoryFields").innerHTML = "";
-  }
-
-  if (el("txSubcategoryBox")) {
-    el("txSubcategoryBox").style.display = "none";
-  }
-
-  if (el("txSubcategory")) {
-    el("txSubcategory").innerHTML = "";
-  }
-
-  if (el("txSaveButton")) {
-    el("txSaveButton").textContent = "Save Transaction";
-  }
-
-  if (el("txCancelButton")) {
-    el("txCancelButton").style.display = "none";
-  }
+  // Reset every transaction form field after saving.
+cancelTransactionEdit();
 
   save();
 

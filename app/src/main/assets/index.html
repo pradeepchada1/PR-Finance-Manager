@@ -9269,6 +9269,18 @@ function deleteItem(group, id) {
     alert("Transaction not found.");
     return;
   }
+ 
+   // Protect automatically generated bill payment transactions.
+  if (
+    group === "transactions" &&
+    linkedPayment.source === "FinUniQ_AutoBillPayment"
+  ) {
+    alert(
+      "Automatically generated bill-payment transactions cannot be deleted.\n\n" +
+      "This protects your bill payment history and automatic payment records."
+    );
+    return;
+  }
 
   // Prepare safe loan payment deletion.
   let loanPaymentLoan = null;

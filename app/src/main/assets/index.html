@@ -9395,6 +9395,52 @@ function deleteItem(group, id) {
   }
 
 
+  // Prevent deleting cards or bills with linked transactions.
+  if (group === "cards") {
+    const linkedCardTransactions = (data.transactions || []).filter(t =>
+      t &&
+      ["card", "card_purchase", "card_refund"].includes(
+        String(t.paymentLinkType || "")
+      ) &&
+      String(t.paymentLinkId || "") === String(id)
+    );
+
+    if (linkedCardTransactions.length > 0) {
+      alert(
+        "Card deletion is blocked.\n\n" +
+        linkedCardTransactions.length +
+        " transaction(s) are linked to this credit card.\n\n" +
+        "Handle the linked transactions before deleting this card."
+      );
+      return;
+    }
+  }
+
+  if (group === "bills") {
+    const bill = (data.bills || []).find(b =>
+      b && String(b.id) === String(id)
+    );
+
+    const linkedBillTransactions = (data.transactions || []).filter(t =>
+      t &&
+      t.paymentLinkType === "bill" &&
+      String(t.paymentLinkId || "") === String(id)
+    );
+
+    if (
+      linkedBillTransactions.length > 0 ||
+      (bill && bill.sourceTransactionId)
+    ) {
+      alert(
+        "Bill deletion is blocked.\n\n" +
+        linkedBillTransactions.length +
+        " payment transaction(s) are linked to this bill.\n\n" +
+        "Handle the linked transactions or remove the source transaction reminder first."
+      );
+      return;
+    }
+  }
+
   if (!confirm("Delete this record?")) return;
 
   // Cancel bill reminders.

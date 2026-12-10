@@ -3487,6 +3487,15 @@ if (typeLower === "investment") {
       "Bill reminders cannot be attached to loan payments."
     );
   }
+ 
+  // PROTECT BILL REMINDERS DURING LOAN LEDGER CHANGES
+  if (existing?.billReminderId && loanForLedgerRebuild) {
+    return alert(
+      "This transaction has a linked bill reminder. " +
+      "Remove or resolve the bill reminder before converting " +
+      "this transaction into a loan payment."
+    );
+  }
 
   const billSyncResult = syncTransactionBillReminder(
     record,

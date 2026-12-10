@@ -3176,24 +3176,33 @@ if (existing) {
   }
 }
 
-    // Existing loan payments cannot be moved to another loan.
-    if (
-      existing &&
-      existing.loanId &&
-      String(existing.loanId) !== String(loan.id)
-    ) {
-      return alert("An existing loan payment cannot be transferred to another loan.");
-    }
+    // Protect legacy loan payments with missing loan IDs.
+if (
+  existing &&
+  [
+    "loan_emi",
+    "loan_emi_manual",
+    "loan_prepayment"
+  ].includes(String(existing.transactionRole || "")) &&
+  !existing.loanId
+) {
+  return alert(
+    "This is a legacy loan payment without a linked loan ID.\n\n" +
+    "Editing is blocked because its original loan cannot be " +
+    "identified safely."
+  );
+}
 
-    // Verify the existing loan ledger before making changes.
-    const validation = canRebuildLoanLedger(loan);
-
-    if (!validation.allowed) {
-      return alert(
-        "Loan payment correction is blocked:\n" +
-        validation.reason
-      );
-    }
+// Existing loan payments cannot be moved to another loan.
+if (
+  existing &&
+  existing.loanId &&
+  String(existing.loanId) !== String(loan.id)
+) {
+  return alert(
+    "An existing loan payment cannot be transferred to another loan."
+  );
+ }
 
     // Preserve the current ledger for rollback.
     loanForLedgerRebuild = loan;

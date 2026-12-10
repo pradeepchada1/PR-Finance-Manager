@@ -3453,6 +3453,31 @@ if (typeLower === "investment") {
   record.transactionRole = "investment_contribution";
   record.source = "FinUniQ_InvestmentContribution";
  }
+ 
+  // SYNCHRONISE TRANSACTION BILL REMINDER
+  const trackBill = !!el("txTrackBill")?.checked;
+  const billDueDate = val("txBillDueDate");
+
+  if (trackBill && record.paymentLinkType) {
+    return alert(
+      "Bill reminders cannot be attached to linked payments. " +
+      "Please use a normal expense transaction."
+    );
+  }
+
+  const billSyncResult = syncTransactionBillReminder(
+    record,
+    trackBill,
+    billDueDate
+  );
+
+  if (!billSyncResult.success) {
+    return alert(
+      "Bill reminder could not be saved:\n" +
+      billSyncResult.reason +
+      "\n\nYour transaction has not been saved."
+    );
+  }
 
   const oldLink = existing ? {
     type: existing.paymentLinkType,

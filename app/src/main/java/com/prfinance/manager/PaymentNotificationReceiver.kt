@@ -473,56 +473,102 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
         // ---------------------------------------------------------
         // AUTOMATIC LOAN EMI
         // ---------------------------------------------------------
+        
+fun scheduleLoanEmi(
+    context: Context,
+    notificationId: Int,
+    title: String,
+    message: String,
+    triggerAtMillis: Long,
+    loanId: String,
+    loanName: String,
+    amount: Double,
+    dueDate: String,
+    originalDueDay: Int
+) {
 
-        fun scheduleLoanEmi(
-            context: Context,
-            notificationId: Int,
-            title: String,
-            message: String,
-            triggerAtMillis: Long,
-            loanId: String,
-            loanName: String,
-            amount: Double,
-            dueDate: String,
-            originalDueDay: Int
-        ) {
+    // Validate notification ID.
+    if (notificationId <= 0) return
 
-            if (triggerAtMillis <= System.currentTimeMillis()) return
+    // Validate loan details.
+    if (
+        loanId.isBlank() ||
+        loanName.isBlank() ||
+        !amount.isFinite() ||
+        amount <= 0.0
+    ) {
+        return
+    }
 
-            val prefs = context.getSharedPreferences(
-                LOAN_EMI_PREFS,
-                Context.MODE_PRIVATE
-            )
+    // Validate trigger time.
+    if (triggerAtMillis <= System.currentTimeMillis()) {
+        return
+    }
 
-            prefs.edit()
-                .putString("${notificationId}_loan_id", loanId)
-                .putString("${notificationId}_loan_name", loanName)
-                .putString("${notificationId}_amount", amount.toString())
-                .putString("${notificationId}_due_date", dueDate)
-                .putString("${notificationId}_title", title)
-                .putString("${notificationId}_message", message)
-                .putInt(
-                    "${notificationId}_original_due_day",
-                    originalDueDay
-                )
-                .putLong("${notificationId}_time", triggerAtMillis)
-                .apply()
+    // Validate exact YYYY-MM-DD format.
+    if (!dueDate.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$"))) {
+        return
+    }
 
-            setAlarm(
-                context,
-                notificationId,
-                title,
-                message,
-                triggerAtMillis,
-                false,
-                true,
-                loanId,
-                loanName,
-                amount,
-                dueDate,
-                originalDueDay
-            )
+    val dateParts = dueDate.split("-")
+
+    val year = dateParts[0].toIntOrNull() ?: return
+    val month = dateParts[1].toIntOrNull() ?: return
+    val day = dateParts[2].toIntOrNull() ?: return
+
+    // Validate the actual calendar date.
+    try {
+        Calendar.getInstance().apply {
+            isLenient = false
+            clear()
+            set(year, month - 1, day, 0, 0, 0)
+            timeInMillis
         }
+    } catch (_: IllegalArgumentException) {
+        return
+    }
+
+    // Validate original EMI due day.
+    if (originalDueDay !in 1..31) {
+        return
+    }
+
+    val prefs = context.getSharedPreferences(
+        LOAN_EMI_PREFS,
+        Context.MODE_PRIVATE
+    )
+
+    // Save validated EMI alarm details.
+    prefs.edit()
+        .putString("${notificationId}_loan_id", loanId)
+        .putString("${notificationId}_loan_name", loanName)
+        .putString("${notificationId}_amount", amount.toString())
+        .putString("${notificationId}_due_date", dueDate)
+        .putString("${notificationId}_title", title)
+        .putString("${notificationId}_message", message)
+        .putInt(
+            "${notificationId}_original_due_day",
+            originalDueDay
+        )
+        .putLong("${notificationId}_time", triggerAtMillis)
+        .apply()
+
+    // Schedule the validated alarm.
+    setAlarm(
+        context,
+        notificationId,
+        title,
+        message,
+        triggerAtMillis,
+        false,
+        true,
+        loanId,
+        loanName,
+        amount,
+        dueDate,
+        originalDueDay
+    )
+}
 
         fun scheduleLoanAdvanceReminder(
             context: Context,

@@ -1436,14 +1436,15 @@ if (nextParts.size == 3) {
     val nextDay = nextParts[2].toIntOrNull()
 
     if (
-        nextYear == null ||
-        nextMonth == null ||
-        nextDay == null ||
-        nextMonth !in 1..12 ||
-        nextDay !in 1..31 ||
-        originalDueDay !in 1..31
-    ) {
-        return
+    nextYear == null ||
+    nextMonth == null ||
+    nextDay == null ||
+    nextYear !in 1..9999 ||
+    nextMonth !in 1..12 ||
+    nextDay !in 1..31 ||
+    originalDueDay !in 1..31
+) {
+    return
     }
 
     val nextCalendar = try {

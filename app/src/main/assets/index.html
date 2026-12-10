@@ -8800,79 +8800,81 @@ function deleteItem(group, id) {
   }
 
   // Prepare safe loan payment deletion.
-let loanPaymentLoan = null;
-let loanPaymentSnapshot = null;
-let loanTransactionSnapshot = null;
-
-if (
-  group === "transactions" &&
-  (
-    linkedPayment.loanId ||
-    [
-      "loan_emi",
-      "loan_emi_manual",
-      "loan_prepayment"
-    ].includes(linkedPayment.transactionRole)
-  )
-) {
-
-  loanPaymentLoan = (data.loans || []).find(l =>
-    String(l.id) === String(linkedPayment.loanId)
-  );
-
-  if (!loanPaymentLoan) {
-    alert("Linked loan record not found. Cannot delete this payment.");
-    return;
-  }
-
-  // Protect automatically generated EMI transactions.
-if (
-  linkedPayment.source === "FinUniQ_AutoLoanEMI"
-) {
-  alert(
-    "Automatically generated EMI transactions cannot be deleted. " +
-    "This protects the automatic EMI schedule and payment history."
-  );
-  return;
-}
-
- // Protect manual EMIs whose scheduled date has already been processed.
-if (linkedPayment.emiEventId) {
-
-  const eventDate = String(linkedPayment.emiEventId)
-    .slice(String(linkedPayment.loanId).length + 1);
+  let loanPaymentLoan = null;
+  let loanPaymentSnapshot = null;
+  let loanTransactionSnapshot = null;
 
   if (
-    !/^\d{4}-\d{2}-\d{2}$/.test(eventDate) ||
-    String(loanPaymentLoan.dueDate || "") !== eventDate
+    group === "transactions" &&
+    (
+      linkedPayment.loanId ||
+      [
+        "loan_emi",
+        "loan_emi_manual",
+        "loan_prepayment"
+      ].includes(linkedPayment.transactionRole)
+    )
   ) {
-    alert(
-      "This EMI is linked to a scheduled payment date that has " +
-      "already been processed or changed. Deletion is blocked " +
-      "to protect your EMI schedule."
+
+    loanPaymentLoan = (data.loans || []).find(l =>
+      String(l.id) === String(linkedPayment.loanId)
     );
-    return;
-  }
-}
 
-  const validation = canRebuildLoanLedger(loanPaymentLoan);
+    if (!loanPaymentLoan) {
+      alert(
+        "Linked loan record not found. Cannot delete this payment."
+      );
+      return;
+    }
 
-  if (!validation.allowed) {
-    alert(
-      "Loan payment deletion is blocked:\n" +
-      validation.reason
+    // Protect automatically generated EMI transactions.
+    if (
+      linkedPayment.source === "FinUniQ_AutoLoanEMI"
+    ) {
+      alert(
+        "Automatically generated EMI transactions cannot be deleted. " +
+        "This protects the automatic EMI schedule and payment history."
+      );
+      return;
+    }
+
+    // Protect manual EMIs whose scheduled date has already been processed.
+    if (linkedPayment.emiEventId) {
+
+      const eventDate = String(linkedPayment.emiEventId)
+        .slice(String(linkedPayment.loanId).length + 1);
+
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(eventDate) ||
+        String(loanPaymentLoan.dueDate || "") !== eventDate
+      ) {
+        alert(
+          "This EMI is linked to a scheduled payment date that has " +
+          "already been processed or changed. Deletion is blocked " +
+          "to protect your EMI schedule."
+        );
+        return;
+      }
+    }
+
+    const validation = canRebuildLoanLedger(loanPaymentLoan);
+
+    if (!validation.allowed) {
+      alert(
+        "Loan payment deletion is blocked:\n" +
+        validation.reason
+      );
+      return;
+    }
+
+    loanPaymentSnapshot = JSON.parse(
+      JSON.stringify(loanPaymentLoan)
     );
-    return;
+
+    loanTransactionSnapshot = JSON.parse(
+      JSON.stringify(linkedPayment)
+    );
   }
-
-  loanPaymentSnapshot = JSON.parse(
-    JSON.stringify(loanPaymentLoan)
-  );
-
-  loanTransactionSnapshot = JSON.parse(
-    JSON.stringify(linkedPayment)
-  );
-}
 
   // Validate investment reversal before deletion.
   let linkedInvestment = null;
@@ -8886,7 +8888,9 @@ if (linkedPayment.emiEventId) {
     );
 
     if (!linkedInvestment) {
-      alert("Linked investment record not found. Transaction was not deleted.");
+      alert(
+        "Linked investment record not found. Transaction was not deleted."
+      );
       return;
     }
 
@@ -8902,29 +8906,48 @@ if (linkedPayment.emiEventId) {
     }
   }
 
- // Prevent deleting a loan that still has linked payment records.
-if (group === "loans") {
+  // Prevent deleting loans with linked or unidentified legacy payments.
+  if (group === "loans") {
 
-  const linkedLoanPayments = (data.transactions || []).filter(t =>
-    t &&
-    String(t.loanId || "") === String(id) &&
-    [
-      "loan_emi",
-      "loan_emi_manual",
-      "loan_prepayment"
-    ].includes(String(t.transactionRole || ""))
-  );
-
-  if (linkedLoanPayments.length > 0) {
-    alert(
-      "This loan has " + linkedLoanPayments.length +
-      " linked payment transaction(s).\n\n" +
-      "You cannot delete the loan until its payment records " +
-      "have been handled."
+    const linkedLoanPayments = (data.transactions || []).filter(t =>
+      t &&
+      [
+        "loan_emi",
+        "loan_emi_manual",
+        "loan_prepayment"
+      ].includes(String(t.transactionRole || "")) &&
+      (
+        String(t.loanId || "") === String(id) ||
+        !t.loanId
+      )
     );
-    return;
+
+    if (linkedLoanPayments.length > 0) {
+
+      const unidentifiedPayments = linkedLoanPayments.filter(t =>
+        !t.loanId
+      ).length;
+
+      if (unidentifiedPayments > 0) {
+        alert(
+          "Loan deletion is blocked.\n\n" +
+          unidentifiedPayments +
+          " legacy loan payment transaction(s) do not contain a loan ID. " +
+          "Their original loan cannot be identified safely.\n\n" +
+          "Please handle these legacy payment records before deleting any loan."
+        );
+      } else {
+        alert(
+          "This loan has " + linkedLoanPayments.length +
+          " linked payment transaction(s).\n\n" +
+          "You cannot delete the loan until its payment records " +
+          "have been handled."
+        );
+      }
+
+      return;
+    }
   }
-}
 
   if (!confirm("Delete this record?")) return;
 
@@ -8976,42 +8999,44 @@ if (group === "loans") {
   // Delete the selected record.
   FinUniQDeleteCentralRecord(group, id);
 
- // Rebuild loan ledger after deleting a manual payment.
-if (loanPaymentLoan) {
+  // Rebuild loan ledger after deleting a manual payment.
+  if (loanPaymentLoan) {
 
-  // Remove the deleted payment from loan history.
-  loanPaymentLoan.paymentHistory =
-    (loanPaymentLoan.paymentHistory || []).filter(p =>
-      p &&
-      String(p.transactionId || p.id || "") !==
-        String(linkedPayment.id)
-    );
+    loanPaymentLoan.paymentHistory =
+      (Array.isArray(loanPaymentLoan.paymentHistory)
+        ? loanPaymentLoan.paymentHistory
+        : []
+      ).filter(p =>
+        p &&
+        String(p.transactionId || p.id || "") !==
+          String(linkedPayment.id)
+      );
 
-  const result = rebuildLoanLedger(loanPaymentLoan);
+    const result = rebuildLoanLedger(loanPaymentLoan);
 
-  if (!result.success) {
+    if (!result.success) {
 
-    // Restore the original loan and payment.
-    Object.assign(
-      loanPaymentLoan,
-      loanPaymentSnapshot
-    );
+      // Restore the original loan and payment.
+      Object.assign(
+        loanPaymentLoan,
+        loanPaymentSnapshot
+      );
 
-    FinUniQUpsertCentralRecord(
-      "transactions",
-      loanTransactionSnapshot,
-      true
-    );
+      FinUniQUpsertCentralRecord(
+        "transactions",
+        loanTransactionSnapshot,
+        true
+      );
 
-    alert(
-      "Loan payment could not be deleted:\n" +
-      result.reason +
-      "\n\nOriginal records have been restored."
-    );
+      alert(
+        "Loan payment could not be deleted:\n" +
+        result.reason +
+        "\n\nOriginal records have been restored."
+      );
 
-    return;
+      return;
+    }
   }
-}
 
   if (group === "transactions" && linkedPayment) {
 
@@ -9044,18 +9069,18 @@ if (loanPaymentLoan) {
       const contribution = Number(linkedPayment.amount || 0);
 
       linkedInvestment.amount = Math.max(
-  0,
-  Number((
-    Number(linkedInvestment.amount || 0) - contribution
-  ).toFixed(2))
-);
+        0,
+        Number((
+          Number(linkedInvestment.amount || 0) - contribution
+        ).toFixed(2))
+      );
 
-linkedInvestment.current = Math.max(
-  0,
-  Number((
-    Number(linkedInvestment.current || 0) - contribution
-  ).toFixed(2))
-);
+      linkedInvestment.current = Math.max(
+        0,
+        Number((
+          Number(linkedInvestment.current || 0) - contribution
+        ).toFixed(2))
+      );
     }
 
     // Delete linked recharge record.
@@ -9078,10 +9103,9 @@ linkedInvestment.current = Math.max(
   }
 
   save();
-
   render();
 }
- 
+
  function saveName(){
  const name=val("settingName").trim();
 

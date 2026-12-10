@@ -27,6 +27,43 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
         private const val ONE_TIME_PREFS = "fin_uniq_one_time_reminders"
 
         // ---------------------------------------------------------
+        // DATE VALIDATION
+        // ---------------------------------------------------------
+
+        private fun isValidDate(date: String): Boolean {
+
+            if (!date.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$"))) {
+                return false
+            }
+
+            val parts = date.split("-")
+
+            val year = parts[0].toIntOrNull() ?: return false
+            val month = parts[1].toIntOrNull() ?: return false
+            val day = parts[2].toIntOrNull() ?: return false
+
+            if (
+                year !in 1..9999 ||
+                month !in 1..12 ||
+                day !in 1..31
+            ) {
+                return false
+            }
+
+            return try {
+                Calendar.getInstance().apply {
+                    isLenient = false
+                    clear()
+                    set(year, month - 1, day, 0, 0, 0)
+                    timeInMillis
+                }
+                true
+            } catch (_: IllegalArgumentException) {
+                false
+            }
+        }
+
+        // ---------------------------------------------------------
         // PENDING INTENT
         // ---------------------------------------------------------
 
@@ -197,7 +234,12 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             triggerAtMillis: Long
         ) {
 
-            if (triggerAtMillis <= System.currentTimeMillis()) return
+            if (
+                notificationId <= 0 ||
+                triggerAtMillis <= System.currentTimeMillis()
+            ) {
+                return
+            }
 
             val prefs = context.getSharedPreferences(
                 ONE_TIME_PREFS,
@@ -235,16 +277,16 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
         ) {
 
             if (
-                notificationId == 0 ||
+                notificationId <= 0 ||
                 billId.isBlank() ||
                 billName.isBlank() ||
-                amount <= 0 ||
-                dueDate.isBlank()
+                !amount.isFinite() ||
+                amount <= 0.0 ||
+                !isValidDate(dueDate) ||
+                triggerAtMillis <= System.currentTimeMillis()
             ) {
                 return
             }
-
-            if (triggerAtMillis <= System.currentTimeMillis()) return
 
             val prefs = context.getSharedPreferences(
                 BILL_AUTO_PREFS,
@@ -295,7 +337,6 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
                 .apply()
         }
 
-        // Save a bill event for JavaScript processing.
         fun savePendingBillAutoPayment(
             context: Context,
             billId: String,
@@ -307,8 +348,9 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             if (
                 billId.isBlank() ||
                 billName.isBlank() ||
-                amount <= 0 ||
-                dueDate.isBlank()
+                !amount.isFinite() ||
+                amount <= 0.0 ||
+                !isValidDate(dueDate)
             ) {
                 return
             }
@@ -328,7 +370,6 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
 
             val eventId = "${billId}_${dueDate}"
 
-            // Prevent duplicate bill events.
             for (i in 0 until events.length()) {
 
                 val existing = events.optJSONObject(i) ?: continue
@@ -371,6 +412,8 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             eventId: String
         ) {
 
+            if (eventId.isBlank()) return
+
             val prefs = context.getSharedPreferences(
                 BILL_AUTO_PREFS,
                 Context.MODE_PRIVATE
@@ -400,7 +443,6 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
                 .apply()
         }
 
-        // Restore automatic bill alarms after phone restart.
         fun restoreBillAutoPaymentAlarms(context: Context) {
 
             val prefs = context.getSharedPreferences(
@@ -445,9 +487,11 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
                 if (
                     billId.isBlank() ||
                     billName.isBlank() ||
-                    amount <= 0 ||
-                    dueDate.isBlank()
+                    !amount.isFinite() ||
+                    amount <= 0.0 ||
+                    !isValidDate(dueDate)
                 ) {
+                    cancelBillAutoPayment(context, id)
                     continue
                 }
 
@@ -473,102 +517,67 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
         // ---------------------------------------------------------
         // AUTOMATIC LOAN EMI
         // ---------------------------------------------------------
-        
-fun scheduleLoanEmi(
-    context: Context,
-    notificationId: Int,
-    title: String,
-    message: String,
-    triggerAtMillis: Long,
-    loanId: String,
-    loanName: String,
-    amount: Double,
-    dueDate: String,
-    originalDueDay: Int
-) {
 
-    // Validate notification ID.
-    if (notificationId <= 0) return
+        fun scheduleLoanEmi(
+            context: Context,
+            notificationId: Int,
+            title: String,
+            message: String,
+            triggerAtMillis: Long,
+            loanId: String,
+            loanName: String,
+            amount: Double,
+            dueDate: String,
+            originalDueDay: Int
+        ) {
 
-    // Validate loan details.
-    if (
-        loanId.isBlank() ||
-        loanName.isBlank() ||
-        !amount.isFinite() ||
-        amount <= 0.0
-    ) {
-        return
-    }
+            if (
+                notificationId <= 0 ||
+                loanId.isBlank() ||
+                loanName.isBlank() ||
+                !amount.isFinite() ||
+                amount <= 0.0 ||
+                triggerAtMillis <= System.currentTimeMillis() ||
+                !isValidDate(dueDate) ||
+                originalDueDay !in 1..31
+            ) {
+                return
+            }
 
-    // Validate trigger time.
-    if (triggerAtMillis <= System.currentTimeMillis()) {
-        return
-    }
+            val prefs = context.getSharedPreferences(
+                LOAN_EMI_PREFS,
+                Context.MODE_PRIVATE
+            )
 
-    // Validate exact YYYY-MM-DD format.
-    if (!dueDate.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$"))) {
-        return
-    }
+            prefs.edit()
+                .putString("${notificationId}_loan_id", loanId)
+                .putString("${notificationId}_loan_name", loanName)
+                .putString("${notificationId}_amount", amount.toString())
+                .putString("${notificationId}_due_date", dueDate)
+                .putString("${notificationId}_title", title)
+                .putString("${notificationId}_message", message)
+                .putInt(
+                    "${notificationId}_original_due_day",
+                    originalDueDay
+                )
+                .putLong("${notificationId}_time", triggerAtMillis)
+                .apply()
 
-    val dateParts = dueDate.split("-")
-
-    val year = dateParts[0].toIntOrNull() ?: return
-    val month = dateParts[1].toIntOrNull() ?: return
-    val day = dateParts[2].toIntOrNull() ?: return
-
-    // Validate the actual calendar date.
-    try {
-        Calendar.getInstance().apply {
-            isLenient = false
-            clear()
-            set(year, month - 1, day, 0, 0, 0)
-            timeInMillis
+            setAlarm(
+                context,
+                notificationId,
+                title,
+                message,
+                triggerAtMillis,
+                false,
+                true,
+                loanId,
+                loanName,
+                amount,
+                dueDate,
+                originalDueDay
+            )
         }
-    } catch (_: IllegalArgumentException) {
-        return
-    }
-
-    // Validate original EMI due day.
-    if (originalDueDay !in 1..31) {
-        return
-    }
-
-    val prefs = context.getSharedPreferences(
-        LOAN_EMI_PREFS,
-        Context.MODE_PRIVATE
-    )
-
-    // Save validated EMI alarm details.
-    prefs.edit()
-        .putString("${notificationId}_loan_id", loanId)
-        .putString("${notificationId}_loan_name", loanName)
-        .putString("${notificationId}_amount", amount.toString())
-        .putString("${notificationId}_due_date", dueDate)
-        .putString("${notificationId}_title", title)
-        .putString("${notificationId}_message", message)
-        .putInt(
-            "${notificationId}_original_due_day",
-            originalDueDay
-        )
-        .putLong("${notificationId}_time", triggerAtMillis)
-        .apply()
-
-    // Schedule the validated alarm.
-    setAlarm(
-        context,
-        notificationId,
-        title,
-        message,
-        triggerAtMillis,
-        false,
-        true,
-        loanId,
-        loanName,
-        amount,
-        dueDate,
-        originalDueDay
-    )
-}
 
         fun scheduleLoanAdvanceReminder(
             context: Context,
@@ -578,7 +587,12 @@ fun scheduleLoanEmi(
             triggerAtMillis: Long
         ) {
 
-            if (triggerAtMillis <= System.currentTimeMillis()) return
+            if (
+                notificationId <= 0 ||
+                triggerAtMillis <= System.currentTimeMillis()
+            ) {
+                return
+            }
 
             val prefs = context.getSharedPreferences(
                 LOAN_EMI_PREFS,
@@ -661,6 +675,16 @@ fun scheduleLoanEmi(
             dueDate: String
         ) {
 
+            if (
+                loanId.isBlank() ||
+                loanName.isBlank() ||
+                !amount.isFinite() ||
+                amount <= 0.0 ||
+                !isValidDate(dueDate)
+            ) {
+                return
+            }
+
             val prefs = context.getSharedPreferences(
                 LOAN_EMI_PREFS,
                 Context.MODE_PRIVATE
@@ -715,6 +739,8 @@ fun scheduleLoanEmi(
             eventId: String
         ) {
 
+            if (eventId.isBlank()) return
+
             val prefs = context.getSharedPreferences(
                 LOAN_EMI_PREFS,
                 Context.MODE_PRIVATE
@@ -753,35 +779,43 @@ fun scheduleLoanEmi(
             originalDueDay: Int
         ): String {
 
-            val parts = dueDate.split("-")
+            if (!isValidDate(dueDate)) return ""
+            if (originalDueDay !in 1..31) return ""
 
-            if (parts.size != 3) return ""
+            val parts = dueDate.split("-")
 
             val year = parts[0].toIntOrNull() ?: return ""
             val month = parts[1].toIntOrNull() ?: return ""
 
-            val calendar = Calendar.getInstance().apply {
-                clear()
-                set(year, month - 1, 1)
-                add(Calendar.MONTH, 1)
+            return try {
 
-                val lastDay = getActualMaximum(
-                    Calendar.DAY_OF_MONTH
+                val calendar = Calendar.getInstance().apply {
+                    isLenient = false
+                    clear()
+                    set(year, month - 1, 1)
+                    add(Calendar.MONTH, 1)
+
+                    val lastDay = getActualMaximum(
+                        Calendar.DAY_OF_MONTH
+                    )
+
+                    set(
+                        Calendar.DAY_OF_MONTH,
+                        originalDueDay.coerceAtMost(lastDay)
+                    )
+                }
+
+                String.format(
+                    Locale.US,
+                    "%04d-%02d-%02d",
+                    calendar.get(Calendar.YEAR),
+                    calendar.get(Calendar.MONTH) + 1,
+                    calendar.get(Calendar.DAY_OF_MONTH)
                 )
 
-                set(
-                    Calendar.DAY_OF_MONTH,
-                    originalDueDay.coerceIn(1, lastDay)
-                )
+            } catch (_: IllegalArgumentException) {
+                ""
             }
-
-            return String.format(
-                Locale.US,
-                "%04d-%02d-%02d",
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH) + 1,
-                calendar.get(Calendar.DAY_OF_MONTH)
-            )
         }
 
         // ---------------------------------------------------------
@@ -798,6 +832,14 @@ fun scheduleLoanEmi(
             originalDueDay: Int
         ) {
 
+            if (
+                notificationId <= 0 ||
+                firstTriggerAtMillis <= System.currentTimeMillis() ||
+                originalDueDay !in 1..31
+            ) {
+                return
+            }
+
             val prefs = context.getSharedPreferences(
                 PREFS,
                 Context.MODE_PRIVATE
@@ -813,7 +855,7 @@ fun scheduleLoanEmi(
                 .putString("${notificationId}_message", message)
                 .putInt(
                     "${notificationId}_due_day",
-                    originalDueDay.coerceIn(1, 31)
+                    originalDueDay
                 )
                 .putInt("${notificationId}_offset", offsetDays)
                 .putInt(
@@ -891,6 +933,10 @@ fun scheduleLoanEmi(
             afterMillis: Long
         ): Long {
 
+            val safeDueDay = dueDay.coerceIn(1, 31)
+            val safeHour = hour.coerceIn(0, 23)
+            val safeMinute = minute.coerceIn(0, 59)
+
             val calendar = Calendar.getInstance().apply {
                 timeInMillis = afterMillis
                 set(Calendar.DAY_OF_MONTH, 1)
@@ -900,10 +946,10 @@ fun scheduleLoanEmi(
                 set(Calendar.MILLISECOND, 0)
             }
 
-            var safetyCount = 0
+            // This loop advances one month each time.
+            // It is intentionally separate from the loan EMI safety loop.
 
-while (safetyCount < 600) {
-    safetyCount++
+            while (true) {
 
                 val candidate = Calendar.getInstance().apply {
                     timeInMillis = calendar.timeInMillis
@@ -914,10 +960,10 @@ while (safetyCount < 600) {
 
                     set(
                         Calendar.DAY_OF_MONTH,
-                        dueDay.coerceIn(1, lastDay)
+                        safeDueDay.coerceAtMost(lastDay)
                     )
-                    set(Calendar.HOUR_OF_DAY, hour)
-                    set(Calendar.MINUTE, minute)
+                    set(Calendar.HOUR_OF_DAY, safeHour)
+                    set(Calendar.MINUTE, safeMinute)
                     set(Calendar.SECOND, 0)
                     set(Calendar.MILLISECOND, 0)
 
@@ -1054,7 +1100,7 @@ while (safetyCount < 600) {
                     }
 
                 prefs.edit()
-                    .putLong(key, scheduledTime)
+                    .putLong("${id}_time", scheduledTime)
                     .apply()
 
                 setAlarm(
@@ -1129,9 +1175,12 @@ while (safetyCount < 600) {
                 if (
                     loanId.isBlank() ||
                     loanName.isBlank() ||
-                    amount <= 0 ||
-                    dueDate.isBlank()
+                    !amount.isFinite() ||
+                    amount <= 0.0 ||
+                    !isValidDate(dueDate) ||
+                    originalDueDay !in 1..31
                 ) {
+                    cancelLoanEmi(context, id)
                     continue
                 }
 
@@ -1193,6 +1242,7 @@ while (safetyCount < 600) {
                 ) ?: ""
 
                 if (title.isBlank() || message.isBlank()) {
+                    cancelLoanAdvanceReminder(context, id)
                     continue
                 }
 
@@ -1301,8 +1351,9 @@ while (safetyCount < 600) {
             if (
                 billId.isNotBlank() &&
                 billName.isNotBlank() &&
-                amount > 0 &&
-                dueDate.isNotBlank()
+                amount.isFinite() &&
+                amount > 0.0 &&
+                isValidDate(dueDate)
             ) {
 
                 savePendingBillAutoPayment(
@@ -1314,7 +1365,6 @@ while (safetyCount < 600) {
                 )
             }
 
-            // Remove the alarm's saved details after queuing the event.
             val prefs = context.getSharedPreferences(
                 BILL_AUTO_PREFS,
                 Context.MODE_PRIVATE
@@ -1328,7 +1378,6 @@ while (safetyCount < 600) {
                 .remove("${id}_bill_time")
                 .apply()
 
-            // JavaScript processes the queued event on app launch.
             return
         }
 
@@ -1357,55 +1406,57 @@ while (safetyCount < 600) {
             )
 
             if (
-    loanId.isNotBlank() &&
-    loanName.isNotBlank() &&
-    amount.isFinite() &&
-    amount > 0.0 &&
-    dueDate.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$")) &&
-    originalDueDay in 1..31
-) {
+                loanId.isNotBlank() &&
+                loanName.isNotBlank() &&
+                amount.isFinite() &&
+                amount > 0.0 &&
+                isValidDate(dueDate) &&
+                originalDueDay in 1..31
+            ) {
 
                 var nextDueDate = dueDate
                 val now = System.currentTimeMillis()
 
-                // Record every EMI whose 9 AM due time has passed.
-                while (true) {
+                var safetyCount = 0
+
+                // Process overdue EMI dates, with a maximum of
+                // 600 iterations to protect the receiver.
+
+                while (safetyCount < 600) {
+
+                    safetyCount++
+
+                    if (!isValidDate(nextDueDate)) {
+                        break
+                    }
 
                     val parts = nextDueDate.split("-")
 
-                    if (parts.size != 3) break
+                    val year = parts[0].toIntOrNull() ?: break
+                    val month = parts[1].toIntOrNull() ?: break
+                    val day = parts[2].toIntOrNull() ?: break
 
-val year = parts[0].toIntOrNull() ?: break
-val month = parts[1].toIntOrNull() ?: break
-val day = parts[2].toIntOrNull() ?: break
+                    val dueCalendar = try {
 
-if (
-    year !in 1..9999 ||
-    month !in 1..12 ||
-    day !in 1..31
-) {
-    break
-}
+                        Calendar.getInstance().apply {
+                            isLenient = false
+                            clear()
 
-val dueCalendar = try {
-    Calendar.getInstance().apply {
-        isLenient = false
-        clear()
+                            set(
+                                year,
+                                month - 1,
+                                day,
+                                9,
+                                0,
+                                0
+                            )
 
-        set(
-            year,
-            month - 1,
-            day,
-            9,
-            0,
-            0
-        )
+                            timeInMillis
+                        }
 
-        timeInMillis
-    }
-} catch (_: IllegalArgumentException) {
-    break
-}
+                    } catch (_: IllegalArgumentException) {
+                        break
+                    }
 
                     if (dueCalendar.timeInMillis > now) {
                         break
@@ -1419,84 +1470,97 @@ val dueCalendar = try {
                         nextDueDate
                     )
 
-                    nextDueDate = getNextLoanDueDate(
+                    val calculatedNextDate = getNextLoanDueDate(
                         nextDueDate,
                         originalDueDay
                     )
 
-                    if (nextDueDate.isBlank()) break
+                    if (calculatedNextDate.isBlank()) {
+                        break
+                    }
+
+                    nextDueDate = calculatedNextDate
                 }
 
-                val nextParts = nextDueDate.split("-")
-                
-if (nextParts.size == 3) {
+                // Do not schedule another alarm if the safety
+                // limit was reached while dates were overdue.
 
-    val nextYear = nextParts[0].toIntOrNull()
-    val nextMonth = nextParts[1].toIntOrNull()
-    val nextDay = nextParts[2].toIntOrNull()
+                if (
+                    safetyCount < 600 &&
+                    isValidDate(nextDueDate)
+                ) {
 
-    if (
-    nextYear == null ||
-    nextMonth == null ||
-    nextDay == null ||
-    nextYear !in 1..9999 ||
-    nextMonth !in 1..12 ||
-    nextDay !in 1..31 ||
-    originalDueDay !in 1..31
-) {
-    return
-    }
+                    val nextParts = nextDueDate.split("-")
 
-    val nextCalendar = try {
-        Calendar.getInstance().apply {
-            isLenient = false
-            clear()
+                    val nextYear = nextParts[0].toIntOrNull()
+                    val nextMonth = nextParts[1].toIntOrNull()
+                    val nextDay = nextParts[2].toIntOrNull()
 
-            set(
-                nextYear,
-                nextMonth - 1,
-                nextDay,
-                9,
-                0,
-                0
-            )
+                    if (
+                        nextYear != null &&
+                        nextMonth != null &&
+                        nextDay != null &&
+                        nextYear in 1..9999 &&
+                        nextMonth in 1..12 &&
+                        nextDay in 1..31 &&
+                        originalDueDay in 1..31
+                    ) {
 
-            timeInMillis
-        }
-    } catch (_: IllegalArgumentException) {
-        return
-    }
+                        val nextCalendar = try {
 
-    scheduleLoanEmi(
-        context,
-        id,
-        title,
-        message,
-        nextCalendar.timeInMillis,
-        loanId,
-        loanName,
-        amount,
-        nextDueDate,
-        originalDueDay
-    )
+                            Calendar.getInstance().apply {
+                                isLenient = false
+                                clear()
 
-    val reminderCalendar =
-        nextCalendar.clone() as Calendar
+                                set(
+                                    nextYear,
+                                    nextMonth - 1,
+                                    nextDay,
+                                    9,
+                                    0,
+                                    0
+                                )
 
-    reminderCalendar.add(
-        Calendar.DAY_OF_MONTH,
-        -2
-    )
+                                timeInMillis
+                            }
 
-    scheduleLoanAdvanceReminder(
-        context,
-        id - 1,
-        "Fin UniQ EMI Reminder",
-        "$loanName EMI is due in 2 days.",
-        reminderCalendar.timeInMillis
-    )
-}
+                        } catch (_: IllegalArgumentException) {
+                            null
+                        }
 
+                        if (nextCalendar != null) {
+
+                            scheduleLoanEmi(
+                                context,
+                                id,
+                                title,
+                                message,
+                                nextCalendar.timeInMillis,
+                                loanId,
+                                loanName,
+                                amount,
+                                nextDueDate,
+                                originalDueDay
+                            )
+
+                            val reminderCalendar =
+                                nextCalendar.clone() as Calendar
+
+                            reminderCalendar.add(
+                                Calendar.DAY_OF_MONTH,
+                                -2
+                            )
+
+                            scheduleLoanAdvanceReminder(
+                                context,
+                                id - 1,
+                                "Fin UniQ EMI Reminder",
+                                "$loanName EMI is due in 2 days.",
+                                reminderCalendar.timeInMillis
+                            )
+                        }
+                    }
+                }
             }
         }
 

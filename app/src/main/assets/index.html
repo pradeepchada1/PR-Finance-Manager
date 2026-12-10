@@ -3845,6 +3845,27 @@ for (const entry of reconciliationHistory) {
   }
 }
 
+// Ensure every loan payment has exactly one matching history entry.
+if (historyIds.size !== payments.length) {
+  return {
+    allowed: false,
+    reason: "Loan payment history is incomplete."
+  };
+}
+
+// Validate chronological order of bank reconciliation records.
+for (let i = 1; i < reconciliationHistory.length; i++) {
+  if (
+    String(reconciliationHistory[i].date || "") <
+    String(reconciliationHistory[i - 1].date || "")
+  ) {
+    return {
+      allowed: false,
+      reason: "Bank reconciliation history is not in chronological order."
+    };
+  }
+}
+
 // Ensure the latest bank verification matches its history.
 if (reconciliationHistory.length > 0) {
 
@@ -3874,6 +3895,12 @@ if (reconciliationHistory.length > 0) {
     reason: "Bank verification details exist without reconciliation history."
   };
 }
+
+return {
+  allowed: true,
+  reason: ""
+};
+ }
  
 function rebuildLoanLedger(loan) {
 

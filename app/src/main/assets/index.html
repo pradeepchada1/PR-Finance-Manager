@@ -7685,13 +7685,18 @@ function renderBills(){
  }
  
 function scheduleBillReminder(bill){
+
+ // Keep automatic bill recording alarm in sync.
+ scheduleBillAutoPayment(bill);
+
  if(
- Number(bill.paidAmount||0)>=Number(bill.amount||0) &&
- Number(bill.amount||0)>0
-){
- cancelBillReminder(bill);
- return;
+  Number(bill.paidAmount||0)>=Number(bill.amount||0) &&
+  Number(bill.amount||0)>0
+ ){
+  cancelBillReminder(bill);
+  return;
  }
+
  if(!window.FinUniQNotifications||!bill.id)return;
 
  let hash=0;
@@ -7736,6 +7741,79 @@ function scheduleBillReminder(bill){
    due.getTime()
   );
  }
+}
+
+function cancelBillAutoPayment(bill){
+
+ if(!window.FinUniQNotifications||!bill||!bill.id)return;
+
+ let hash=0;
+ const key="bill-auto-"+bill.id;
+
+ for(let i=0;i<key.length;i++){
+  hash=((hash<<5)-hash+key.charCodeAt(i))|0;
+ }
+
+ const notificationId=(hash&0x3fffffff)||1;
+
+ FinUniQNotifications.cancelBillAutoPayment(
+  notificationId
+ );
+}
+
+function scheduleBillAutoPayment(bill){
+
+ if(!bill||!bill.id)return;
+
+ // Cancel the previous alarm before replacing it.
+ cancelBillAutoPayment(bill);
+
+ if(
+  !window.FinUniQNotifications||
+  bill.autoPayEnabled!==true
+ )return;
+
+ const amount=Number(bill.amount);
+ const paid=Number(bill.paidAmount||0);
+ const remaining=amount-paid;
+
+ if(
+  !Number.isFinite(amount)||
+  !Number.isFinite(paid)||
+  !Number.isFinite(remaining)||
+  remaining<=0
+ )return;
+
+ if(
+  typeof bill.date!=="string"||
+  !/^\d{4}-\d{2}-\d{2}$/.test(bill.date)
+ )return;
+
+ const due=new Date(bill.date+"T09:00:00");
+
+ if(
+  Number.isNaN(due.getTime())||
+  due.toISOString().slice(0,10)!==bill.date||
+  due.getTime()<=Date.now()
+ )return;
+
+ let hash=0;
+ const key="bill-auto-"+bill.id;
+
+ for(let i=0;i<key.length;i++){
+  hash=((hash<<5)-hash+key.charCodeAt(i))|0;
+ }
+
+ const notificationId=(hash&0x3fffffff)||1;
+
+ FinUniQNotifications.scheduleBillAutoPayment(
+  notificationId,
+  String(bill.id),
+  String(bill.name||"Bill"),
+  remaining,
+  bill.date,
+  due.getTime()
+ );
 }
 
 function saveBudget(){

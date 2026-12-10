@@ -3454,14 +3454,37 @@ if (typeLower === "investment") {
   record.source = "FinUniQ_InvestmentContribution";
  }
  
+  
   // SYNCHRONISE TRANSACTION BILL REMINDER
   const trackBill = !!el("txTrackBill")?.checked;
   const billDueDate = val("txBillDueDate");
 
-  if (trackBill && record.paymentLinkType) {
+  // Preserve the existing reminder link while editing.
+  if (existing?.billReminderId) {
+    record.billReminderId = String(existing.billReminderId);
+  }
+
+  // Bill reminders are only for ordinary expenses,
+  // not loan payments or linked financial transactions.
+  if (
+    trackBill &&
+    (
+      record.type.toLowerCase() !== "expense" ||
+      record.paymentLinkType ||
+      record.loanId ||
+      record.transactionRole === "loan_emi" ||
+      record.transactionRole === "loan_emi_manual" ||
+      record.transactionRole === "loan_prepayment"
+    )
+  ) {
     return alert(
-      "Bill reminders cannot be attached to linked payments. " +
-      "Please use a normal expense transaction."
+      "Bill reminders can only be attached to ordinary expense transactions."
+    );
+  }
+
+  if (trackBill && loanForLedgerRebuild) {
+    return alert(
+      "Bill reminders cannot be attached to loan payments."
     );
   }
 

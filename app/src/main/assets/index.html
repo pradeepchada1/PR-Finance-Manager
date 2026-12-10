@@ -6818,11 +6818,13 @@ function toggleSipInputs() {
     }
 }
 
+
 function resetInvestmentForm() {
     editingInvestmentId = null;
 
     el("invName").value = "";
     el("invAmount").value = "";
+    el("invAmount").readOnly = false;
     el("invCurrent").value = "";
     el("invType").value = "Mutual Fund";
 
@@ -6837,11 +6839,6 @@ function resetInvestmentForm() {
     toggleSipFields();
 }
 
-function cancelInvestmentEdit() {
-    resetInvestmentForm();
-}
-
-
 function addInvestment() {
     const name = val("invName").trim();
     const amount = num("invAmount");
@@ -6855,8 +6852,8 @@ function addInvestment() {
     const sipAmount = num("invSipAmount");
     const sipDate = val("invSipDate");
 
-    if (!name || amount <= 0) {
-        return alert("Enter investment name and invested amount.");
+    if (!name || !type || !Number.isFinite(current) || current < 0) {
+        return alert("Enter valid investment details.");
     }
 
     if (sipEnabled && (!sipAmount || sipAmount <= 0 || !sipDate)) {
@@ -6867,7 +6864,7 @@ function addInvestment() {
 
     if (editingInvestmentId) {
         investment = data.investments.find(
-            i => i.id === editingInvestmentId
+            i => String(i.id) === String(editingInvestmentId)
         );
 
         if (!investment) {
@@ -6876,9 +6873,15 @@ function addInvestment() {
             return;
         }
 
+        const preservedAmount = Number(investment.amount);
+
+        if (!Number.isFinite(preservedAmount) || preservedAmount <= 0) {
+            return alert("Existing invested amount is invalid.");
+        }
+
         FinUniQUpsertCentralRecord("investments", {
             name,
-            amount,
+            amount: preservedAmount,
             current,
             type,
             sipEnabled,
@@ -6888,6 +6891,10 @@ function addInvestment() {
         });
 
     } else {
+        if (!Number.isFinite(amount) || amount <= 0) {
+            return alert("Enter a valid invested amount.");
+        }
+
         investment = {
             id: uid(),
             name,
@@ -6905,7 +6912,7 @@ function addInvestment() {
         data.transactions.unshift({
             id: uid(),
             name: name + " - Investment",
-            amount: amount,
+            amount,
             type: "Investment",
             category: type,
             date: today(),
@@ -6927,16 +6934,19 @@ function addInvestment() {
 }
 
 function editInvestment(id) {
-    const investment = data.investments.find(i => i.id === id);
+    const investment = data.investments.find(
+        i => String(i.id) === String(id)
+    );
 
     if (!investment) {
         return alert("Investment not found.");
     }
 
-    editingInvestmentId = id;
+    editingInvestmentId = investment.id;
 
     el("invName").value = investment.name || "";
     el("invAmount").value = investment.amount || "";
+    el("invAmount").readOnly = true;
     el("invCurrent").value = investment.current || "";
     el("invType").value = investment.type || "Mutual Fund";
 
@@ -6955,7 +6965,6 @@ function editInvestment(id) {
         block: "start"
     });
 }
-
 
 function deleteInvestment(id) {
 

@@ -4369,6 +4369,17 @@ function editTransaction(id) {
     );
    }
 
+   if (
+    t.source === "FinUniQ_InvestmentContribution" ||
+    t.transactionRole === "investment_contribution" ||
+    t.investmentId
+  ) {
+    return alert(
+      "Investment contribution transactions cannot be edited here.\n\n" +
+      "Manage contributions through the Investment section."
+    );
+   }
+
   editingTransactionId = String(id);
 
   el("txName").value = t.name || "";

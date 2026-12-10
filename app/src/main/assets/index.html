@@ -9277,6 +9277,31 @@ function deleteItem(group, id) {
       return;
     }
   }
+ 
+  // Prevent deleting investments with linked contribution history.
+  if (group === "investments") {
+    const linkedContributions = (data.transactions || []).filter(t =>
+      t &&
+      (
+        String(t.investmentId || "") === String(id) ||
+        (
+          t.transactionRole === "investment_contribution" &&
+          String(t.investmentId || "") === String(id)
+        )
+      )
+    );
+
+    if (linkedContributions.length > 0) {
+      alert(
+        "Investment deletion is blocked.\n\n" +
+        linkedContributions.length +
+        " contribution transaction(s) are linked to this investment.\n\n" +
+        "Delete or handle the linked contribution history first."
+      );
+      return;
+    }
+  }
+
 
   if (!confirm("Delete this record?")) return;
 
@@ -9385,7 +9410,6 @@ function deleteItem(group, id) {
         return;
       }
     }
-
 
     // Recalculate linked credit card.
     if (

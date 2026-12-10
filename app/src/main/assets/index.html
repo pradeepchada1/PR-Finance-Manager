@@ -4130,6 +4130,7 @@ function cancelTransactionEdit() {
   render();
 } 
 
+
 function editTransaction(id) {
 
   const t = (Array.isArray(data.transactions)
@@ -4152,9 +4153,9 @@ function editTransaction(id) {
 
   // RESTORE TRANSACTION TYPE
   const savedType =
-  t.paymentLinkType === "card_refund"
-    ? "Expense"
-    : String(t.type || "Expense").trim();
+    t.paymentLinkType === "card_refund"
+      ? "Expense"
+      : String(t.type || "Expense").trim();
 
   const matchingType = Object.keys(transactionCategories)
     .find(type =>
@@ -4170,10 +4171,22 @@ function editTransaction(id) {
   let savedCategory = t.transactionCategory || t.category || "";
   let savedSubcategory = t.transactionSubcategory || "";
 
-  // Compatibility with older linked transactions.
+  // COMPATIBILITY WITH OLDER LINKED TRANSACTIONS
   if (!t.transactionCategory) {
 
-    if (t.paymentLinkType === "bill") {
+    // LOAN EMI AND PART-PAYMENT
+    if (
+      t.loanId ||
+      ["loan_emi", "loan_emi_manual", "loan_prepayment"]
+        .includes(t.transactionRole)
+    ) {
+      // Both payment types use Loan EMI in the form.
+      // Part-Payment is selected separately below.
+      savedCategory = "Loan EMI";
+      savedSubcategory = "Other Loan EMI";
+    }
+
+    else if (t.paymentLinkType === "bill") {
       savedCategory = "Bill";
       savedSubcategory = "Other Bill";
     }
@@ -4196,35 +4209,15 @@ function editTransaction(id) {
     }
 
     else if (
-  t.loanId ||
-  ["loan_emi", "loan_emi_manual", "loan_prepayment"]
-    .includes(t.transactionRole)
-) {
-  savedCategory = "Loan EMI";
-  savedSubcategory = "Other Loan EMI";
- }
-
-  const isPartPayment =
-    t.transactionRole === "loan_prepayment" ||
-    t.loanPaymentType === "partial_prepayment";
-
-  savedCategory = isPartPayment
-    ? "Loan Part-Payment"
-    : "Loan EMI";
-
-  savedSubcategory = isPartPayment
-    ? "Part-Payment"
-    : "Other Loan EMI";
-             }
-
-    else if (
       t.paymentLinkType === "recharge" ||
       t.rechargeId
     ) {
       savedCategory = "Recharge";
+
       const recharge = (data.recharges || []).find(
         r => String(r.id) === String(t.rechargeId)
       );
+
       savedSubcategory = recharge?.serviceType || "Mobile Recharge";
     }
 

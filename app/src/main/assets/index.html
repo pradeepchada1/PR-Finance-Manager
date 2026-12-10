@@ -4900,7 +4900,9 @@ function saveRecharge() {
  const validity = Number(val("rechargeValidity"));
  const expiry = calculateRechargeExpiry(date, validity);
 
- if (!/^d{10}$/.test(mobile))
+ 
+if (!/^\d{10}$/.test(mobile))
+
   return alert("Enter a valid 10-digit mobile number.");
 
  if (!operator)

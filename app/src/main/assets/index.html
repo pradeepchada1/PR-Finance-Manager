@@ -3783,6 +3783,91 @@ cancelTransactionEdit();
     : "Transaction saved successfully."
   );
 }
+
+ 
+function establishLoanLedgerBaseline(loan) {
+
+  if (!loan) {
+    return {
+      success: false,
+      reason: "Loan record not found."
+    };
+  }
+
+  if (loan.originalBalanceVerified === true) {
+    return {
+      success: true,
+      changed: false
+    };
+  }
+
+  const currentBalance = Number(loan.balance);
+
+  if (
+    !Number.isFinite(currentBalance) ||
+    currentBalance < 0
+  ) {
+    return {
+      success: false,
+      reason: "The current outstanding balance is invalid."
+    };
+  }
+
+  const history = Array.isArray(loan.paymentHistory)
+    ? loan.paymentHistory
+    : [];
+
+  const historicalIds = new Set(
+    history.map(entry =>
+      String(entry?.transactionId || entry?.id || "")
+    ).filter(Boolean)
+  );
+
+  // Archive the old history; do not replay it against
+  // the current outstanding balance.
+  loan.baselinePaymentHistory = [
+    ...(Array.isArray(loan.baselinePaymentHistory)
+      ? loan.baselinePaymentHistory
+      : []),
+    ...JSON.parse(JSON.stringify(history))
+  ];
+
+  (data.transactions || []).forEach(transaction => {
+
+    if (!transaction) return;
+
+    const isLoanPayment = [
+      "loan_emi",
+      "loan_emi_manual",
+      "loan_prepayment"
+    ].includes(String(transaction.transactionRole || ""));
+
+    if (!isLoanPayment) return;
+
+    const linkedToLoan =
+      String(transaction.loanId || "") === String(loan.id);
+
+    const foundInHistory =
+      historicalIds.has(String(transaction.id || ""));
+
+    if (linkedToLoan || foundInHistory) {
+      transaction.loanBaselineHistorical = true;
+    }
+  });
+
+  loan.paymentHistory = [];
+
+  // Start future ledger calculations from today's balance.
+  loan.originalBalance = currentBalance;
+  loan.originalBalanceVerified = true;
+  loan.loanLedgerBaselineMode = "current_outstanding";
+  loan.loanLedgerBaselineDate = today();
+
+  return {
+    success: true,
+    changed: true
+  };
+}
  
  function canRebuildLoanLedger(loan, requireOriginalBalance = true) {
 

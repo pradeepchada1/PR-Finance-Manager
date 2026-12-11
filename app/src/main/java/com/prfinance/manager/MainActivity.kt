@@ -669,20 +669,6 @@ override fun onActivityResult(
         }
     }
 }
-
-            isPickingFile = false
-
-            fileCallback?.onReceiveValue(
-                if (selectedUri != null) {
-                    arrayOf(selectedUri)
-                } else {
-                    null
-                }
-            )
-
-            fileCallback = null
-        }
-    }
     
 private fun handleAppBackPress() {
 

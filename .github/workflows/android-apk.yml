@@ -4,7 +4,7 @@ name: Build Fin UniQ v1.1 Release APK and AAB
 on:
   workflow_dispatch:
   push:
-    branches: [ version-1.1 ]
+    branches: [ Version-1.1 ]
 
 permissions:
   contents: read

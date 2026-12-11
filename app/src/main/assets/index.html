@@ -533,15 +533,19 @@ canvas{width:100%;height:170px}
   <input id="loanDueDate" type="date">
    </div>
   </div>
-  <button class="btn" id="loanSaveButton" onclick="saveLoan()">Save Loan</button>
+  
+<button class="btn" id="loanSaveButton" onclick="saveLoan()">Save Loan</button>
 
-<button class="btn" id="loanUpdateButton" onclick="saveLoan()" style="display:none;">
- Update Loan
-</button>
+<div id="loanEditActions">
+ <button class="btn" id="loanUpdateButton"
+  onclick="saveLoan()" style="display:none;">
+  Update Loan
+ </button>
 
-<button class="btn" id="loanCancelButton" onclick="cancelLoanEdit()" style="display:none;">
- Cancel Edit
-</button>
+ <button class="btn secondary" id="loanCancelButton"
+  onclick="cancelLoanEdit()" style="display:none;">
+  Cancel Edit
+ </button>
  </div>
  <div class="card">
   <h3>Your Loans</h3>

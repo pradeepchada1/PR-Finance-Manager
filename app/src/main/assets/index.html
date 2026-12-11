@@ -11910,6 +11910,7 @@ function processPendingLoanEmis() {
 
       let transaction = data.transactions.find(t =>
         t &&
+               !t.loanBaselineHistorical &&
         String(t.emiEventId || "") === eventId &&
         String(t.loanId || "") === String(loan.id) &&
         String(t.date || "") === dueDate &&
@@ -11923,6 +11924,7 @@ function processPendingLoanEmis() {
 
         const legacyMatches = data.transactions.filter(t =>
           t &&
+                   !t.loanBaselineHistorical &&
           t.source === "FinUniQ_AutoLoanEMI" &&
           String(t.date || "") === dueDate &&
           String(t.name || "").toLowerCase() ===

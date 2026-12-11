@@ -2204,6 +2204,13 @@ function updateTransactionSubcategories(selectedSubcategory = "") {
   const options =
     transactionSubcategories[type]?.[category] || [];
 
+   if (!category) {
+    box.style.display = "none";
+    select.innerHTML = "";
+    updateTransactionSubcategoryFields();
+    return;
+   }
+
   select.innerHTML = "";
 
   if (!options.length) {

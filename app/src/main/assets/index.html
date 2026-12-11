@@ -3078,40 +3078,50 @@ let rechargeRecord = null;
 let loanLedgerSnapshot = null;
 let existingLoanTransactionSnapshot = null;
 
-  // BILL PAYMENT
+  
+  // BILL EXPENSE / OPTIONAL EXISTING BILL LINK
   if (typeLower === "expense" && category === "Bill") {
     const billId = val("txBillRecord");
 
-    const bill = (data.bills || []).find(
-      b => String(b.id) === String(billId)
-    );
-
-    if (!bill) return alert("Select an existing bill.");
-
-    const oldPayment = existing &&
-      existing.paymentLinkType === "bill" &&
-      String(existing.paymentLinkId) === String(bill.id)
-        ? Number(existing.amount || 0)
-        : 0;
-
-    const available = Math.max(
-      0,
-      Number(bill.amount || 0) -
-      Number(bill.paidAmount || 0) +
-      oldPayment
-    );
-
-    if (amount > available) {
-      return alert(
-        "Payment exceeds remaining bill amount of ₹" +
-        available.toLocaleString("en-IN")
-      );
-    }
-
+    // Bill selection is optional.
+    // Track as Bill can create the Bill Manager record below.
     record.category = "Bills";
-    record.paymentLinkType = "bill";
-    record.paymentLinkId = String(bill.id);
-    record.transactionRole = "bill_payment";
+
+    if (billId) {
+      const bill = (data.bills || []).find(
+        b => String(b.id) === String(billId)
+      );
+
+      if (!bill) {
+        return alert(
+          "The selected bill record could not be found. Please refresh the form and try again."
+        );
+      }
+
+      const oldPayment = existing &&
+        existing.paymentLinkType === "bill" &&
+        String(existing.paymentLinkId) === String(bill.id)
+          ? Number(existing.amount || 0)
+          : 0;
+
+      const available = Math.max(
+        0,
+        Number(bill.amount || 0) -
+        Number(bill.paidAmount || 0) +
+        oldPayment
+      );
+
+      if (amount > available) {
+        return alert(
+          "Payment exceeds remaining bill amount of ₹" +
+          available.toLocaleString("en-IN")
+        );
+      }
+
+      record.paymentLinkType = "bill";
+      record.paymentLinkId = String(bill.id);
+      record.transactionRole = "bill_payment";
+    }
   }
 
   // CREDIT CARD

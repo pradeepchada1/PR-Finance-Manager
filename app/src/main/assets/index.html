@@ -5998,13 +5998,53 @@ function recordLoanPartPayment(id) {
     return alert("Loan record not found.");
   }
 
+  // Establish a safe starting balance for older loans.
+  const loanSnapshot = JSON.parse(JSON.stringify(loan));
+
+  const transactionFlags = (data.transactions || []).map(t => ({
+    transaction: t,
+    hadFlag: Object.prototype.hasOwnProperty.call(
+      t,
+      "loanBaselineHistorical"
+    ),
+    value: t.loanBaselineHistorical
+  }));
+
+  const baseline = establishLoanLedgerBaseline(loan);
+
+  if (!baseline.success) {
+    return alert(
+      "Part-payment cannot be recorded:\n" +
+      baseline.reason
+    );
+  }
+
   const validation = canRebuildLoanLedger(loan);
 
   if (!validation.allowed) {
+
+    // Restore the loan and transaction flags if validation fails.
+    Object.keys(loan).forEach(key => delete loan[key]);
+    Object.assign(loan, loanSnapshot);
+
+    transactionFlags.forEach(item => {
+      if (item.hadFlag) {
+        item.transaction.loanBaselineHistorical = item.value;
+      } else {
+        delete item.transaction.loanBaselineHistorical;
+      }
+    });
+
     return alert(
       "Part-payment cannot be recorded:\n" +
-      validation.reason
+      validation.reason +
+      "\n\nNo changes were saved."
     );
+  }
+
+  // Save the one-time baseline migration.
+  if (baseline.changed) {
+    save();
   }
 
   const paymentDate = today();

@@ -11944,6 +11944,26 @@ function processPendingLoanEmis() {
 
       const eventId = String(loan.id) + "_" + dueDate;
       const emi = emiAmount;
+     
+      // The current outstanding balance is the starting
+      // point for loans migrated to the new ledger.
+      // Never recreate overdue EMIs before that date.
+      if (
+        loan.loanLedgerBaselineMode === "current_outstanding" &&
+        loan.loanLedgerBaselineDate &&
+        dueDate < String(loan.loanLedgerBaselineDate)
+      ) {
+        dueDate = nextEmiDate(dueDate, originalDay);
+
+        loan.dueDate = dueDate;
+        loan.emiDueDay = originalDay;
+
+        loanChanged = true;
+        changed = true;
+
+        continue;
+      }
+
 
      
       // Do not recreate an EMI already preserved in the

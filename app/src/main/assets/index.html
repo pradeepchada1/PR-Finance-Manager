@@ -5376,7 +5376,7 @@ else if (
 
     if (rateChanged || paymentChanged) {
       // Validate existing history before changing future loan terms.
-      const validation = canRebuildLoanLedger(old);
+      const validation = canRebuildLoanLedger(old, false);
 
       if (!validation.allowed) {
         return alert(

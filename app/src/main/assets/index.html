@@ -6121,36 +6121,43 @@ function editLoan(id){
 
  el("loanName").value=l.name||"";
  el("loanBalance").value=l.balance??"";
- el("loanBalance").readOnly = true;
-el("loanBalance").style.opacity = "0.7";
+ el("loanBalance").readOnly=true;
+ el("loanBalance").style.opacity="0.7";
  el("loanRate").value=l.rate??"";
  el("loanPayment").value=l.payment??"";
  el("loanMonths").value=l.months??"";
  el("loanDueDate").value=l.dueDate||"";
 
  el("loanSaveButton").style.display="none";
+ el("loanEditActions").style.display="flex";
  el("loanUpdateButton").style.display="block";
  el("loanCancelButton").style.display="block";
- }
+
+ // Scroll to the loan editing form.
+ el("loanFormCard").scrollIntoView({
+  behavior:"smooth",
+  block:"start"
+ });
+}
 
 function cancelLoanEdit(){
 
- editingLoanId = null;
+ editingLoanId=null;
 
- // Restore balance field for adding a new loan.
- el("loanBalance").readOnly = false;
- el("loanBalance").style.opacity = "1";
+ el("loanBalance").readOnly=false;
+ el("loanBalance").style.opacity="1";
 
- el("loanName").value = "";
- el("loanBalance").value = "";
- el("loanRate").value = "";
- el("loanPayment").value = "";
- el("loanMonths").value = "";
- el("loanDueDate").value = "";
+ el("loanName").value="";
+ el("loanBalance").value="";
+ el("loanRate").value="";
+ el("loanPayment").value="";
+ el("loanMonths").value="";
+ el("loanDueDate").value="";
 
- el("loanSaveButton").style.display = "block";
- el("loanUpdateButton").style.display = "none";
- el("loanCancelButton").style.display = "none";
+ el("loanSaveButton").style.display="block";
+ el("loanEditActions").style.display="none";
+ el("loanUpdateButton").style.display="none";
+ el("loanCancelButton").style.display="none";
 }
  
 function calculateLoan(){

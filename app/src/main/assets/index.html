@@ -9769,7 +9769,6 @@ function syncTransactionBillReminder(transaction, trackBill, dueDate) {
   return {success: true};
 }
 
-
 function deleteItem(group, id) {
 
   const allowedGroups = [
@@ -9795,6 +9794,18 @@ function deleteItem(group, id) {
 
   if (group === "transactions" && !linkedPayment) {
     alert("Transaction not found.");
+    return;
+  }
+
+   // Protect archived historical loan payments.
+  if (
+    group === "transactions" &&
+    linkedPayment.loanBaselineHistorical
+  ) {
+    alert(
+      "Archived historical loan payments cannot be deleted.\n\n" +
+      "These records are preserved as part of the loan's previous balance history."
+    );
     return;
   }
  

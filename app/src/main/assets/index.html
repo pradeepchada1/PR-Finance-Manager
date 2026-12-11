@@ -5878,8 +5878,21 @@ function recordLoanPartPayment(id) {
   );
 
   if (!Number.isFinite(amount) || amount <= 0) {
-    return alert("Enter a valid part-payment amount.");
-  }
+  return alert("Enter a valid part-payment amount.");
+}
+
+const availableBalance = Number(loan.balance || 0);
+
+if (!Number.isFinite(availableBalance) || availableBalance <= 0) {
+  return alert("This loan has no outstanding balance.");
+}
+
+if (amount > availableBalance) {
+  return alert(
+    "Part-payment cannot exceed the outstanding balance of ₹" +
+    availableBalance.toLocaleString("en-IN") + "."
+  );
+ }
 
   // Estimate the remaining tenure before this part-payment.
   const oldBalance = Number(loan.balance || 0);

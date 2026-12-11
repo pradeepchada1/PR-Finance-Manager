@@ -3784,7 +3784,7 @@ cancelTransactionEdit();
   );
 }
  
- function canRebuildLoanLedger(loan) {
+ function canRebuildLoanLedger(loan, requireOriginalBalance = true) {
 
   if (!loan) {
     return {

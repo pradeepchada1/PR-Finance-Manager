@@ -11908,6 +11908,47 @@ function processPendingLoanEmis() {
       const eventId = String(loan.id) + "_" + dueDate;
       const emi = emiAmount;
 
+     
+      // Do not recreate an EMI already preserved in the
+      // archived loan history during baseline migration.
+      const archivedEmi = data.transactions.find(t =>
+        t &&
+        t.loanBaselineHistorical &&
+        (
+          String(t.emiEventId || "") === eventId ||
+          (
+            t.source === "FinUniQ_AutoLoanEMI" &&
+            String(t.date || "") === dueDate &&
+            String(t.name || "").trim().toLowerCase() ===
+              (String(loan.name || "loan").trim().toLowerCase() + " - emi") &&
+            (
+              String(t.loanId || "") === String(loan.id) ||
+              !t.loanId
+            )
+          )
+        )
+      );
+
+      if (archivedEmi) {
+
+        // An archived EMI is already reflected in the
+        // current outstanding balance. Advance the schedule
+        // without applying the payment again.
+        if (processedIds.includes(eventId)) {
+          successfullyProcessedIds.add(eventId);
+        }
+
+        dueDate = nextEmiDate(dueDate, originalDay);
+
+        loan.dueDate = dueDate;
+        loan.emiDueDay = originalDay;
+
+        loanChanged = true;
+        changed = true;
+
+        continue;
+      }
+
       let transaction = data.transactions.find(t =>
         t &&
                !t.loanBaselineHistorical &&

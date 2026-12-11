@@ -5204,6 +5204,79 @@ function cancelRechargeReminder(recharge) {
  FinUniQNotifications.cancelNotification(baseId * 2 + 1);
 }
 
+ 
+function calculateLoanRemainingMonths(balance, annualRate, emi) {
+  balance = Number(balance);
+  annualRate = Number(annualRate);
+  emi = Number(emi);
+
+  if (
+    !Number.isFinite(balance) || balance < 0 ||
+    !Number.isFinite(annualRate) || annualRate < 0 ||
+    !Number.isFinite(emi) || emi <= 0
+  ) return null;
+
+  if (balance === 0) return 0;
+
+  const monthlyRate = annualRate / 1200;
+  const monthlyInterest = balance * monthlyRate;
+
+  if (emi <= monthlyInterest && monthlyRate > 0) {
+    return null;
+  }
+
+  let remaining = balance;
+  let months = 0;
+
+  while (remaining > 0.005 && months < 1200) {
+    const interest = Math.round(remaining * monthlyRate * 100) / 100;
+
+    if (emi <= interest && monthlyRate > 0) {
+      return null;
+    }
+
+    const payment = Math.min(emi, remaining + interest);
+
+    remaining = Math.max(
+      0,
+      Math.round((remaining + interest - payment) * 100) / 100
+    );
+
+    months++;
+  }
+
+  return remaining <= 0.005 ? months : null;
+}
+
+function calculateLoanEmiForTenure(balance, annualRate, months) {
+  balance = Number(balance);
+  annualRate = Number(annualRate);
+  months = Number(months);
+
+  if (
+    !Number.isFinite(balance) || balance < 0 ||
+    !Number.isFinite(annualRate) || annualRate < 0 ||
+    !Number.isInteger(months) || months <= 0 ||
+    months > 1200
+  ) return null;
+
+  if (balance === 0) return 0;
+
+  const monthlyRate = annualRate / 1200;
+
+  let emi;
+
+  if (monthlyRate === 0) {
+    emi = balance / months;
+  } else {
+    const factor = Math.pow(1 + monthlyRate, months);
+    emi = balance * monthlyRate * factor / (factor - 1);
+  }
+
+  if (!Number.isFinite(emi) || emi <= 0) return null;
+
+  return Math.ceil(emi * 100) / 100;
+}
 
 function saveLoan() {
 

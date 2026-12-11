@@ -588,75 +588,87 @@ inner class DownloadBridge {
     }
 }
 
+@Deprecated("Deprecated in Android API")
+override fun onActivityResult(
+    requestCode: Int,
+    resultCode: Int,
+    data: Intent?
+) {
+    super.onActivityResult(
+        requestCode,
+        resultCode,
+        data
+    )
 
-    @Deprecated("Deprecated in Android API")
-    override fun onActivityResult(
-        requestCode: Int,
-        resultCode: Int,
-        data: Intent?
-    ) {
-        super.onActivityResult(
-            requestCode,
-            resultCode,
-            data
+    if (requestCode == FILE_PICKER_REQUEST) {
+
+        val selectedUri =
+            if (resultCode == Activity.RESULT_OK) {
+                data?.data
+            } else {
+                null
+            }
+
+        isPickingFile = false
+
+        fileCallback?.onReceiveValue(
+            if (selectedUri != null) {
+                arrayOf(selectedUri)
+            } else {
+                null
+            }
         )
 
-        if (requestCode == FILE_PICKER_REQUEST) {
+        fileCallback = null
+    }
 
-            val selectedUri =
-                if (resultCode == Activity.RESULT_OK) {
-                    data?.data
-                } else {
-                    null
-                }
-                
-if (requestCode == BACKUP_CREATE_REQUEST) {
+    if (requestCode == BACKUP_CREATE_REQUEST) {
 
-    val selectedUri =
-        if (resultCode == Activity.RESULT_OK) {
-            data?.data
-        } else {
-            null
-        }
+        val selectedUri =
+            if (resultCode == Activity.RESULT_OK) {
+                data?.data
+            } else {
+                null
+            }
 
-    try {
-        if (selectedUri != null) {
+        try {
+            if (selectedUri != null) {
 
-            val content = pendingBackupContent
-                ?: throw Exception("Backup data unavailable")
+                val content = pendingBackupContent
+                    ?: throw Exception("Backup data unavailable")
 
-            contentResolver.openOutputStream(selectedUri)?.use {
-                it.write(content.toByteArray(Charsets.UTF_8))
-            } ?: throw Exception("Could not write backup")
+                contentResolver.openOutputStream(selectedUri)?.use {
+                    it.write(content.toByteArray(Charsets.UTF_8))
+                } ?: throw Exception("Could not write backup")
+
+                Toast.makeText(
+                    this@MainActivity,
+                    "Fin UniQ backup saved successfully",
+                    Toast.LENGTH_LONG
+                ).show()
+
+            } else {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Backup cancelled",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+
+        } catch (e: Exception) {
 
             Toast.makeText(
                 this@MainActivity,
-                "Fin UniQ backup saved successfully",
+                "Backup failed: ${e.message}",
                 Toast.LENGTH_LONG
             ).show()
 
-        } else {
-            Toast.makeText(
-                this@MainActivity,
-                "Backup cancelled",
-                Toast.LENGTH_SHORT
-            ).show()
+        } finally {
+            pendingBackupContent = null
+            isPickingFile = false
         }
-
-    } catch (e: Exception) {
-
-        Toast.makeText(
-            this@MainActivity,
-            "Backup failed: ${e.message}",
-            Toast.LENGTH_LONG
-        ).show()
-
-    } finally {
-        pendingBackupContent = null
-        isPickingFile = false
     }
 }
-
 
             isPickingFile = false
 

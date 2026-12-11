@@ -3824,6 +3824,43 @@ function establishLoanLedgerBaseline(loan) {
     ).filter(Boolean)
   );
 
+   // Do not migrate a loan while a future-dated payment
+  // is waiting to be applied.
+  const baselineDate = today();
+
+  const futurePayment = (data.transactions || []).find(transaction => {
+    if (!transaction) return false;
+
+    const isLoanPayment = [
+      "loan_emi",
+      "loan_emi_manual",
+      "loan_prepayment"
+    ].includes(String(transaction.transactionRole || ""));
+
+    if (!isLoanPayment) return false;
+
+    const linkedToLoan =
+      String(transaction.loanId || "") === String(loan.id);
+
+    const foundInHistory =
+      historicalIds.has(String(transaction.id || ""));
+
+    return (
+      (linkedToLoan || foundInHistory) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(String(transaction.date || "")) &&
+      String(transaction.date) > baselineDate
+    );
+  });
+
+  if (futurePayment) {
+    return {
+      success: false,
+      reason:
+        "A future-dated loan payment exists. " +
+        "Please resolve that payment before changing loan terms."
+    };
+ }
+
   // Archive the old history; do not replay it against
   // the current outstanding balance.
   loan.baselinePaymentHistory = [

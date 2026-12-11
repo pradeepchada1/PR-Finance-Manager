@@ -5278,30 +5278,29 @@ function calculateLoanEmiForTenure(balance, annualRate, months) {
   return Math.ceil(emi * 100) / 100;
 }
 
-function saveLoan() {
 
+function saveLoan() {
   const name = val("loanName").trim();
   const balance = num("loanBalance");
   const rate = num("loanRate");
-  const payment = num("loanPayment");
+  const enteredPayment = num("loanPayment");
+  let months = num("loanMonths");
 
   if (!name) return alert("Enter loan name.");
 
   if (
-    !Number.isFinite(balance) ||
-    balance < 0 ||
-    !Number.isFinite(rate) ||
-    rate < 0 ||
-    !Number.isFinite(payment) ||
-    payment < 0
+    !Number.isFinite(balance) || balance < 0 ||
+    !Number.isFinite(rate) || rate < 0 ||
+    !Number.isFinite(enteredPayment) || enteredPayment < 0 ||
+    !Number.isFinite(months) || months < 0
   ) {
     return alert("Enter valid loan details.");
   }
 
-  let old;
+  let old = null;
 
   if (editingLoanId) {
-    old = data.loans.find(
+    old = (data.loans || []).find(
       l => String(l.id) === String(editingLoanId)
     );
 
@@ -5310,12 +5309,11 @@ function saveLoan() {
       cancelLoanEdit();
       return;
     }
-    } else {
-
+  } else {
     const duplicateLoan = (data.loans || []).find(
       l =>
         String(l.name || "").trim().toLowerCase() ===
-        name.trim().toLowerCase()
+        name.toLowerCase()
     );
 
     if (duplicateLoan) {
@@ -5324,23 +5322,142 @@ function saveLoan() {
         "Please use a different loan name or edit the existing loan."
       );
     }
+  }
 
-    old = null;
-     }
+  const currentBalance = old
+    ? Number(old.balance || 0)
+    : balance;
+
+  let payment = enteredPayment;
+
+  if (old && Number(old.payment || 0) > 0) {
+    const oldRate = Number(old.rate || 0);
+    const oldPayment = Number(old.payment || 0);
+
+    const rateChanged = Math.abs(rate - oldRate) > 0.000001;
+    const paymentChanged =
+      Math.abs(enteredPayment - oldPayment) > 0.000001;
+
+    if (rateChanged || paymentChanged) {
+      // Validate existing history before changing future loan terms.
+      const validation = canRebuildLoanLedger(old);
+
+      if (!validation.allowed) {
+        return alert(
+          "Loan terms cannot be changed safely:\n\n" +
+          validation.reason +
+          "\n\nNo changes were saved."
+        );
+      }
+
+      // Determine remaining tenure using current loan terms.
+      let existingMonths = calculateLoanRemainingMonths(
+        currentBalance,
+        oldRate,
+        oldPayment
+      );
+
+      if (
+        !existingMonths &&
+        Number.isInteger(Number(old.months)) &&
+        Number(old.months) > 0
+      ) {
+        existingMonths = Number(old.months);
+      }
+
+      if (!existingMonths || existingMonths > 1200) {
+        return alert(
+          "The remaining tenure cannot be calculated safely.\n\n" +
+          "Please verify the existing EMI and remaining months before changing the loan."
+        );
+      }
+
+      let question;
+
+      if (rateChanged && paymentChanged) {
+        question =
+          "You changed both the interest rate and EMI.\n\n" +
+          "Choose how to adjust the loan:\n\n" +
+          "1. Keep the new EMI and adjust remaining tenure.\n" +
+          "2. Keep the existing tenure and calculate the required EMI.";
+      } else if (rateChanged) {
+        question =
+          "Interest rate changed from " + oldRate + "% to " + rate + "%.\n\n" +
+          "Choose how to adjust the loan:\n\n" +
+          "1. Keep existing EMI and adjust remaining tenure.\n" +
+          "2. Keep existing tenure and adjust EMI.";
+      } else {
+        question =
+          "Monthly EMI changed from ₹" +
+          oldPayment.toLocaleString("en-IN") +
+          " to ₹" +
+          enteredPayment.toLocaleString("en-IN") +
+          ".\n\n" +
+          "Choose how to adjust the loan:\n\n" +
+          "1. Keep the new EMI and adjust remaining tenure.\n" +
+          "2. Keep existing tenure and calculate the required EMI.";
+      }
+
+      const choice = prompt(question + "\n\nEnter 1 or 2:");
+
+      if (choice === null) return;
+
+      if (choice.trim() !== "1" && choice.trim() !== "2") {
+        return alert("Invalid choice. No changes were saved.");
+      }
+
+      if (choice.trim() === "1") {
+        // Keep the selected EMI and recalculate remaining months.
+        payment = rateChanged && !paymentChanged
+          ? oldPayment
+          : enteredPayment;
+
+        months = calculateLoanRemainingMonths(
+          currentBalance,
+          rate,
+          payment
+        );
+
+        if (months === null) {
+          return alert(
+            "This EMI is not sufficient to repay the loan at the new interest rate.\n\n" +
+            "Increase the EMI or choose a different adjustment."
+          );
+        }
+      } else {
+        // Keep existing tenure and calculate the required EMI.
+        payment = calculateLoanEmiForTenure(
+          currentBalance,
+          rate,
+          existingMonths
+        );
+
+        if (payment === null) {
+          return alert(
+            "The required EMI could not be calculated safely.\n\n" +
+            "No changes were saved."
+          );
+        }
+
+        months = existingMonths;
+      }
+    }
+  }
 
   const selectedDueDate =
     val("loanDueDate") || old?.dueDate || "";
 
   const item = {
     ...old,
-
     id: old?.id || uid(),
     name,
-    // Preserve the calculated balance when editing an existing loan.
-balance: old ? Number(old.balance || 0) : balance,
+
+    // Never change calculated outstanding balance through term editing.
+    balance: currentBalance,
+
     rate,
     payment,
-    months: num("loanMonths"),
+    months,
     dueDate: selectedDueDate,
 
     emiDueDay: Number(
@@ -5348,32 +5465,41 @@ balance: old ? Number(old.balance || 0) : balance,
       (selectedDueDate ? selectedDueDate.split("-")[2] : 0)
     ),
 
-    // Preserve verified original principal.
     originalBalance: old
       ? (old.originalBalance ?? null)
       : balance,
 
     originalBalanceVerified: old
-  ? (old.originalBalanceVerified === true)
-  : true,
+      ? (old.originalBalanceVerified === true)
+      : true,
 
-// Bank reconciliation details.
-bankVerifiedBalance: old?.bankVerifiedBalance ?? null,
+    bankVerifiedBalance: old?.bankVerifiedBalance ?? null,
+    bankVerifiedDate: old?.bankVerifiedDate || "",
 
-bankVerifiedDate: old?.bankVerifiedDate || "",
-
-bankReconciliationHistory: Array.isArray(
-  old?.bankReconciliationHistory
-)
-  ? old.bankReconciliationHistory
-  : []
+    bankReconciliationHistory: Array.isArray(
+      old?.bankReconciliationHistory
+    )
+      ? old.bankReconciliationHistory
+      : []
   };
 
   FinUniQUpsertCentralRecord("loans", item);
 
+  // Refresh the future EMI reminder using the updated EMI.
+  if (typeof scheduleLoanReminder === "function") {
+    scheduleLoanReminder(item);
+  }
+
   save();
 
-  alert("Loan saved successfully.");
+  alert(
+    "Loan saved successfully.\n\n" +
+    "Outstanding balance: ₹" +
+    currentBalance.toLocaleString("en-IN") +
+    "\nMonthly EMI: ₹" +
+    payment.toLocaleString("en-IN") +
+    "\nRemaining months: " + (months || "Not specified")
+  );
 
   cancelLoanEdit();
 }

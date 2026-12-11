@@ -6134,12 +6134,12 @@ if (amount > availableBalance) {
     loanBalanceApplied: true
   };
 
-  const loanSnapshot = JSON.parse(
+    const partPaymentSnapshot = JSON.parse(
     JSON.stringify(loan)
   );
 
   function rollbackPartPayment() {
-    Object.assign(loan, loanSnapshot);
+    Object.assign(loan, partPaymentSnapshot);
 
     FinUniQDeleteCentralRecord(
       "transactions",

@@ -5469,15 +5469,58 @@ else if (
       Math.abs(enteredPayment - oldPayment) > 0.000001;
 
     if (rateChanged || paymentChanged) {
-      // Validate existing history before changing future loan terms.
-      const validation = canRebuildLoanLedger(old, false);
+      
+      // Establish a safe baseline for older loans before
+      // validating changes to future loan terms.
+
+      const loanSnapshot = JSON.parse(JSON.stringify(old));
+
+      const transactionFlags = (data.transactions || []).map(t => ({
+        transaction: t,
+        hadFlag: Object.prototype.hasOwnProperty.call(
+          t,
+          "loanBaselineHistorical"
+        ),
+        value: t.loanBaselineHistorical
+      }));
+
+      const baseline = establishLoanLedgerBaseline(old);
+
+      if (!baseline.success) {
+        return alert(
+          "Loan terms cannot be changed safely:\n\n" +
+          baseline.reason +
+          "\n\nNo changes were saved."
+        );
+      }
+
+      const validation = canRebuildLoanLedger(old);
 
       if (!validation.allowed) {
+
+        // Roll back the baseline migration if validation fails.
+        Object.keys(old).forEach(key => delete old[key]);
+        Object.assign(old, loanSnapshot);
+
+        transactionFlags.forEach(item => {
+          if (item.hadFlag) {
+            item.transaction.loanBaselineHistorical = item.value;
+          } else {
+            delete item.transaction.loanBaselineHistorical;
+          }
+        });
+
         return alert(
           "Loan terms cannot be changed safely:\n\n" +
           validation.reason +
           "\n\nNo changes were saved."
         );
+      }
+
+      // Persist the one-time migration even if the user
+      // later cancels the repayment-plan adjustment.
+      if (baseline.changed) {
+        save();
       }
 
       // Determine remaining tenure using current loan terms.

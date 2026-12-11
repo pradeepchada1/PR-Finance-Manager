@@ -5325,12 +5325,24 @@ function saveLoan() {
   }
 
   const currentBalance = old
-    ? Number(old.balance || 0)
-    : balance;
+  ? Number(old.balance || 0)
+  : balance;
 
-  let payment = enteredPayment;
+let payment = enteredPayment;
 
-  if (old && Number(old.payment || 0) > 0) {
+// A fully repaid loan must not trigger repayment-plan calculations.
+if (old && currentBalance <= 0) {
+  payment = 0;
+  months = 0;
+}
+
+// Setting EMI to zero converts it to a non-EMI loan.
+// Do not show the adjustment prompt in that case.
+else if (
+  old &&
+  Number(old.payment || 0) > 0 &&
+  enteredPayment > 0
+) {
     const oldRate = Number(old.rate || 0);
     const oldPayment = Number(old.payment || 0);
 

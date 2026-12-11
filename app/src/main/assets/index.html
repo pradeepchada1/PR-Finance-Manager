@@ -4484,6 +4484,13 @@ function editTransaction(id) {
   );
 
   if (!t) return alert("Transaction not found.");
+   if (t.loanBaselineHistorical) {
+    return alert(
+      "Archived historical loan payments cannot be edited.\n\n" +
+      "These records belong to the loan's previous balance history " +
+      "and are preserved for reference."
+    );
+   }
 
    if (t.source === "FinUniQ_AutoBillPayment") {
     return alert(

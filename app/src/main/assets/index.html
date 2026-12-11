@@ -3894,6 +3894,7 @@ function establishLoanLedgerBaseline(loan) {
 
   const payments = (data.transactions || []).filter(t =>
     t &&
+   !t.loanBaselineHistorical &&
     String(t.loanId || "") === String(loan.id) &&
     [
       "loan_emi",

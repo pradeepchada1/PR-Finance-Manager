@@ -5815,7 +5815,6 @@ function renderLoans() {
   : "<div class='empty'>No loans entered yet</div>";
 }
 
-
 function recordLoanPartPayment(id) {
 
   const loan = (data.loans || []).find(
@@ -5826,7 +5825,6 @@ function recordLoanPartPayment(id) {
     return alert("Loan record not found.");
   }
 
-  // Validate the existing loan ledger.
   const validation = canRebuildLoanLedger(loan);
 
   if (!validation.allowed) {
@@ -5838,7 +5836,6 @@ function recordLoanPartPayment(id) {
 
   const paymentDate = today();
 
-  // Prevent multiple loan payments on the same date.
   const sameDatePayment = (data.transactions || []).some(t =>
     t &&
     String(t.loanId || "") === String(loan.id) &&
@@ -5872,7 +5869,29 @@ function recordLoanPartPayment(id) {
     return alert("Enter a valid part-payment amount.");
   }
 
-  // Create the payment transaction.
+  // Estimate the remaining tenure before this part-payment.
+  const oldBalance = Number(loan.balance || 0);
+  const oldRate = Number(loan.rate || 0);
+  const oldPayment = Number(loan.payment || 0);
+
+  let existingMonths = null;
+
+  if (oldPayment > 0) {
+    existingMonths = calculateLoanRemainingMonths(
+      oldBalance,
+      oldRate,
+      oldPayment
+    );
+
+    if (
+      !existingMonths &&
+      Number.isInteger(Number(loan.months)) &&
+      Number(loan.months) > 0
+    ) {
+      existingMonths = Number(loan.months);
+    }
+  }
+
   const transaction = {
     id: uid(),
     name: String(loan.name || "Loan") + " - Loan Part-Payment",
@@ -5887,19 +5906,25 @@ function recordLoanPartPayment(id) {
     loanBalanceApplied: true
   };
 
-  // Preserve the original loan for rollback.
   const loanSnapshot = JSON.parse(
     JSON.stringify(loan)
   );
 
-  // Add the transaction before rebuilding the ledger.
+  function rollbackPartPayment() {
+    Object.assign(loan, loanSnapshot);
+
+    FinUniQDeleteCentralRecord(
+      "transactions",
+      transaction.id
+    );
+  }
+
   data.transactions.unshift(transaction);
 
   if (!Array.isArray(loan.paymentHistory)) {
     loan.paymentHistory = [];
   }
 
-  // Add a temporary matching history entry.
   loan.paymentHistory.push({
     id: transaction.id,
     transactionId: transaction.id,
@@ -5908,19 +5933,10 @@ function recordLoanPartPayment(id) {
     label: "Part-Payment"
   });
 
-  // Recalculate from original principal and all payments.
   const result = rebuildLoanLedger(loan);
 
   if (!result.success) {
-
-    // Restore the original loan.
-    Object.assign(loan, loanSnapshot);
-
-    // Remove the failed transaction.
-    FinUniQDeleteCentralRecord(
-      "transactions",
-      transaction.id
-    );
+    rollbackPartPayment();
 
     return alert(
       "Part-payment could not be recorded:\n" +
@@ -5929,14 +5945,119 @@ function recordLoanPartPayment(id) {
     );
   }
 
+  const newBalance = Number(loan.balance || 0);
+
+  // Offer repayment-plan adjustment only for EMI loans.
+  if (oldPayment > 0 && newBalance > 0) {
+
+    let question =
+      "Part-payment successfully calculated.\n\n" +
+      "New outstanding balance: ₹" +
+      newBalance.toLocaleString("en-IN") +
+      "\n\nChoose how to adjust future repayments:\n\n" +
+      "1. Keep current EMI (₹" +
+      oldPayment.toLocaleString("en-IN") +
+      ") and reduce remaining tenure.";
+
+    if (existingMonths && existingMonths <= 1200) {
+      question +=
+        "\n\n2. Keep existing remaining tenure (" +
+        existingMonths +
+        " months) and calculate a lower EMI.";
+    }
+
+    const choice = prompt(
+      question + "\n\nEnter your choice:"
+    );
+
+    if (choice === null) {
+      rollbackPartPayment();
+      save();
+      return alert(
+        "Part-payment cancelled. No changes were saved."
+      );
+    }
+
+    if (choice.trim() === "1") {
+
+      const newMonths = calculateLoanRemainingMonths(
+        newBalance,
+        oldRate,
+        oldPayment
+      );
+
+      if (newMonths === null) {
+        rollbackPartPayment();
+        save();
+
+        return alert(
+          "The current EMI is not sufficient to repay the remaining balance.\n\n" +
+          "The part-payment was rolled back. No changes were saved."
+        );
+      }
+
+      loan.payment = oldPayment;
+      loan.months = newMonths;
+
+    } else if (
+      choice.trim() === "2" &&
+      existingMonths &&
+      existingMonths <= 1200
+    ) {
+
+      const newEmi = calculateLoanEmiForTenure(
+        newBalance,
+        oldRate,
+        existingMonths
+      );
+
+      if (newEmi === null) {
+        rollbackPartPayment();
+        save();
+
+        return alert(
+          "The revised EMI could not be calculated safely.\n\n" +
+          "The part-payment was rolled back. No changes were saved."
+        );
+      }
+
+      loan.payment = newEmi;
+      loan.months = existingMonths;
+
+    } else {
+      rollbackPartPayment();
+      save();
+
+      return alert(
+        "Invalid choice. The part-payment was rolled back."
+      );
+    }
+
+  } else if (oldPayment > 0 && newBalance === 0) {
+    loan.payment = 0;
+    loan.months = 0;
+  }
+
+  // Refresh the future EMI reminder with the adjusted EMI.
+  if (
+    oldPayment > 0 &&
+    typeof scheduleLoanReminder === "function"
+  ) {
+    scheduleLoanReminder(loan);
+  }
+
   save();
 
   alert(
     "Part-payment recorded successfully.\n\n" +
-    "Amount: ₹" +
+    "Part-payment: ₹" +
     amount.toLocaleString("en-IN") +
-    "\nNew calculated balance: ₹" +
-    Number(loan.balance).toLocaleString("en-IN")
+    "\nNew outstanding balance: ₹" +
+    newBalance.toLocaleString("en-IN") +
+    "\nMonthly EMI: ₹" +
+    Number(loan.payment || 0).toLocaleString("en-IN") +
+    "\nRemaining months: " +
+    (loan.months || "Not specified")
   );
 
   render();

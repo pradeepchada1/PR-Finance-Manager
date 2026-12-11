@@ -1633,7 +1633,10 @@ function save(){
 function el(id){
   return document.getElementById(id);
 }
-function val(id){return el(id).value}
+function val(id){
+  const field = el(id);
+  return field ? field.value : "";
+ }
 function num(id){return Math.max(0,Number(val(id)||0))}
 
 

@@ -1933,10 +1933,10 @@ function drawChart(inc,exp,inv){
  // The donut allocates income across expenses, investments and
  // remaining balance. If spending exceeds income, show the outflows.
  const parts=[
-  {value:expenses,color:"#55aaff"},
-  {value:investments,color:"#e9b94f"},
-  {value:Math.max(0,remaining),color:"#32d69a"}
- ];
+  {value:expenses,color:"#D97968"},
+  {value:investments,color:"#C49A4A"},
+  {value:Math.max(0,remaining),color:"#6D9C79"}
+];
 
  let total=parts.reduce((s,p)=>s+p.value,0);
 

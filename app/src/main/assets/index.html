@@ -3794,10 +3794,13 @@ cancelTransactionEdit();
   }
 
   if (
+  requireOriginalBalance &&
+  (
     loan.originalBalanceVerified !== true ||
     !Number.isFinite(Number(loan.originalBalance)) ||
     Number(loan.originalBalance) < 0
-  ) {
+  )
+) {
     return {
       allowed: false,
       reason: "The original loan balance is not verified."

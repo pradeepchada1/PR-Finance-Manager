@@ -47,6 +47,8 @@ class MainActivity : FragmentActivity() {
     companion object {
         private const val FILE_PICKER_REQUEST = 1001
         private const val NOTIFICATION_PERMISSION_REQUEST = 2001
+        private const val BACKUP_CREATE_REQUEST = 1002
+        private var pendingBackupContent: String? = null
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

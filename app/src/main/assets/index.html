@@ -3339,6 +3339,7 @@ if (
     // Prevent duplicate payments, excluding the transaction being edited.
     const duplicate = (data.transactions || []).some(t =>
       t &&
+           !t.loanBaselineHistorical &&
       String(t.id) !== String(existing?.id || "") &&
       String(t.loanId || "") === String(loan.id) &&
       String(t.date || "") === date &&

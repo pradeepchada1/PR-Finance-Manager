@@ -6049,8 +6049,9 @@ function recordLoanPartPayment(id) {
 
   const paymentDate = today();
 
-  const sameDatePayment = (data.transactions || []).some(t =>
+    const sameDatePayment = (data.transactions || []).some(t =>
     t &&
+    !t.loanBaselineHistorical &&
     String(t.loanId || "") === String(loan.id) &&
     String(t.date || "") === paymentDate &&
     [

@@ -547,82 +547,49 @@ fun acknowledgeBillAutoPayment(eventId: String) {
 }
     }
 
-    inner class DownloadBridge {
+    
+inner class DownloadBridge {
 
-        @JavascriptInterface
-        fun saveBackup(content: String) {
+    @JavascriptInterface
+    fun saveBackup(content: String) {
+
+        runOnUiThread {
 
             try {
+                pendingBackupContent = content
+                isPickingFile = true
 
-                val values = ContentValues().apply {
-
-                    put(
-                        MediaStore.Downloads.DISPLAY_NAME,
+                val intent = Intent(
+                    Intent.ACTION_CREATE_DOCUMENT
+                ).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/json"
+                    putExtra(
+                        Intent.EXTRA_TITLE,
                         "Fin-UniQ-Backup.json"
                     )
-
-                    put(
-                        MediaStore.Downloads.MIME_TYPE,
-                        "application/json"
-                    )
-
-                    put(
-                        MediaStore.Downloads.IS_PENDING,
-                        1
-                    )
                 }
 
-                val uri = contentResolver.insert(
-                    MediaStore.Downloads.EXTERNAL_CONTENT_URI,
-                    values
-                ) ?: throw Exception(
-                    "Could not create backup"
+                startActivityForResult(
+                    intent,
+                    BACKUP_CREATE_REQUEST
                 )
-
-                contentResolver.openOutputStream(uri)?.use {
-                    it.write(
-                        content.toByteArray(Charsets.UTF_8)
-                    )
-                } ?: throw Exception(
-                    "Could not write backup"
-                )
-
-                values.clear()
-
-                values.put(
-                    MediaStore.Downloads.IS_PENDING,
-                    0
-                )
-
-                contentResolver.update(
-                    uri,
-                    values,
-                    null,
-                    null
-                )
-
-                runOnUiThread {
-
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Backup saved in Downloads",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
 
             } catch (e: Exception) {
 
-                runOnUiThread {
+                pendingBackupContent = null
+                isPickingFile = false
 
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Backup failed: ${e.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
+                Toast.makeText(
+                    this@MainActivity,
+                    "Unable to create backup: ${e.message}",
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }
+}
+
 
     @Deprecated("Deprecated in Android API")
     override fun onActivityResult(
@@ -658,7 +625,6 @@ fun acknowledgeBillAutoPayment(eventId: String) {
             fileCallback = null
         }
     }
-
     
 private fun handleAppBackPress() {
 

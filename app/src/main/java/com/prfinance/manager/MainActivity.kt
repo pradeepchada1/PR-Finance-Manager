@@ -5,7 +5,6 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlarmManager
 import android.app.PendingIntent
-import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -13,7 +12,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
-import android.provider.MediaStore
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -611,6 +609,54 @@ inner class DownloadBridge {
                 } else {
                     null
                 }
+                
+if (requestCode == BACKUP_CREATE_REQUEST) {
+
+    val selectedUri =
+        if (resultCode == Activity.RESULT_OK) {
+            data?.data
+        } else {
+            null
+        }
+
+    try {
+        if (selectedUri != null) {
+
+            val content = pendingBackupContent
+                ?: throw Exception("Backup data unavailable")
+
+            contentResolver.openOutputStream(selectedUri)?.use {
+                it.write(content.toByteArray(Charsets.UTF_8))
+            } ?: throw Exception("Could not write backup")
+
+            Toast.makeText(
+                this@MainActivity,
+                "Fin UniQ backup saved successfully",
+                Toast.LENGTH_LONG
+            ).show()
+
+        } else {
+            Toast.makeText(
+                this@MainActivity,
+                "Backup cancelled",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+
+    } catch (e: Exception) {
+
+        Toast.makeText(
+            this@MainActivity,
+            "Backup failed: ${e.message}",
+            Toast.LENGTH_LONG
+        ).show()
+
+    } finally {
+        pendingBackupContent = null
+        isPickingFile = false
+    }
+}
+
 
             isPickingFile = false
 

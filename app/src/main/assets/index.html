@@ -4153,19 +4153,20 @@ function rebuildLoanLedger(loan) {
   }
 
   const payments = (data.transactions || [])
-    .filter(t =>
-      t &&
-      String(t.loanId || "") === String(loan.id) &&
-      [
-        "loan_emi",
-        "loan_emi_manual",
-        "loan_prepayment"
-      ].includes(String(t.transactionRole || ""))
-    )
-    .slice()
-    .sort((a, b) =>
-      String(a.date).localeCompare(String(b.date))
-    );
+  .filter(t =>
+    t &&
+    !t.loanBaselineHistorical &&
+    String(t.loanId || "") === String(loan.id) &&
+    [
+      "loan_emi",
+      "loan_emi_manual",
+      "loan_prepayment"
+    ].includes(String(t.transactionRole || ""))
+  )
+  .slice()
+  .sort((a, b) =>
+    String(a.date).localeCompare(String(b.date))
+  );
 
   // Same-day payments need a reliable sequence.
   for (let i = 1; i < payments.length; i++) {

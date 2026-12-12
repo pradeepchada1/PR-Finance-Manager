@@ -327,96 +327,190 @@ canvas{width:100%;height:170px}
 
 <main>
 
+
 <section id="dashboard" class="page active">
- <div class="welcome">
-  <div>
- <h3 id="welcomeMessage">Welcome back!</h3>
- <p>Build Wealth • Achieve Dreams</p>
-  </div>
-  <div class="health">Financial Health<strong id="health">--</strong></div>
- </div>
- <div class="grid">
-  <div class="stat"><small>Total Assets</small><strong id="assets">₹0</strong></div>
-  <div class="stat"><small>Total Liabilities</small><strong id="liabilities">₹0</strong></div>
-  <div class="stat"><small>Net Worth</small><strong id="networth">₹0</strong></div>
-  <div class="stat"><small>Monthly Income</small><strong id="income">₹0</strong></div>
-  <div class="stat"><small>Monthly Expenses</small><strong id="expenses">₹0</strong></div>
-  <div class="stat"><small>Monthly Balance</small><strong id="balance">₹0</strong></div>
- </div>
- <div class="card overview-card">
-  <div class="row"><h3>Monthly Overview</h3><span class="pill" id="monthLabel"></span></div>
-  <div class="overview-income">
-   <small>Total Monthly Income</small>
-   <strong id="overviewIncome">₹0</strong>
-  </div>
-  <div class="overview-layout">
-   <div class="overview-chart-wrap">
-    <canvas id="chart" width="320" height="320"></canvas>
-    <div class="overview-center">
-     <strong id="overviewCenter">₹0</strong>
-     <small id="overviewCenterLabel">Remaining</small>
+
+  <!-- Welcome and Financial Health -->
+  <div class="fuq-welcome">
+    <div>
+      <h2 id="welcomeMessage">Welcome back!</h2>
+      <p>Build Wealth <span>•</span> Achieve Dreams</p>
     </div>
-   </div>
-   <div class="overview-legend">
-    <div class="overview-legend-item">
-     <i class="legend-dot" style="background:#55aaff"></i>
-     <div><span>Expenses</span><b class="red" id="overviewExpenses">₹0</b></div>
+    <div class="fuq-health">
+      <div class="fuq-health-label">Financial Health</div>
+      <strong id="health">--</strong>
+      <small>Out of 100</small>
     </div>
-    <div class="overview-legend-item">
-     <i class="legend-dot" style="background:#e9b94f"></i>
-     <div><span>Investments</span><b class="gold" id="overviewInvestments">₹0</b></div>
+  </div>
+
+  <!-- Financial Summary -->
+  <div class="fuq-summary-grid">
+
+    <div class="fuq-summary fuq-assets">
+      <div class="fuq-summary-icon">▣</div>
+      <small>Total Assets</small>
+      <strong id="assets">₹0</strong>
     </div>
-    <div class="overview-legend-item">
-     <i class="legend-dot" style="background:#32d69a"></i>
-     <div><span>Remaining Balance</span><b class="green" id="overviewRemaining">₹0</b></div>
+
+    <div class="fuq-summary fuq-liabilities">
+      <div class="fuq-summary-icon">⚖</div>
+      <small>Total Liabilities</small>
+      <strong id="liabilities">₹0</strong>
     </div>
-   </div>
+
+    <div class="fuq-summary fuq-networth">
+      <div class="fuq-summary-icon">◆</div>
+      <small>Net Worth</small>
+      <strong id="networth">₹0</strong>
+    </div>
+
+    <div class="fuq-summary fuq-income">
+      <div class="fuq-summary-icon">↗</div>
+      <small>Monthly Income</small>
+      <strong id="income">₹0</strong>
+    </div>
+
+    <div class="fuq-summary fuq-expenses">
+      <div class="fuq-summary-icon">▤</div>
+      <small>Monthly Expenses</small>
+      <strong id="expenses">₹0</strong>
+    </div>
+
+    <div class="fuq-summary fuq-balance">
+      <div class="fuq-summary-icon">₹</div>
+      <small>Monthly Balance</small>
+      <strong id="balance">₹0</strong>
+    </div>
+
   </div>
-  <div class="overview-foot">
-   <div class="overview-metric"><small>Income</small><strong class="green" id="overviewIncomeSmall">₹0</strong></div>
-   <div class="overview-metric"><small>Expenses</small><strong class="red" id="overviewExpensesSmall">₹0</strong></div>
-   <div class="overview-metric"><small>Investments</small><strong class="gold" id="overviewInvestmentsSmall">₹0</strong></div>
+
+  <!-- Monthly Overview -->
+  <div class="fuq-overview-card">
+
+    <div class="fuq-section-heading">
+      <div>
+        <h3>Monthly Overview</h3>
+        <p>Your financial activity</p>
+      </div>
+      <span class="fuq-month-pill" id="monthLabel"></span>
+    </div>
+
+    <div class="fuq-total-income">
+      <small>Total Monthly Income</small>
+      <strong id="overviewIncome">₹0</strong>
+    </div>
+
+    <div class="fuq-chart-layout">
+
+      <div class="fuq-chart-container">
+        <canvas id="chart" width="320" height="320"></canvas>
+
+        <div class="fuq-chart-center">
+          <strong id="overviewCenter">₹0</strong>
+          <small id="overviewCenterLabel">Remaining</small>
+        </div>
+      </div>
+
+      <div class="fuq-chart-legend">
+
+        <div>
+          <i class="fuq-dot fuq-dot-expenses"></i>
+          <span>Expenses</span>
+          <strong class="red" id="overviewExpenses">₹0</strong>
+        </div>
+
+        <div>
+          <i class="fuq-dot fuq-dot-investments"></i>
+          <span>Investments</span>
+          <strong class="gold" id="overviewInvestments">₹0</strong>
+        </div>
+
+        <div>
+          <i class="fuq-dot fuq-dot-remaining"></i>
+          <span>Remaining Balance</span>
+          <strong class="green" id="overviewRemaining">₹0</strong>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="fuq-overview-footer">
+      <div>
+        <small>Income</small>
+        <strong class="green" id="overviewIncomeSmall">₹0</strong>
+      </div>
+
+      <div>
+        <small>Expenses</small>
+        <strong class="red" id="overviewExpensesSmall">₹0</strong>
+      </div>
+
+      <div>
+        <small>Investments</small>
+        <strong class="gold" id="overviewInvestmentsSmall">₹0</strong>
+      </div>
+    </div>
+
   </div>
- </div>
- 
-<div class="card quick-card">
-  <div class="row">
-   <h3>Quick Actions</h3>
-   <span class="pill">Shortcuts</span>
+
+  <!-- Quick Actions -->
+  <div class="fuq-quick-card">
+
+    <div class="fuq-section-heading">
+      <div>
+        <h3>Quick Actions</h3>
+        <p>Everything you need, one tap away</p>
+      </div>
+      <span class="fuq-shortcut-label">SHORTCUTS</span>
+    </div>
+
+    <div class="fuq-action-grid">
+
+      <button class="fuq-action fuq-action-purple"
+        onclick="showPage('transactions')">
+        <span class="fuq-action-icon">＋</span>
+        <strong>Transactions</strong>
+        <small>Income & expenses</small>
+      </button>
+
+      <button class="fuq-action fuq-action-blue"
+        onclick="showPage('loans')">
+        <span class="fuq-action-icon">▤</span>
+        <strong>Loan Manager</strong>
+        <small>Loans & EMIs</small>
+      </button>
+
+      <button class="fuq-action fuq-action-lavender"
+        onclick="showPage('cards')">
+        <span class="fuq-action-icon">▣</span>
+        <strong>Credit Cards</strong>
+        <small>Card payments</small>
+      </button>
+
+      <button class="fuq-action fuq-action-ruby"
+        onclick="showPage('bills')">
+        <span class="fuq-action-icon">▧</span>
+        <strong>Bills Manager</strong>
+        <small>Upcoming bills</small>
+      </button>
+
+      <button class="fuq-action fuq-action-green"
+        onclick="showPage('investments')">
+        <span class="fuq-action-icon">↗</span>
+        <strong>Investments</strong>
+        <small>Grow your wealth</small>
+      </button>
+
+      <button class="fuq-action fuq-action-amber"
+        onclick="showPage('reports')">
+        <span class="fuq-action-icon">▥</span>
+        <strong>Reports</strong>
+        <small>Financial insights</small>
+      </button>
+
+    </div>
   </div>
 
-  <div class="quick-grid">
-   <button class="quick-action" onclick="showPage('transactions')">
-    <span class="quick-icon">＋</span>
-    <span><strong>Transactions</strong><small>Add income or expense</small></span>
-   </button>
-
-   <button class="quick-action" onclick="showPage('loans')">
-    <span class="quick-icon">▤</span>
-    <span><strong>Loan Manager</strong><small>Track loans and EMIs</small></span>
-   </button>
-
-   <button class="quick-action" onclick="showPage('cards')">
-    <span class="quick-icon">▣</span>
-    <span><strong>Credit Cards</strong><small>Manage card payments</small></span>
-   </button>
-
-   <button class="quick-action" onclick="showPage('bills')">
-    <span class="quick-icon">▧</span>
-    <span><strong>Bills Manager</strong><small>Track upcoming bills</small></span>
-   </button>
-
-   <button class="quick-action" onclick="showPage('investments')">
-    <span class="quick-icon">↗</span>
-    <span><strong>Investments</strong><small>Manage your portfolio</small></span>
-   </button>
-
-   <button class="quick-action" onclick="showPage('reports')">
-    <span class="quick-icon">▥</span>
-    <span><strong>Reports</strong><small>Review your finances</small></span>
-   </button>
-  </div>
-</div>
 </section>
 
 <section id="transactions" class="page">

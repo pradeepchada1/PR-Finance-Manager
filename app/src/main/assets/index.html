@@ -883,27 +883,21 @@ header{
 
 <section id="dashboard" class="page active">
 
-  <!-- Welcome and Financial Health -->
+  <!-- Welcome, tagline and Financial Health -->
   <div class="fuq-welcome">
-    <div>
+    <div class="fuq-welcome-copy">
       <h2 id="welcomeMessage">Welcome back!</h2>
-      <p>Build Wealth <span>•</span> Achieve Dreams</p>
+      <p>Build Wealth <span>•</span> Achieve Dreams <b id="healthRatingText">• Financial Health --</b></p>
     </div>
-    <div class="fuq-health">
-      <div class="fuq-health-label">Financial Health</div>
-      <strong id="health">--</strong>
+  </div>
 
-<div class="fuq-health-track"
-     role="progressbar"
-     aria-label="Financial health score"
-     aria-valuemin="0"
-     aria-valuemax="100"
-     aria-valuenow="0">
-    <span id="healthBarFill"></span>
-</div>
-
-<small>Out of 100</small>
+  <div class="fuq-health">
+    <div class="fuq-health-label">Financial Health</div>
+    <strong id="health">--</strong>
+    <div class="fuq-health-track" role="progressbar" aria-label="Financial health score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span id="healthBarFill"></span>
     </div>
+    <small>Out of 100</small>
   </div>
 
   <!-- Financial Summary -->
@@ -911,37 +905,37 @@ header{
 
     <div class="fuq-summary fuq-assets">
       <div class="fuq-summary-icon">▣</div>
-      <small>Total Assets</small>
+      <small>◆ Total Assets</small>
       <strong id="assets">₹0</strong>
     </div>
 
     <div class="fuq-summary fuq-liabilities">
       <div class="fuq-summary-icon">⚖</div>
-      <small>Total Liabilities</small>
+      <small>▤ Total Liabilities</small>
       <strong id="liabilities">₹0</strong>
     </div>
 
     <div class="fuq-summary fuq-networth">
       <div class="fuq-summary-icon">◆</div>
-      <small>Net Worth</small>
+      <small>◇ Net Worth</small>
       <strong id="networth">₹0</strong>
     </div>
 
     <div class="fuq-summary fuq-income">
       <div class="fuq-summary-icon">↗</div>
-      <small>Monthly Income</small>
+      <small>↗ Monthly Income</small>
       <strong id="income">₹0</strong>
     </div>
 
     <div class="fuq-summary fuq-expenses">
       <div class="fuq-summary-icon">▤</div>
-      <small>Monthly Expenses</small>
+      <small>↘ Monthly Expenses</small>
       <strong id="expenses">₹0</strong>
     </div>
 
     <div class="fuq-summary fuq-balance">
       <div class="fuq-summary-icon">₹</div>
-      <small>Monthly Balance</small>
+      <small>● Monthly Balance</small>
       <strong id="balance">₹0</strong>
     </div>
 
@@ -1001,23 +995,6 @@ header{
           <strong class="green" id="overviewRemaining">₹0</strong>
         </div>
 
-      </div>
-    </div>
-
-    <div class="fuq-overview-footer">
-      <div>
-        <small>Income</small>
-        <strong class="green" id="overviewIncomeSmall">₹0</strong>
-      </div>
-
-      <div>
-        <small>Expenses</small>
-        <strong class="red" id="overviewExpensesSmall">₹0</strong>
-      </div>
-
-      <div>
-        <small>Investments</small>
-        <strong class="gold" id="overviewInvestmentsSmall">₹0</strong>
       </div>
     </div>
 
@@ -1884,6 +1861,43 @@ header{
  min-width:0;
 }
   
+
+/* Fin UniQ compact dashboard layout */
+#dashboard .fuq-welcome{display:block!important;margin:2px 0 3px!important}
+#dashboard .fuq-welcome-copy{width:100%!important}
+#dashboard .fuq-welcome-copy p{display:block!important;white-space:normal!important;font-size:11px!important;margin:3px 0 5px!important}
+#dashboard #healthRatingText{font-weight:850!important;color:#7654C8!important}
+#dashboard>.fuq-health{display:grid!important;grid-template-columns:1fr auto!important;align-items:center!important;gap:3px 8px!important;min-width:0!important;max-width:none!important;width:100%!important;padding:6px 10px!important;margin:0 0 7px!important}
+#dashboard>.fuq-health .fuq-health-label{grid-column:1!important;grid-row:1!important}
+#dashboard>.fuq-health strong{grid-column:2!important;grid-row:1 / span 2!important;font-size:18px!important}
+#dashboard>.fuq-health .fuq-health-track{grid-column:1!important;grid-row:2!important;max-width:100%!important}
+#dashboard>.fuq-health small{grid-column:1 / -1!important;font-size:8px!important}
+#dashboard .fuq-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin-bottom:7px!important}
+#dashboard .fuq-summary{min-height:56px!important;padding:6px!important;grid-template-columns:1fr!important;grid-template-rows:auto auto!important;gap:2px!important;border-radius:10px!important}
+#dashboard .fuq-summary-icon{display:none!important}
+#dashboard .fuq-summary small{grid-column:1!important;grid-row:1!important;font-size:9px!important;line-height:1.15!important;white-space:normal!important}
+#dashboard .fuq-summary strong{grid-column:1!important;grid-row:2!important;font-size:12px!important;margin:0!important;overflow-wrap:anywhere!important}
+#dashboard .fuq-overview-card,#dashboard .fuq-quick-card{padding:8px!important;margin-bottom:6px!important;border-radius:12px!important}
+#dashboard .fuq-section-heading{margin-bottom:5px!important}
+#dashboard .fuq-section-heading h3{font-size:13px!important}
+#dashboard .fuq-section-heading p{display:none!important}
+#dashboard .fuq-total-income{padding:5px 8px!important;margin:2px 0 5px!important}
+#dashboard .fuq-total-income small{font-size:9px!important}
+#dashboard .fuq-total-income strong{font-size:15px!important}
+#dashboard .fuq-chart-layout{grid-template-columns:minmax(0,104px) minmax(0,1fr)!important;gap:7px!important}
+#dashboard .fuq-chart-container{width:104px!important;max-width:104px!important;aspect-ratio:1/1!important}
+#dashboard .fuq-chart-container canvas{width:100%!important;height:100%!important}
+#dashboard .fuq-chart-center strong{font-size:10px!important}
+#dashboard .fuq-chart-center small{font-size:8px!important}
+#dashboard .fuq-chart-legend{gap:4px!important}
+#dashboard .fuq-chart-legend div{gap:4px!important}
+#dashboard .fuq-chart-legend span{font-size:9px!important}
+#dashboard .fuq-chart-legend strong{font-size:10px!important}
+#dashboard .fuq-action-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+#dashboard .fuq-action{min-height:43px!important;grid-template-columns:1fr!important;grid-template-rows:auto auto!important;justify-items:center!important;text-align:center!important;padding:5px 3px!important;gap:1px!important;border-radius:9px!important}
+#dashboard .fuq-action-icon{grid-column:1!important;grid-row:1!important;width:20px!important;height:20px!important;font-size:13px!important}
+#dashboard .fuq-action strong{grid-column:1!important;grid-row:2!important;font-size:9px!important;line-height:1.1!important}
+#dashboard .fuq-action small{display:none!important}
 </style>
 
 <div class="settings-wrap">
@@ -2657,6 +2671,9 @@ const score=Math.max(0,Math.min(100,
  Math.round(cashScore+emiScore+expenseScore+investmentScore)
 ));
  el("health").textContent=score+"/100";
+ const healthRatingText = score>=80 ? "Excellent" : score>=65 ? "Good" : score>=50 ? "Average" : score>=35 ? "Needs Improvement" : "Poor";
+ const healthRatingNode=el("healthRatingText");
+ if(healthRatingNode) healthRatingNode.textContent="• "+healthRatingText;
  const healthBar = el("healthBarFill");
 
 if (healthBar) {

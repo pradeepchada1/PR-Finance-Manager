@@ -10184,7 +10184,33 @@ function renderReports(){
   </div>
  `;
 
- // Combined category data
+ // Chart categories use the user's main spending choices.
+ // "Daily Expenses" is a form group; its selected item (Food,
+ // Transportation, Household, etc.) is the category shown in the chart.
+ // Keep the detailed Expense Categories list below unchanged.
+ const chartExpenseCategories={...expenseCategories};
+ delete chartExpenseCategories["Daily Expenses"];
+
+ monthly.forEach(t=>{
+  const type=String(t.type||"").toLowerCase();
+  const category=String(t.category||"Other");
+  const amount=safeNumber(t.amount);
+  const role=String(t.transactionRole||"").toLowerCase();
+
+  if(
+   type==="expense" &&
+   isSpendingExpense(t) &&
+   category.toLowerCase()==="daily expenses" &&
+   amount>0
+  ){
+   const mainCategory=String(
+    t.transactionSubcategory||t.subcategory||"Other"
+   ).trim()||"Other";
+   addCategory(chartExpenseCategories,mainCategory,amount);
+  }
+ });
+
+ // Combined chart and Category Summary data.
  const combinedCategories=[];
 
  const addCategories=(categories,type)=>{
@@ -10199,7 +10225,7 @@ function renderReports(){
   });
  };
 
- addCategories(expenseCategories,"Expense");
+ addCategories(chartExpenseCategories,"Expense");
  addCategories(incomeCategories,"Income");
  addCategories(investmentCategories,"Investment");
 

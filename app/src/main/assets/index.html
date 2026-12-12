@@ -13428,6 +13428,179 @@ canvas{max-width:100%}
   }
 }
 
+ 
+/* Fin UniQ Dashboard - Horizontal Summary and Quick Actions */
+
+#dashboard .fuq-summary {
+  display:grid !important;
+  grid-template-columns:30px minmax(0,1fr) !important;
+  grid-template-rows:auto auto !important;
+  align-items:center !important;
+  column-gap:8px !important;
+  row-gap:3px !important;
+}
+
+#dashboard .fuq-summary-icon {
+  grid-column:1 !important;
+  grid-row:1 / 3 !important;
+  margin:0 !important;
+}
+
+#dashboard .fuq-summary small {
+  grid-column:2 !important;
+  grid-row:1 !important;
+  color:#101b4b !important;
+  font-size:12px !important;
+  line-height:1.2 !important;
+  font-weight:800 !important;
+  margin:0 !important;
+}
+
+#dashboard .fuq-summary strong {
+  grid-column:2 !important;
+  grid-row:2 !important;
+  font-size:15px !important;
+  line-height:1.2 !important;
+  color:#101b4b !important;
+}
+
+/* Monthly Overview colors and text size */
+
+#dashboard .fuq-dot-expenses {
+  background:#d33d68 !important;
+}
+
+#dashboard #overviewInvestments,
+#dashboard #overviewInvestmentsSmall {
+  color:#d99a00 !important;
+}
+
+#dashboard .fuq-chart-legend span {
+  font-size:12px !important;
+  font-weight:700 !important;
+}
+
+#dashboard .fuq-chart-legend strong {
+  font-size:14px !important;
+}
+
+/* Quick Actions: icon and label side by side */
+
+#dashboard .fuq-action {
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  text-align:left !important;
+  gap:8px !important;
+}
+
+#dashboard .fuq-action-icon {
+  flex:0 0 30px !important;
+  width:30px !important;
+  height:30px !important;
+  margin:0 !important;
+}
+
+#dashboard .fuq-action strong {
+  font-size:12px !important;
+  line-height:1.2 !important;
+}
+
+/* Mobile layout */
+
+@media(max-width:599px) {
+  #dashboard .fuq-summary {
+    grid-template-columns:23px minmax(0,1fr) !important;
+    column-gap:5px !important;
+    row-gap:2px !important;
+    padding:7px 5px !important;
+  }
+
+  #dashboard .fuq-summary-icon {
+    width:22px !important;
+    height:22px !important;
+    font-size:13px !important;
+  }
+
+  #dashboard .fuq-summary small {
+    font-size:10px !important;
+  }
+
+  #dashboard .fuq-summary strong {
+    font-size:12px !important;
+  }
+
+  #dashboard .fuq-chart-legend {
+    gap:7px !important;
+  }
+
+  #dashboard .fuq-chart-legend span {
+    font-size:10px !important;
+  }
+
+  #dashboard .fuq-chart-legend strong {
+    font-size:11px !important;
+  }
+
+  #dashboard .fuq-action {
+    min-height:48px !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    text-align:left !important;
+    gap:5px !important;
+    padding:5px 4px !important;
+  }
+
+  #dashboard .fuq-action-icon {
+    flex:0 0 23px !important;
+    width:23px !important;
+    height:23px !important;
+    font-size:13px !important;
+    margin:0 !important;
+  }
+
+  #dashboard .fuq-action strong {
+    font-size:9px !important;
+    line-height:1.15 !important;
+    overflow-wrap:anywhere !important;
+  }
+}
+
+/* Extra-small phones */
+
+@media(max-width:360px) {
+  #dashboard .fuq-summary {
+    grid-template-columns:20px minmax(0,1fr) !important;
+    column-gap:4px !important;
+    padding:6px 3px !important;
+  }
+
+  #dashboard .fuq-summary small {
+    font-size:9px !important;
+  }
+
+  #dashboard .fuq-summary strong {
+    font-size:11px !important;
+  }
+
+  #dashboard .fuq-action {
+    gap:3px !important;
+    padding:4px 3px !important;
+  }
+
+  #dashboard .fuq-action-icon {
+    flex-basis:20px !important;
+    width:20px !important;
+    height:20px !important;
+    font-size:11px !important;
+  }
+
+  #dashboard .fuq-action strong {
+    font-size:8px !important;
+  }
+}
+
 </style>
 </body>
 </html>

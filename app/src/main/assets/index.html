@@ -13198,7 +13198,236 @@ canvas{max-width:100%}
     font-size:10px;
   }
 }
+
  
+/* Fin UniQ - Full Screen Dashboard */
+@media (max-width: 599px) {
+
+  main {
+    padding: 4px 8px !important;
+  }
+
+  #dashboard {
+    height: calc(100vh - 130px);
+    overflow: hidden;
+  }
+
+  .fuq-welcome {
+    margin: 2px 0 6px !important;
+    gap: 6px;
+  }
+
+  .fuq-welcome h2 {
+    font-size: 17px !important;
+    margin: 0 0 2px !important;
+  }
+
+  .fuq-welcome p {
+    font-size: 9px !important;
+    margin: 0;
+  }
+
+  .fuq-health {
+    min-width: 76px;
+    padding: 5px !important;
+  }
+
+  .fuq-health-label,
+  .fuq-health small {
+    font-size: 8px !important;
+  }
+
+  .fuq-health strong {
+    font-size: 17px !important;
+    margin: 2px 0 !important;
+  }
+
+  /* Six summary cards in two rows */
+  .fuq-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .fuq-summary {
+    padding: 6px 5px !important;
+    border-radius: 10px !important;
+  }
+
+  .fuq-summary-icon {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 12px !important;
+    border-radius: 6px !important;
+    margin-bottom: 3px !important;
+  }
+
+  .fuq-summary small {
+    font-size: 8px !important;
+    margin-bottom: 3px !important;
+  }
+
+  .fuq-summary strong {
+    font-size: 11px !important;
+    letter-spacing: -.3px;
+  }
+
+  /* Compact Monthly Overview */
+  .fuq-overview-card,
+  .fuq-quick-card {
+    padding: 8px !important;
+    margin-bottom: 6px !important;
+    border-radius: 12px !important;
+  }
+
+  .fuq-section-heading {
+    margin-bottom: 6px !important;
+    gap: 4px;
+  }
+
+  .fuq-section-heading h3 {
+    font-size: 13px !important;
+  }
+
+  .fuq-section-heading p {
+    font-size: 8px !important;
+    margin-top: 2px !important;
+  }
+
+  .fuq-month-pill,
+  .fuq-shortcut-label {
+    padding: 4px 6px !important;
+    font-size: 8px !important;
+  }
+
+  .fuq-total-income {
+    padding: 5px 8px !important;
+    margin-bottom: 6px !important;
+    border-radius: 8px !important;
+  }
+
+  .fuq-total-income small {
+    font-size: 8px !important;
+  }
+
+  .fuq-total-income strong {
+    font-size: 15px !important;
+    margin-top: 1px !important;
+  }
+
+  .fuq-chart-layout {
+    gap: 5px !important;
+  }
+
+  .fuq-chart-container {
+    width: 100px !important;
+    height: 100px !important;
+  }
+
+  .fuq-chart-center strong {
+    font-size: 11px !important;
+  }
+
+  .fuq-chart-center small {
+    font-size: 8px !important;
+  }
+
+  .fuq-chart-legend {
+    gap: 5px !important;
+  }
+
+  .fuq-chart-legend div {
+    grid-template-columns: 7px 1fr;
+    gap: 3px;
+  }
+
+  .fuq-chart-legend span {
+    font-size: 8px !important;
+  }
+
+  .fuq-chart-legend strong {
+    font-size: 9px !important;
+  }
+
+  .fuq-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .fuq-overview-footer {
+    margin-top: 6px !important;
+    padding-top: 5px !important;
+    gap: 4px !important;
+  }
+
+  .fuq-overview-footer small {
+    font-size: 8px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .fuq-overview-footer strong {
+    font-size: 9px !important;
+  }
+
+  /* Six Quick Actions in two rows */
+  .fuq-action-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+  }
+
+  .fuq-action {
+    min-height: 48px !important;
+    padding: 4px 3px !important;
+    border-radius: 8px !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  .fuq-action-icon {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 12px !important;
+    border-radius: 6px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .fuq-action strong {
+    font-size: 8px !important;
+    line-height: 1.1;
+  }
+
+  .fuq-action small {
+    display: none !important;
+  }
+}
+
+/* Extra compact layout for shorter phones */
+@media (max-width: 599px) and (max-height: 760px) {
+
+  #dashboard {
+    height: calc(100vh - 125px);
+  }
+
+  .fuq-summary {
+    padding: 4px !important;
+  }
+
+  .fuq-overview-card,
+  .fuq-quick-card {
+    padding: 6px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .fuq-chart-container {
+    width: 85px !important;
+    height: 85px !important;
+  }
+
+  .fuq-action {
+    min-height: 42px !important;
+  }
+}
+
 </style>
 </body>
 </html>

@@ -9001,7 +9001,7 @@ function addCard(){
  const name=val("ccName").trim();
  if(!name)return alert("Enter card name.");
  const last4=val("ccLast4").trim();
- if(last4 && !/^\\d{4}$/.test(last4))return alert("Enter exactly 4 digits for the card number, or leave it blank.");
+ if(last4 && !/^\d{4}$/.test(last4))return alert("Enter exactly 4 digits for the card number, or leave it blank.");
 
  const limit=num("ccLimit");
  const outstanding=num("ccDue");

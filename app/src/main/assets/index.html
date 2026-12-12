@@ -2016,20 +2016,13 @@ renderTasks.forEach((task, index) => {
  if(el("settingName"))el("settingName").value=data.userName||"";
 }
 
+
 function drawChart(inc,exp,inv){
- const c = el("chart");
+ const c=el("chart");
+ if(!c)return;
 
- if (!c) {
-  console.warn("Fin UniQ: chart element not found.");
-  return;
- }
-
- const ctx = c.getContext("2d");
-
- if (!ctx) {
-  console.warn("Fin UniQ: chart context unavailable.");
-  return;
- }
+ const ctx=c.getContext("2d");
+ if(!ctx)return;
 
  const income=Math.max(
   0,
@@ -2038,20 +2031,21 @@ function drawChart(inc,exp,inv){
 
  const expenses=Math.max(0,Number(exp||0));
  const investments=Math.max(0,Number(inv||0));
- const remaining=income-expenses-investments;
+ const remaining=Math.max(0,income-expenses-investments);
 
- // The donut allocates income across expenses, investments and
- // remaining balance. If spending exceeds income, show the outflows.
+ // Monthly Overview: four visible categories.
  const parts=[
- {value:expenses,color:"#D33D68"},
- {value:investments,color:"#E5AD56"},
- {value:Math.max(0,remaining),color:"#45A47B"}
-];
+  {value:income,color:"#4389D5"},
+  {value:expenses,color:"#D33D68"},
+  {value:investments,color:"#E9B94F"},
+  {value:remaining,color:"#45A47B"}
+ ];
 
- let total=parts.reduce((s,p)=>s+p.value,0);
+ ctx.clearRect(0,0,c.width,c.height);
+
+ const total=parts.reduce((sum,p)=>sum+p.value,0);
 
  if(total<=0){
-  ctx.clearRect(0,0,c.width,c.height);
   ctx.beginPath();
   ctx.arc(160,160,112,0,Math.PI*2);
   ctx.strokeStyle="#294568";

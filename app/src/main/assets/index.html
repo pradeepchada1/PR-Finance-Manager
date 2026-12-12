@@ -5021,10 +5021,12 @@ function renderTransactions(){
       display:block;
       font-size:14px;
       color:${
-       isIncomeTransaction(t)
-        ? "#32d69a"
-        : "#ff7887"
-      };
+  isIncomeTransaction(t)
+    ? "#32d69a"
+    : String(t.type || "").toLowerCase() === "investment"
+      ? "#e9b94f"
+      : "#ff667b"
+};
       white-space:nowrap;
      ">
       ${

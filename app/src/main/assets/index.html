@@ -7690,6 +7690,10 @@ function toggleSipInputs() {
 }
 
 
+function cancelInvestmentEdit() {
+    resetInvestmentForm();
+}
+
 function resetInvestmentForm() {
     editingInvestmentId = null;
 
@@ -7727,8 +7731,32 @@ function addInvestment() {
         return alert("Enter valid investment details.");
     }
 
-    if (sipEnabled && (!sipAmount || sipAmount <= 0 || !sipDate)) {
-        return alert("Enter the monthly SIP amount and next SIP date.");
+    if (sipEnabled) {
+        if (!Number.isFinite(sipAmount) || sipAmount <= 0) {
+            return alert("Enter a valid monthly SIP amount.");
+        }
+
+        const dateParts = String(sipDate).split("-").map(Number);
+        const validSipDate =
+            /^\d{4}-\d{2}-\d{2}$/.test(String(sipDate)) &&
+            dateParts.length === 3 &&
+            dateParts.every(Number.isInteger) &&
+            (() => {
+                const parsed = new Date(Date.UTC(
+                    dateParts[0],
+                    dateParts[1] - 1,
+                    dateParts[2]
+                ));
+                return (
+                    parsed.getUTCFullYear() === dateParts[0] &&
+                    parsed.getUTCMonth() === dateParts[1] - 1 &&
+                    parsed.getUTCDate() === dateParts[2]
+                );
+            })();
+
+        if (!validSipDate) {
+            return alert("Enter a valid next SIP date.");
+        }
     }
 
     let investment;
@@ -7856,29 +7884,28 @@ function deleteInvestment(id) {
         return;
     }
 
-    // Protect linked contribution history.
+    // Preserve contribution history while safely detaching it from
+    // the investment record being deleted.
     const linkedContributions = (data.transactions || []).filter(t =>
-        t &&
-        (
-            String(t.investmentId || "") === String(id) ||
-            (
-                t.transactionRole === "investment_contribution" &&
-                String(t.investmentId || "") === String(id)
-            )
-        )
+        t && String(t.investmentId || "") === String(id)
     );
 
-    if (linkedContributions.length > 0) {
-        alert(
-            "Investment deletion is blocked.\n\n" +
-            linkedContributions.length +
-            " contribution transaction(s) are linked to this investment.\n\n" +
-            "Handle the linked contribution history first."
-        );
-        return;
-    }
+    const confirmMessage = linkedContributions.length
+        ? "Delete this investment?\\n\\n" +
+          linkedContributions.length +
+          " linked contribution transaction(s) will remain in Transactions as historical records."
+        : "Delete this investment?";
 
-    if (!confirm("Delete this investment?")) return;
+    if (!confirm(confirmMessage)) return;
+
+    linkedContributions.forEach(transaction => {
+        delete transaction.investmentId;
+        delete transaction.investmentContributionType;
+        delete transaction.transactionRole;
+        if (transaction.source === "FinUniQ_InvestmentContribution") {
+            transaction.source = "FinUniQ_HistoricalInvestmentContribution";
+        }
+    });
 
     try {
         cancelInvestmentSipReminders(investment.id);

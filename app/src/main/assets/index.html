@@ -2007,6 +2007,28 @@ const score=Math.max(0,Math.min(100,
  Math.round(cashScore+emiScore+expenseScore+investmentScore)
 ));
  el("health").textContent=score+"/100";
+ const healthBar = el("healthBarFill");
+
+if (healthBar) {
+    const healthColor =
+        score >= 70 ? "#24A36B" :
+        score >= 40 ? "#E3AE36" :
+        "#D94B55";
+
+    healthBar.style.width = score + "%";
+    healthBar.style.backgroundColor = healthColor;
+
+    const healthTrack = healthBar.parentElement;
+
+    if (healthTrack) {
+        healthTrack.setAttribute(
+            "aria-valuenow",
+            String(score)
+        );
+    }
+
+    el("health").style.color = healthColor;
+}
  const renderTasks = [
   () => drawChart(inc, exp, inv),
   () => renderTransactions(),

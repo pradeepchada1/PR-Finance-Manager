@@ -1,4 +1,3 @@
-
 name: Build Fin UniQ v1.1 Release APK and AAB
 
 on:
@@ -67,3 +66,5 @@ jobs:
       - name: Remove temporary signing key
         if: always()
         run: rm -f app/finuniq-upload.jks
+
+# APK build requested: keep the push trigger enabled for the Version-1.1 branch.

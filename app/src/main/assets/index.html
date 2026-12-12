@@ -13233,5 +13233,438 @@ render();
   }
 }
 </style>
+
+
+<!-- Fin UniQ Dashboard Refresh -->
+<style id="finuniq-dashboard-refresh">
+
+/* Dashboard background */
+body:has(#dashboard.active) {
+    background: #F8F9FF !important;
+    color: #17213B !important;
+    padding-bottom: 78px !important;
+}
+
+/* Header */
+body:has(#dashboard.active) header {
+    background: #FFFFFF !important;
+    color: #17213B !important;
+    border-bottom: 1px solid #E9E8F4 !important;
+    box-shadow: 0 3px 16px rgba(38,35,80,.05);
+}
+
+/* Navigation */
+body:has(#dashboard.active) nav {
+    background: rgba(255,255,255,.97) !important;
+    border-top: 1px solid #E8E6F3 !important;
+    box-shadow: 0 -5px 20px rgba(40,34,90,.06);
+}
+
+body:has(#dashboard.active) nav button {
+    color: #777B91 !important;
+}
+
+body:has(#dashboard.active) nav button.active {
+    color: #7856C9 !important;
+}
+
+/* Main dashboard sizing */
+body:has(#dashboard.active) main {
+    max-width: 850px !important;
+    padding: 12px 13px 18px !important;
+    overflow: visible !important;
+}
+
+#dashboard {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding-bottom: 8px;
+    color: #17213B;
+}
+
+/* Welcome section */
+#dashboard .fuq-welcome {
+    align-items: center !important;
+    margin: 4px 0 13px !important;
+    gap: 10px !important;
+}
+
+#dashboard .fuq-welcome h2 {
+    color: #20213D !important;
+    font-size: clamp(18px, 4.8vw, 23px) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -.45px !important;
+}
+
+#dashboard .fuq-welcome p {
+    color: #777B91 !important;
+    font-size: 11px !important;
+    margin-top: 4px !important;
+}
+
+#dashboard .fuq-welcome p span {
+    color: #9270D9 !important;
+}
+
+/* Financial health */
+#dashboard .fuq-health {
+    flex: 0 0 112px;
+    min-width: 0 !important;
+    padding: 9px 10px !important;
+    border: 1px solid #E6DEF8 !important;
+    border-radius: 16px !important;
+    background: linear-gradient(145deg,#FFF,#F3EFFF) !important;
+    box-shadow: 0 5px 16px rgba(104,78,170,.08) !important;
+}
+
+#dashboard .fuq-health-label {
+    color: #68627F !important;
+    font-size: 10px !important;
+    font-weight: 750 !important;
+}
+
+#dashboard .fuq-health strong {
+    display: block;
+    font-size: 23px !important;
+    line-height: 1.1 !important;
+    margin: 3px 0 5px !important;
+}
+
+#dashboard .fuq-health small {
+    color: #85849A !important;
+    font-size: 9px !important;
+}
+
+#dashboard .fuq-health-track {
+    width: 100%;
+    height: 6px;
+    margin: 0 0 5px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #E8E6F0;
+}
+
+#dashboard #healthBarFill {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 20px;
+    transition: width .35s ease, background-color .25s ease;
+}
+
+/* Six financial summary cards */
+#dashboard .fuq-summary-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 9px !important;
+    margin: 0 0 12px !important;
+}
+
+#dashboard .fuq-summary {
+    min-width: 0;
+    min-height: 66px;
+    padding: 10px 9px !important;
+    border: 1px solid #E8E2F6 !important;
+    border-radius: 15px !important;
+    background: linear-gradient(145deg,#FFF 0%,#F4F0FF 100%) !important;
+    box-shadow: 0 4px 13px rgba(91,71,145,.055) !important;
+}
+
+#dashboard .fuq-summary-icon {
+    width: 27px !important;
+    height: 27px !important;
+    border-radius: 9px !important;
+    margin: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    color: #7251BD !important;
+    background: linear-gradient(145deg,#EEE7FF,#DDD1FB) !important;
+    font-size: 15px !important;
+}
+
+#dashboard .fuq-summary small {
+    color: #77768C !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    font-weight: 700 !important;
+}
+
+#dashboard .fuq-summary strong {
+    color: #24233E !important;
+    font-size: clamp(13px,3.5vw,16px) !important;
+    line-height: 1.2 !important;
+    font-weight: 850 !important;
+    overflow-wrap: anywhere;
+}
+
+/* Monthly overview */
+#dashboard .fuq-overview-card {
+    padding: 13px !important;
+    margin: 0 0 12px !important;
+    border: 1px solid #E7E1F4 !important;
+    border-radius: 18px !important;
+    background: #FFF !important;
+    box-shadow: 0 5px 17px rgba(68,55,115,.06) !important;
+    color: #22213D !important;
+}
+
+#dashboard .fuq-section-heading h3 {
+    color: #24233E !important;
+    font-size: 15px !important;
+}
+
+#dashboard .fuq-section-heading p {
+    color: #85849A !important;
+    font-size: 10px !important;
+}
+
+#dashboard .fuq-month-pill {
+    color: #7251BD !important;
+    background: #F1ECFF !important;
+    border: 1px solid #E4DAFB !important;
+}
+
+#dashboard .fuq-total-income {
+    background: linear-gradient(110deg,#F3EFFF,#FAF8FF) !important;
+    border: 1px solid #E7DEFB !important;
+    border-radius: 13px !important;
+    padding: 9px 11px !important;
+    margin: 8px 0 11px !important;
+}
+
+#dashboard .fuq-total-income small {
+    color: #77768C !important;
+    font-size: 10px !important;
+}
+
+#dashboard .fuq-total-income strong {
+    color: #7251BD !important;
+    font-size: 20px !important;
+    margin-top: 3px !important;
+}
+
+#dashboard .fuq-chart-center strong {
+    color: #25233F !important;
+}
+
+#dashboard .fuq-chart-center small {
+    color: #85849A !important;
+}
+
+#dashboard .fuq-chart-legend span {
+    color: #66677D !important;
+}
+
+#dashboard .fuq-chart-legend strong {
+    font-size: 12px !important;
+}
+
+/* Original chart colours preserved */
+#dashboard #overviewIncomeLegend {
+    color: #4389D5 !important;
+}
+
+#dashboard #overviewExpenses {
+    color: #D33D68 !important;
+}
+
+#dashboard #overviewInvestments {
+    color: #D6A12E !important;
+}
+
+#dashboard #overviewRemaining {
+    color: #45A47B !important;
+}
+
+#dashboard .fuq-dot-expenses {
+    background: #D33D68 !important;
+}
+
+#dashboard .fuq-dot-investments {
+    background: #E9B94F !important;
+}
+
+#dashboard .fuq-dot-remaining {
+    background: #45A47B !important;
+}
+
+/* Quick Actions card */
+#dashboard .fuq-quick-card {
+    padding: 13px !important;
+    margin: 0 0 12px !important;
+    border: 1px solid #E6DEF7 !important;
+    border-radius: 18px !important;
+    background: linear-gradient(145deg,#FFF,#F6F2FF) !important;
+    box-shadow: 0 5px 17px rgba(68,55,115,.055) !important;
+    color: #24233E !important;
+}
+
+#dashboard .fuq-quick-card .fuq-section-heading h3 {
+    color: #24233E !important;
+}
+
+#dashboard .fuq-quick-card .fuq-section-heading p {
+    color: #85849A !important;
+}
+
+#dashboard .fuq-shortcut-label {
+    color: #7657BF !important;
+    background: #EEE8FF !important;
+    border: 1px solid #E3D8FB !important;
+}
+
+/* Quick action buttons */
+#dashboard .fuq-action-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 8px !important;
+}
+
+#dashboard .fuq-action {
+    min-width: 0 !important;
+    min-height: 58px !important;
+    padding: 8px 9px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    text-align: left !important;
+    color: #292542 !important;
+    border: 1px solid rgba(151,126,208,.24) !important;
+    border-radius: 14px !important;
+    background: linear-gradient(145deg,rgba(255,255,255,.98),rgba(235,227,255,.88)) !important;
+    box-shadow: 0 5px 12px rgba(105,82,164,.09),
+                inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+
+#dashboard .fuq-action-icon {
+    flex: 0 0 29px !important;
+    width: 29px !important;
+    height: 29px !important;
+    display: grid !important;
+    place-items: center !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+    color: #704FBA !important;
+    background: linear-gradient(145deg,#EEE7FF,#DCD0FA) !important;
+    font-size: 16px !important;
+}
+
+#dashboard .fuq-action strong {
+    display: block;
+    color: #30284E !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+}
+
+#dashboard .fuq-action small {
+    display: block;
+    color: #77738C !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    margin-top: 3px !important;
+}
+
+/* Mobile screen adjustments */
+@media(max-width:599px) {
+
+    body:has(#dashboard.active) main {
+        padding: 9px 10px 16px !important;
+    }
+
+    #dashboard .fuq-summary-grid {
+        gap: 8px !important;
+    }
+
+    #dashboard .fuq-summary {
+        min-height: 64px;
+        padding: 9px 8px !important;
+    }
+
+    #dashboard .fuq-summary-icon {
+        width: 25px !important;
+        height: 25px !important;
+        font-size: 14px !important;
+    }
+
+    #dashboard .fuq-summary small {
+        font-size: 9px !important;
+    }
+
+    #dashboard .fuq-summary strong {
+        font-size: clamp(12px,3.6vw,15px) !important;
+    }
+
+    #dashboard .fuq-overview-card,
+    #dashboard .fuq-quick-card {
+        padding: 11px !important;
+    }
+
+    #dashboard .fuq-chart-container {
+        width: min(39vw,138px) !important;
+        height: min(39vw,138px) !important;
+    }
+
+    #dashboard .fuq-chart-legend {
+        gap: 7px !important;
+    }
+
+    #dashboard .fuq-chart-legend span {
+        font-size: 10px !important;
+    }
+
+    #dashboard .fuq-chart-legend strong {
+        font-size: 11px !important;
+    }
+
+    #dashboard .fuq-action {
+        min-height: 55px !important;
+        padding: 7px !important;
+        gap: 6px !important;
+    }
+
+    #dashboard .fuq-action-icon {
+        flex-basis: 26px !important;
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 14px !important;
+    }
+
+    #dashboard .fuq-action strong {
+        font-size: 10px !important;
+    }
+
+    #dashboard .fuq-action small {
+        font-size: 8px !important;
+    }
+}
+
+/* Very small mobile screens */
+@media(max-width:360px) {
+
+    #dashboard .fuq-welcome h2 {
+        font-size: 17px !important;
+    }
+
+    #dashboard .fuq-health {
+        flex-basis: 101px;
+        padding: 8px !important;
+    }
+
+    #dashboard .fuq-action-grid {
+        gap: 6px !important;
+    }
+
+    #dashboard .fuq-action {
+        gap: 5px !important;
+    }
+}
+
+</style>
+<!-- End Fin UniQ Dashboard Refresh -->
+
 </body>
 </html>

@@ -767,17 +767,16 @@ header{
 .header-actions button[aria-label]{
   width:36px!important;height:36px!important;min-width:36px!important;
   flex:0 0 36px!important;padding:6px!important;
-  border-radius:11px!important;
-  background:#6246A7!important;border:1px solid #51368F!important;
-  color:#FFFFFF!important;
-  box-shadow:0 2px 6px rgba(45,30,82,.20)!important;
+  border-radius:9px!important;
+  background:transparent!important;border:0!important;
+  color:#172443!important;box-shadow:none!important;
 }
 .header-actions button svg{
   display:block!important;max-width:100%!important;max-height:100%!important;
-  pointer-events:none!important;
+  pointer-events:none!important;fill:#172443!important;color:#172443!important;
 }
-.header-actions button svg[fill="#FFFFFF"]{fill:#FFFFFF!important}
-.header-actions button:active{background:#49317F!important;transform:scale(.94)}
+.header-actions button svg path{fill:#172443!important}
+.header-actions button:active{background:#ECEEF5!important;transform:scale(.94)}
 @media(max-width:360px){
   header{padding:8px 7px!important;gap:5px!important}
   .header-brand{gap:5px!important}
@@ -792,7 +791,41 @@ header{
   .header-actions button:nth-child(2) svg{width:27px!important;height:27px!important}
 }
 
-/* End Fin UniQ unified premium lavender interface. */
+
+/* Fin UniQ dashboard layout and transaction visual refinements */
+@media(max-width:599px){
+  #dashboard .fuq-welcome{
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;
+    gap:7px!important;margin:3px 0 8px!important;
+  }
+  #dashboard .fuq-welcome>div:first-child{width:100%!important;flex:0 0 auto!important}
+  #dashboard .fuq-welcome p{display:block!important;width:100%!important;white-space:normal!important;font-size:11px!important}
+  #dashboard .fuq-health{
+    width:100%!important;max-width:none!important;min-width:0!important;
+    flex:0 0 auto!important;display:flex!important;align-items:center!important;
+    justify-content:space-between!important;gap:9px!important;padding:6px 10px!important;
+  }
+  #dashboard .fuq-health-label{flex:1!important;grid-column:auto!important}
+  #dashboard .fuq-health strong{grid-column:auto!important;grid-row:auto!important;font-size:18px!important}
+  #dashboard .fuq-health-track{grid-column:auto!important;grid-row:auto!important;flex:0 1 90px!important;max-width:90px!important}
+  #dashboard .fuq-health small{white-space:nowrap!important;font-size:9px!important}
+  #dashboard .fuq-summary-grid{gap:5px!important}
+  #dashboard .fuq-summary{padding:6px!important;min-height:0!important}
+  #dashboard .fuq-summary-icon{display:none!important}
+}
+.tx-date{color:#7654C8!important;font-weight:750!important}
+.tx-save-compact{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:0!important;max-width:190px!important;
+  padding:8px 15px!important;margin:5px 0!important;
+  border-radius:9px!important;font-size:12px!important;font-weight:750!important;
+  letter-spacing:.15px!important;box-shadow:0 3px 9px rgba(118,84,200,.16)!important;
+}
+@media(max-width:599px){
+  .tx-save-compact{padding:7px 13px!important;font-size:11px!important;max-width:170px!important}
+}
+\n/* End Fin UniQ unified premium lavender interface. */
 </style>
 </head>
 <body>
@@ -1135,7 +1168,7 @@ header{
  <p id="txPaymentDetails"></p>
 </div>
 
-  <button class="btn" id="txSaveButton" onclick="addTransaction()">Save Transaction</button>
+  <button class="btn tx-save-compact" id="txSaveButton" onclick="addTransaction()">Save Transaction</button>
 <button class="btn danger" id="txCancelButton" onclick="cancelTransactionEdit()" style="display:none">Cancel Edit</button>
  </div>
  <div class="card"><h3>Transaction History</h3><div id="txList"></div></div>

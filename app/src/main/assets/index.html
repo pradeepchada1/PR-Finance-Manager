@@ -616,6 +616,26 @@ canvas{max-width:100%}
  box-shadow:0 4px 12px rgba(118,84,200,.22)!important;
 }
 .header-actions button svg{fill:#172443!important}
+
+/* Reliable header action hit areas above page content */
+header{z-index:100!important;isolation:isolate!important}
+.header-actions{
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ gap:8px!important;position:relative!important;z-index:101!important;
+ flex:0 0 auto!important;min-width:max-content!important;
+}
+.header-actions button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ position:relative!important;z-index:102!important;
+ width:38px!important;height:38px!important;min-width:38px!important;
+ margin:0!important;padding:6px!important;border:0!important;
+ border-radius:10px!important;background:#F0EBFC!important;
+ color:#6246A7!important;cursor:pointer!important;
+ pointer-events:auto!important;touch-action:manipulation!important;
+}
+.header-actions button svg{pointer-events:none!important;display:block!important}
+.header-actions button:active{background:#E1D6F7!important;transform:scale(.96)}
+
 .header-actions button[aria-label="Search records with Fin UniQ AI"]{
  background:#7654C8!important;border-radius:9px!important;padding:4px!important;
 }
@@ -732,14 +752,14 @@ canvas{max-width:100%}
 <div class="header-actions">
 
   <!-- Search -->
-  <button onclick="showPage('assistant')" aria-label="Search records with Fin UniQ AI">
+  <button type="button" onclick="openHeaderPage('assistant')" aria-label="Search records with Fin UniQ AI">
     <svg width="23" height="23" viewBox="0 0 24 24" fill="#FFFFFF">
       <path d="M10.5 2a8.5 8.5 0 1 0 5.35 15.1l4.25 4.25a1.7 1.7 0 0 0 2.4-2.4l-4.25-4.25A8.5 8.5 0 0 0 10.5 2Zm0 3.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Z"/>
     </svg>
   </button>
 
   <!-- Fin UniQ AI Robot -->
-  <button onclick="showPage('assistant')" aria-label="Fin UniQ AI">
+  <button type="button" onclick="openHeaderPage('assistant')" aria-label="Fin UniQ AI">
     <svg width="30" height="30" viewBox="0 0 64 64">
       <path d="M25 8 Q32 2 39 8 L42 15 H22 Z" fill="#FFFFFF"/>
       <rect x="2" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/>
@@ -753,7 +773,7 @@ canvas{max-width:100%}
   </button>
 
   <!-- Notifications -->
-  <button onclick="showPage('reminders')" aria-label="Notifications">
+  <button type="button" onclick="openHeaderPage('reminders')" aria-label="Notifications">
     <svg width="23" height="23" viewBox="0 0 24 24" fill="#FFFFFF">
       <path d="M12 2a2 2 0 0 0-2 2v.4A7 7 0 0 0 5 11v4l-2 3v1h18v-1l-2-3v-4a7 7 0 0 0-5-6.6V4a2 2 0 0 0-2-2Z"/>
       <path d="M9 21a3 3 0 0 0 6 0H9Z"/>
@@ -761,7 +781,7 @@ canvas{max-width:100%}
   </button>
 
   <!-- Generic Settings Gear -->
-  <button onclick="showPage('settings')" aria-label="Settings">
+  <button type="button" onclick="openHeaderPage('settings')" aria-label="Settings">
     <svg width="23" height="23" viewBox="0 0 24 24" fill="#FFFFFF">
       <path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54A.49.49 0 0 0 13.88 2h-3.76a.49.49 0 0 0-.49.42L9.27 4.96a7.3 7.3 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.72 8.48a.5.5 0 0 0 .12.64l2.03 1.58a6.1 6.1 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .61.22l2.39-.96c.5.39 1.05.7 1.63.94l.36 2.54a.49.49 0 0 0 .49.42h3.76a.49.49 0 0 0 .49-.42l.36-2.54c.58-.24 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.02-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/>
     </svg>
@@ -2285,6 +2305,16 @@ window.FinUniQPageParents = {
     mfCalculator: "investments",
     loanCalculators: "loans"
 };
+
+function openHeaderPage(id) {
+    // Use the same page-navigation flow as the bottom navigation.
+    // Explicitly pass null so the parent navigation item is selected.
+    try {
+        showPage(String(id || ""), null, false);
+    } catch (error) {
+        console.error("Fin UniQ header navigation failed:", error);
+    }
+}
 
 function showPage(id, button, fromBack = false) {
 

@@ -8652,7 +8652,12 @@ function scheduleBillReminder(bill){
 
 function cancelBillAutoPayment(bill){
 
- if(!window.FinUniQNotifications||!bill||!bill.id)return;
+ if(
+  !window.FinUniQNotifications||
+  typeof FinUniQNotifications.cancelBillAutoPayment!=="function"||
+  !bill||
+  !bill.id
+ )return;
 
  let hash=0;
  const key="bill-auto-"+bill.id;
@@ -10458,13 +10463,16 @@ function deleteItem(group, id) {
 
   if (!confirm("Delete this record?")) return;
 
-  // Cancel bill reminders.
+  // Cancel bill reminders and automatic-payment alarms.
   if (group === "bills") {
     const bill = data.bills.find(x =>
       x && String(x.id) === String(id)
     );
 
-    if (bill) cancelBillReminder(bill);
+    if (bill) {
+      cancelBillReminder(bill);
+      cancelBillAutoPayment(bill);
+    }
   }
 
   // Cancel recharge reminders.
@@ -10683,14 +10691,25 @@ function deleteItem(group, id) {
  }
 function saveIncome(){
 
- data.income=num("settingIncome");
+ const rawAmount=val("settingIncome").trim();
+ const amount=Number(rawAmount);
+
+ if(
+  rawAmount===""||
+  !Number.isFinite(amount)||
+  amount<0
+ ){
+  return alert("Enter a valid monthly income amount (zero or greater).");
+ }
+
+ data.income=amount;
 
  ensureMonthlySalaryTransaction();
 
  save();
 
  alert("Income updated.");
-            }
+}
 
 function exportBackup() {
 
@@ -10804,6 +10823,52 @@ function restoreBackup() {
     }
 
    });
+
+   // Validate bill records before accepting the backup.
+   if (Array.isArray(incoming.bills)) {
+    incoming.bills.forEach((bill, index) => {
+
+     const validBillDate = (() => {
+      if (
+       typeof bill.date !== "string" ||
+       !/^\\d{4}-\\d{2}-\\d{2}$/.test(bill.date)
+      ) return false;
+
+      const [year, month, day] = bill.date.split("-").map(Number);
+      const date = new Date(0);
+      date.setFullYear(year, month - 1, day);
+
+      return (
+       year >= 1000 &&
+       date.getFullYear() === year &&
+       date.getMonth() === month - 1 &&
+       date.getDate() === day
+      );
+     })();
+
+     const amount = Number(bill.amount);
+     const paidAmount = Number(bill.paidAmount || 0);
+
+     if (
+      typeof bill.id !== "string" ||
+      !bill.id.trim() ||
+      typeof bill.name !== "string" ||
+      !bill.name.trim() ||
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      !Number.isFinite(paidAmount) ||
+      paidAmount < 0 ||
+      paidAmount > amount ||
+      !validBillDate ||
+      (bill.autoPayEnabled !== undefined &&
+       typeof bill.autoPayEnabled !== "boolean")
+     ) {
+      throw Error(
+       "Invalid bill record at position " + (index + 1)
+      );
+     }
+    });
+   }
 
    // Validate individual records.
    const allSections = [
@@ -10978,13 +11043,15 @@ function restoreBackup() {
     });
    }
 
-   // Cancel previous bill reminders.
+   // Cancel previous bill reminders and automatic-payment alarms.
    if (Array.isArray(data.bills)) {
     data.bills.forEach(bill => {
      try {
+      if (!bill) return;
       cancelBillReminder(bill);
+      cancelBillAutoPayment(bill);
      } catch (error) {
-      console.error("Bill reminder cancellation failed:", error);
+      console.error("Bill reminder cleanup failed:", error);
      }
     });
    }
@@ -11123,13 +11190,15 @@ function resetData(){
   });
  }
 
- // Cancel all existing bill reminders.
+ // Cancel all existing bill reminders and automatic-payment alarms.
  if(Array.isArray(data.bills)){
   data.bills.forEach(bill=>{
    try {
-    if(bill) cancelBillReminder(bill);
+    if(!bill) return;
+    cancelBillReminder(bill);
+    cancelBillAutoPayment(bill);
    } catch(error) {
-    console.error("Bill reminder cancellation failed:",error);
+    console.error("Bill reminder cleanup failed:",error);
    }
   });
  }

@@ -302,7 +302,7 @@ canvas{width:100%;height:170px}
 <div class="header-actions">
 
   <!-- Search -->
-  <button onclick="showPage('search')" aria-label="Search">
+  <button onclick="showPage('assistant')" aria-label="Search records with Fin UniQ AI">
     <svg width="23" height="23" viewBox="0 0 24 24" fill="#FFFFFF">
       <path d="M10.5 2a8.5 8.5 0 1 0 5.35 15.1l4.25 4.25a1.7 1.7 0 0 0 2.4-2.4l-4.25-4.25A8.5 8.5 0 0 0 10.5 2Zm0 3.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Z"/>
     </svg>
@@ -762,7 +762,7 @@ canvas{width:100%;height:170px}
     </div>
 
 <!-- Premium Mutual Fund Calculator Bar -->
-<div class="card"
+<div class="card mf-calculator-promo"
      style="
        background:linear-gradient(110deg,#24466b 0%,#142f50 60%,#0a1c34 100%);
        border:1px solid rgba(233,185,79,.65);
@@ -919,7 +919,7 @@ canvas{width:100%;height:170px}
 <!-- PREMIUM MUTUAL FUND CALCULATOR PAGE -->
 <section id="mfCalculator" class="page">
 
-    <div class="card"
+    <div class="card mf-calculator-shell"
          style="
            background:linear-gradient(145deg,#0b203b,#10294d);
            border:1px solid rgba(233,185,79,.28);
@@ -1846,7 +1846,7 @@ function val(id){
   const field = el(id);
   return field ? field.value : "";
  }
-function num(id){return Math.max(0,Number(val(id)||0))}
+function num(id){ const raw=val(id); return raw.trim()===""?0:Number(raw); }
 
 
 // Fin UniQ parent-child page navigation
@@ -1975,6 +1975,36 @@ function assets() {
     return totalPortfolio();
 }
 
+function getMonthlyLoanTotals(month, monthlyTransactions) {
+ const rows=Array.isArray(monthlyTransactions)?monthlyTransactions:[];
+ const amountOf=t=>{const n=Number(t?.amount);return Number.isFinite(n)&&n>0?n:0;};
+ const isLoanEmi=t=>{
+  const role=String(t?.transactionRole||"").toLowerCase();
+  const category=String(t?.category||"").trim().toLowerCase();
+  return role==="loan_emi" || role==="loan_emi_manual" ||
+   (category==="loan emi" && role!=="loan_prepayment");
+ };
+ const recordedEmis=rows.filter(isLoanEmi).reduce((sum,t)=>sum+amountOf(t),0);
+ const partPayments=rows.filter(t=>String(t?.transactionRole||"").toLowerCase()==="loan_prepayment")
+  .reduce((sum,t)=>sum+amountOf(t),0);
+ let scheduledEmis=0;
+ (Array.isArray(data.loans)?data.loans:[]).forEach(loan=>{
+  const dueDate=String(loan?.dueDate||"");
+  const payment=Number(loan?.payment);
+  if(!dueDate.startsWith(month)||!Number.isFinite(payment)||payment<=0)return;
+  const name=String(loan?.name||"").trim().toLowerCase();
+  const alreadyRecorded=rows.some(t=>{
+   if(!isLoanEmi(t))return false;
+   const txName=String(t?.name||"").toLowerCase();
+   return String(t?.date||"")===dueDate &&
+    Math.abs(amountOf(t)-payment)<0.01 &&
+    (!name || !txName || txName.includes(name) || name.includes(txName));
+  });
+  if(!alreadyRecorded)scheduledEmis+=payment;
+ });
+ return {recordedEmis,scheduledEmis,emis:recordedEmis+scheduledEmis,partPayments};
+}
+
 function render(){
   const userName =
  typeof data.userName === "string"
@@ -1983,10 +2013,19 @@ function render(){
 
  el("welcomeMessage").textContent=
   userName?"Welcome back, "+userName+"!":"Welcome back!";
- const inc=sum("Income"),inv=sum("Investment");
-const monthlyIncome=inc>0?inc:Number(data.income||0);
-const loanEmis = safeTotal(data.loans, "payment");
-const exp=sum("Expense")+loanEmis;
+ const month=today().slice(0,7);
+const monthTransactions=(Array.isArray(data.transactions)?data.transactions:[])
+ .filter(t=>t && typeof t==="object" && !Array.isArray(t) && String(t.date||"").startsWith(month));
+const incomeTransactions=monthTransactions.filter(isIncomeTransaction);
+const recordedIncome=incomeTransactions.reduce((total,t)=>total+(Number.isFinite(Number(t.amount))?Number(t.amount):0),0);
+const monthlyIncome=incomeTransactions.length?recordedIncome:Number(data.income||0);
+const inv=sum("Investment");
+const loanTotals=getMonthlyLoanTotals(month,monthTransactions);
+const regularExpenses=monthTransactions
+ .filter(t=>isSpendingExpense(t) && !String(t.category||"").toLowerCase().includes("loan"))
+ .reduce((total,t)=>total+Math.max(0,Number(t.amount)||0),0);
+const partPayments=loanTotals.partPayments;
+const exp=regularExpenses+loanTotals.emis+partPayments;
  const debt=totalLoans();
  const net=assets()-debt;
  el("assets").textContent=money(assets());
@@ -2007,12 +2046,12 @@ el("overviewIncomeSmall").textContent=money(monthlyIncome);
  el("overviewRemaining").textContent=money(remainingBalance);
  el("overviewCenter").textContent=money(remainingBalance);
  el("overviewCenterLabel").textContent=remainingBalance<0?"Deficit":"Remaining";
-const regularExpenses=sum("Expense");
+const regularExpensesForHealth=regularExpenses;
 
-const monthlyEMI = safeTotal(data.loans, "payment");
+const monthlyEMI = loanTotals.emis;
 
 const cashRemaining=
- monthlyIncome-regularExpenses-monthlyEMI-inv;
+ monthlyIncome-regularExpensesForHealth-monthlyEMI-partPayments-inv;
 
 const cashRate=monthlyIncome>0?
  cashRemaining/monthlyIncome:0;
@@ -2021,7 +2060,7 @@ const emiRate=monthlyIncome>0?
  monthlyEMI/monthlyIncome:1;
 
 const expenseRate=monthlyIncome>0?
- regularExpenses/monthlyIncome:1;
+ regularExpensesForHealth/monthlyIncome:1;
 
 const investmentRate=monthlyIncome>0?
  inv/monthlyIncome:0;
@@ -2827,8 +2866,8 @@ function populateTransactionLinkedRecords() {
 function isSpendingExpense(transaction) {
  if (!transaction || String(transaction.type || "").toLowerCase() !== "expense") return false;
  const role = String(transaction.transactionRole || "").toLowerCase();
+ // Card purchases are genuine spending; exclude only the later settlement.
  if (["card_settlement", "loan_prepayment", "refund", "card_refund"].includes(role)) return false;
- if (["card", "card_refund"].includes(transaction.paymentLinkType)) return false;
  return true;
 }
 
@@ -3781,7 +3820,7 @@ if (typeLower === "investment") {
     record.source = "FinUniQ_InvestmentContribution";
  }
 
-} // Close the transaction type/category selection block
+
 
   // SYNCHRONISE TRANSACTION BILL REMINDER
   const trackBill = !!el("txTrackBill")?.checked;
@@ -9332,67 +9371,16 @@ function renderReports(){
    )
  : safeNumber(data.income);
 
- // Expense calculations
- const expenseTransactions=monthly.filter(t=>
-  String(t.type||"").toLowerCase()==="expense"
- );
-
- const regularExpenses=expenseTransactions
-  .filter(t=>
-   isSpendingExpense(t) &&
-   !String(t.category||"").toLowerCase().includes("loan")
-  )
+ // Reconcile expense totals with the dashboard.
+ const loanTotals=getMonthlyLoanTotals(month,monthly);
+ const regularExpenses=monthly
+  .filter(t=>isSpendingExpense(t) && !String(t.category||"").toLowerCase().includes("loan"))
   .reduce((total,t)=>total+safeNumber(t.amount),0);
-
- const recordedLoanEmis=monthly
-  .filter(t=>
-   String(t.transactionRole||"").toLowerCase() !== "loan_prepayment" &&
-   (String(t.type||"").toLowerCase()==="loan" ||
-   String(t.category||"").toLowerCase().includes("loan"))
-  )
-  .reduce((total,t)=>total+safeNumber(t.amount),0);
-
- // Scheduled EMIs
- let scheduledLoanEmis=0;
-
- (data.loans||[]).forEach(loan=>{
-
-  const dueDate=String(loan.dueDate||"");
-
-  if(!dueDate.startsWith(month))return;
-
-  const loanName=String(loan.name||"").toLowerCase();
-
-  const alreadyRecorded = monthly.some(t => {
-
-   if (
-    !t ||
-    typeof t !== "object" ||
-    Array.isArray(t)
-   ) return false;
-
-   const type = String(t.type || "").toLowerCase();
-   const category=String(t.category||"").toLowerCase();
-   const name=String(t.name||"").toLowerCase();
-
-   return (
-    t.date===dueDate &&
-    safeNumber(t.amount)===safeNumber(loan.payment) &&
-    (
-     type==="loan" ||
-     category.includes("loan") ||
-     (loanName && name.includes(loanName))
-    )
-   );
-  });
-
-  if(!alreadyRecorded){
-   scheduledLoanEmis+=safeNumber(loan.payment);
-  }
- });
-
- const loanEmis=recordedLoanEmis+scheduledLoanEmis;
- const exp=regularExpenses+loanEmis;
+ const recordedLoanEmis=loanTotals.recordedEmis;
+ const scheduledLoanEmis=loanTotals.scheduledEmis;
+ const loanEmis=loanTotals.emis;
+ const loanPartPayments=loanTotals.partPayments;
+ const exp=regularExpenses+loanEmis+loanPartPayments;
 
  // Investment calculations
  const inv=monthly
@@ -9401,50 +9389,24 @@ function renderReports(){
   )
   .reduce((total,t)=>total+safeNumber(t.amount),0);
 
- // Category totals
- const expenseCategories={};
- const incomeCategories={};
- const investmentCategories={};
-
+ // Category totals include only amounts included in report totals.
+ const expenseCategories={},incomeCategories={},investmentCategories={};
+ const addCategory=(target,name,amount)=>{if(amount>0)target[name]=(target[name]||0)+amount;};
  monthly.forEach(t=>{
-
-  const type=String(t.type||"").toLowerCase();
-  const category=String(t.category||"Other");
-  const amount=safeNumber(t.amount);
-
+  const type=String(t.type||"").toLowerCase(), category=String(t.category||"Other");
+  const amount=safeNumber(t.amount), role=String(t.transactionRole||"").toLowerCase();
   if(amount<=0)return;
-
-  if(type==="expense"||type==="loan"){
-
-   const key=(type==="loan"||
-    category.toLowerCase().includes("loan"))
-     ?"Loan EMI":category;
-
-   expenseCategories[key]=
-    (expenseCategories[key]||0)+amount;
-  }
-
-  if(type==="income"){
-   incomeCategories[category]=
-    (incomeCategories[category]||0)+amount;
-  }
-
-  if(type==="investment"){
-   investmentCategories[category]=
-    (investmentCategories[category]||0)+amount;
-  }
-
+  if(type==="expense" && isSpendingExpense(t) && !category.toLowerCase().includes("loan"))
+   addCategory(expenseCategories,category,amount);
+  if((type==="expense"||type==="loan") &&
+     (role==="loan_emi"||role==="loan_emi_manual"||
+      (category.trim().toLowerCase()==="loan emi"&&role!=="loan_prepayment")))
+   addCategory(expenseCategories,"Loan EMI",amount);
+  if(role==="loan_prepayment")addCategory(expenseCategories,"Loan Part-Payment",amount);
+  if(type==="income" && isIncomeTransaction(t))addCategory(incomeCategories,category,amount);
+  if(type==="investment")addCategory(investmentCategories,category,amount);
  });
-
- // Preserve transaction-only categories for the chart.
- // Scheduled EMIs are not transactions, so they are excluded.
- const chartExpenseCategories={...expenseCategories};
-
- // Include scheduled EMIs in the report summary only.
- if(scheduledLoanEmis>0){
-  expenseCategories["Loan EMI"]=
-   (expenseCategories["Loan EMI"]||0)+scheduledLoanEmis;
- }
+ if(scheduledLoanEmis>0)addCategory(expenseCategories,"Loan EMI",scheduledLoanEmis);
 
  // Report summary
  el("reportSummary").innerHTML=`
@@ -9461,7 +9423,11 @@ function renderReports(){
    <b class="red">${money(loanEmis)}</b>
   </div>
   <div class="row">
-   <span>Total Expenses</span>
+   <span>Loan Part-Payments</span>
+   <b class="red">${money(loanPartPayments)}</b>
+  </div>
+  <div class="row">
+   <span>Total Outflow</span>
    <b class="red">${money(exp)}</b>
   </div>
   <div class="row">
@@ -13051,7 +13017,22 @@ canvas{max-width:100%}
  #dashboard .fuq-action-grid{gap:6px!important}
 }
 </style>
-<!-- End Fin UniQ unified premium lavender interface -->
+/* Preserve dark MF calculator surfaces on the light theme. */
+.page .card.mf-calculator-promo,.page .card.mf-calculator-shell{
+ background:linear-gradient(145deg,#10294d,#0b203b)!important;
+ color:#fff!important;border:1px solid rgba(233,185,79,.55)!important;
+}
+#loanCalculators .btn.active{
+ background:linear-gradient(135deg,#7654C8,#9678DC)!important;
+ color:#fff!important;border-color:#7654C8!important;
+ box-shadow:0 4px 12px rgba(118,84,200,.22)!important;
+}
+.header-actions button svg{fill:#172443!important}
+.header-actions button[aria-label="Search records with Fin UniQ AI"]{
+ background:#7654C8!important;border-radius:9px!important;padding:4px!important;
+}
+.header-actions button[aria-label="Search records with Fin UniQ AI"] svg{fill:#fff!important}
+/* End Fin UniQ unified premium lavender interface -->
 
 </body>
 </html>

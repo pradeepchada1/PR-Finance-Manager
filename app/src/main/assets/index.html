@@ -10831,7 +10831,7 @@ function restoreBackup() {
      const validBillDate = (() => {
       if (
        typeof bill.date !== "string" ||
-       !/^\\d{4}-\\d{2}-\\d{2}$/.test(bill.date)
+       !/^\d{4}-\d{2}-\d{2}$/.test(bill.date)
       ) return false;
 
       const [year, month, day] = bill.date.split("-").map(Number);

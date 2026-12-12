@@ -3172,6 +3172,15 @@ function addTransaction() {
     return alert("Enter a description and valid amount.");
   }
 
+  // Require a valid category for the selected transaction type.
+  const allowedCategories = transactionCategories[type.toLowerCase()];
+  if (
+    !Array.isArray(allowedCategories) ||
+    !allowedCategories.includes(category)
+  ) {
+    return alert("Please select a valid transaction category.");
+  }
+
   const existing = editingTransactionId
     ? data.transactions.find(t =>
         String(t.id) === String(editingTransactionId)
@@ -3584,6 +3593,7 @@ if (paymentType === "regular_emi") {
       String(loan.id) + "_" + String(loan.dueDate);
   }
 }
+  } // Close the Loan EMI / Part-Payment category branch.
 
 // RECHARGE
 else if (typeLower === "expense" && category === "Recharge") {

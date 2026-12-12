@@ -1511,6 +1511,7 @@ header{
  <div class="card">
   <h3>Add Credit Card</h3>
   <label>Card Name</label><input id="ccName" placeholder="ICICI Credit Card">
+  <label>Last 4 Digits (Optional)</label><input id="ccLast4" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="e.g. 1234" autocomplete="off">
   <div class="formgrid">
    <div><label>Credit Limit (₹)</label><input id="ccLimit" type="number"></div>
    <div><label>Outstanding (₹)</label><input id="ccDue" type="number"></div>
@@ -8999,6 +9000,8 @@ let editingCardId = null;
 function addCard(){
  const name=val("ccName").trim();
  if(!name)return alert("Enter card name.");
+ const last4=val("ccLast4").trim();
+ if(last4 && !/^\\d{4}$/.test(last4))return alert("Enter exactly 4 digits for the card number, or leave it blank.");
 
  const limit=num("ccLimit");
  const outstanding=num("ccDue");
@@ -9016,6 +9019,7 @@ function addCard(){
 
  const record={
   name,
+  last4,
   limit,
   due:outstanding,
   date:dueDate,
@@ -9103,6 +9107,7 @@ function addCard(){
  }
 
  el("ccName").value="";
+ el("ccLast4").value="";
  el("ccLimit").value="";
  el("ccDue").value="";
  el("ccDate").value="";
@@ -9124,6 +9129,7 @@ function editCard(id){
  editingCardId=String(id);
 
  el("ccName").value=c.name||"";
+ el("ccLast4").value=String(c.last4||"");
  el("ccLimit").value=c.limit||0;
  el("ccDue").value=c.due||0;
  el("ccDate").value=c.date||"";
@@ -9140,6 +9146,7 @@ function cancelCardEdit(){
  editingCardId=null;
 
  el("ccName").value="";
+ el("ccLast4").value="";
  el("ccLimit").value="";
  el("ccDue").value="";
  el("ccDate").value="";
@@ -9248,6 +9255,7 @@ function renderCards() {
       font-size:13px;
       overflow-wrap:anywhere;
      ">${safe(c.name)}</b>
+     ${c.last4 ? `<small style="display:block;color:${getCreditCardTheme(c.name).muted};font-size:11px;letter-spacing:1.5px;margin-top:3px;">•••• •••• •••• ${safe(String(c.last4).slice(-4))}</small>` : ""}
 
      <div style="text-align:right;flex-shrink:0;">
       <small style="display:block;color:${getCreditCardTheme(c.name).muted};font-size:10px;">

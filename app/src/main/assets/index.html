@@ -2000,7 +2000,10 @@ function getMonthlyLoanTotals(month, monthlyTransactions) {
    const txName=String(t?.name||"").toLowerCase();
    return String(t?.date||"")===dueDate &&
     Math.abs(amountOf(t)-payment)<0.01 &&
-    (!name || !txName || txName.includes(name) || name.includes(txName));
+    (
+     String(t?.loanId||"")===String(loan.id) ||
+     !name || !txName || txName.includes(name) || name.includes(txName)
+    );
   });
   if(!alreadyRecorded)scheduledEmis+=payment;
  });

@@ -1898,6 +1898,13 @@ header{
 #dashboard .fuq-action-icon{grid-column:1!important;grid-row:1!important;width:20px!important;height:20px!important;font-size:13px!important}
 #dashboard .fuq-action strong{grid-column:1!important;grid-row:2!important;font-size:9px!important;line-height:1.1!important}
 #dashboard .fuq-action small{display:none!important}
+
+#investments #invTotal{color:#7654C8!important}
+#investments #invValue{color:#4389D5!important}
+#investments #invProfit{font-weight:850!important}
+#investments .stat:has(#invTotal),#investments .stat:has(#invValue),#investments .stat:has(#invProfit){background:linear-gradient(145deg,#FFFFFF,#F5F2FC)!important;border:1px solid #E6E1F2!important;border-radius:13px!important}
+#investments .stat:has(#invTotal) small,#investments .stat:has(#invValue) small,#investments .stat:has(#invProfit) small{color:#6F7890!important}
+#mfSipResult canvas,#mfLumpResult canvas,#mfSwpResult canvas{display:block!important;max-width:100%!important;margin:12px auto!important}
 </style>
 
 <div class="settings-wrap">
@@ -2671,7 +2678,7 @@ const score=Math.max(0,Math.min(100,
  Math.round(cashScore+emiScore+expenseScore+investmentScore)
 ));
  el("health").textContent=score+"/100";
- const healthRatingText = score>=80 ? "Excellent" : score>=65 ? "Good" : score>=50 ? "Average" : score>=35 ? "Needs Improvement" : "Poor";
+ const healthRatingText = score>=80 ? "Excellent" : score>=50 ? "Average" : "Poor";
  const healthRatingNode=el("healthRatingText");
  if(healthRatingNode) healthRatingNode.textContent="• "+healthRatingText;
  const healthBar = el("healthBarFill");
@@ -8718,6 +8725,7 @@ function renderInvestments() {
  el("invProfit").className = profit >= 0 ? "green" : "red";
  el("invTotal").style.color = "#7654C8";
  el("invValue").style.color = "#4389D5";
+ el("invProfit").style.color = profit >= 0 ? "#299B70" : "#D95370";
 
  // Display compact premium investment cards.
  el("invList").innerHTML = investments.length

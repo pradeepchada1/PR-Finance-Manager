@@ -1982,7 +1982,7 @@ function getMonthlyLoanTotals(month, monthlyTransactions) {
   const role=String(t?.transactionRole||"").toLowerCase();
   const category=String(t?.category||"").trim().toLowerCase();
   return role==="loan_emi" || role==="loan_emi_manual" ||
-   (category==="loan emi" && role!=="loan_prepayment");
+   (String(t?.type||"").toLowerCase()==="loan" || (category.includes("loan") && role!=="loan_prepayment"));
  };
  const recordedEmis=rows.filter(isLoanEmi).reduce((sum,t)=>sum+amountOf(t),0);
  const partPayments=rows.filter(t=>String(t?.transactionRole||"").toLowerCase()==="loan_prepayment")
@@ -2117,7 +2117,7 @@ if (healthBar) {
     el("health").style.color = healthColor;
 }
  const renderTasks = [
-  () => drawChart(inc, exp, inv),
+  () => drawChart(monthlyIncome, exp, inv),
   () => renderTransactions(),
   () => renderLoans(),
   () => renderInvestments(),
@@ -8907,7 +8907,7 @@ function scheduleBillAutoPayment(bill){
 
 function saveBudget(){
  const category=val("budgetCategory"),amount=num("budgetAmount");
- if(!amount)return alert("Enter a budget amount.");
+ if(!category || !Number.isFinite(amount) || amount<=0)return alert("Enter a valid positive budget amount.");
  let b=data.budgets.find(x=>x.category===category);
  if (b) {
  FinUniQUpsertCentralRecord("budgets", {
@@ -8994,13 +8994,14 @@ function addGoal(){
  const name=val("goalName").trim();
  const target=num("goalTarget");
 
- if(!name||!target)
-  return alert("Enter goal name and target.");
+ const saved=num("goalSaved");
+ if(!name || !Number.isFinite(target) || target<=0 || !Number.isFinite(saved) || saved<0)
+  return alert("Enter a valid goal name, positive target and non-negative saved amount.");
 
  const item={
   name,
   target,
-  saved:num("goalSaved"),
+  saved,
   date:val("goalDate")
  };
 
@@ -9400,7 +9401,7 @@ function renderReports(){
    addCategory(expenseCategories,category,amount);
   if((type==="expense"||type==="loan") &&
      (role==="loan_emi"||role==="loan_emi_manual"||
-      (category.trim().toLowerCase()==="loan emi"&&role!=="loan_prepayment")))
+      (category.toLowerCase().includes("loan")&&role!=="loan_prepayment")))
    addCategory(expenseCategories,"Loan EMI",amount);
   if(role==="loan_prepayment")addCategory(expenseCategories,"Loan Part-Payment",amount);
   if(type==="income" && isIncomeTransaction(t))addCategory(incomeCategories,category,amount);
@@ -9455,7 +9456,7 @@ function renderReports(){
   });
  };
 
- addCategories(chartExpenseCategories,"Expense");
+ addCategories(expenseCategories,"Expense");
  addCategories(incomeCategories,"Income");
  addCategories(investmentCategories,"Investment");
 

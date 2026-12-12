@@ -1905,6 +1905,21 @@ header{
 #investments .stat:has(#invTotal),#investments .stat:has(#invValue),#investments .stat:has(#invProfit){background:linear-gradient(145deg,#FFFFFF,#F5F2FC)!important;border:1px solid #E6E1F2!important;border-radius:13px!important}
 #investments .stat:has(#invTotal) small,#investments .stat:has(#invValue) small,#investments .stat:has(#invProfit) small{color:#6F7890!important}
 #mfSipResult canvas,#mfLumpResult canvas,#mfSwpResult canvas{display:block!important;max-width:100%!important;margin:12px auto!important}
+
+/* Transaction date and semantic amount colours */
+#transactions #txList .tx-date{color:#172443!important;font-weight:700!important}
+#transactions #txList>div>div:first-child>div:last-child strong{font-weight:850!important}
+/* Keep the Fin UniQ AI robot's original white, navy and cyan artwork.
+   Other header icons remain dark monochrome. */
+.header-actions button:nth-child(2) svg{fill:initial!important;color:initial!important;stroke:none!important}
+.header-actions button:nth-child(2) svg path:nth-of-type(1){fill:#FFFFFF!important}
+.header-actions button:nth-child(2) svg rect:nth-of-type(1),
+.header-actions button:nth-child(2) svg rect:nth-of-type(2),
+.header-actions button:nth-child(2) svg rect:nth-of-type(3){fill:#FFFFFF!important}
+.header-actions button:nth-child(2) svg rect:nth-of-type(4){fill:#10294D!important}
+.header-actions button:nth-child(2) svg path:nth-of-type(2),
+.header-actions button:nth-child(2) svg path:nth-of-type(3),
+.header-actions button:nth-child(2) svg path:nth-of-type(4){fill:#4DDDE8!important}
 </style>
 
 <div class="settings-wrap">
@@ -5738,10 +5753,10 @@ function renderTransactions(){
       font-size:14px;
       color:${
   isIncomeTransaction(t)
-    ? "#32d69a"
+    ? "#299B70"
     : String(t.type || "").toLowerCase() === "investment"
-      ? "#e9b94f"
-      : "#ff667b"
+      ? "#D5A12E"
+      : "#D95370"
 };
       white-space:nowrap;
      ">

@@ -5701,7 +5701,7 @@ function renderTransactions(){
       font-size:10px;
       margin-top:2px;
      ">
-      ${safe(t.category||"Other")} · ${safe(t.date||"")}
+      ${safe(t.category||"Other")} · <span class="tx-date">${safe(t.date||"")}</span>
      </small>
     </div>
 

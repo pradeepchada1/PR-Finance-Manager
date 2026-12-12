@@ -751,6 +751,47 @@ header{z-index:100!important;isolation:isolate!important}
  background:#F3F0FA!important;border-color:#E7E1F2!important;
 }
 
+
+/* High-contrast, compact header controls */
+header{
+  width:100%!important;max-width:100%!important;
+  padding:9px 10px!important;gap:8px!important;
+  background:#F7F4FC!important;border-bottom:1px solid #DED5EF!important;
+}
+.header-brand{flex:1 1 auto!important;min-width:0!important;gap:7px!important}
+.header-brand h2{color:#172443!important;white-space:nowrap!important;font-size:17px!important}
+.header-actions{
+  flex:0 0 auto!important;min-width:0!important;gap:5px!important;
+}
+.header-actions button,
+.header-actions button[aria-label]{
+  width:36px!important;height:36px!important;min-width:36px!important;
+  flex:0 0 36px!important;padding:6px!important;
+  border-radius:11px!important;
+  background:#6246A7!important;border:1px solid #51368F!important;
+  color:#FFFFFF!important;
+  box-shadow:0 2px 6px rgba(45,30,82,.20)!important;
+}
+.header-actions button svg{
+  display:block!important;max-width:100%!important;max-height:100%!important;
+  pointer-events:none!important;
+}
+.header-actions button svg[fill="#FFFFFF"]{fill:#FFFFFF!important}
+.header-actions button:active{background:#49317F!important;transform:scale(.94)}
+@media(max-width:360px){
+  header{padding:8px 7px!important;gap:5px!important}
+  .header-brand{gap:5px!important}
+  .header-brand img{width:30px!important;height:30px!important}
+  .header-brand h2{font-size:15px!important}
+  .header-actions{gap:4px!important}
+  .header-actions button,.header-actions button[aria-label]{
+    width:33px!important;height:33px!important;min-width:33px!important;
+    flex-basis:33px!important;padding:5px!important;border-radius:9px!important;
+  }
+  .header-actions button svg{width:21px!important;height:21px!important}
+  .header-actions button:nth-child(2) svg{width:27px!important;height:27px!important}
+}
+
 /* End Fin UniQ unified premium lavender interface. */
 </style>
 </head>

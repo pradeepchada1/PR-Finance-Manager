@@ -1283,12 +1283,12 @@ header{
 
         <div class="stat" style="padding:12px 8px;">
             <small>Total Invested</small>
-            <strong id="invTotal">₹0</strong>
+            <strong id="invTotal" class="investment-total-value">₹0</strong>
         </div>
 
         <div class="stat" style="padding:12px 8px;">
             <small>Current Value</small>
-            <strong id="invValue">₹0</strong>
+            <strong id="invValue" class="investment-current-value">₹0</strong>
         </div>
 
         <div class="stat" style="padding:12px 8px;">
@@ -7497,7 +7497,7 @@ if (
 );
 }
 
-function drawMFInvestmentChart(canvasId,invested,profit){
+function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amount",secondLabel="Estimated Profit",heading="INVESTMENT BREAKDOWN",subtitle="Invested amount vs estimated returns"){
 
  const canvas=el(canvasId);
  if(!canvas)return;
@@ -7507,9 +7507,12 @@ function drawMFInvestmentChart(canvasId,invested,profit){
  canvas.width=size;
  canvas.height=size;
 
- canvas.style.width="min(100%,320px)";
+ canvas.style.width="min(100%,380px)";
+ canvas.style.maxWidth="100%";
  canvas.style.height="auto";
  canvas.style.aspectRatio="1 / 1";
+ canvas.style.background="#10294d";
+ canvas.style.borderRadius="14px";
  canvas.style.display="block";
  canvas.style.margin="12px auto";
 
@@ -7673,32 +7676,32 @@ function drawMFInvestmentChart(canvasId,invested,profit){
  ctx.textAlign="center";
  ctx.textBaseline="middle";
 
- ctx.fillStyle="#d6c18e";
- ctx.font="bold 14px Arial";
+ ctx.fillStyle="#fff0b8";
+ ctx.font="bold 19px Arial";
  ctx.fillText("TOTAL VALUE",cx,cy-29);
 
  ctx.fillStyle="#ffffff";
 
  const totalText=formatAmount(total);
- let totalFont=totalText.length>12?19:
-               totalText.length>10?22:26;
+ let totalFont=totalText.length>12?23:
+               totalText.length>10?26:30;
 
  ctx.font=`bold ${totalFont}px Arial`;
  ctx.fillText(totalText,cx,cy+5);
 
- ctx.fillStyle="#9fc5e8";
- ctx.font="12px Arial";
+ ctx.fillStyle="#e3efff";
+ ctx.font="bold 16px Arial";
  ctx.fillText("ESTIMATED VALUE",cx,cy+33);
 
  // Top chart heading.
- ctx.fillStyle="#e9c779";
- ctx.font="bold 14px Arial";
+ ctx.fillStyle="#ffe29a";
+ ctx.font="bold 18px Arial";
  ctx.textAlign="center";
- ctx.fillText("INVESTMENT BREAKDOWN",cx,28);
+ ctx.fillText(heading,cx,28);
 
- ctx.fillStyle="#91a9c7";
- ctx.font="11px Arial";
- ctx.fillText("Invested amount vs estimated returns",cx,48);
+ ctx.fillStyle="#e3efff";
+ ctx.font="bold 14px Arial";
+ ctx.fillText(subtitle,cx,50);
 
  // Legend row helper.
  function drawLegend(y,color,label,value,percentage){
@@ -7710,12 +7713,12 @@ function drawMFInvestmentChart(canvasId,invested,profit){
   ctx.fill();
 
   ctx.textAlign="left";
-  ctx.fillStyle="#dce7f5";
-  ctx.font="bold 14px Arial";
+  ctx.fillStyle="#ffffff";
+  ctx.font="bold 17px Arial";
   ctx.fillText(label,61,y-5);
 
-  ctx.fillStyle="#91a9c7";
-  ctx.font="11px Arial";
+  ctx.fillStyle="#e3efff";
+  ctx.font="bold 14px Arial";
   ctx.fillText(percentage,y?61:61,y+12);
 
   ctx.textAlign="right";
@@ -7728,7 +7731,7 @@ function drawMFInvestmentChart(canvasId,invested,profit){
  drawLegend(
   390,
   "#e9c779",
-  "Invested Amount",
+  firstLabel,
   invested,
   (investedRatio*100).toFixed(1)+"% of total"
  );
@@ -7736,7 +7739,7 @@ function drawMFInvestmentChart(canvasId,invested,profit){
  drawLegend(
   447,
   "#55a8f5",
-  "Estimated Profit",
+  secondLabel,
   profit,
   (profitRatio*100).toFixed(1)+"% of total"
  );
@@ -8685,6 +8688,8 @@ function renderInvestments() {
  el("invValue").textContent = money(currentValue);
  el("invProfit").textContent = money(profit);
  el("invProfit").className = profit >= 0 ? "green" : "red";
+ el("invTotal").style.color = "#7654C8";
+ el("invValue").style.color = "#4389D5";
 
  // Display compact premium investment cards.
  el("invList").innerHTML = investments.length

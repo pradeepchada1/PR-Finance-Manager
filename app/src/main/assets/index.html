@@ -6879,7 +6879,7 @@ function renderLoans() {
 
    return `
     <div style="
-     background:linear-gradient(135deg,#10294d,#0b203c);
+     background:${getCreditCardTheme(c.name).background};
      border:1px solid rgba(233,185,79,.18);
      border-radius:12px;
      padding:10px 12px;
@@ -6914,7 +6914,7 @@ function renderLoans() {
       border-top:1px solid rgba(255,255,255,.07);
      ">
       <div>
-       <small style="color:#9fb2ca;font-size:10px;">Interest Rate</small>
+       <small style="color:${getCreditCardTheme(c.name).muted};font-size:10px;">Interest Rate</small>
        <div style="color:#fff;font-size:12px;">
         ${safe(loan.rate)}%
        </div>
@@ -9196,6 +9196,25 @@ function recordCardRefund(cardId){
  recalculateCardPayments(card);
  save();
  alert("Refund recorded and card outstanding reduced.");
+}
+
+function getCreditCardTheme(cardName){
+ const name=String(cardName||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const themes=[
+  {keys:["icici"],background:"linear-gradient(135deg,#8f1d32,#d94b36 58%,#f28a45)",border:"rgba(255,190,150,.55)",accent:"#ffe0b8",muted:"#ffe5dc"},
+  {keys:["sbi","statebankofindia"],background:"linear-gradient(135deg,#063b78,#0877b9 58%,#27a5d5)",border:"rgba(150,220,255,.55)",accent:"#d8f2ff",muted:"#d4eaff"},
+  {keys:["hdfc"],background:"linear-gradient(135deg,#073b70,#07549b 58%,#1684c7)",border:"rgba(150,205,255,.5)",accent:"#d9edff",muted:"#d5e6f8"},
+  {keys:["axis"],background:"linear-gradient(135deg,#54152f,#8c2145 58%,#bd4260)",border:"rgba(255,180,200,.5)",accent:"#ffe0e9",muted:"#f5d6df"},
+  {keys:["kotak"],background:"linear-gradient(135deg,#7d101d,#b51d2b 58%,#e34a42)",border:"rgba(255,190,180,.5)",accent:"#ffe0dc",muted:"#f8d8d5"},
+  {keys:["idfc","firstbank"],background:"linear-gradient(135deg,#8f101e,#c51e32 58%,#ed5360)",border:"rgba(255,190,195,.5)",accent:"#ffe1e4",muted:"#f8d9dc"},
+  {keys:["indusind"],background:"linear-gradient(135deg,#35164f,#63318b 58%,#9160b6)",border:"rgba(220,185,255,.5)",accent:"#f0ddff",muted:"#e8d9f5"},
+  {keys:["yesbank","yes"],background:"linear-gradient(135deg,#102c59,#174a83 58%,#a92738)",border:"rgba(190,205,255,.5)",accent:"#ffe0e3",muted:"#dce5fa"},
+  {keys:["bob","bankofbaroda"],background:"linear-gradient(135deg,#7a171c,#b5262e 58%,#df5550)",border:"rgba(255,190,180,.5)",accent:"#ffe3dd",muted:"#f6dcd8"},
+  {keys:["pnb","punjabnational"],background:"linear-gradient(135deg,#692027,#a72d3b 58%,#d85b63)",border:"rgba(255,190,195,.5)",accent:"#ffe1e5",muted:"#f6dadd"},
+  {keys:["rbl"],background:"linear-gradient(135deg,#073b49,#08717a 58%,#27a5a0)",border:"rgba(160,240,225,.5)",accent:"#d8fff4",muted:"#d2f1ed"},
+  {keys:["amex","americanexpress"],background:"linear-gradient(135deg,#07366d,#1262a3 58%,#4a9bd0)",border:"rgba(170,220,255,.5)",accent:"#d9efff",muted:"#d9eafa"}
+ ];
+ return themes.find(t=>t.keys.some(k=>name.includes(k)))||{background:"linear-gradient(135deg,#3e4c63,#64748b 58%,#8998aa)",border:"rgba(220,230,245,.5)",accent:"#fff",muted:"#e8edf4"};
 }
 
 function renderCards() {

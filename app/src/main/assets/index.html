@@ -1920,6 +1920,112 @@ header{
 .header-actions button:nth-child(2) svg path:nth-of-type(2),
 .header-actions button:nth-child(2) svg path:nth-of-type(3),
 .header-actions button:nth-child(2) svg path:nth-of-type(4){fill:#4DDDE8!important}
+
+/* Fin UniQ unified calculator, loan, reports and settings refinements */
+#mfCalculator .mf-calculator-shell #mfCalculatorContent [style*="background:#0a1d36"],
+#mfCalculator .mf-calculator-shell #mfCalculatorContent [style*="background:linear-gradient(135deg,#10294d"],
+#mfCalculator .mf-calculator-shell #mfCalculatorContent [style*="background:linear-gradient(135deg,#173d68"]{
+ background:linear-gradient(145deg,#FFFFFF,#F6F3FC)!important;
+ border:1px solid #E5DFF1!important;
+ color:#172443!important;
+}
+#mfCalculator #mfCalculatorContent [style*="color:#ffffff"],
+#mfCalculator #mfCalculatorContent [style*="color:white"]{color:#172443!important}
+#mfCalculator #mfCalculatorContent [style*="color:#b8cce8"],
+#mfCalculator #mfCalculatorContent [style*="color:#9fc5ff"],
+#mfCalculator #mfCalculatorContent [style*="color:#aebfd2"]{color:#747D95!important}
+#mfCalculator #mfCalculatorContent canvas{
+ background:#FFFFFF!important;border:1px solid #E8E2F2!important;
+ border-radius:18px!important;box-shadow:0 5px 18px rgba(37,43,83,.07)!important;
+}
+#mfCalculator #mfCalculatorContent h3{color:#6246A7!important}
+#mfCalculator #mfCalculatorContent [style*="color:#4E9F86"]{color:#299B70!important}
+#mfCalculator #mfCalculatorContent [style*="color:#5486C8"]{color:#4389D5!important}
+
+/* Loan Manager: replace legacy navy/gold cards with Fin UniQ surfaces */
+#loans #loanSummary>div,
+#loans #loanList>div{
+ background:linear-gradient(145deg,#FFFFFF,#F7F5FC)!important;
+ color:#172443!important;border:1px solid #E5E1EF!important;
+ border-radius:15px!important;box-shadow:0 4px 14px rgba(37,43,83,.06)!important;
+}
+#loans #loanSummary>div{padding:12px 14px!important}
+#loans #loanSummary>div div{color:#747D95!important}
+#loans #loanSummary>div div:last-child{color:#7654C8!important}
+#loans #loanList>div b{color:#172443!important}
+#loans #loanList>div>div{border-color:#E8E5F0!important}
+#loans #loanList>div small{color:#747D95!important}
+#loans #loanList>div div[style*="color:#fff"],
+#loans #loanList>div div[style*="color:#ffffff"],
+#loans #loanList>div span[style*="color:#fff"]{color:#172443!important}
+#loans #loanList>div b[style*="color:#e9b94f"]{color:#7654C8!important}
+#loans #loanList>div [style*="background:rgba(233,185,79"]{
+ background:#F0EBFC!important;border-color:#E3DAF4!important;
+}
+#loans #loanList .btn{font-size:11px!important}
+
+/* Reports chart and category summary use the same light interface */
+#categoryReport #combinedCategoryChart,
+#categoryReport #combinedCategoryLegend{color:#172443!important}
+#categoryReport #combinedCategoryChart>div{
+ background:#FFFFFF!important;border:1px solid #E7E2F0!important;
+ border-radius:16px!important;box-shadow:0 4px 14px rgba(37,43,83,.05)!important;
+}
+#categoryReport #combinedCategoryChart svg text{fill:#172443!important}
+#categoryReport #combinedCategoryChart svg circle[stroke="#233B5D"]{stroke:#E9E4F2!important}
+#categoryReport #combinedCategoryChart svg circle[fill="#10294D"]{fill:#FFFFFF!important}
+#categoryReport #combinedCategoryLegend>div{
+ background:linear-gradient(145deg,#FFFFFF,#F7F5FC)!important;
+ color:#172443!important;border:1px solid #E7E2F0!important;
+ box-shadow:0 3px 10px rgba(37,43,83,.045)!important;
+}
+#categoryReport #combinedCategoryLegend>div>div:nth-child(2)>div:last-child{color:#747D95!important}
+#categoryReport #categoryReport h4{color:#6246A7!important}
+
+/* Settings: compact two-column layout so the complete page needs less scrolling */
+#settings .settings-wrap{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:7px!important;align-items:stretch!important;
+}
+#settings .settings-wrap>div:first-child,
+#settings .settings-wrap>p:last-child{grid-column:1/-1!important}
+#settings .settings-panel{
+ min-width:0!important;padding:8px!important;margin:0!important;
+ background:linear-gradient(145deg,#FFFFFF,#F8F6FC)!important;
+ border:1px solid #E6E1EF!important;border-radius:12px!important;
+ box-shadow:0 3px 10px rgba(37,43,83,.045)!important;
+}
+#settings .settings-heading{gap:6px!important;margin-bottom:6px!important;color:#6246A7!important;font-size:10px!important;letter-spacing:.2px!important}
+#settings .settings-icon{width:23px!important;height:23px!important;min-width:23px!important;border-radius:7px!important;background:#F0EBFC!important;font-size:13px!important}
+#settings .settings-label{font-size:9px!important;margin-bottom:3px!important;color:#626D87!important}
+#settings .settings-input{padding:7px!important;font-size:12px!important;margin-bottom:4px!important}
+#settings .settings-btn{padding:7px 8px!important;font-size:9px!important;border-radius:8px!important}
+#settings .settings-row{gap:6px!important}
+#settings .settings-action{padding:7px 5px!important;background:#FFFFFF!important;border:1px solid #E8E3F0!important;border-radius:9px!important}
+#settings .settings-action-icon{font-size:15px!important;margin-bottom:2px!important}
+#settings .settings-action-title{font-size:9px!important;color:#172443!important}
+#settings .settings-muted{font-size:8px!important;line-height:1.3!important;margin:3px 0 0!important;color:#747D95!important}
+#settings .settings-divider{background:#E8E4EF!important;margin:5px 0!important}
+#settings .settings-info{padding:6px!important;background:#F0EBFC!important;border-color:#E4DCF7!important;color:#6246A7!important;font-size:9px!important;line-height:1.35!important}
+#settings .settings-reset-note{font-size:8px!important;line-height:1.3!important;margin:4px 0!important}
+#settings .settings-panel a{color:#6246A7!important}
+#settings .settings-panel a small,
+#settings .settings-panel small{color:#747D95!important}
+#settings .settings-panel b{color:#172443!important}
+#settings .settings-panel .settings-btn.danger{background:linear-gradient(135deg,#D95370,#BD405D)!important;color:#FFFFFF!important}
+#settings .settings-panel:nth-of-type(4){grid-column:1/-1!important}
+#settings .settings-panel:nth-of-type(5){grid-column:1!important}
+#settings .settings-panel:nth-of-type(6){grid-column:2!important}
+#settings .settings-wrap>p:last-child{font-size:8px!important;margin:0!important}
+@media(max-width:360px){
+ #settings .settings-wrap{gap:5px!important}
+ #settings .settings-panel{padding:6px!important}
+ #settings .settings-heading{font-size:9px!important}
+ #settings .settings-btn{padding:6px 5px!important;font-size:8px!important}
+ #settings .settings-panel:nth-of-type(5),
+ #settings .settings-panel:nth-of-type(6){grid-column:1/-1!important}
+}
+
 </style>
 
 <div class="settings-wrap">
@@ -7550,7 +7656,7 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  canvas.style.maxWidth="100%";
  canvas.style.height="auto";
  canvas.style.aspectRatio="1 / 1";
- canvas.style.background="#10294d";
+ canvas.style.background="#FFFFFF";
  canvas.style.borderRadius="14px";
  canvas.style.display="block";
  canvas.style.margin="12px auto";
@@ -7598,13 +7704,13 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  // Subtle outer glow.
  ctx.save();
 
- ctx.shadowColor="rgba(233,185,79,.22)";
+ ctx.shadowColor="rgba(118,84,200,.12)";
  ctx.shadowBlur=28;
 
  ctx.beginPath();
  ctx.arc(cx,cy,outerRadius+4,0,fullCircle);
 
- ctx.strokeStyle="rgba(233,185,79,.08)";
+ ctx.strokeStyle="rgba(118,84,200,.08)";
  ctx.lineWidth=2;
  ctx.stroke();
 
@@ -7614,7 +7720,7 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  ctx.beginPath();
  ctx.arc(cx,cy,outerRadius,startAngle,startAngle+fullCircle);
 
- ctx.strokeStyle="#263e5d";
+ ctx.strokeStyle="#E9E4F4";
  ctx.lineWidth=lineWidth;
  ctx.stroke();
 
@@ -7622,7 +7728,7 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  ctx.beginPath();
  ctx.arc(cx,cy,innerRadius-5,0,fullCircle);
 
- ctx.strokeStyle="rgba(255,255,255,.035)";
+ ctx.strokeStyle="rgba(118,84,200,.06)";
  ctx.lineWidth=2;
  ctx.stroke();
 
@@ -7635,8 +7741,8 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  );
 
  goldGradient.addColorStop(0,"#fff0b0");
- goldGradient.addColorStop(.45,"#e9c779");
- goldGradient.addColorStop(1,"#b77e28");
+ goldGradient.addColorStop(.45,"#7654C8");
+ goldGradient.addColorStop(1,"#5B3FA6");
 
  ctx.save();
 
@@ -7651,7 +7757,7 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  ctx.lineWidth=lineWidth;
  ctx.lineCap="round";
 
- ctx.shadowColor="rgba(233,185,79,.4)";
+ ctx.shadowColor="rgba(118,84,200,.24)";
  ctx.shadowBlur=13;
 
  ctx.stroke();
@@ -7667,9 +7773,9 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
    cy-outerRadius
   );
 
-  blueGradient.addColorStop(0,"#2867bb");
-  blueGradient.addColorStop(.5,"#55a8f5");
-  blueGradient.addColorStop(1,"#a0d4ff");
+  blueGradient.addColorStop(0,"#4389D5");
+  blueGradient.addColorStop(.5,"#83B5EA");
+  blueGradient.addColorStop(1,"#C4DDF7");
 
   ctx.save();
 
@@ -7684,7 +7790,7 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
   ctx.lineWidth=lineWidth;
   ctx.lineCap="round";
 
-  ctx.shadowColor="rgba(75,158,233,.4)";
+  ctx.shadowColor="rgba(67,137,213,.22)";
   ctx.shadowBlur=13;
 
   ctx.stroke();
@@ -7697,9 +7803,9 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
   cx,cy,innerRadius
  );
 
- centreGradient.addColorStop(0,"#234568");
- centreGradient.addColorStop(.65,"#10294d");
- centreGradient.addColorStop(1,"#071629");
+ centreGradient.addColorStop(0,"#F0EBFC");
+ centreGradient.addColorStop(.65,"#FFFFFF");
+ centreGradient.addColorStop(1,"#FFFFFF");
 
  ctx.beginPath();
  ctx.arc(cx,cy,innerRadius-7,0,fullCircle);
@@ -7707,7 +7813,7 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  ctx.fillStyle=centreGradient;
  ctx.fill();
 
- ctx.strokeStyle="rgba(233,185,79,.22)";
+ ctx.strokeStyle="rgba(118,84,200,.12)";
  ctx.lineWidth=1.5;
  ctx.stroke();
 
@@ -7715,11 +7821,11 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  ctx.textAlign="center";
  ctx.textBaseline="middle";
 
- ctx.fillStyle="#fff0b8";
+ ctx.fillStyle="#6246A7";
  ctx.font="bold 19px Arial";
  ctx.fillText("TOTAL VALUE",cx,cy-29);
 
- ctx.fillStyle="#ffffff";
+ ctx.fillStyle="#172443";
 
  const totalText=formatAmount(total);
  let totalFont=totalText.length>12?23:
@@ -7728,17 +7834,17 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  ctx.font=`bold ${totalFont}px Arial`;
  ctx.fillText(totalText,cx,cy+5);
 
- ctx.fillStyle="#e3efff";
+ ctx.fillStyle="#747D95";
  ctx.font="bold 16px Arial";
  ctx.fillText("ESTIMATED VALUE",cx,cy+33);
 
  // Top chart heading.
- ctx.fillStyle="#ffe29a";
+ ctx.fillStyle="#7654C8";
  ctx.font="bold 18px Arial";
  ctx.textAlign="center";
  ctx.fillText(heading,cx,28);
 
- ctx.fillStyle="#e3efff";
+ ctx.fillStyle="#747D95";
  ctx.font="bold 14px Arial";
  ctx.fillText(subtitle,cx,50);
 
@@ -7752,16 +7858,16 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
   ctx.fill();
 
   ctx.textAlign="left";
-  ctx.fillStyle="#ffffff";
+  ctx.fillStyle="#172443";
   ctx.font="bold 17px Arial";
   ctx.fillText(label,61,y-5);
 
-  ctx.fillStyle="#e3efff";
+  ctx.fillStyle="#747D95";
   ctx.font="bold 14px Arial";
   ctx.fillText(percentage,y?61:61,y+12);
 
   ctx.textAlign="right";
-  ctx.fillStyle="#ffffff";
+  ctx.fillStyle="#172443";
   ctx.font="bold 14px Arial";
   ctx.fillText(formatAmount(value),435,y+3);
  }
@@ -7769,7 +7875,7 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  // Bottom legend.
  drawLegend(
   390,
-  "#e9c779",
+  "#7654C8",
   firstLabel,
   invested,
   (investedRatio*100).toFixed(1)+"% of total"
@@ -7777,7 +7883,7 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
 
  drawLegend(
   447,
-  "#55a8f5",
+  "#83B5EA",
   secondLabel,
   profit,
   (profitRatio*100).toFixed(1)+"% of total"
@@ -8052,22 +8158,13 @@ function calculateMFSWP(){
    </div>
   </div>
 
-  <div style="margin-top:18px;text-align:center;background:#10294d;border:1px solid rgba(201,164,84,.3);border-radius:15px;padding:10px 8px;color:#fff;">
-   <h3 style="color:#ffe29a;font-size:16px;font-weight:800;margin:4px 0 8px;">SWP Withdrawal Breakdown</h3>
-   <canvas id="mfSwpChart" style="display:block;width:min(100%,380px);max-width:100%;height:auto;aspect-ratio:1/1;margin:8px auto;border-radius:14px;background:#10294d;"></canvas>
-   <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;color:#fff;">
-    <span style="color:#ffe29a;">● Total Withdrawn</span>
-    <span style="color:#8fc8ff;">● Remaining Value</span>
-   </div>
-  </div>
-
   <p class="muted" style="font-size:12px;margin-top:13px;">
    Returns are estimated monthly before each withdrawal.
    Actual market performance may vary.
   </p>
  `;
 
- drawMFInvestmentChart("mfSwpChart",totalWithdrawal,balance,"Total Withdrawn","Remaining Value","SWP BREAKDOWN","Withdrawals vs remaining value");
+ // SWP result is intentionally kept text-only; no pie chart.
 }
 
 function showMFCalculator(mode){

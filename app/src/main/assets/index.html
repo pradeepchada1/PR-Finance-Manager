@@ -10184,18 +10184,16 @@ function renderReports(){
   </div>
  `;
 
- // Chart categories use the user's main spending choices.
- // "Daily Expenses" is a form group; its selected item (Food,
- // Transportation, Household, etc.) is the category shown in the chart.
- // Keep the detailed Expense Categories list below unchanged.
- const chartExpenseCategories={...expenseCategories};
- delete chartExpenseCategories["Daily Expenses"];
+ // "Daily Expenses" is a form group in the transaction form.
+ // Reports should show its selected item (Food, Transportation,
+ // Household, etc.) as the actual expense category.
+ const detailedExpenseCategories={...expenseCategories};
+ delete detailedExpenseCategories["Daily Expenses"];
 
  monthly.forEach(t=>{
   const type=String(t.type||"").toLowerCase();
   const category=String(t.category||"Other");
   const amount=safeNumber(t.amount);
-  const role=String(t.transactionRole||"").toLowerCase();
 
   if(
    type==="expense" &&
@@ -10206,9 +10204,14 @@ function renderReports(){
    const mainCategory=String(
     t.transactionSubcategory||t.subcategory||"Other"
    ).trim()||"Other";
-   addCategory(chartExpenseCategories,mainCategory,amount);
+   addCategory(detailedExpenseCategories,mainCategory,amount);
   }
  });
+
+ // The chart and the detailed Expense Categories section use the
+ // same main-category breakdown; income and investment stay grouped
+ // by their selected categories.
+ const chartExpenseCategories={...detailedExpenseCategories};
 
  // Combined chart and Category Summary data.
  const combinedCategories=[];
@@ -10331,7 +10334,7 @@ let chartHTML=`
  // Expense category details
  reportHTML+="<h4>Expense Categories</h4>";
 
- reportHTML+=Object.entries(expenseCategories)
+ reportHTML+=Object.entries(detailedExpenseCategories)
   .filter(([,value])=>value>0)
   .map(([name,value])=>`
    <div class="row list-item">

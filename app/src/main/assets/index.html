@@ -620,6 +620,104 @@ canvas{max-width:100%}
  background:#7654C8!important;border-radius:9px!important;padding:4px!important;
 }
 .header-actions button[aria-label="Search records with Fin UniQ AI"] svg{fill:#fff!important}
+
+/* Extend the unified light interface to every previously navy section. */
+/* Transactions history */
+#transactions #txList>div{
+ background:linear-gradient(145deg,#FFFFFF,#F8F7FC)!important;
+ border:1px solid #E6E8F1!important;
+ border-radius:14px!important;
+ box-shadow:0 4px 14px rgba(37,43,83,.055)!important;
+ color:#172443!important;
+}
+#transactions #txList>div strong{color:#263250!important}
+#transactions #txList>div small{color:#7B849B!important}
+#transactions #txList>div [style*="border-top"]{border-color:#E9EAF2!important}
+#transactions #txList>div small[style*="color:#e9b94f"]{color:#8A6BC8!important}
+/* Investment portfolio and its calculator shortcut */
+#investments .mf-calculator-promo{
+ background:linear-gradient(120deg,#F3EEFF,#E8E0FA)!important;
+ border:1px solid #DDD2F4!important;
+ box-shadow:0 4px 13px rgba(92,68,151,.08)!important;
+}
+#investments .mf-calculator-promo [style*="color:#fff"]{color:#35265F!important}
+#investments .mf-calculator-promo [style*="color:#e9c66e"]{color:#7654C8!important}
+#investments .mf-calculator-promo [style*="background:linear-gradient(145deg,#51472f"]{
+ background:linear-gradient(145deg,#E8DDFB,#D8C9F3)!important;
+ border-color:#D6C7F0!important;
+}
+#investments .mf-calculator-promo [style*="background:rgba(233,185,79"]{
+ background:#E1D6F7!important;color:#684BAD!important;
+}
+#investments #invList>div{
+ background:linear-gradient(145deg,#FFFFFF,#F8F7FC)!important;
+ border:1px solid #E6E8F1!important;
+ border-radius:14px!important;
+ box-shadow:0 4px 14px rgba(37,43,83,.055)!important;
+ color:#172443!important;
+}
+#investments #invList>div [style*="color:#fff"],
+#investments #invList>div [style*="color:#ffffff"]{color:#263250!important}
+#investments #invList>div [style*="color:#a9bad2"],
+#investments #invList>div [style*="color:#9fb2ca"]{color:#7B849B!important}
+#investments #invList>div [style*="color:#e9b94f"]{color:#9A741E!important}
+#investments #invList>div [style*="border-top"]{border-color:#E9EAF2!important}
+#investments #invList>div [style*="background:rgba(233,185,79"]{
+ background:#FBF7EA!important;border-color:#F0E5C3!important;
+}
+/* Financial Reports / Expense Analytics */
+#reports #categoryReport>div[style]{
+ background:linear-gradient(145deg,#FFFFFF,#F8F7FC)!important;
+ border:1px solid #E5E2F0!important;
+ box-shadow:0 5px 18px rgba(37,43,83,.065)!important;
+ color:#172443!important;
+}
+#reports #categoryReport>div[style] [style*="color:#FFFFFF"],
+#reports #categoryReport>div[style] [style*="color:#FFFFFF;"],
+#reports #categoryReport>div[style] [style*="color:#fff"]{color:#263250!important}
+#reports #categoryReport>div[style] [style*="color:#91A9C9"]{color:#7B849B!important}
+#reports #categoryReport>div[style] [style*="background:#10294D"],
+#reports #categoryReport>div[style] [style*="background:linear-gradient(135deg,#173B65"]{
+ background:#F3F0FA!important;border-color:#E7E1F2!important;
+}
+#reports #categoryReport>div[style] [style*="background:rgba(40,215,176"]{
+ background:#EDF8F2!important;border-color:#D8EEE2!important;color:#347D60!important;
+}
+/* Mutual Fund Calculator: light surfaces, readable fields and active mode */
+#mfCalculator .mf-calculator-shell{
+ background:linear-gradient(145deg,#FFFFFF,#F8F7FC)!important;
+ border:1px solid #E5E2F0!important;
+ box-shadow:var(--fuq-shadow)!important;color:#172443!important;
+}
+#mfCalculator .mf-calculator-shell h2,
+#mfCalculator .mf-calculator-shell h3{color:#263250!important}
+#mfCalculator .mf-calculator-shell [style*="color:#fff"],
+#mfCalculator .mf-calculator-shell [style*="color:#ffffff"]{color:#263250!important}
+#mfCalculator .mf-calculator-shell [style*="color:#e9c66e"],
+#mfCalculator .mf-calculator-shell [style*="color:#d5c18c"]{color:#7654C8!important}
+#mfCalculator .mf-calculator-shell [style*="color:#aebfd2"]{color:#7B849B!important}
+#mfCalculator .mf-calculator-shell [style*="background:#091b32"],
+#mfCalculator .mf-calculator-shell [style*="background:#0a1d36"],
+#mfCalculator .mf-calculator-shell [style*="background:#10294d"]{
+ background:#F3F0FA!important;border:1px solid #E7E1F2!important;
+}
+#mfCalculator .mf-calculator-shell .mf-mode-btn{
+ background:#F0EBFC!important;color:#6246A7!important;
+ border:1px solid #E0D7F5!important;box-shadow:none!important;
+}
+#mfCalculator .mf-calculator-shell .mf-mode-btn[style*="linear-gradient(135deg,#e5c879"]{
+ background:linear-gradient(135deg,#7654C8,#9678DC)!important;
+ color:#FFFFFF!important;border-color:#7654C8!important;
+ box-shadow:0 3px 12px rgba(118,84,200,.2)!important;
+}
+#mfCalculator .mf-calculator-shell #mfCalculatorContent [style*="background:linear-gradient(145deg,#173b5d"]{
+ background:linear-gradient(145deg,#F0EBFC,#FFFFFF)!important;
+ border:1px solid #E0D7F5!important;color:#263250!important;
+}
+#mfCalculator .mf-calculator-shell #mfCalculatorContent [style*="background:#10294d"]{
+ background:#F3F0FA!important;border-color:#E7E1F2!important;
+}
+
 /* End Fin UniQ unified premium lavender interface. */
 </style>
 </head>
@@ -7805,14 +7903,14 @@ function showMFCalculator(mode){
    button.getAttribute("data-mf-mode") === mode;
 
   button.style.background = selected
-   ? "linear-gradient(135deg,#e5c879,#b58a3b)"
-   : "linear-gradient(145deg,#193654,#102844)";
+   ? "linear-gradient(135deg,#7654C8,#9678DC)"
+   : "#F0EBFC";
 
-  button.style.color = selected ? "#17243a" : "#d0dceb";
+  button.style.color = selected ? "#FFFFFF" : "#6246A7";
 
   button.style.border = selected
-   ? "1px solid #f4d990"
-   : "1px solid rgba(150,180,220,.16)";
+   ? "1px solid #7654C8"
+   : "1px solid #E0D7F5";
 
   button.style.borderRadius = "25px";
   button.style.padding = "12px 3px";

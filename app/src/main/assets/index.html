@@ -289,6 +289,19 @@ canvas{width:100%;height:170px}
   stroke: #ffffff;
   vertical-align: middle;
 }
+
+/* Fin UniQ app-wide search */
+.global-search-card{background:linear-gradient(145deg,#fff 0%,#f5f1fc 100%)!important;border:1px solid #e5ddf1!important}
+.global-search-card label{color:#243653!important}
+#globalSearchInput{width:100%;box-sizing:border-box;padding:14px 15px;border:1px solid #d8cde9;border-radius:12px;background:#fff;color:#172b49;font-size:16px;outline:none}
+#globalSearchInput:focus{border-color:#8970c2;box-shadow:0 0 0 3px rgba(137,112,194,.14)}
+.global-search-meta{font-size:12px;color:#69758a;margin:10px 2px}
+.global-search-result{width:100%;display:block;text-align:left;padding:13px;margin:8px 0;border:1px solid #e5def0;border-radius:12px;background:#fff;color:#172b49;box-sizing:border-box}
+.global-search-result strong{display:block;font-size:14px;margin-bottom:4px;color:#172b49}
+.global-search-result small{display:block;color:#69758a;line-height:1.5;overflow-wrap:anywhere}
+.global-search-result:active{background:#f0eafb}
+.global-search-empty{padding:18px 10px;text-align:center;color:#69758a;font-size:13px}
+
 </style>
 <!-- Fin UniQ unified premium lavender interface -->
 <style id="finuniq-unified-theme">
@@ -752,7 +765,7 @@ header{z-index:100!important;isolation:isolate!important}
 <div class="header-actions">
 
   <!-- Search -->
-  <button type="button" onclick="openHeaderPage('assistant')" aria-label="Search records with Fin UniQ AI">
+  <button type="button" onclick="openHeaderPage('globalSearch')" aria-label="Search everything in Fin UniQ">
     <svg width="23" height="23" viewBox="0 0 24 24" fill="#FFFFFF">
       <path d="M10.5 2a8.5 8.5 0 1 0 5.35 15.1l4.25 4.25a1.7 1.7 0 0 0 2.4-2.4l-4.25-4.25A8.5 8.5 0 0 0 10.5 2Zm0 3.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Z"/>
     </svg>
@@ -1527,6 +1540,17 @@ header{z-index:100!important;isolation:isolate!important}
  <div class="card"><h3>Your Goals</h3><div id="goalList"></div></div>
 </section>
  
+<section id="globalSearch" class="page">
+  <h2>Search Fin UniQ</h2>
+  <p class="muted">Search across your saved financial records and app sections. Your data stays on this device.</p>
+  <div class="card global-search-card">
+    <label for="globalSearchInput">Search everything</label>
+    <input id="globalSearchInput" type="search" placeholder="Try a name, category, amount, date, note..." autocomplete="off" oninput="runGlobalSearch()">
+    <div class="global-search-meta" id="globalSearchMeta">Enter a keyword to search your records.</div>
+    <div id="globalSearchResults" aria-live="polite"></div>
+  </div>
+</section>
+
 <div class="page" id="assistant">
   <h2 style="color:#e9b94f;">🤖 Finance Assistant</h2>
   <p style="color:#a9b8ce;">
@@ -11804,6 +11828,132 @@ function resetData(){
  alert("This Version data reset.");
 }
  
+// ======================================
+// FIN UNIQ - APP-WIDE OFFLINE SEARCH
+// ======================================
+function runGlobalSearch() {
+  const input = document.getElementById("globalSearchInput");
+  const resultsBox = document.getElementById("globalSearchResults");
+  const meta = document.getElementById("globalSearchMeta");
+  if (!input || !resultsBox || !meta) return;
+
+  const query = String(input.value || "").trim().toLocaleLowerCase();
+  resultsBox.replaceChildren();
+
+  if (!query) {
+    meta.textContent = "Enter a keyword to search your records.";
+    return;
+  }
+
+  const normalize = value => String(value == null ? "" : value)
+    .toLocaleLowerCase()
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const terms = normalize(query).split(" ").filter(Boolean);
+
+  const collections = [
+    { label: "Transactions", key: "transactions", page: "transactions" },
+    { label: "Loans", key: "loans", page: "loans" },
+    { label: "Investments", key: "investments", page: "investments" },
+    { label: "Credit Cards", key: "cards", page: "cards" },
+    { label: "Bills", key: "bills", page: "bills" },
+    { label: "Mobile Recharges", key: "recharges", page: "reminders" },
+    { label: "Budgets", key: "budgets", page: "goals" },
+    { label: "Financial Goals", key: "goals", page: "goals" }
+  ];
+
+  const recordMatches = [];
+  collections.forEach(group => {
+    const items = Array.isArray(data[group.key]) ? data[group.key] : [];
+    items.forEach(item => {
+      if (!item || typeof item !== "object") return;
+      // Search every saved field, including notes and nested details.
+      const searchable = normalize(JSON.stringify(item));
+      if (terms.every(term => searchable.includes(term))) {
+        recordMatches.push({ group, item });
+      }
+    });
+  });
+
+  const pages = [
+    ["Dashboard","dashboard","Home overview and financial summary"],
+    ["Transactions","transactions","Income, expenses and transaction history"],
+    ["Loan Manager","loans","Loans, EMIs and loan calculators"],
+    ["Investments","investments","Investment portfolio and mutual fund calculator"],
+    ["Credit Cards","cards","Credit card details and dues"],
+    ["Bills","bills","Bill records and payment reminders"],
+    ["Budgets","goals","Budget limits and progress"],
+    ["Financial Goals","goals","Savings targets and goal progress"],
+    ["Reports","reports","Cash flow, expense analytics and financial health"],
+    ["Payment Reminders","reminders","Upcoming EMIs, bills and SIP reminders"],
+    ["Fin UniQ AI","assistant","Offline financial assistant"],
+    ["Settings","settings","App preferences and backup settings"]
+  ];
+  const pageMatches = pages.filter(page =>
+    terms.every(term => normalize(page.join(" ")).includes(term))
+  );
+
+  const total = recordMatches.length + pageMatches.length;
+  meta.textContent = total
+    ? total + " result" + (total === 1 ? "" : "s") + " found"
+    : "No matching records or app sections found.";
+
+  const makeResult = (title, detail, page) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "global-search-result";
+    const strong = document.createElement("strong");
+    strong.textContent = title;
+    const small = document.createElement("small");
+    small.textContent = detail;
+    button.append(strong, small);
+    button.addEventListener("click", () => showPage(page, null, false));
+    resultsBox.appendChild(button);
+  };
+
+  if (pageMatches.length) {
+    const heading = document.createElement("h3");
+    heading.textContent = "App sections";
+    resultsBox.appendChild(heading);
+    pageMatches.forEach(page => makeResult(page[0], page[2], page[1]));
+  }
+
+  if (recordMatches.length) {
+    const heading = document.createElement("h3");
+    heading.textContent = "Your records";
+    resultsBox.appendChild(heading);
+    recordMatches.slice(0, 100).forEach(({group, item}) => {
+      const title = item.name || item.description || item.category ||
+        item.type || group.label.replace(/s$/, "") || "Saved record";
+      const details = [];
+      if (item.category) details.push(String(item.category));
+      if (item.date) details.push(String(item.date));
+      if (item.amount !== undefined && item.amount !== null)
+        details.push("₹" + Number(item.amount || 0).toLocaleString("en-IN"));
+      if (item.balance !== undefined && item.balance !== null)
+        details.push("Outstanding ₹" + Number(item.balance || 0).toLocaleString("en-IN"));
+      if (item.current !== undefined && item.current !== null)
+        details.push("Current value ₹" + Number(item.current || 0).toLocaleString("en-IN"));
+      makeResult(String(title), group.label + (details.length ? " · " + details.join(" · ") : ""), group.page);
+    });
+    if (recordMatches.length > 100) {
+      const note = document.createElement("div");
+      note.className = "global-search-meta";
+      note.textContent = "Showing the first 100 matching records.";
+      resultsBox.appendChild(note);
+    }
+  }
+
+  if (!total) {
+    const empty = document.createElement("div");
+    empty.className = "global-search-empty";
+    empty.textContent = "Try another keyword, amount, date, category or note.";
+    resultsBox.appendChild(empty);
+  }
+}
+
 // ======================================
 // FIN UNIQ - OFFLINE RECORD SEARCH ENGINE
 // ======================================

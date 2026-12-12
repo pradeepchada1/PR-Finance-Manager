@@ -679,14 +679,61 @@ canvas{width:100%;height:170px}
   <div id="loanSummary"></div>
   <div id="loanList"></div>
  </div>
+ <div class="card" style="margin-top:14px;">
+  <button class="btn secondary" style="width:100%;text-align:left;padding:14px;"
+   onclick="showPage('loanCalculators',null)">
+   <span style="font-size:19px;margin-right:9px;">🧮</span>
+   <strong>Loan Calculators</strong>
+   <span style="float:right;font-size:20px;">›</span>
+   <small style="display:block;margin:5px 0 0 34px;">Prepayment Calculator · EMI Calculator</small>
+  </button>
+ </div>
+</section>
+
+<!-- LOAN CALCULATORS PAGE -->
+<section id="loanCalculators" class="page">
  <div class="card">
-  <h3>Loan Prepayment Calculator</h3>
-  <label>Outstanding Balance (₹)</label><input id="calcBalance" type="number">
-  <label>Annual Interest Rate (%)</label><input id="calcRate" type="number" step=".01">
-  <label>Monthly EMI (₹)</label><input id="calcEMI" type="number">
-  <label>Extra Monthly Prepayment (₹)</label><input id="calcExtra" type="number" value="0">
-  <button class="btn" onclick="calculateLoan()">Calculate</button>
-  <div id="loanResult" class="notice"></div>
+  <button class="btn secondary" onclick="showPage('loans',null)">← Back to Loan Manager</button>
+  <div style="margin:18px 0 12px;">
+   <div class="muted" style="font-size:10px;font-weight:800;letter-spacing:1.2px;">FIN UNIQ · LOAN TOOLS</div>
+   <h2 style="margin:6px 0;">Loan Calculators</h2>
+   <p class="muted" style="font-size:12px;margin:0;">Choose a calculator to plan your loan.</p>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:9px;">
+   <button class="btn secondary" id="loanPrepaymentTab" onclick="showLoanCalculator('prepayment')"
+    style="min-height:66px;">↘<br><strong>Prepayment</strong></button>
+   <button class="btn secondary" id="loanEmiTab" onclick="showLoanCalculator('emi')"
+    style="min-height:66px;">₹<br><strong>EMI Calculator</strong></button>
+  </div>
+
+  <div id="loanCalculatorWelcome" class="notice" style="padding:22px 8px;text-align:center;">
+   Select Prepayment or EMI Calculator above.
+  </div>
+
+  <div id="loanPrepaymentPanel" style="display:none;">
+   <h3 style="margin-top:18px;">Loan Prepayment Calculator</h3>
+   <label>Outstanding Balance (₹)</label><input id="calcBalance" type="number" min="0" step="0.01" placeholder="e.g. 500000">
+   <label>Annual Interest Rate (%)</label><input id="calcRate" type="number" min="0" step="0.01" placeholder="e.g. 8.5">
+   <label>Monthly EMI (₹)</label><input id="calcEMI" type="number" min="0" step="0.01" placeholder="e.g. 15000">
+   <label>Extra Monthly Prepayment (₹)</label><input id="calcExtra" type="number" min="0" step="0.01" value="0">
+   <button class="btn" onclick="calculateLoan()">Calculate Prepayment</button>
+   <div id="loanResult" class="notice" style="margin-top:12px;"></div>
+  </div>
+
+  <div id="loanEmiPanel" style="display:none;">
+   <h3 style="margin-top:18px;">Loan EMI Calculator</h3>
+   <label>Loan Amount (₹)</label>
+   <input id="emiCalcPrincipal" type="number" min="1" step="0.01" placeholder="e.g. 2500000">
+   <label>Annual Interest Rate (%)</label>
+   <input id="emiCalcRate" type="number" min="0" step="0.01" placeholder="e.g. 8.5">
+   <label>Loan Tenure (Years)</label>
+   <input id="emiCalcYears" type="number" min="0" step="0.1" placeholder="e.g. 20">
+   <label>Additional Tenure (Months)</label>
+   <input id="emiCalcExtraMonths" type="number" min="0" max="11" step="1" value="0">
+   <button class="btn" onclick="calculateLoanEmi()">Calculate EMI</button>
+   <div id="loanEmiResult" class="notice" style="margin-top:12px;"></div>
+  </div>
  </div>
 </section>
 
@@ -1804,7 +1851,8 @@ function num(id){return Math.max(0,Number(val(id)||0))}
 
 // Fin UniQ parent-child page navigation
 window.FinUniQPageParents = {
-    mfCalculator: "investments"
+    mfCalculator: "investments",
+    loanCalculators: "loans"
 };
 
 function showPage(id, button, fromBack = false) {
@@ -6589,19 +6637,109 @@ function cancelLoanEdit(){
  el("loanCancelButton").style.display="none";
 }
  
+function showLoanCalculator(type) {
+ const prepayment = type === "prepayment";
+ el("loanCalculatorWelcome").style.display = "none";
+ el("loanPrepaymentPanel").style.display = prepayment ? "block" : "none";
+ el("loanEmiPanel").style.display = prepayment ? "none" : "block";
+ el("loanPrepaymentTab").classList.toggle("active", prepayment);
+ el("loanEmiTab").classList.toggle("active", !prepayment);
+ el("loanPrepaymentTab").setAttribute("aria-pressed", String(prepayment));
+ el("loanEmiTab").setAttribute("aria-pressed", String(!prepayment));
+}
+
 function calculateLoan(){
- let balance=num("calcBalance"),rate=num("calcRate")/1200;
- let emi=num("calcEMI")+num("calcExtra");
- if(!balance||!emi)return alert("Enter balance and monthly EMI.");
- if(rate>0&&emi<=balance*rate)return el("loanResult").textContent="EMI does not cover monthly interest. Increase your payment.";
- let months=0,interest=0;
- while(balance>0&&months<1200){
-  let cost=balance*rate;
-  if(emi<=cost&&rate>0)break;
-  let paid=Math.min(balance+cost,emi);
-  interest+=cost;balance=Math.max(0,balance+cost-paid);months++;
+ const balance = Number(val("calcBalance"));
+ const annualRate = Number(val("calcRate"));
+ const baseEmi = Number(val("calcEMI"));
+ const extra = Number(val("calcExtra") || 0);
+
+ if (!Number.isFinite(balance) || balance <= 0 ||
+     !Number.isFinite(annualRate) || annualRate < 0 ||
+     !Number.isFinite(baseEmi) || baseEmi <= 0 ||
+     !Number.isFinite(extra) || extra < 0) {
+  return alert("Enter a valid outstanding balance, interest rate, EMI and extra prepayment.");
  }
- el("loanResult").innerHTML=`Estimated payoff: <b>${months} months</b><br>Estimated total interest from now: <b>${money(interest)}</b><br><span class="muted">Illustrative estimate; actual lender schedules may differ.</span>`;
+
+ let remaining = balance;
+ const monthlyRate = annualRate / 1200;
+ const totalPayment = baseEmi + extra;
+ if (monthlyRate > 0 && totalPayment <= remaining * monthlyRate) {
+  el("loanResult").textContent = "Your EMI plus extra payment does not cover the monthly interest. Increase the payment amount.";
+  return;
+ }
+
+ let months = 0;
+ let interest = 0;
+ while (remaining > 0.005 && months < 1200) {
+  const monthlyInterest = remaining * monthlyRate;
+  if (totalPayment <= monthlyInterest && monthlyRate > 0) break;
+  const payment = Math.min(remaining + monthlyInterest, totalPayment);
+  interest += monthlyInterest;
+  remaining = Math.max(0, remaining + monthlyInterest - payment);
+  months++;
+ }
+
+ if (remaining > 0.005) {
+  el("loanResult").textContent = "The payoff period is longer than the supported 100-year calculation.";
+  return;
+ }
+
+ el("loanResult").innerHTML =
+  `Estimated payoff: <b>${months} months (${Math.floor(months / 12)} years ${months % 12} months)</b><br>Estimated total interest from now: <b>${money(interest)}</b><br>Estimated total paid: <b>${money(balance + interest)}</b><br><span class="muted">Illustrative estimate; actual lender schedules may differ.</span>`;
+}
+
+function calculateLoanEmi() {
+ const principal = Number(val("emiCalcPrincipal"));
+ const annualRate = Number(val("emiCalcRate"));
+ const years = Number(val("emiCalcYears"));
+ const extraMonths = Number(val("emiCalcExtraMonths") || 0);
+ const result = el("loanEmiResult");
+
+ if (!Number.isFinite(principal) || principal <= 0 ||
+     !Number.isFinite(annualRate) || annualRate < 0 ||
+     !Number.isFinite(years) || years < 0 ||
+     !Number.isInteger(extraMonths) || extraMonths < 0 || extraMonths > 11) {
+  result.textContent = "Enter a valid loan amount, annual interest rate and tenure.";
+  return;
+ }
+
+ const totalMonths = Math.round(years * 12) + extraMonths;
+ if (totalMonths < 1 || totalMonths > 1200) {
+  result.textContent = "Loan tenure must be between 1 month and 1200 months (100 years).";
+  return;
+ }
+
+ const monthlyRate = annualRate / 1200;
+ let emi;
+
+ if (monthlyRate === 0) {
+  emi = principal / totalMonths;
+ } else {
+  const factor = Math.pow(1 + monthlyRate, totalMonths);
+  emi = principal * monthlyRate * factor / (factor - 1);
+ }
+
+ if (!Number.isFinite(emi) || emi <= 0) {
+  result.textContent = "Unable to calculate EMI. Please check the entered values.";
+  return;
+ }
+
+ const totalPayable = emi * totalMonths;
+ const totalInterest = totalPayable - principal;
+
+ result.innerHTML =
+  `<div style="background:#F0EBFC;border:1px solid #E4DCF7;border-radius:12px;padding:13px;margin-top:8px;">
+    <div style="font-size:11px;color:#6E6590;">MONTHLY EMI</div>
+    <div style="font-size:25px;font-weight:850;color:#684BAD;margin:4px 0 12px;">${money(emi)}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+     <div><small>Total Interest</small><b style="display:block;margin-top:4px;">${money(totalInterest)}</b></div>
+     <div><small>Total Repayment</small><b style="display:block;margin-top:4px;">${money(totalPayable)}</b></div>
+     <div><small>Loan Tenure</small><b style="display:block;margin-top:4px;">${totalMonths} months</b></div>
+     <div><small>Principal Amount</small><b style="display:block;margin-top:4px;">${money(principal)}</b></div>
+    </div>
+   </div>
+   <span class="muted">Illustrative calculation using a reducing-balance monthly interest method. Actual lender EMI may vary due to rounding, fees and disbursement dates.</span>`;
 }
 
 function investmentReminderIds(investmentId) {

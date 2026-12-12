@@ -1939,6 +1939,7 @@ const exp=sum("Expense")+loanEmis;
  el("balance").textContent=money(monthlyIncome-exp-inv);
  el("monthLabel").textContent=new Date().toLocaleString("en-IN",{month:"short",year:"numeric"});
  el("overviewIncome").textContent=money(monthlyIncome);
+ el("overviewIncomeLegend").textContent=money(monthlyIncome);
 el("overviewIncomeSmall").textContent=money(monthlyIncome);
  el("overviewExpenses").textContent=money(exp);
  el("overviewExpensesSmall").textContent=money(exp);

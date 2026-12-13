@@ -6156,54 +6156,60 @@ if (!/^\d{10}$/.test(mobile))
  updateRechargeExpiryPreview();
  }
  
-function editRecharge(id) {
- const recharge = data.recharges.find(
-  r => r && String(r.id) === String(id)
+function getRechargeLinkedTransaction(rechargeId) {
+ return (Array.isArray(data.transactions) ? data.transactions : []).find(t =>
+  t && (
+   String(t.rechargeId || "") === String(rechargeId) ||
+   (
+    t.paymentLinkType === "recharge" &&
+    String(t.paymentLinkId || "") === String(rechargeId)
+   )
+  )
  );
-
- if (!recharge) {
-  alert("Recharge record not found.");
-  return;
- }
-
- editingRechargeId = recharge.id;
-
- el("rechargeMobile").value = recharge.mobile || "";
- el("rechargeOperator").value = recharge.operator || "";
- el("rechargeAmount").value = recharge.amount ?? "";
- el("rechargeDate").value = recharge.rechargeDate || "";
- el("rechargeValidity").value = recharge.validity || "";
-
- if (el("rechargeSaveButton"))
-  el("rechargeSaveButton").textContent = "Update Recharge";
-
- if (el("rechargeCancelButton"))
-  el("rechargeCancelButton").style.display = "block";
-
- updateRechargeExpiryPreview();
-
- el("rechargeMobile").scrollIntoView({
-  behavior: "smooth",
-  block: "center"
- });
 }
 
- function markRechargeRenewed(id) {
- const recharge = data.recharges.find(
+function editRecharge(id) {
+ const recharge = (data.recharges || []).find(
   r => r && String(r.id) === String(id)
  );
+ if (!recharge) return alert("Recharge record not found.");
 
- if (!recharge) {
-  alert("Recharge record not found.");
+ const linkedTransaction = getRechargeLinkedTransaction(id);
+ if (!linkedTransaction) {
+  alert("No linked recharge transaction was found. Please edit this recharge from Transaction History.");
   return;
  }
 
- editRecharge(id);
+ // The standalone recharge form is no longer part of the app.
+ // Reuse the central transaction editor and its existing null-safe fields.
+ editTransaction(linkedTransaction.id);
+}
 
- // Prefill today's date for the new recharge.
- el("rechargeDate").value = today();
- updateRechargeExpiryPreview();
+function markRechargeRenewed(id) {
+ const recharge = (data.recharges || []).find(
+  r => r && String(r.id) === String(id)
+ );
+ if (!recharge) return alert("Recharge record not found.");
+
+ const linkedTransaction = getRechargeLinkedTransaction(id);
+ if (!linkedTransaction) {
+  alert("No linked recharge transaction was found. Please add the renewal as a new Recharge transaction.");
+  return;
  }
+
+ editTransaction(linkedTransaction.id);
+ const dateInput = el("txDate");
+ if (!dateInput) {
+  alert("The transaction editor could not be opened. Please open Transactions and edit the recharge there.");
+  return;
+ }
+
+ // Prefill today's date; saving updates the linked recharge and its expiry.
+ dateInput.value = today();
+ if (typeof updateTransactionRechargeExpiry === "function") {
+  updateTransactionRechargeExpiry();
+ }
+}
 
 function scheduleRechargeReminder(recharge) {
  if (!window.FinUniQNotifications || !recharge?.id) return;
@@ -11309,31 +11315,27 @@ function deleteItem(group, id) {
     }
   }
  
-  // Prevent deleting a recharge with linked transaction history.
-  if (group === "recharges") {
-    const linkedRechargeTransactions = (data.transactions || []).filter(t =>
-      t &&
-      (
-        (
-          t.paymentLinkType === "recharge" &&
-          String(t.paymentLinkId || "") === String(id)
-        ) ||
-        String(t.rechargeId || "") === String(id)
+  // Keep recharge expense history when removing only its expiry tracker.
+  const linkedRechargeTransactions = group === "recharges"
+    ? (data.transactions || []).filter(t =>
+        t && (
+          (
+            t.paymentLinkType === "recharge" &&
+            String(t.paymentLinkId || "") === String(id)
+          ) ||
+          String(t.rechargeId || "") === String(id)
+        )
       )
-    );
+    : [];
 
-    if (linkedRechargeTransactions.length > 0) {
-      alert(
-        "Recharge deletion is blocked.\n\n" +
-        linkedRechargeTransactions.length +
-        " transaction(s) are linked to this recharge.\n\n" +
-        "Handle the linked transaction history before deleting this recharge."
-      );
-      return;
-    }
-  }
+  const deleteMessage = group === "recharges"
+    ? "Delete this recharge reminder?\\n\\n" +
+      linkedRechargeTransactions.length +
+      " linked transaction(s) will remain in Transaction History as expenses. " +
+      "Only the recharge expiry tracker and its reminders will be removed."
+    : "Delete this record?";
 
-  if (!confirm("Delete this record?")) return;
+  if (!confirm(deleteMessage)) return;
 
   // Cancel bill reminders and automatic-payment alarms.
   if (group === "bills") {
@@ -11347,13 +11349,23 @@ function deleteItem(group, id) {
     }
   }
 
-  // Cancel recharge reminders.
+  // Cancel recharge reminders and detach, but preserve, linked expense history.
   if (group === "recharges") {
-    const recharge = data.recharges.find(x =>
+    const recharge = (data.recharges || []).find(x =>
       x && String(x.id) === String(id)
     );
-
     if (recharge) cancelRechargeReminder(recharge);
+
+    linkedRechargeTransactions.forEach(transaction => {
+      delete transaction.rechargeId;
+      if (
+        transaction.paymentLinkType === "recharge" &&
+        String(transaction.paymentLinkId || "") === String(id)
+      ) {
+        delete transaction.paymentLinkType;
+        delete transaction.paymentLinkId;
+      }
+    });
   }
 
   // Cancel loan reminders.

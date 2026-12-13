@@ -11043,11 +11043,19 @@ function syncTransactionBillReminder(transaction, trackBill, dueDate) {
     };
   }
 
-  const parsedDate = new Date(dueDate + "T00:00:00");
+  // Validate calendar components in local time. Do not use
+  // toISOString() here: in time zones ahead of UTC (including India),
+  // local midnight can serialize as the previous UTC calendar day.
+  const [dueYear, dueMonth, dueDay] = dueDate.split("-").map(Number);
+  const parsedDate = new Date(dueYear, dueMonth - 1, dueDay);
 
   if (
-    Number.isNaN(parsedDate.getTime()) ||
-    parsedDate.toISOString().slice(0, 10) !== dueDate
+    !Number.isInteger(dueYear) ||
+    !Number.isInteger(dueMonth) ||
+    !Number.isInteger(dueDay) ||
+    parsedDate.getFullYear() !== dueYear ||
+    parsedDate.getMonth() !== dueMonth - 1 ||
+    parsedDate.getDate() !== dueDay
   ) {
     return {
       success: false,

@@ -4701,6 +4701,7 @@ if (rechargeRecord) {
     true
   );
 
+  syncRechargeBillRecord(rechargeRecord);
   scheduleRechargeReminder(rechargeRecord);
 }
 
@@ -4716,6 +4717,7 @@ if (
 
   if (oldRecharge) {
     cancelRechargeReminder(oldRecharge);
+    removeRechargeBillRecord(oldRechargeId);
     FinUniQDeleteCentralRecord("recharges", oldRechargeId);
   }
 }
@@ -6300,6 +6302,61 @@ function markRechargeRenewed(id) {
  dateInput.value = today();
  if (typeof updateTransactionRechargeExpiry === "function") {
   updateTransactionRechargeExpiry();
+ }
+}
+
+function syncRechargeBillRecord(recharge) {
+ if (!recharge || !recharge.id) return null;
+
+ if (!Array.isArray(data.bills)) data.bills = [];
+
+ const billId = "recharge_bill_" + String(recharge.id);
+ const existingBill = data.bills.find(b =>
+  b && String(b.id) === billId
+ );
+
+ // Keep a recharge's next renewal visible in Bills Manager.
+ const identifier = recharge.mobile || recharge.accountNumber || "";
+ const service = recharge.serviceType || "Recharge";
+ const bill = {
+  id: billId,
+  name: [
+   recharge.operator || "Recharge",
+   service,
+   identifier ? "(" + identifier + ")" : ""
+  ].filter(Boolean).join(" "),
+  amount: Number(recharge.amount || 0),
+  date: String(recharge.expiryDate || ""),
+  paidAmount: 0,
+  isPaid: false,
+  autoPayEnabled: false,
+  isRechargeExpiry: true,
+  sourceRechargeId: String(recharge.id)
+ };
+
+ if (
+  !Number.isFinite(bill.amount) || bill.amount <= 0 ||
+  !/^\\d{4}-\\d{2}-\\d{2}$/.test(bill.date)
+ ) {
+  if (existingBill) {
+   FinUniQDeleteCentralRecord("bills", billId);
+  }
+  return null;
+ }
+
+ return FinUniQUpsertCentralRecord("bills", bill);
+}
+
+function removeRechargeBillRecord(rechargeId) {
+ if (!rechargeId) return;
+ const billId = "recharge_bill_" + String(rechargeId);
+ const bill = (data.bills || []).find(b =>
+  b && String(b.id) === billId && b.isRechargeExpiry === true
+ );
+ if (bill) {
+  cancelBillReminder(bill);
+  cancelBillAutoPayment(bill);
+  FinUniQDeleteCentralRecord("bills", billId);
  }
 }
 
@@ -9519,6 +9576,12 @@ function editBill(id){
 
  if(!b) return alert("Bill not found.");
 
+ if (b.isRechargeExpiry) {
+  return alert(
+   "This entry is linked to a recharge. Update the recharge in Recharge Manager."
+  );
+ }
+
  editingBillId = String(id);
 
  el("billName").value = b.name || "";
@@ -9551,6 +9614,13 @@ function renderBills(){
  if(!box) return;
 
  if(!Array.isArray(data.bills)) data.bills=[];
+
+ // Backfill Bill Manager entries for recharge records created before this update.
+ (Array.isArray(data.recharges) ? data.recharges : []).forEach(recharge => {
+  if (recharge && recharge.status === "active") {
+   syncRechargeBillRecord(recharge);
+  }
+ });
 
  if(!data.bills.length){
   box.innerHTML='<div class="empty">No bills added yet.</div>';
@@ -9595,10 +9665,12 @@ function renderBills(){
      <span>Remaining: ${money(remaining)}</span>
     </div>
 
-    <div class="row">
+    ${b.isRechargeExpiry
+      ? '<div class="muted">Recharge renewal • Managed in Recharge Manager</div>'
+      : `<div class="row">
      <button onclick="editBill('${safe(b.id)}')">Edit</button>
      <button onclick="deleteItem('bills','${safe(b.id)}')">Delete</button>
-    </div>
+    </div>`}
    </div>
   `;
  }).join("");
@@ -11388,7 +11460,7 @@ function deleteItem(group, id) {
 
     if (
       linkedBillTransactions.length > 0 ||
-      (bill && bill.sourceTransactionId)
+      (bill && (bill.sourceTransactionId || bill.isRechargeExpiry))
     ) {
       alert(
         "Bill deletion is blocked.\n\n" +
@@ -11452,6 +11524,7 @@ function deleteItem(group, id) {
       x && String(x.id) === String(id)
     );
     if (recharge) cancelRechargeReminder(recharge);
+    removeRechargeBillRecord(id);
 
     linkedRechargeTransactions.forEach(transaction => {
       delete transaction.rechargeId;
@@ -11649,6 +11722,7 @@ function deleteItem(group, id) {
           cancelRechargeReminder(recharge);
         }
 
+        removeRechargeBillRecord(linkedPayment.rechargeId);
         FinUniQDeleteCentralRecord(
           "recharges",
           linkedPayment.rechargeId

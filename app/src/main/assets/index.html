@@ -1294,7 +1294,7 @@ header{
  <div>
   <label>Type</label>
   <select id="txType"
- onchange="updateTransactionCategories();updateTransactionSubcategories();updateTransactionPaymentVisibility();toggleTransactionBillFields()">
+ onchange="updateTransactionCategories();updateTransactionSubcategories();updateTransactionPaymentVisibility();updateTransactionSelectionVisibility();toggleTransactionBillFields()">
    <option>Expense</option>
    <option>Income</option>
    <option>Investment</option>
@@ -1306,7 +1306,7 @@ header{
  <div>
   <label>Category</label>
   <select id="txCategory"
- onchange="updateTransactionSubcategories()">
+ onchange="updateTransactionSubcategories();updateTransactionSelectionVisibility()">
    <option>Household</option>
    <option>Food</option>
    <option>Travel</option>
@@ -1322,7 +1322,7 @@ header{
 <div id="txSubcategoryBox" style="display:none;margin-top:12px">
   <label>Subcategory</label>
   <select id="txSubcategory"
-   onchange="updateTransactionSubcategoryFields()">
+   onchange="updateTransactionSubcategoryFields();updateTransactionSelectionVisibility()">
   </select>
 </div>
 
@@ -1361,7 +1361,7 @@ header{
  <p id="txPaymentDetails"></p>
 </div>
 
- <div style="margin-top:12px">
+ <div id="txDateBox" style="display:none;margin-top:12px">
   <label>Transaction Date</label>
   <input id="txDate" type="date">
  </div>
@@ -3450,6 +3450,7 @@ function updateTransactionSubcategoryFields() {
   }
 
   updateTransactionLinkedRecordDetails();
+ updateTransactionSelectionVisibility();
 }
 
 function updateTransactionLinkedRecordDetails() {
@@ -3699,6 +3700,46 @@ function updateTransactionCategories(
 }
 
  
+function updateTransactionSelectionVisibility() {
+  const type = String(val("txType") || "").toLowerCase();
+  const category = val("txCategory");
+  const subcategoryBox = el("txSubcategoryBox");
+  const subcategory = val("txSubcategory");
+  const categoryOptions = transactionCategories[type] || [];
+  const categorySelected = !!category &&
+    categoryOptions.includes(category);
+  const subcategoryOptions =
+    transactionSubcategories[type]?.[category] || [];
+  const subcategoryReady = subcategoryOptions.length === 0 ||
+    (!!subcategory && subcategoryOptions.includes(subcategory));
+  const ready = categorySelected && subcategoryReady;
+
+  const paymentBox = el("txPaymentLinkBox");
+  const dateBox = el("txDateBox");
+
+  if (paymentBox) {
+    paymentBox.style.display =
+      ready && type === "expense" ? "block" : "none";
+  }
+  if (dateBox) {
+    dateBox.style.display = ready ? "block" : "none";
+  }
+
+  if (!ready || type !== "expense") {
+    const paymentSelect = el("txPaymentLink");
+    if (paymentSelect) paymentSelect.value = "";
+    const linkedBox = el("txLinkedRecordBox");
+    if (linkedBox) linkedBox.style.display = "none";
+    const details = el("txPaymentDetails");
+    if (details) details.textContent = "";
+    const linkedSelect = el("txLinkedRecord");
+    if (linkedSelect) {
+      linkedSelect.innerHTML = '<option value="">Select record</option>';
+      linkedSelect.dataset.paymentType = "";
+    }
+  }
+}
+
  function updateTransactionPaymentVisibility(){
  const type=String(val("txType")||"").toLowerCase();
  const box=el("txPaymentLinkBox");
@@ -3708,6 +3749,7 @@ function updateTransactionCategories(
  const show=type==="expense";
 
  box.style.display=show?"block":"none";
+ updateTransactionSelectionVisibility();
 
  if(!show){
   el("txPaymentLink").value="";

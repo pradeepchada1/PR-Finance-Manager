@@ -13973,5 +13973,37 @@ render();
 #transactions #txList>div strong.tx-amount-investment{color:#D5A12E!important}
 </style>
 
+<!-- Settings page: keep every section in a clean, consistent vertical order. -->
+<style id="finuniq-settings-linear-order">
+#settings .settings-wrap{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:9px!important;
+ width:100%!important;
+}
+#settings .settings-wrap>div,
+#settings .settings-wrap>.settings-panel,
+#settings .settings-wrap>p{
+ grid-column:auto!important;
+ width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+#settings .settings-wrap>.settings-panel{
+ flex:none!important;
+ margin:0!important;
+}
+#settings .settings-wrap>div:first-child{
+ order:0!important;
+}
+#settings .settings-wrap>.settings-panel:nth-of-type(2){order:1!important}
+#settings .settings-wrap>.settings-panel:nth-of-type(3){order:2!important}
+#settings .settings-wrap>.settings-panel:nth-of-type(4){order:3!important}
+#settings .settings-wrap>.settings-panel:nth-of-type(5){order:4!important}
+#settings .settings-wrap>.settings-panel:nth-of-type(6){order:5!important}
+#settings .settings-wrap>p:last-child{order:6!important}
+</style>
+
 </body>
 </html>

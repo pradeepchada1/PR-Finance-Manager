@@ -2924,6 +2924,17 @@ const score=Math.max(0,Math.min(100,
  if(healthRatingNode){
   healthRatingNode.textContent=healthRatingText;
   healthRatingNode.style.color=healthColor;
+  healthRatingNode.style.backgroundColor =
+      score >= 80 ? "rgba(41,155,112,.14)" :
+      score >= 50 ? "rgba(213,161,46,.14)" :
+      "rgba(217,83,112,.14)";
+  healthRatingNode.style.border =
+      "1px solid " + (score >= 80 ? "rgba(41,155,112,.4)" :
+      score >= 50 ? "rgba(213,161,46,.4)" :
+      "rgba(217,83,112,.4)");
+  healthRatingNode.style.borderRadius="20px";
+  healthRatingNode.style.padding="2px 8px";
+  healthRatingNode.style.display="inline-block";
  }
  const healthBar = el("healthBarFill");
 

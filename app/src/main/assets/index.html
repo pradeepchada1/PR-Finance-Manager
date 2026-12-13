@@ -1330,25 +1330,6 @@ header{
 
 </div>
 
-<div id="txPaymentLinkBox" style="display:none">
- <label>Payment For</label>
- <select id="txPaymentLink" onchange="updatePaymentLinkDetails();toggleTransactionBillFields()">
-  <option value="">Select payment type</option>
-  <option value="card">Credit Card Payment</option>
-  <option value="bill">Bill Payment</option>
- </select>
-
- <div id="txLinkedRecordBox" style="display:none;margin-top:10px">
-  <label>Select Card / Bill</label>
-  <select id="txLinkedRecord"
-   onchange="updatePaymentLinkDetails()">
-   <option value="">Select record</option>
-  </select>
- </div>
-
- <p id="txPaymentDetails"></p>
-</div>
-
  <div id="txDateBox" style="display:none;margin-top:12px">
   <label>Transaction Date</label>
   <input id="txDate" type="date">
@@ -3704,7 +3685,6 @@ function updateTransactionCategories(
 function updateTransactionSelectionVisibility() {
   const type = String(val("txType") || "").toLowerCase();
   const category = val("txCategory");
-  const subcategoryBox = el("txSubcategoryBox");
   const subcategory = val("txSubcategory");
   const categoryOptions = transactionCategories[type] || [];
   const categorySelected = !!category &&
@@ -3714,134 +3694,19 @@ function updateTransactionSelectionVisibility() {
   const subcategoryReady = subcategoryOptions.length === 0 ||
     (!!subcategory && subcategoryOptions.includes(subcategory));
   const ready = categorySelected && subcategoryReady;
-
-  const paymentBox = el("txPaymentLinkBox");
   const dateBox = el("txDateBox");
 
-  if (paymentBox) {
-    paymentBox.style.display =
-      ready && type === "expense" ? "block" : "none";
-  }
-  if (dateBox) {
-    dateBox.style.display = ready ? "block" : "none";
-  }
+  if (dateBox) dateBox.style.display = ready ? "block" : "none";
 
   if (typeof toggleTransactionBillFields === "function") {
     toggleTransactionBillFields();
   }
-
-  if (!ready || type !== "expense") {
-    const paymentSelect = el("txPaymentLink");
-    if (paymentSelect) paymentSelect.value = "";
-    const linkedBox = el("txLinkedRecordBox");
-    if (linkedBox) linkedBox.style.display = "none";
-    const details = el("txPaymentDetails");
-    if (details) details.textContent = "";
-    const linkedSelect = el("txLinkedRecord");
-    if (linkedSelect) {
-      linkedSelect.innerHTML = '<option value="">Select record</option>';
-      linkedSelect.dataset.paymentType = "";
-    }
-  }
 }
 
- function updateTransactionPaymentVisibility(){
- const type=String(val("txType")||"").toLowerCase();
- const box=el("txPaymentLinkBox");
-
- if(!box) return;
-
- const show=type==="expense";
-
- box.style.display=show?"block":"none";
- updateTransactionSelectionVisibility();
-
- if(!show){
-  el("txPaymentLink").value="";
-  el("txLinkedRecord").value="";
-  el("txLinkedRecord").dataset.paymentType="";
-  el("txLinkedRecordBox").style.display="none";
-  el("txPaymentDetails").textContent="";
- }
- }
- 
-function updatePaymentLinkDetails(){
- const type=val("txPaymentLink");
- const box=el("txLinkedRecordBox");
- const select=el("txLinkedRecord");
- const details=el("txPaymentDetails");
-
- if(!box || !select || !details) return;
-
- if(!type){
-  box.style.display="none";
-  details.textContent="";
-  select.innerHTML='<option value="">Select record</option>';
-  select.dataset.paymentType="";
-  return;
- }
-
- box.style.display="block";
-
- if(select.dataset.paymentType!==type){
-  select.innerHTML='<option value="">Select record</option>';
-  select.dataset.paymentType=type;
-
-  const records=type==="card"
-   ? (data.cards||[])
-   : (data.bills||[]);
-
-  records.forEach(record=>{
-   if(!record || !record.id) return;
-
-   const remaining=type==="card"
-    ? Number(record.due||0)
-    : Math.max(0,Number(record.amount||0)-Number(record.paidAmount||0));
-
-   if(remaining<=0) return;
-
-   const option=document.createElement("option");
-   option.value=record.id;
-   option.textContent=record.name||"Unnamed";
-   select.appendChild(option);
-  });
-
-  details.textContent="";
-  return;
- }
-
- const records=type==="card"
-  ? (data.cards||[])
-  : (data.bills||[]);
-
- const record=records.find(r=>
-  r && String(r.id)===String(select.value)
- );
-
- if(!record){
-  details.textContent="";
-  return;
- }
-
- let amount=0;
-
- if(type==="card"){
-  amount=Number(record.due||0);
- }else{
-  amount=Math.max(
-   0,
-   Number(record.amount||0)-Number(record.paidAmount||0)
-  );
- }
-
- const dueDate=record.date||"";
-
- details.textContent=
-  "Remaining: ₹"+amount.toLocaleString("en-IN")+
-  (dueDate
-   ? " • Due: "+new Date(dueDate+"T00:00:00").toLocaleDateString("en-IN")
-   : "");
- }
+function updateTransactionPaymentVisibility() {
+  // Kept as a compatibility entry point for existing form handlers.
+  updateTransactionSelectionVisibility();
+}
  
 function nextMonthlyDueDate(dateString){
  if(!dateString) return "";
@@ -3981,58 +3846,7 @@ function recalculateBillPayments(bill){
  bill.isPaid=bill.paidAmount>=Number(bill.amount||0);
 }
  
- function getTransactionPaymentLink(existing){
- const type=val("txPaymentLink");
- const id=val("txLinkedRecord");
 
- if(!type){
-  return {
-   paymentLinkType:"",
-   paymentLinkId:"",
-   paymentCycleDate:""
-  };
- }
-
- if(type!=="card" && type!=="bill"){
-  throw new Error("Invalid payment type.");
- }
-
- if(!id){
-  throw new Error("Please select a card or bill.");
- }
-
- if(type==="card"){
-  const card=data.cards.find(c=>
-   c && String(c.id)===String(id)
-  );
-
-  if(!card) throw new Error("Credit card not found.");
-
-  return {
-   paymentLinkType:"card",
-   paymentLinkId:String(card.id),
-   paymentCycleDate:
-    existing &&
-    existing.paymentLinkType==="card" &&
-    String(existing.paymentLinkId)===String(card.id)
-     ? existing.paymentCycleDate
-     : card.paymentCycleDate||card.date||""
-  };
- }
-
- const bill=data.bills.find(b=>
-  b && String(b.id)===String(id)
- );
-
- if(!bill) throw new Error("Bill not found.");
-
- return {
-  paymentLinkType:"bill",
-  paymentLinkId:String(bill.id),
-  paymentCycleDate:""
- };
- }
- 
 function populateTransactionCardPurchases() {
   const select = el("txCardOriginalPurchase");
   if (!select) return;
@@ -5456,29 +5270,32 @@ loan.bankReconciliationHistory =
   };
 }
 
- function toggleTransactionBillFields(){
+ function toggleTransactionBillFields() {
+  const type = String(val("txType") || "").toLowerCase();
+  const category = val("txCategory");
+  const subcategory = val("txSubcategory");
+  const checkbox = el("txTrackBill");
+  const optionBox = el("txTrackBillBox");
+  const dueBox = el("txBillDueDateBox");
 
- const type = String(val("txType") || "").toLowerCase();
- const paymentLink = val("txPaymentLink");
- const category = val("txCategory");
- const subcategory = val("txSubcategory");
- const checkbox = el("txTrackBill");
- const optionBox = el("txTrackBillBox");
- const dueBox = el("txBillDueDateBox");
+  if (!checkbox || !optionBox || !dueBox) return;
 
- if (!checkbox || !optionBox || !dueBox) return;
+  const options = transactionSubcategories[type]?.[category] || [];
+  const categoryValid = (transactionCategories[type] || []).includes(category);
+  const subcategoryValid = !options.length ||
+    (!!subcategory && options.includes(subcategory));
+  const specialLinkedCategory = [
+    "Credit Card", "Loan EMI", "Recharge"
+  ].includes(category);
 
- const options = transactionSubcategories[type]?.[category] || [];
- const categoryValid = (transactionCategories[type] || []).includes(category);
- const subcategoryValid = !options.length ||
-   (!!subcategory && options.includes(subcategory));
- const specialLinkedCategory = ["Credit Card", "Loan EMI", "Recharge"].includes(category);
- const allowed = type === "expense" && categoryValid &&
-   subcategoryValid && !paymentLink && !specialLinkedCategory;
+  const allowed = type === "expense" &&
+    categoryValid &&
+    subcategoryValid &&
+    !specialLinkedCategory;
 
- optionBox.style.display = allowed ? "block" : "none";
- if (!allowed) checkbox.checked = false;
- dueBox.style.display = allowed && checkbox.checked ? "block" : "none";
+  optionBox.style.display = allowed ? "block" : "none";
+  if (!allowed) checkbox.checked = false;
+  dueBox.style.display = allowed && checkbox.checked ? "block" : "none";
 }
 
 function cancelTransactionEdit() {
@@ -5506,11 +5323,6 @@ function cancelTransactionEdit() {
     el("txSubcategoryFields").innerHTML = "";
   }
 
-  // Reset payment-link selection.
-  if (el("txPaymentLink")) {
-    el("txPaymentLink").value = "";
-  }
-
   const linkedSelects = [
     "txBillRecord",
     "txCardRecord",
@@ -5523,13 +5335,6 @@ function cancelTransactionEdit() {
     const field = el(id);
     if (field) field.value = "";
   });
-
-  if (el("txLinkedRecord")) {
-    el("txLinkedRecord").innerHTML =
-      '<option value="">Select record</option>';
-    el("txLinkedRecord").value = "";
-    el("txLinkedRecord").dataset.paymentType = "";
-  }
 
   // Reset payment types.
   if (el("txLoanPaymentType")) {
@@ -5568,18 +5373,13 @@ function cancelTransactionEdit() {
 
   // Hide linked-record details and reset visibility.
   [
-    "txLinkedRecordBox",
     "txBillRecordDetails",
     "txCardRecordDetails",
     "txLoanRecordDetails",
     "txInvestmentRecordDetails"
   ].forEach(id => {
-    if (el(id)) el(id).style.display = "none";
+    if (el(id)) el(id).textContent = "";
   });
-
-  if (el("txPaymentDetails")) {
-    el("txPaymentDetails").textContent = "";
-  }
 
   if (typeof updateTransactionPaymentVisibility === "function") {
     updateTransactionPaymentVisibility();

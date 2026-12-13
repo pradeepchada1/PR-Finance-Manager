@@ -6910,14 +6910,19 @@ function renderLoans() {
   `;
  }
 
- el("loanList").innerHTML = loans.length
+ const loanList = el("loanList");
+ if (!loanList) {
+  console.warn("Fin UniQ: loanList element is missing; skipping Loan Manager list render.");
+  return;
+ }
+ loanList.innerHTML = loans.length
   ? loans.map(loan => {
 
    if (!loan || typeof loan !== "object") return "";
 
    return `
     <div style="
-     background:${getCreditCardTheme(c.name).background};
+     background:${getCreditCardTheme(loan.name).background};
      border:1px solid rgba(233,185,79,.18);
      border-radius:12px;
      padding:10px 12px;
@@ -6952,7 +6957,7 @@ function renderLoans() {
       border-top:1px solid rgba(255,255,255,.07);
      ">
       <div>
-       <small style="color:${getCreditCardTheme(c.name).muted};font-size:10px;">Interest Rate</small>
+       <small style="color:${getCreditCardTheme(loan.name).muted};font-size:10px;">Interest Rate</small>
        <div style="color:#fff;font-size:12px;">
         ${safe(loan.rate)}%
        </div>

@@ -828,16 +828,24 @@ header{
 \n/* End Fin UniQ unified premium lavender interface. */
 </style>
 <style id="finuniq-dashboard-layout-refinement">
-/* Keep Financial Health beside the welcome message. */
+/* Keep the complete welcome text block on the left and Financial Health on its right. */
 #dashboard .fuq-welcome{
- display:flex!important;flex-direction:row!important;align-items:center!important;
- justify-content:space-between!important;gap:9px!important;width:100%!important;
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) 132px!important;
+ grid-template-rows:auto!important;
+ align-items:center!important;justify-content:stretch!important;
+ column-gap:9px!important;row-gap:0!important;width:100%!important;
 }
-#dashboard .fuq-welcome-copy{flex:1 1 auto!important;min-width:0!important}
+#dashboard .fuq-welcome-copy{
+ grid-column:1!important;grid-row:1!important;
+ min-width:0!important;width:100%!important;
+}
 #dashboard .fuq-welcome-copy h2{overflow-wrap:anywhere}
 #dashboard .fuq-welcome-copy p{line-height:1.35!important}
 #dashboard .fuq-health{
- flex:0 0 132px!important;width:132px!important;max-width:132px!important;
+ grid-column:2!important;grid-row:1!important;
+ justify-self:end!important;align-self:center!important;
+ flex:none!important;width:132px!important;max-width:132px!important;
  min-width:0!important;display:grid!important;
  grid-template-columns:minmax(0,1fr) auto!important;
  grid-template-rows:auto auto auto!important;
@@ -898,7 +906,8 @@ header{
 }
 #dashboard .fuq-chart-legend>div{min-width:0!important}
 @media(max-width:380px){
- #dashboard .fuq-health{flex-basis:122px!important;width:122px!important;padding:7px!important}
+ #dashboard .fuq-welcome{grid-template-columns:minmax(0,1fr) 118px!important;column-gap:6px!important}
+ #dashboard .fuq-health{flex-basis:auto!important;width:118px!important;padding:7px!important}
  #dashboard .fuq-health strong{font-size:18px!important}
  #dashboard .fuq-chart-container{width: min(48vw,160px)!important;height:min(48vw,160px)!important}
  #dashboard .fuq-chart-legend{gap:7px 9px!important}

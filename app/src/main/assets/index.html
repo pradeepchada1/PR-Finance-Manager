@@ -1362,11 +1362,7 @@ header{
   <div class="formgrid">
    <div><label>Calculated Outstanding Balance (₹)</label>
 <input id="loanBalance" type="number">
-
-<small style="color:#aab6c8;display:block;margin-top:5px;">
-  Automatically maintained from the original loan amount and recorded payments.
-  To correct a bank statement difference, use Reconcile Bank Balance.
-</small></div>
+</div>
    <div><label>Annual Interest (%)</label><input id="loanRate" type="number" step=".01"></div>
   </div>
   <div class="formgrid">
@@ -1378,6 +1374,8 @@ header{
    </div>
   </div>
   
+<small style="color:#aab6c8;display:block;width:100%;margin:10px 0 8px;">Automatically maintained from the original loan amount and recorded payments. To correct a bank statement difference, use Reconcile Bank Balance.</small>
+
 <button class="btn" id="loanSaveButton" onclick="saveLoan()">Save Loan</button>
 
 <div id="loanEditActions">

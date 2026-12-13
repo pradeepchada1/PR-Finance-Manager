@@ -827,6 +827,83 @@ header{
 }
 \n/* End Fin UniQ unified premium lavender interface. */
 </style>
+<style id="finuniq-dashboard-layout-refinement">
+/* Keep Financial Health beside the welcome message. */
+#dashboard .fuq-welcome{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;gap:9px!important;width:100%!important;
+}
+#dashboard .fuq-welcome-copy{flex:1 1 auto!important;min-width:0!important}
+#dashboard .fuq-welcome-copy h2{overflow-wrap:anywhere}
+#dashboard .fuq-welcome-copy p{line-height:1.35!important}
+#dashboard .fuq-health{
+ flex:0 0 132px!important;width:132px!important;max-width:132px!important;
+ min-width:0!important;display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-rows:auto auto auto!important;
+ align-items:center!important;column-gap:7px!important;row-gap:4px!important;
+ padding:8px 9px!important;text-align:left!important;
+}
+#dashboard .fuq-health-label{grid-column:1!important;grid-row:1!important}
+#dashboard .fuq-health strong{
+ grid-column:2!important;grid-row:1 / span 2!important;
+ font-size:20px!important;white-space:nowrap!important;
+}
+#dashboard .fuq-health-rating{
+ grid-column:1!important;grid-row:2!important;
+ display:block!important;font-size:11px!important;font-weight:800!important;
+ line-height:1.1!important;
+}
+#dashboard .fuq-health-track{
+ grid-column:1 / -1!important;grid-row:3!important;
+ width:100%!important;max-width:none!important;margin:1px 0 0!important;
+}
+#dashboard .fuq-health-outof{
+ grid-column:1 / -1!important;grid-row:4!important;
+ font-size:8px!important;text-align:right!important;
+}
+/* Center the donut and keep its Remaining amount in the donut hole. */
+#dashboard .fuq-chart-layout{
+ display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;
+ gap:12px!important;width:100%!important;
+}
+#dashboard .fuq-chart-container{
+ position:relative!important;flex:0 0 auto!important;
+ width:min(48vw,180px)!important;height:min(48vw,180px)!important;
+ max-width:180px!important;max-height:180px!important;
+ margin:0 auto!important;aspect-ratio:1 / 1!important;
+}
+#dashboard .fuq-chart-container canvas{
+ display:block!important;width:100%!important;height:100%!important;
+}
+#dashboard .fuq-chart-center{
+ position:absolute!important;inset:0!important;
+ display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;
+ text-align:center!important;pointer-events:none!important;
+}
+#dashboard .fuq-chart-center strong{
+ display:block!important;max-width:78%!important;
+ font-size:clamp(12px,3.8vw,17px)!important;
+ line-height:1.15!important;text-align:center!important;
+}
+#dashboard .fuq-chart-center small{
+ display:block!important;font-size:10px!important;
+ line-height:1.2!important;margin-top:3px!important;
+}
+#dashboard .fuq-chart-legend{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px 14px!important;width:100%!important;min-width:0!important;
+}
+#dashboard .fuq-chart-legend>div{min-width:0!important}
+@media(max-width:380px){
+ #dashboard .fuq-health{flex-basis:122px!important;width:122px!important;padding:7px!important}
+ #dashboard .fuq-health strong{font-size:18px!important}
+ #dashboard .fuq-chart-container{width: min(48vw,160px)!important;height:min(48vw,160px)!important}
+ #dashboard .fuq-chart-legend{gap:7px 9px!important}
+}
+</style>
 </head>
 <body>
 
@@ -887,17 +964,18 @@ header{
   <div class="fuq-welcome">
     <div class="fuq-welcome-copy">
       <h2 id="welcomeMessage">Welcome back!</h2>
-      <p>Build Wealth <span>•</span> Achieve Dreams <b id="healthRatingText">• Financial Health --</b></p>
+      <p>Build Wealth <span>•</span> Achieve Dreams</p>
     </div>
-  </div>
 
-  <div class="fuq-health">
-    <div class="fuq-health-label">Financial Health</div>
-    <strong id="health">--</strong>
-    <div class="fuq-health-track" role="progressbar" aria-label="Financial health score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <span id="healthBarFill"></span>
+    <div class="fuq-health">
+      <div class="fuq-health-label">Financial Health</div>
+      <strong id="health">--</strong>
+      <small id="healthRatingText" class="fuq-health-rating">--</small>
+      <div class="fuq-health-track" role="progressbar" aria-label="Financial health score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="healthBarFill"></span>
+      </div>
+      <small class="fuq-health-outof">Out of 100</small>
     </div>
-    <small>Out of 100</small>
   </div>
 
   <!-- Financial Summary -->
@@ -2839,14 +2917,17 @@ const score=Math.max(0,Math.min(100,
  el("health").textContent=score+"/100";
  const healthRatingText = score>=80 ? "Excellent" : score>=50 ? "Average" : "Poor";
  const healthRatingNode=el("healthRatingText");
- if(healthRatingNode) healthRatingNode.textContent="• "+healthRatingText;
+ const healthColor =
+     score >= 80 ? "#299B70" :
+     score >= 50 ? "#D5A12E" :
+     "#D95370";
+ if(healthRatingNode){
+  healthRatingNode.textContent=healthRatingText;
+  healthRatingNode.style.color=healthColor;
+ }
  const healthBar = el("healthBarFill");
 
 if (healthBar) {
-    const healthColor =
-        score >= 70 ? "#24A36B" :
-        score >= 40 ? "#E3AE36" :
-        "#D94B55";
 
     healthBar.style.width = score + "%";
     healthBar.style.backgroundColor = healthColor;

@@ -3929,6 +3929,18 @@ function addTransaction() {
 
   const typeLower = type.toLowerCase();
 
+  // Keep linked investment contributions in their original transaction type.
+  if (
+    existing &&
+    existing.investmentId &&
+    existing.transactionRole === "investment_contribution" &&
+    typeLower !== "investment"
+  ) {
+    return alert(
+      "An investment contribution must remain under the Investment transaction type."
+    );
+  }
+
  // Do not allow a loan payment to lose its loan link accidentally.
 if (
   existing &&
@@ -4424,13 +4436,11 @@ else if (typeLower === "expense" && category === "Recharge") {
   // INVESTMENT CONTRIBUTION
 if (typeLower === "investment") {
 
-  if (existing) {
-    return alert(
-      "Please add a new investment contribution instead of editing an existing transaction."
-    );
-  }
+  const investmentId =
+    val("txInvestmentRecord") ||
+    existing?.investmentId ||
+    "";
 
-  const investmentId = val("txInvestmentRecord");
   const contributionType = val("txInvestmentContributionType");
 
   const investment = (data.investments || []).find(
@@ -4445,27 +4455,61 @@ if (typeLower === "investment") {
     return alert("Select a valid contribution type.");
   }
 
+  if (
+    existing &&
+    (
+      existing.transactionRole !== "investment_contribution" ||
+      !existing.investmentId
+    )
+  ) {
+    return alert(
+      "This transaction is not a valid linked investment contribution."
+    );
+  }
+
+  if (
+    existing?.investmentId &&
+    String(existing.investmentId) !== String(investment.id)
+  ) {
+    return alert(
+      "An existing contribution cannot be transferred to another investment."
+    );
+  }
+
   const previousInvested = Number(investment.amount || 0);
-  const previousCurrent = Number(investment.current || 0);
+  const previousContribution = existing
+    ? Number(existing.amount || 0)
+    : 0;
 
   if (
     !Number.isFinite(previousInvested) ||
-    !Number.isFinite(previousCurrent)
+    !Number.isFinite(previousContribution) ||
+    previousInvested < previousContribution
   ) {
-    return alert("Invalid investment balance.");
+    return alert("Investment contribution balance is invalid.");
   }
 
+  const adjustedInvested = Number(
+    (previousInvested - previousContribution + amount).toFixed(2)
+  );
+
+  if (!Number.isFinite(adjustedInvested) || adjustedInvested < 0) {
+    return alert("The investment balance cannot be reduced below zero.");
+  }
+
+  // Current value is a market valuation, not a contribution ledger.
+  // Keep it unchanged; only update the invested principal total.
   investmentRecord = {
     ...investment,
-    amount: Number((previousInvested + amount).toFixed(2)),
-    current: Number((previousCurrent + amount).toFixed(2))
+    amount: adjustedInvested
   };
 
   record.category = category;
   record.investmentId = String(investment.id);
   record.investmentContributionType = contributionType;
   record.transactionRole = "investment_contribution";
-    record.source = "FinUniQ_InvestmentContribution";
+  record.source = existing?.source ||
+    "FinUniQ_InvestmentContribution";
  }
 
 
@@ -5443,13 +5487,18 @@ function editTransaction(id) {
    }
 
    if (
-    t.source === "FinUniQ_InvestmentContribution" ||
-    t.transactionRole === "investment_contribution" ||
-    t.investmentId
+    (
+      t.source === "FinUniQ_InvestmentContribution" ||
+      t.transactionRole === "investment_contribution" ||
+      t.investmentId
+    ) &&
+    !(
+      t.investmentId &&
+      t.transactionRole === "investment_contribution"
+    )
   ) {
     return alert(
-      "Investment contribution transactions cannot be edited here.\n\n" +
-      "Manage contributions through the Investment section."
+      "This investment-linked transaction cannot be edited because its contribution link is incomplete."
     );
    }
 
@@ -11495,12 +11544,9 @@ function deleteItem(group, id) {
         ).toFixed(2))
       );
 
-      linkedInvestment.current = Math.max(
-        0,
-        Number((
-          Number(linkedInvestment.current || 0) - contribution
-        ).toFixed(2))
-      );
+      // Keep the last recorded market valuation unchanged.
+      // Deleting a contribution changes invested principal, not a
+      // manually maintained current-market-value snapshot.
     }
 
     // Delete linked recharge record.

@@ -5472,7 +5472,7 @@ loan.bankReconciliationHistory =
  const categoryValid = (transactionCategories[type] || []).includes(category);
  const subcategoryValid = !options.length ||
    (!!subcategory && options.includes(subcategory));
- const specialLinkedCategory = ["Bill", "Credit Card", "Loan EMI", "Recharge"].includes(category);
+ const specialLinkedCategory = ["Credit Card", "Loan EMI", "Recharge"].includes(category);
  const allowed = type === "expense" && categoryValid &&
    subcategoryValid && !paymentLink && !specialLinkedCategory;
 

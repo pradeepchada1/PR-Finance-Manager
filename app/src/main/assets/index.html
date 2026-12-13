@@ -12784,8 +12784,9 @@ if (
    const incomeForScore = monthlyIncome;
    const expenseForScore = regularMonthlyExpenses;
    const emiForScore = safeNumber(monthlyLoanTotals.emis);
-   const investmentForScore = investments.reduce((sum,item) =>
-     sum + Math.max(0,safeNumber(item.sipAmount)),0);
+   const investmentForScore = monthlyTransactions
+     .filter(t => String(t.type || "").toLowerCase() === "investment")
+     .reduce((sum,t) => sum + Math.max(0,safeNumber(t.amount)),0);
    const cashRemainingForScore = incomeForScore - expenseForScore - emiForScore -
      safeNumber(monthlyLoanTotals.partPayments) - investmentForScore;
    const cashRate = incomeForScore > 0 ? cashRemainingForScore/incomeForScore : 0;
@@ -12844,11 +12845,11 @@ if (
    endDate.setDate(endDate.getDate()+60);
    const endText=endDate.getFullYear()+"-"+String(endDate.getMonth()+1).padStart(2,"0")+"-"+String(endDate.getDate()).padStart(2,"0");
    const upcoming=[];
-   const addDue=(kind,name,date,amount)=>{const n=Number(amount);if(typeof date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&date>=todayDate&&date<=endText&&Number.isFinite(n)&&n>0)upcoming.push({kind,name,date,amount:n});};
+   const addDue=(kind,name,date,amount)=>{const n=Number(amount);const isExpiry=kind==="Recharge expiry";if(typeof date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&date>=todayDate&&date<=endText&&Number.isFinite(n)&&(n>0||(isExpiry&&n===0)))upcoming.push({kind,name,date,amount:n});};
    (Array.isArray(data.loans)?data.loans:[]).forEach(x=>addDue("Loan EMI",x.name,x.dueDate,x.payment));
    (Array.isArray(data.bills)?data.bills:[]).forEach(x=>addDue("Bill",x.name,x.date,Math.max(0,safeNumber(x.amount)-safeNumber(x.paidAmount))));
    (Array.isArray(data.cards)?data.cards:[]).forEach(x=>addDue("Credit Card",x.name,x.date,x.due));
-   (Array.isArray(data.recharges)?data.recharges:[]).forEach(x=>{if(x.status==="active")addDue("Recharge expiry",(x.operator||"Recharge")+" "+(x.mobile||x.accountNumber||""),x.expiryDate,0.01);});
+   (Array.isArray(data.recharges)?data.recharges:[]).forEach(x=>{if(x.status==="active")addDue("Recharge expiry",(x.operator||"Recharge")+" "+(x.mobile||x.accountNumber||""),x.expiryDate,0);});
    (Array.isArray(data.investments)?data.investments:[]).forEach(x=>{
      if(x.type!=="Mutual Fund"||x.sipEnabled!==true||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.sipDate||"")))return;
      const [y,m,d]=x.sipDate.split("-").map(Number);const now=new Date(todayDate+"T00:00:00");
@@ -12858,7 +12859,7 @@ if (
    upcoming.sort((a,b)=>a.date.localeCompare(b.date));
    answer="UPCOMING PAYMENTS — NEXT 60 DAYS\n\n";
    if(!upcoming.length)answer+="No upcoming payments with valid dates and positive amounts were found in the next 60 days.";
-   else {let total=0;upcoming.forEach(x=>{total+=x.amount;answer+=x.date+" • "+x.kind+" • "+(x.name||x.kind)+" — "+moneyText(x.amount)+"\n";});answer+="\nTotal scheduled amount: "+moneyText(total)+"\n\nRecharge expiry is shown as a reminder item; its amount is not a bill due. Please verify actual payment status with your provider or bank.";}
+   else {let total=0;upcoming.forEach(x=>{total+=x.amount;answer+=x.date+" • "+x.kind+" • "+(x.name||x.kind)+(x.kind==="Recharge expiry"?" — validity expires":" — "+moneyText(x.amount))+"\n";});answer+="\nTotal scheduled payment amount: "+moneyText(total)+"\n\nRecharge expiry is shown as a reminder item, not a payment due. Please verify actual payment status with your provider or bank.";}
  }
  else if (
    question.includes("remaining balance") ||

@@ -486,6 +486,47 @@ nav button.active{color:var(--fuq-lav)!important}
 #dashboard .fuq-balance .fuq-summary-icon{background:#DDF3E7!important;color:#299B70!important}
 #dashboard .fuq-balance small,#dashboard .fuq-balance strong{color:#299B70!important}
 
+/* Premium jewel-tone dashboard summary tiles and icons */
+#dashboard .fuq-summary{
+ position:relative!important;min-height:91px!important;padding:12px!important;
+ border-radius:18px!important;
+ box-shadow:0 7px 20px rgba(48,39,82,.075),inset 0 1px 0 rgba(255,255,255,.9)!important;
+ transition:transform .2s ease,box-shadow .2s ease;
+}
+#dashboard .fuq-summary:after{
+ content:"";position:absolute;top:0;left:14px;right:14px;height:3px;
+ border-radius:0 0 8px 8px;background:currentColor;opacity:.38;
+}
+#dashboard .fuq-summary-icon{
+ width:38px!important;height:38px!important;border-radius:13px!important;
+ display:grid!important;place-items:center!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 10px rgba(40,35,70,.09)!important;
+}
+#dashboard .fuq-summary-icon svg{
+ width:21px;height:21px;display:block;fill:none;stroke:currentColor;
+ stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+#dashboard .fuq-assets{background:linear-gradient(145deg,#EAF4FF 0%,#FFFFFF 78%)!important;box-shadow:0 7px 20px rgba(52,127,196,.10)!important}
+#dashboard .fuq-assets .fuq-summary-icon{background:linear-gradient(145deg,#C7E3FF,#E6F3FF)!important;color:#236FB7!important}
+#dashboard .fuq-liabilities{background:linear-gradient(145deg,#FFF0F3 0%,#FFFFFF 78%)!important;box-shadow:0 7px 20px rgba(200,78,105,.09)!important}
+#dashboard .fuq-liabilities .fuq-summary-icon{background:linear-gradient(145deg,#F8C7D2,#FCE7EC)!important;color:#B83F60!important}
+#dashboard .fuq-networth{background:linear-gradient(145deg,#F1EBFF 0%,#FFFFFF 78%)!important;box-shadow:0 7px 20px rgba(118,84,200,.10)!important}
+#dashboard .fuq-networth .fuq-summary-icon{background:linear-gradient(145deg,#D9C8FF,#EEE6FF)!important;color:#6845B5!important}
+#dashboard .fuq-income{background:linear-gradient(145deg,#EAF2FF 0%,#FFFFFF 78%)!important;box-shadow:0 7px 20px rgba(67,137,213,.10)!important}
+#dashboard .fuq-income .fuq-summary-icon{background:linear-gradient(145deg,#C9DDFF,#E5EEFF)!important;color:#3677C5!important}
+#dashboard .fuq-expenses{background:linear-gradient(145deg,#FFF0F2 0%,#FFFFFF 78%)!important;box-shadow:0 7px 20px rgba(217,83,112,.09)!important}
+#dashboard .fuq-expenses .fuq-summary-icon{background:linear-gradient(145deg,#F8C8D2,#FCE8EC)!important;color:#C74665!important}
+#dashboard .fuq-balance{background:linear-gradient(145deg,#E9F8F0 0%,#FFFFFF 78%)!important;box-shadow:0 7px 20px rgba(41,155,112,.10)!important}
+#dashboard .fuq-balance .fuq-summary-icon{background:linear-gradient(145deg,#BDEBD4,#E0F7EA)!important;color:#21875F!important}
+#dashboard .fuq-summary small{font-size:10.5px!important;letter-spacing:.1px!important}
+#dashboard .fuq-summary strong{font-size:clamp(13px,3.8vw,16px)!important}
+@media(max-width:380px){
+ #dashboard .fuq-summary{min-height:79px!important;padding:9px!important;grid-template-columns:32px minmax(0,1fr)!important;column-gap:7px!important}
+ #dashboard .fuq-summary-icon{width:32px!important;height:32px!important}
+ #dashboard .fuq-summary-icon svg{width:18px;height:18px}
+}
+
+
 /* Monthly Overview */
 #dashboard .fuq-overview-card,#dashboard .fuq-quick-card{
  min-width:0!important;margin:0 0 11px!important;padding:13px!important;
@@ -1083,37 +1124,37 @@ header{
   <div class="fuq-summary-grid">
 
     <div class="fuq-summary fuq-assets">
-      <div class="fuq-summary-icon">▣</div>
+      <div class="fuq-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3.5 7.8 8.5 4.4 8.5-4.4M12 12.2V21"/></svg></div>
       <small>◆ Total Assets</small>
       <strong id="assets">₹0</strong>
     </div>
 
     <div class="fuq-summary fuq-liabilities">
-      <div class="fuq-summary-icon">⚖</div>
+      <div class="fuq-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 6h10M5 6l-3 7h6L5 6Zm14 0-3 7h6l-3-7ZM7 21h10"/></svg></div>
       <small>▤ Total Liabilities</small>
       <strong id="liabilities">₹0</strong>
     </div>
 
     <div class="fuq-summary fuq-networth">
-      <div class="fuq-summary-icon">◆</div>
+      <div class="fuq-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 10-9 10L3 12 12 2Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div>
       <small>◇ Net Worth</small>
       <strong id="networth">₹0</strong>
     </div>
 
     <div class="fuq-summary fuq-income">
-      <div class="fuq-summary-icon">↗</div>
+      <div class="fuq-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17 10 11l4 4 7-8"/><path d="M14 7h7v7"/></svg></div>
       <small>↗ Monthly Income</small>
       <strong id="income">₹0</strong>
     </div>
 
     <div class="fuq-summary fuq-expenses">
-      <div class="fuq-summary-icon">▤</div>
+      <div class="fuq-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
       <small>↘ Monthly Expenses</small>
       <strong id="expenses">₹0</strong>
     </div>
 
     <div class="fuq-summary fuq-balance">
-      <div class="fuq-summary-icon">₹</div>
+      <div class="fuq-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 9h16M8 5c5 0 7 2 7 5s-2 5-7 5l8 6"/></svg></div>
       <small>● Monthly Balance</small>
       <strong id="balance">₹0</strong>
     </div>

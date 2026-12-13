@@ -4574,6 +4574,9 @@ if (typeLower === "investment") {
     type: existing.paymentLinkType,
     id: existing.paymentLinkId
   } : null;
+  const oldRechargeId = existing?.rechargeId
+    ? String(existing.rechargeId)
+    : "";
 
   FinUniQUpsertCentralRecord(
     "transactions",
@@ -4682,6 +4685,22 @@ if (rechargeRecord) {
   );
 
   scheduleRechargeReminder(rechargeRecord);
+}
+
+// When an existing recharge transaction is changed to another category,
+// remove the obsolete expiry tracker and alarms without deleting history.
+if (
+  oldRechargeId &&
+  String(record.rechargeId || "") !== oldRechargeId
+) {
+  const oldRecharge = (data.recharges || []).find(r =>
+    String(r.id) === oldRechargeId
+  );
+
+  if (oldRecharge) {
+    cancelRechargeReminder(oldRecharge);
+    FinUniQDeleteCentralRecord("recharges", oldRechargeId);
+  }
 }
 
   // Recalculate previously linked records.
@@ -11073,6 +11092,11 @@ function deleteItem(group, id) {
     return;
   }
 
+  const deletedTransactionSnapshot =
+    group === "transactions"
+      ? JSON.parse(JSON.stringify(linkedPayment))
+      : null;
+
    // Protect archived historical loan payments.
   if (
     group === "transactions" &&
@@ -11501,9 +11525,15 @@ function deleteItem(group, id) {
       );
 
       if (!reminderResult.success) {
+        FinUniQUpsertCentralRecord(
+          "transactions",
+          deletedTransactionSnapshot,
+          true
+        );
         alert(
           "The linked bill reminder could not be removed:\n" +
-          reminderResult.reason
+          reminderResult.reason +
+          "\n\nThe transaction has been restored."
         );
         return;
       }

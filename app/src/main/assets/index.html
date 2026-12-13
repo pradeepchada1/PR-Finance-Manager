@@ -26,12 +26,15 @@ header h2 span{color:var(--gold)}
 .header-actions button{background:none;border:0;color:white;font-size:21px}
 main{padding:15px;max-width:850px;margin:auto}
 .page{display:none}.page.active{display:block}
-.welcome{display:flex;justify-content:space-between;align-items:center;
+.welcome{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;
 gap:10px;margin:8px 0 18px}
+.welcome>div:first-child{flex:1;min-width:0}
 .welcome h3{margin:0 0 5px}.welcome p{margin:0;color:var(--gold);font-size:12px}
-.health{background:#203d54;border:1px solid #397d68;border-radius:12px;
-padding:10px;text-align:center;font-size:12px}
-.health strong{display:block;color:var(--green);font-size:22px;margin-top:5px}
+.health{flex:0 0 122px;min-width:122px;background:#203d54;border:1px solid #397d68;border-radius:12px;
+padding:9px 7px;text-align:center;font-size:12px}
+.health strong{display:block;color:var(--green);font-size:20px;margin-top:4px}
+.health-rating{display:block;color:var(--gold);font-size:12px;font-weight:bold;margin-top:3px}
+.health small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{background:var(--panel);border:1px solid var(--border);
 border-radius:15px;padding:14px;min-width:0}
@@ -258,7 +261,12 @@ canvas{width:100%;height:170px}
  <h3 id="welcomeMessage">Welcome back!</h3>
  <p>Build Wealth • Achieve Dreams</p>
   </div>
-  <div class="health">Financial Health<strong id="health">--</strong></div>
+  <div class="health">
+   <div>Financial Health</div>
+   <strong id="health">--/100</strong>
+   <span class="health-rating" id="healthRating">--</span>
+   <small>Out of 100</small>
+  </div>
  </div>
  <div class="grid">
   <div class="stat"><small>Total Assets</small><strong id="assets">₹0</strong></div>
@@ -1159,6 +1167,10 @@ const score=Math.max(0,Math.min(100,
  Math.round(cashScore+emiScore+expenseScore+investmentScore)
 ));
  el("health").textContent=score+"/100";
+ const healthRating=score>=80?"Excellent":score>=50?"Average":"Poor";
+ const healthRatingEl=el("healthRating");
+ healthRatingEl.textContent=healthRating;
+ healthRatingEl.style.color=score>=80?"var(--green)":score>=50?"var(--gold)":"var(--red)";
  const renderTasks = [
   () => drawChart(inc, exp, inv),
   () => renderTransactions(),

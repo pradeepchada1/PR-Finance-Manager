@@ -4556,6 +4556,18 @@ if (typeLower === "investment") {
     );
   }
 
+  // Snapshot collections touched by a central transaction update.
+  const transactionCollections = [
+    "transactions", "bills", "cards", "loans", "investments", "recharges"
+  ];
+  const transactionCollectionsSnapshot = {};
+  transactionCollections.forEach(key => {
+    transactionCollectionsSnapshot[key] = Array.isArray(data[key])
+      ? JSON.parse(JSON.stringify(data[key]))
+      : [];
+  });
+
+  try {
   const billSyncResult = syncTransactionBillReminder(
     record,
     trackBill,
@@ -4737,10 +4749,32 @@ if (
     if (card) recalculateCardPayments(card);
   }
 
-  // Reset every transaction form field after saving.
-cancelTransactionEdit();
-
+    // Persist the transaction and all linked-record changes together.
   save();
+  } catch (error) {
+    transactionCollections.forEach(key => {
+      data[key] = transactionCollectionsSnapshot[key];
+    });
+
+    try {
+      if (typeof ReminderCoordinator !== "undefined") {
+        ReminderCoordinator.syncAll();
+      }
+    } catch (reminderError) {
+      console.error("Reminder rollback failed:", reminderError);
+    }
+
+    console.error("Central transaction update failed:", error);
+    alert(
+      "The transaction could not be saved.\n\n" +
+      (error?.message || "An unexpected error occurred.") +
+      "\n\nAll linked records have been restored."
+    );
+    return;
+  }
+
+  // Clear the form only after the data has been saved successfully.
+  cancelTransactionEdit();
 
   alert(existing
     ? "Transaction updated successfully."

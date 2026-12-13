@@ -698,6 +698,98 @@ header{z-index:100!important;isolation:isolate!important}
 #investments #invList>div [style*="background:rgba(233,185,79"]{
  background:#FBF7EA!important;border-color:#F0E5C3!important;
 }
+/* Premium Financial Reports summary layout */
+#reports .reports-premium-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px;align-items:stretch;margin:16px 0;
+}
+#reports .reports-premium-card{
+ min-width:0;overflow:hidden;position:relative;
+ padding:20px!important;border:1px solid #E7E2F2!important;
+ border-radius:20px!important;
+ background:linear-gradient(145deg,#FFFFFF 0%,#F8F6FD 100%)!important;
+ box-shadow:0 10px 28px rgba(57,43,94,.09),0 2px 6px rgba(57,43,94,.035)!important;
+}
+#reports .reports-premium-card:before{
+ content:"";position:absolute;inset:0 0 auto;height:4px;
+ background:linear-gradient(90deg,#7654C8,#B59AEF,#E3D8FA);
+}
+#reports .reports-premium-card h3{
+ color:#30234F!important;font-size:17px!important;font-weight:800!important;
+ margin:2px 0 16px!important;letter-spacing:.1px;
+}
+#reports #reportSummary{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+#reports #reportSummary .report-metric{
+ min-width:0;padding:13px 12px;border-radius:14px;
+ background:linear-gradient(145deg,#FFFFFF,#F3F0FA);
+ border:1px solid #E9E4F3;box-shadow:0 3px 10px rgba(57,43,94,.045);
+ display:flex;flex-direction:column;gap:7px;
+}
+#reports #reportSummary .report-metric:nth-child(4n+2),
+#reports #reportSummary .report-metric:nth-child(4n+3){
+ transform:translateY(5px);
+}
+#reports #reportSummary .report-metric span{
+ color:#77718C;font-size:11px;font-weight:700;line-height:1.35;
+}
+#reports #reportSummary .report-metric b{
+ color:#30234F;font-size:15px;font-weight:800;overflow-wrap:anywhere;
+}
+#reports #reportSummary .report-metric.income b{color:#25865F}
+#reports #reportSummary .report-metric.expense b{color:#D65370}
+#reports #reportSummary .report-metric.investment b{color:#A27A20}
+#reports #reportSummary .report-metric.balance{
+ grid-column:1/-1;transform:none;
+ background:linear-gradient(120deg,#F0EAFE,#E5DCF9);
+ border:1px solid #D9CCF2;padding:16px;
+}
+#reports #reportSummary .report-metric.balance span{color:#624A96}
+#reports #reportSummary .report-metric.balance b{font-size:21px;color:#593C9B}
+#reports #healthReport .health-score-layout{
+ display:flex;align-items:center;gap:16px;padding:14px;
+ border-radius:16px;background:linear-gradient(135deg,#F4F0FC,#FFFFFF);
+ border:1px solid #E7E0F3;
+}
+#reports #healthReport .health-score-ring{
+ width:108px;height:108px;flex:0 0 108px;border-radius:50%;
+ display:grid;place-items:center;position:relative;
+ background:conic-gradient(#7654C8 var(--score-angle),#E7E1F1 0);
+ box-shadow:0 5px 16px rgba(118,84,200,.14);
+}
+#reports #healthReport .health-score-ring:before{
+ content:"";position:absolute;inset:9px;border-radius:50%;background:#FFFFFF;
+ box-shadow:inset 0 1px 4px rgba(49,34,81,.06);
+}
+#reports #healthReport .health-score-ring strong{
+ position:relative;color:#30234F;font-size:27px;font-weight:900;
+}
+#reports #healthReport .health-score-ring small{
+ position:absolute;top:67px;z-index:1;color:#8A829B;font-size:9px;font-weight:700;
+}
+#reports #healthReport .health-rating-copy{min-width:0;display:flex;flex-direction:column;gap:8px}
+#reports #healthReport .health-rating-copy span{
+ color:#827A94;font-size:11px;font-weight:700;
+}
+#reports #healthReport .health-rating-pill{
+ width:max-content;max-width:100%;padding:7px 12px;border-radius:999px;
+ background:#EEE8FA;color:#684BAD;font-size:13px;font-weight:800;
+}
+#reports #healthReport .health-score-note{
+ margin:14px 2px 0;color:#817B90;font-size:11px;line-height:1.55;
+}
+@media(max-width:680px){
+ #reports .reports-premium-grid{grid-template-columns:1fr;gap:12px}
+ #reports .reports-premium-card{padding:17px!important}
+}
+@media(max-width:360px){
+ #reports #reportSummary{gap:7px}
+ #reports #reportSummary .report-metric{padding:11px 9px}
+ #reports #healthReport .health-score-layout{gap:11px;padding:11px}
+ #reports #healthReport .health-score-ring{width:94px;height:94px;flex-basis:94px}
+ #reports #healthReport .health-score-ring small{top:61px}
+}
 /* Financial Reports / Expense Analytics */
 #reports #categoryReport>div[style]{
  background:linear-gradient(145deg,#FFFFFF,#F8F7FC)!important;
@@ -1743,14 +1835,15 @@ header{
   <div id="categoryReport"></div>
  </div>
 
- <div class="card">
-  <h3>Cash Flow Summary</h3>
-  <div id="reportSummary"></div>
- </div>
-
- <div class="card">
-  <h3>Financial Health Score Rating</h3>
-  <div id="healthReport"></div>
+ <div class="reports-premium-grid">
+  <div class="card reports-premium-card reports-cash-card">
+   <h3>Cash Flow Summary</h3>
+   <div id="reportSummary"></div>
+  </div>
+  <div class="card reports-premium-card reports-health-card">
+   <h3>Financial Health Score Rating</h3>
+   <div id="healthReport"></div>
+  </div>
  </div>
 </section>
 
@@ -10154,34 +10247,13 @@ function renderReports(){
 
  // Report summary
  el("reportSummary").innerHTML=`
-  <div class="row">
-   <span>Income</span>
-   <b class="green">${money(inc)}</b>
-  </div>
-  <div class="row">
-   <span>Regular Expenses</span>
-   <b class="red">${money(regularExpenses)}</b>
-  </div>
-  <div class="row">
-   <span>Loan EMIs</span>
-   <b class="red">${money(loanEmis)}</b>
-  </div>
-  <div class="row">
-   <span>Loan Part-Payments</span>
-   <b class="red">${money(loanPartPayments)}</b>
-  </div>
-  <div class="row">
-   <span>Total Outflow</span>
-   <b class="red">${money(exp)}</b>
-  </div>
-  <div class="row">
-   <span>Investments</span>
-   <b class="gold">${money(inv)}</b>
-  </div>
-  <div class="row">
-   <span>Net monthly cash balance</span>
-   <b>${money(inc-exp-inv)}</b>
-  </div>
+  <div class="report-metric income"><span>Monthly Income</span><b>${money(inc)}</b></div>
+  <div class="report-metric expense"><span>Regular Expenses</span><b>${money(regularExpenses)}</b></div>
+  <div class="report-metric expense"><span>Loan EMIs</span><b>${money(loanEmis)}</b></div>
+  <div class="report-metric expense"><span>Loan Part-Payments</span><b>${money(loanPartPayments)}</b></div>
+  <div class="report-metric expense"><span>Total Outflow</span><b>${money(exp)}</b></div>
+  <div class="report-metric investment"><span>Investments</span><b>${money(inv)}</b></div>
+  <div class="report-metric balance"><span>Net Monthly Cash Balance</span><b>${money(inc-exp-inv)}</b></div>
  `;
 
  // "Daily Expenses" is a form group in the transaction form.
@@ -10651,20 +10723,21 @@ let chartHTML=`
   healthScore>=35?"Needs Improvement":
   "Poor";
 
+ const healthAngle=Math.max(0,Math.min(100,healthScore))*3.6;
  el("healthReport").innerHTML=`
-  <div class="row">
-   <span>Financial Health Score</span>
-   <b>${healthScore}/100</b>
+  <div class="health-score-layout">
+   <div class="health-score-ring" style="--score-angle:${healthAngle}deg">
+    <strong>${healthScore}</strong><small>OUT OF 100</small>
+   </div>
+   <div class="health-rating-copy">
+    <span>YOUR FINANCIAL HEALTH</span>
+    <div class="health-rating-pill">${safe(healthRating)}</div>
+    <span>Based on your monthly financial activity</span>
+   </div>
   </div>
-  <div class="row">
-   <span>Rating</span>
-   <b>${healthRating}</b>
-  </div>
-  <p class="muted">
-   Based on monthly cash flow, EMI burden,
-   regular expenses and investment contribution.
-   This is an indicative financial wellness score,
-   not a credit score or professional financial assessment.
+  <p class="health-score-note">
+   Based on monthly cash flow, EMI burden, regular expenses and investment contribution.
+   This is an indicative financial wellness score, not a credit score or professional financial assessment.
   </p>
  `;
 }

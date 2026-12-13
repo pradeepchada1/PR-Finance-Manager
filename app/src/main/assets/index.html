@@ -2212,28 +2212,32 @@ header{
     <button class="settings-btn secondary"
             style="margin-top:8px;width:100%;"
             onclick="document.getElementById('restoreFile').click()">
-     SELECT FILE
+     SELECT BACKUP FILE
     </button>
    </div>
   </div>
 
-  <div class="settings-divider"></div>
-
-  <label class="settings-label" for="restoreFile">
-   Selected backup JSON file
-  </label>
-
   <input type="file"
          id="restoreFile"
-         accept=".json,application/json">
+         accept=".json,application/json"
+         style="display:none;"
+         onchange="handleRestoreFileSelection(this)">
 
-  <button class="settings-btn secondary"
-          style="width:100%;margin-top:8px;"
+  <div id="restoreFileSelection" class="settings-muted"
+       style="display:none;margin-top:12px;padding:10px;border:1px solid var(--border-color,rgba(120,130,160,.25));border-radius:10px;overflow-wrap:anywhere;">
+   <span style="display:block;font-weight:600;">Selected backup</span>
+   <span id="restoreFileName"></span>
+  </div>
+
+  <button id="restoreBackupButton"
+          class="settings-btn secondary"
+          style="display:none;width:100%;margin-top:10px;"
           onclick="restoreBackup()">
    RESTORE BACKUP
   </button>
 
   <p class="settings-muted">
+   Select your Fin UniQ JSON backup file, then choose Restore Backup.
    Keep a backup of your financial records regularly.
   </p>
  </div>
@@ -11785,6 +11789,22 @@ function exportBackup() {
 
  }
 
+}
+
+function handleRestoreFileSelection(input) {
+ const file = input && input.files ? input.files[0] : null;
+ const selection = el("restoreFileSelection");
+ const fileName = el("restoreFileName");
+ const restoreButton = el("restoreBackupButton");
+ if (!file) {
+  if (selection) selection.style.display = "none";
+  if (restoreButton) restoreButton.style.display = "none";
+  if (fileName) fileName.textContent = "";
+  return;
+ }
+ if (fileName) fileName.textContent = file.name;
+ if (selection) selection.style.display = "block";
+ if (restoreButton) restoreButton.style.display = "block";
 }
 
 function restoreBackup() {

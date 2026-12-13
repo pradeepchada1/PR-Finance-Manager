@@ -11409,6 +11409,18 @@ function deleteItem(group, id) {
 
   if (!confirm(deleteMessage)) return;
 
+  // Snapshot linked collections before any deletion side effects.
+  const deleteCollections = [
+    "transactions", "bills", "cards", "loans", "investments", "recharges"
+  ];
+  const deleteCollectionsSnapshot = {};
+  deleteCollections.forEach(key => {
+    deleteCollectionsSnapshot[key] = Array.isArray(data[key])
+      ? JSON.parse(JSON.stringify(data[key]))
+      : [];
+  });
+
+  try {
   // Cancel bill reminders and automatic-payment alarms.
   if (group === "bills") {
     const bill = data.bills.find(x =>
@@ -11634,6 +11646,27 @@ function deleteItem(group, id) {
 
   save();
   render();
+  } catch (error) {
+    deleteCollections.forEach(key => {
+      data[key] = deleteCollectionsSnapshot[key];
+    });
+
+    try {
+      if (typeof ReminderCoordinator !== "undefined") {
+        ReminderCoordinator.syncAll();
+      }
+    } catch (reminderError) {
+      console.error("Delete reminder rollback failed:", reminderError);
+    }
+
+    console.error("Central record deletion failed:", error);
+    alert(
+      "The record could not be deleted safely.\n\n" +
+      (error?.message || "An unexpected error occurred.") +
+      "\n\nThe original records have been restored."
+    );
+    return;
+  }
 }
 
  function saveName(){

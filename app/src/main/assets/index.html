@@ -1795,7 +1795,13 @@ const entries = transactions.map(t => ({
    </div>
 
    <div>
-    <strong>${money(t.amount)}</strong>
+    <strong style="color:${
+     String(t.displayType||t.type||"Expense").toLowerCase()==="income"
+      ? "#299B70"
+      : String(t.displayType||t.type||"Expense").toLowerCase()==="investment"
+       ? "#D5A12E"
+       : "#D95370"
+    }">${money(t.amount)}</strong>
     <small>${safe(t.displayType||t.type)}</small>
 
     ${t.scheduled

@@ -1185,10 +1185,6 @@ header{
    <option>Other</option>
   </select>
  </div>
- <div>
-  <label>Transaction Date</label>
-  <input id="txDate" type="date">
- </div>
  
 <div id="txSubcategoryBox" style="display:none;margin-top:12px">
   <label>Subcategory</label>
@@ -1231,6 +1227,11 @@ header{
 
  <p id="txPaymentDetails"></p>
 </div>
+
+ <div style="margin-top:12px">
+  <label>Transaction Date</label>
+  <input id="txDate" type="date">
+ </div>
 
   <button class="btn tx-save-compact" id="txSaveButton" onclick="addTransaction()">Save Transaction</button>
 <button class="btn danger" id="txCancelButton" onclick="cancelTransactionEdit()" style="display:none">Cancel Edit</button>

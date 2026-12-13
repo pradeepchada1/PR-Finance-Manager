@@ -2608,6 +2608,64 @@ function FinUniQUpsertCentralRecord(
  }
 
  // =====================================
+// FIN UNIQ CENTRAL TRANSACTION SAVE METHOD
+// Shared validation and persistence entry point for transaction writers.
+// Callers remain responsible for synchronizing linked financial records.
+// =====================================
+
+function FinUniQSaveTransactionRecord(record, insertAtStart = true) {
+
+ if (!record || typeof record !== "object" || Array.isArray(record)) {
+  throw new Error("Invalid transaction record.");
+ }
+
+ const id = String(record.id ?? "").trim();
+ const name = String(record.name ?? "").trim();
+ const amount = Number(record.amount);
+ const type = String(record.type ?? "").trim();
+ const category = String(record.category ?? "").trim();
+ const date = String(record.date ?? "").trim();
+
+ if (!id) throw new Error("Transaction ID is required.");
+ if (!name) throw new Error("Transaction description is required.");
+ if (!Number.isFinite(amount) || amount <= 0) {
+  throw new Error("Transaction amount must be greater than zero.");
+ }
+ if (!type || !category) {
+  throw new Error("Transaction type and category are required.");
+ }
+
+ // Validate local calendar dates without UTC conversion.
+ const dateParts = date.split("-").map(Number);
+ const validDate =
+  /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+  dateParts.length === 3 &&
+  dateParts.every(Number.isInteger) &&
+  (() => {
+   const parsed = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+   return parsed.getFullYear() === dateParts[0] &&
+    parsed.getMonth() === dateParts[1] - 1 &&
+    parsed.getDate() === dateParts[2];
+  })();
+
+ if (!validDate) {
+  throw new Error("A valid transaction date is required (YYYY-MM-DD).");
+ }
+
+ if (!Array.isArray(data.transactions)) data.transactions = [];
+
+ return FinUniQUpsertCentralRecord("transactions", {
+  ...record,
+  id,
+  name,
+  amount,
+  type,
+  category,
+  date
+ }, insertAtStart);
+}
+
+ // =====================================
 // FIN UNIQ CENTRAL RECORD DELETE METHOD
 // =====================================
 
@@ -4610,11 +4668,7 @@ if (typeLower === "investment") {
     ? String(existing.rechargeId)
     : "";
 
-  FinUniQUpsertCentralRecord(
-    "transactions",
-    record,
-    true
-  );
+  FinUniQSaveTransactionRecord(record, true);
 
   // Rebuild the loan ledger after adding or editing a payment.
   if (loanForLedgerRebuild) {
@@ -4669,11 +4723,7 @@ const temporaryHistoryEntry = {
 
       if (existingLoanTransactionSnapshot) {
 
-        FinUniQUpsertCentralRecord(
-          "transactions",
-          existingLoanTransactionSnapshot,
-          true
-        );
+        FinUniQSaveTransactionRecord(existingLoanTransactionSnapshot, true);
 
       } else {
 
@@ -7309,7 +7359,7 @@ if (amount > availableBalance) {
     );
   }
 
-  data.transactions.unshift(transaction);
+  FinUniQSaveTransactionRecord(transaction, true);
 
   if (!Array.isArray(loan.paymentHistory)) {
     loan.paymentHistory = [];
@@ -8827,7 +8877,7 @@ function addInvestment() {
         // Record an initial contribution only when an amount was entered.
         // A zero-value fund can be created first and funded through Transactions.
         if (amount > 0) {
-            data.transactions.unshift({
+            FinUniQSaveTransactionRecord({
                 id: uid(),
                 name: name + " - Investment",
                 amount,
@@ -8838,7 +8888,7 @@ function addInvestment() {
                 investmentContributionType: "lumpsum",
                 transactionRole: "investment_contribution",
                 source: "FinUniQ_InvestmentContribution"
-            });
+            }, true);
         }
     }
 
@@ -9303,7 +9353,7 @@ function recordCardPurchase(cardId){
  }
  const cycle=card.paymentCycles[card.paymentCycles.length-1];
  const record={id:uid(),name:description.trim(),amount,type:"Expense",category:"Shopping",date:today(),transactionRole:"card_purchase",paymentLinkType:"card_purchase",paymentLinkId:String(card.id),paymentCycleDate:cycle.dueDate||card.date||today()};
- FinUniQUpsertCentralRecord("transactions",record,true);
+ FinUniQSaveTransactionRecord(record, true);
  recalculateCardPayments(card);
  save();
  alert("Card purchase added to Transactions and card outstanding.");
@@ -9328,7 +9378,7 @@ function recordCardRefund(cardId){
  const amount=Number(raw);
  if(!Number.isFinite(amount)||amount<=0||amount>refundable)return alert("Enter a valid refund amount within the refundable balance.");
  const record={id:uid(),name:"Refund: "+String(purchase.name||"Card purchase"),amount,type:"Income",category:"Other",date:today(),transactionRole:"card_refund",paymentLinkType:"card_refund",paymentLinkId:String(card.id),paymentCycleDate:purchase.paymentCycleDate||card.date||today(),refundOf:String(purchase.id)};
- FinUniQUpsertCentralRecord("transactions",record,true);
+ FinUniQSaveTransactionRecord(record, true);
  recalculateCardPayments(card);
  save();
  alert("Refund recorded and card outstanding reduced.");
@@ -11648,11 +11698,7 @@ function deleteItem(group, id) {
         loanPaymentSnapshot
       );
 
-      FinUniQUpsertCentralRecord(
-        "transactions",
-        loanTransactionSnapshot,
-        true
-      );
+      FinUniQSaveTransactionRecord(loanTransactionSnapshot, true);
 
       alert(
         "Loan payment could not be deleted:\n" +
@@ -11675,11 +11721,7 @@ function deleteItem(group, id) {
       );
 
       if (!reminderResult.success) {
-        FinUniQUpsertCentralRecord(
-          "transactions",
-          deletedTransactionSnapshot,
-          true
-        );
+        FinUniQSaveTransactionRecord(deletedTransactionSnapshot, true);
         alert(
           "The linked bill reminder could not be removed:\n" +
           reminderResult.reason +
@@ -13276,7 +13318,7 @@ const manualSalaryExists = data.transactions.some(t=>
 if(manualSalaryExists)return false;
 
  // Create one automatic salary transaction per month.
- data.transactions.unshift({
+ FinUniQSaveTransactionRecord({
   id:uid(),
   name:"Monthly Salary",
   amount:amount,
@@ -13285,7 +13327,7 @@ if(manualSalaryExists)return false;
   date:currentDate,
   source:"FinUniQ_AutoSalary",
   salaryMonth:currentMonth
- });
+ }, true);
 
  return true;
 }
@@ -13390,7 +13432,7 @@ function processPendingBillAutoPayments(){
    billAutoEventId:eventId
   };
 
-  data.transactions.unshift(transaction);
+  FinUniQSaveTransactionRecord(transaction, true);
 
   recalculateBillPayments(bill);
 
@@ -13753,7 +13795,7 @@ function processPendingLoanEmis() {
           loanEmiAtPayment: emiAmount
         };
 
-        data.transactions.unshift(transaction);
+        FinUniQSaveTransactionRecord(transaction, true);
 
       } else if (!transaction.loanBalanceApplied) {
 

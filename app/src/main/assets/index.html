@@ -1051,7 +1051,7 @@ header{
 
         <div class="fuq-chart-center">
           <strong id="overviewCenter">₹0</strong>
-          <small id="overviewCenterLabel">Remaining</small>
+          <small id="overviewCenterLabel">Remaining Balance</small>
         </div>
       </div>
 
@@ -2875,7 +2875,7 @@ if (el("overviewIncomeSmall")) el("overviewIncomeSmall").textContent=money(month
  const remainingBalance=monthlyIncome-exp-inv;
  el("overviewRemaining").textContent=money(remainingBalance);
  el("overviewCenter").textContent=money(remainingBalance);
- el("overviewCenterLabel").textContent=remainingBalance<0?"Deficit":"Remaining";
+ el("overviewCenterLabel").textContent=remainingBalance<0?"Deficit":"Remaining Balance";
 const regularExpensesForHealth=regularExpenses;
 
 const monthlyEMI = loanTotals.emis;

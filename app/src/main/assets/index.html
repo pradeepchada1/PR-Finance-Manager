@@ -9343,7 +9343,11 @@ function renderCards() {
   : [];
 
  el("cardList").innerHTML = cards.length
-  ? cards.map(c => `
+  ? `<div style="position:relative;">
+     <div id="creditCardCarouselTrack" onscroll="updateCreditCardCarousel(this)" style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;padding:2px 1px 10px;scrollbar-width:none;">
+      ${cards.map(c => `
+       <div style="flex:0 0 100%;min-width:0;scroll-snap-align:center;">
+
    <div style="
     background:${getCreditCardTheme(c.name).background};
     border:1px solid ${getCreditCardTheme(c.name).border};
@@ -9431,10 +9435,45 @@ function renderCards() {
     </div>
 
    </div>
-  `).join("")
+
+       </div>
+      `).join("")}
+     </div>
+     ${cards.length>1 ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;">
+      <button class="btn secondary small" type="button" onclick="moveCreditCardCarousel(-1)" aria-label="Previous credit card" style="padding:5px 12px;">‹</button>
+      <div id="creditCardCarouselDots" style="display:flex;justify-content:center;align-items:center;gap:7px;">
+       ${cards.map((c,i)=>`<button type="button" onclick="scrollCreditCardCarousel(${i})" aria-label="Show card ${i+1}" style="width:7px;height:7px;padding:0;border:0;border-radius:50%;background:${i===0?"var(--accent, #6b78d6)":"#aab2c3"};opacity:${i===0?"1":".55"};"></button>`).join("")}
+      </div>
+      <button class="btn secondary small" type="button" onclick="moveCreditCardCarousel(1)" aria-label="Next credit card" style="padding:5px 12px;">›</button>
+     </div><div id="creditCardCarouselCount" class="muted" style="text-align:center;font-size:11px;margin-top:5px;">1 / ${cards.length}</div>` : ""}
+    </div>`
   : "<div class='empty'>No credit cards added</div>";
 }
- 
+
+function scrollCreditCardCarousel(index){
+ const track=el("creditCardCarouselTrack");
+ if(!track)return;
+ const slides=track.children;
+ if(!slides.length)return;
+ const target=Math.max(0,Math.min(slides.length-1,Number(index)||0));
+ track.scrollTo({left:slides[target].offsetLeft-track.offsetLeft,behavior:"smooth"});
+}
+
+function moveCreditCardCarousel(direction){
+ const track=el("creditCardCarouselTrack");
+ if(!track)return;
+ const width=track.clientWidth+12;
+ scrollCreditCardCarousel(Math.round(track.scrollLeft/width)+direction);
+}
+
+function updateCreditCardCarousel(track){
+ if(!track||!track.children.length)return;
+ const index=Math.max(0,Math.min(track.children.length-1,Math.round(track.scrollLeft/(track.clientWidth+12))));
+ const dots=el("creditCardCarouselDots");
+ if(dots)Array.from(dots.children).forEach((dot,i)=>{dot.style.background=i===index?"var(--accent, #6b78d6)":"#aab2c3";dot.style.opacity=i===index?"1":".55";});
+ const count=el("creditCardCarouselCount");
+ if(count)count.textContent=`${index+1} / ${track.children.length}`;
+}
 let editingBillId = null;
 
 function saveBill(){

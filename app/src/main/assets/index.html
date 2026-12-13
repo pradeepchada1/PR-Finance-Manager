@@ -1707,38 +1707,7 @@ header{
       Hello! I'm your offline Finance Assistant.
       Ask me about your income, expenses, loans and investments.
     </div>
-   <div id="FinUniQAIMemoryControls" style="
-  display:flex;
-  gap:10px;
-  margin-top:10px;
-">
-  <button onclick="FinUniQAIShowLastConversation()" style="
-    flex:1;
-    padding:11px 6px;
-    background:#173b63;
-    color:white;
-    border:1px solid #49698c;
-    border-radius:9px;
-    font-weight:bold;
-  ">
-    🧠 Recent Conversation
-  </button>
-
-  <button onclick="FinUniQAIClearMemory()" style="
-    flex:1;
-    padding:11px 6px;
-    background:#482b35;
-    color:white;
-    border:1px solid #8b5260;
-    border-radius:9px;
-    font-weight:bold;
-  ">
-    🗑️ Clear Memory
-  </button>
-   </div>
-
-    
-<select id="assistantQuestion"
+   <select id="assistantQuestion"
   style="width:100%;box-sizing:border-box;padding:13px;
   margin-top:15px;border-radius:8px;border:1px solid #294568;
   background:#071a38;color:white;">
@@ -3017,25 +2986,11 @@ let editingTransactionId = null;
 // FIN UNIQ AI - LOCAL INTELLIGENCE FOUNDATION
 // ======================================
 
-const FinUniQAI = {
-  conversation: [],
-  lastIntent: "",
-  privacyMode: false
-};
+const FinUniQAI = { lastIntent: "", privacyMode: false };
 
-// Safely load saved conversation memory.
-try {
-  const savedMemory = JSON.parse(
-    localStorage.getItem("FinUniQAI_conversation") || "[]"
-  );
-
-  FinUniQAI.conversation = Array.isArray(savedMemory)
-    ? savedMemory.slice(-20)
-    : [];
-
-} catch (error) {
-  console.warn("FinUniQ AI: Saved conversation memory could not be loaded.");
-  FinUniQAI.conversation = [];
+// Remove legacy assistant chat history without touching financial records.
+try { localStorage.removeItem("FinUniQAI_conversation"); } catch (error) {
+  console.warn("Fin UniQ AI: Legacy chat history cleanup was unavailable.");
 }
 
 function FinUniQAIFormatMoney(value) {
@@ -3062,82 +3017,7 @@ function FinUniQAITranslate(key) {
   return FinUniQAIText[key] || "";
  }
 
-function FinUniQAIAddMemory(question, answer) {
-  FinUniQAI.conversation.push({
-    question: String(question || ""),
-    answer: String(answer || ""),
-    time: Date.now()
-  });
-
-  // Keep only the latest 20 conversations.
-  if (FinUniQAI.conversation.length > 20) {
-    FinUniQAI.conversation.shift();
-  }
-
-  // Save conversation history locally.
-  try {
-    localStorage.setItem(
-      "FinUniQAI_conversation",
-      JSON.stringify(FinUniQAI.conversation)
-    );
-  } catch (error) {
-    console.warn("FinUniQ AI memory could not be saved:", error);
-  }
-}
-function FinUniQAIGetLastConversation() {
-  if (!FinUniQAI.conversation.length) {
-    return null;
-  }
-
-  return FinUniQAI.conversation[
-    FinUniQAI.conversation.length - 1
-  ];
-}
- // ======================================
-// FINUNIQ AI - CONVERSATION MEMORY CONTROLS
 // ======================================
-
-function FinUniQAIShowLastConversation() {
-  const output = document.getElementById("assistantAnswer");
-
-  if (!output) {
-    console.error("FinUniQ AI: assistantAnswer element not found.");
-    return;
-  }
-
-  const previous = FinUniQAIGetLastConversation();
-
-  if (!previous) {
-    output.innerText = "No previous conversation found.";
-    return;
-  }
-
-  output.innerText =
-    "🧠 RECENT CONVERSATION\n\n" +
-    "You asked:\n" + previous.question +
-    "\n\nFinUniQ AI answered:\n" + previous.answer;
-}
-
-function FinUniQAIClearMemory() {
-  const confirmed = confirm(
-    "Clear FinUniQ AI conversation memory? Your financial records will not be affected."
-  );
-
-  if (!confirmed) return;
-
-  FinUniQAI.conversation = [];
-
-  localStorage.removeItem("FinUniQAI_conversation");
-
-  const output = document.getElementById("assistantAnswer");
-
-  if (output) {
-    output.innerText =
-      "Conversation memory cleared.\nYour financial records are safe.";
-  }
-}
-
- // ======================================
 // FINUNIQ AI - TEXT NORMALIZATION
 // ======================================
 
@@ -3149,43 +3029,7 @@ function FinUniQAINormalize(text) {
     .trim();
  }
  
- // ======================================
-// FINUNIQ AI - FOLLOW-UP UNDERSTANDING
-// ======================================
-
-function FinUniQAIResolveFollowUp(question) {
-  const current = FinUniQAINormalize(question);
-
-  const followUpPatterns = [
-    // English
-    "what about",
-    "and what about",
-    "show more",
-    "more details",
-    "explain more",
-    "what is the total",
-    "how much is remaining",
-    "tell me more",
-    "its details",
-    "their details",
-    "that one",
-    "this one",
-  ];
-
-  const isFollowUp = followUpPatterns.some(pattern =>
-    current.includes(FinUniQAINormalize(pattern))
-  );
-
-  if (!isFollowUp) return question;
-
-  const previous = FinUniQAIGetLastConversation();
-
-  if (!previous) return question;
-
-  return previous.question + " " + question;
-}
- 
-const transactionCategories = {
+ const transactionCategories = {
   expense: [
     "Recharge",
     "Bill",
@@ -12570,7 +12414,7 @@ if (!input) {
 
 const originalQuestion = question;
 
-question = FinUniQAIResolveFollowUp(question).toLowerCase();
+question = question.toLowerCase();
   
   const formatMoney = value => {
   const amount = Number(value);
@@ -12601,6 +12445,13 @@ question = FinUniQAIResolveFollowUp(question).toLowerCase();
   const monthlyTransactions = transactions.filter(t =>
     String(t.date || "").startsWith(month)
   );
+
+  const monthlyIncomeTransactions = monthlyTransactions.filter(
+    t => String(t.type || "").toLowerCase() === "income"
+  );
+  const monthlyIncome = monthlyIncomeTransactions.length
+    ? monthlyIncomeTransactions.reduce((total, t) => total + safeNumber(t.amount), 0)
+    : safeNumber(data.income);
 
   // Regular expenses and Loan transactions already recorded
 const recordedMonthlyExpenses = monthlyTransactions
@@ -12639,27 +12490,13 @@ const regularMonthlyExpenses = monthlyTransactions
 const monthlyExpenses = regularMonthlyExpenses +
   safeNumber(monthlyLoanTotals.emis) +
   safeNumber(monthlyLoanTotals.partPayments);
-const monthlyRemaining = monthlyIncome - monthlyExpenses -
-  monthlyTransactions.filter(t => String(t.type || "").toLowerCase() === "investment")
-    .reduce((total, t) => total + Math.max(0, safeNumber(t.amount)), 0);
+const monthlyInvestmentContributions = monthlyTransactions
+  .filter(t => String(t.type || "").toLowerCase() === "investment")
+  .reduce((total, t) => total + Math.max(0, safeNumber(t.amount)), 0);
+const monthlyRemaining = monthlyIncome - monthlyExpenses - monthlyInvestmentContributions;
  
   
-const monthlyIncomeTransactions = monthlyTransactions.filter(
-  t => String(t.type || "").toLowerCase() === "income"
-);
 
-const hasRecordedSalary = monthlyIncomeTransactions.some(
-  t => String(t.category || "").toLowerCase() === "salary"
-);
-
-const monthlyRecordedIncome = monthlyIncomeTransactions.reduce(
-  (total, t) => total + safeNumber(t.amount),
-  0
-);
-
-const monthlyIncome = monthlyIncomeTransactions.length
-  ? monthlyRecordedIncome
-  : safeNumber(data.income);
  
   const loanBalance = loans.reduce(
     (total, item) => total + safeNumber(item.balance), 0
@@ -13139,9 +12976,7 @@ else {
   "- Find transactions for a specific month";
   }
 }
-// Save this conversation in FinUniQ AI local memory.
-FinUniQAIAddMemory(originalQuestion, answer);
-  output.innerText = answer;
+output.innerText = answer;
 
 if (input) {
   input.value = "";
@@ -14145,20 +13980,7 @@ render();
   line-height:1.65!important;
   overflow-wrap:anywhere!important;
 }
-#assistant #FinUniQAIMemoryControls button{
-  min-width:0!important;
-  border-radius:11px!important;
-  font-size:12px!important;
-  transition:transform .15s,box-shadow .15s!important;
-}
-#assistant #FinUniQAIMemoryControls button:first-child{
-  background:linear-gradient(135deg,#F0EBFC,#E8E0F8)!important;
-  color:#6246A7!important;
-  border:1px solid #DED3F3!important;
-  box-shadow:0 3px 9px rgba(118,84,200,.08)!important;
-}
-#assistant #FinUniQAIMemoryControls button:last-child{
-  background:linear-gradient(135deg,#FFF0F2,#FCE5E9)!important;
+#FFF0F2,#FCE5E9)!important;
   color:#B8425E!important;
   border:1px solid #F3D1D9!important;
   box-shadow:0 3px 9px rgba(217,83,112,.07)!important;
@@ -14195,8 +14017,7 @@ render();
   box-shadow:0 2px 7px rgba(118,84,200,.16)!important;
 }
 @media(max-width:380px){
-  #assistant #FinUniQAIMemoryControls{gap:7px!important}
-  #assistant #FinUniQAIMemoryControls button{font-size:11px!important;padding:10px 5px!important}
+  
   #assistant #assistantAnswer{padding:12px!important;font-size:13px!important}
 }
 </style>

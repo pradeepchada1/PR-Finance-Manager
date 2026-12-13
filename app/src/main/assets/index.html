@@ -1355,7 +1355,12 @@ header{
 </section>
 
 <section id="loans" class="page">
- <h2>Advanced Loan Manager</h2>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+  <h2 style="margin:0;">Advanced Loan Manager</h2>
+  <button class="btn secondary" style="padding:9px 12px;white-space:nowrap;" onclick="showPage('loanCalculators',null)">
+   🧮 Loan Calculator
+  </button>
+ </div>
  <div class="card" id="loanFormCard">
    <h3>Add or Update Loan</h3>
   <label>Loan Name</label><input id="loanName" placeholder="Home loan">
@@ -1394,15 +1399,7 @@ header{
   <div id="loanSummary"></div>
   <div id="loanList"></div>
  </div>
- <div class="card" style="margin-top:14px;">
-  <button class="btn secondary" style="width:100%;text-align:left;padding:14px;"
-   onclick="showPage('loanCalculators',null)">
-   <span style="font-size:19px;margin-right:9px;">🧮</span>
-   <strong>Loan Calculators</strong>
-   <span style="float:right;font-size:20px;">›</span>
-   <small style="display:block;margin:5px 0 0 34px;">Prepayment Calculator · EMI Calculator</small>
-  </button>
- </div>
+
 </section>
 
 <!-- LOAN CALCULATORS PAGE -->

@@ -3416,6 +3416,13 @@ function updateTransactionSubcategoryFields() {
         </select>
       </div>
 
+      <div id="txNoInvestmentHint" class="notice" style="display:none;padding:10px;background:#F0EBFC;border:1px solid #E4DCF7;border-radius:10px;margin:8px 0;color:#6246A7;">
+        No investment has been added yet. Create the fund first; use ₹0 invested amount if this is your first contribution.
+        <button type="button" class="btn secondary" style="display:block;margin-top:9px;width:100%;" onclick="showPage('investments',null);document.getElementById('invName')?.focus();">
+          + Add New Investment
+        </button>
+      </div>
+
       <div class="field">
         <label>Contribution Type</label>
         <select id="txInvestmentContributionType"
@@ -3619,6 +3626,14 @@ function populateTransactionLinkedRecords() {
 
   // INVESTMENTS
   const investmentSelect = el("txInvestmentRecord");
+  const noInvestmentHint = el("txNoInvestmentHint");
+
+  if (noInvestmentHint) {
+    noInvestmentHint.style.display =
+      (Array.isArray(data.investments) && data.investments.length > 0)
+        ? "none"
+        : "block";
+  }
 
   if (investmentSelect) {
     investmentSelect.innerHTML = '<option value="">Select Investment</option>';
@@ -8776,7 +8791,7 @@ function addInvestment() {
 
         const preservedAmount = Number(investment.amount);
 
-        if (!Number.isFinite(preservedAmount) || preservedAmount <= 0) {
+        if (!Number.isFinite(preservedAmount) || preservedAmount < 0) {
             return alert("Existing invested amount is invalid.");
         }
 
@@ -8792,8 +8807,8 @@ function addInvestment() {
         });
 
     } else {
-        if (!Number.isFinite(amount) || amount <= 0) {
-            return alert("Enter a valid invested amount.");
+        if (!Number.isFinite(amount) || amount < 0) {
+            return alert("Enter a valid invested amount (zero is allowed for a new fund).");
         }
 
         investment = {
@@ -8809,19 +8824,22 @@ function addInvestment() {
 
         FinUniQUpsertCentralRecord("investments", investment);
 
-        // Record the initial investment as a linked contribution.
-        data.transactions.unshift({
-            id: uid(),
-            name: name + " - Investment",
-            amount,
-            type: "Investment",
-            category: type,
-            date: today(),
-            investmentId: String(investment.id),
-            investmentContributionType: "lumpsum",
-            transactionRole: "investment_contribution",
-            source: "FinUniQ_InvestmentContribution"
-        });
+        // Record an initial contribution only when an amount was entered.
+        // A zero-value fund can be created first and funded through Transactions.
+        if (amount > 0) {
+            data.transactions.unshift({
+                id: uid(),
+                name: name + " - Investment",
+                amount,
+                type: "Investment",
+                category: type,
+                date: today(),
+                investmentId: String(investment.id),
+                investmentContributionType: "lumpsum",
+                transactionRole: "investment_contribution",
+                source: "FinUniQ_InvestmentContribution"
+            });
+        }
     }
 
     const message = editingInvestmentId

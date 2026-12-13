@@ -2929,21 +2929,16 @@ const score=Math.max(0,Math.min(100,
  const healthColor =
      score >= 80 ? "#299B70" :
      score >= 50 ? "#D5A12E" :
-     "#D95370";
+     "#DC3545";
  if(healthRatingNode){
   healthRatingNode.textContent=healthRatingText;
   healthRatingNode.style.color=healthColor;
-  healthRatingNode.style.backgroundColor =
-      score >= 80 ? "rgba(41,155,112,.14)" :
-      score >= 50 ? "rgba(213,161,46,.14)" :
-      "rgba(217,83,112,.14)";
-  healthRatingNode.style.border =
-      "1px solid " + (score >= 80 ? "rgba(41,155,112,.4)" :
-      score >= 50 ? "rgba(213,161,46,.4)" :
-      "rgba(217,83,112,.4)");
-  healthRatingNode.style.borderRadius="20px";
-  healthRatingNode.style.padding="2px 8px";
-  healthRatingNode.style.display="inline-block";
+  healthRatingNode.style.background="transparent";
+  healthRatingNode.style.backgroundColor="transparent";
+  healthRatingNode.style.border="0";
+  healthRatingNode.style.borderRadius="0";
+  healthRatingNode.style.padding="0";
+  healthRatingNode.style.display="inline";
  }
  const healthBar = el("healthBarFill");
 
@@ -13960,6 +13955,15 @@ render();
  #dashboard .fuq-chart-legend{gap:8px!important}
  #dashboard .fuq-chart-legend>div span{font-size:10.5px!important}
  #dashboard .fuq-chart-legend>div strong{font-size:11px!important}
+}
+</style>
+
+<!-- Financial Health rating: plain status text with score-based color only. -->
+<style id="finuniq-health-rating-plain">
+#dashboard .fuq-health-rating{
+ background:transparent!important;background-color:transparent!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ padding:0!important;display:inline!important;
 }
 </style>
 

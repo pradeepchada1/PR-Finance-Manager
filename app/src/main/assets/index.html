@@ -14099,6 +14099,53 @@ render();
 }
 </style>
 
+
+<!-- Quick Actions: two-column grid with icon and text aligned horizontally -->
+<style id="finuniq-quick-actions-two-column-horizontal">
+#dashboard .fuq-action-grid{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px!important;
+}
+#dashboard .fuq-action{
+ width:100%!important;min-width:0!important;min-height:68px!important;
+ box-sizing:border-box!important;padding:10px 12px!important;
+ display:grid!important;grid-template-columns:38px minmax(0,1fr)!important;
+ grid-template-rows:auto auto!important;
+ align-items:center!important;justify-items:start!important;
+ column-gap:10px!important;row-gap:3px!important;text-align:left!important;
+ border-radius:15px!important;
+}
+#dashboard .fuq-action-icon{
+ grid-column:1!important;grid-row:1 / span 2!important;
+ width:36px!important;height:36px!important;margin:0!important;
+ display:grid!important;place-items:center!important;
+ border-radius:12px!important;flex:none!important;
+ font-size:19px!important;
+}
+#dashboard .fuq-action strong{
+ grid-column:2!important;grid-row:1!important;
+ display:block!important;min-width:0!important;
+ font-size:clamp(10px,3.1vw,12px)!important;
+ line-height:1.2!important;text-align:left!important;
+ white-space:normal!important;
+}
+#dashboard .fuq-action small{
+ grid-column:2!important;grid-row:2!important;
+ display:block!important;min-width:0!important;
+ font-size:clamp(8px,2.5vw,10px)!important;
+ line-height:1.2!important;text-align:left!important;
+ white-space:normal!important;opacity:.78!important;
+}
+@media(max-width:360px){
+ #dashboard .fuq-action-grid{gap:7px!important}
+ #dashboard .fuq-action{min-height:62px!important;padding:8px!important;grid-template-columns:31px minmax(0,1fr)!important;column-gap:7px!important}
+ #dashboard .fuq-action-icon{width:30px!important;height:30px!important;font-size:16px!important}
+ #dashboard .fuq-action strong{font-size:10px!important}
+ #dashboard .fuq-action small{font-size:8px!important}
+}
+</style>
+
 </body>
 
 

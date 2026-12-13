@@ -7787,8 +7787,12 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
 
  const size=480;
 
- canvas.width=size;
- canvas.height=size;
+ // Render at the device's native pixel density so the pie chart stays
+ // sharp on high-resolution Android screens and WebView displays.
+ const pixelRatio=Math.min(3,Math.max(1,Number(window.devicePixelRatio)||1));
+
+ canvas.width=Math.round(size*pixelRatio);
+ canvas.height=Math.round(size*pixelRatio);
 
  canvas.style.width="min(100%,380px)";
  canvas.style.maxWidth="100%";
@@ -7798,10 +7802,13 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  canvas.style.borderRadius="14px";
  canvas.style.display="block";
  canvas.style.margin="12px auto";
+ canvas.style.filter="none";
+ canvas.style.imageRendering="auto";
 
  const ctx=canvas.getContext("2d");
  if(!ctx)return;
 
+ ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
  ctx.clearRect(0,0,size,size);
 
  invested=Math.max(0,Number(invested)||0);

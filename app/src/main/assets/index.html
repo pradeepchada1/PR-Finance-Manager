@@ -2694,7 +2694,12 @@ function save(){
  localStorage.setItem(KEY, JSON.stringify(data));
 
  if (typeof ReminderCoordinator !== "undefined") {
- ReminderCoordinator.syncAll();
+  try {
+   ReminderCoordinator.syncAll();
+  } catch(error) {
+   // Reminder scheduling must not invalidate successfully persisted data.
+   console.error("Fin UniQ reminder synchronization failed:", error);
+  }
  }
 
  // A display error should not undo a successful save.

@@ -1330,18 +1330,6 @@ header{
 
 </div>
 
-<div id="txTrackBillBox" style="margin-top:12px">
- <label>
-  <input type="checkbox" id="txTrackBill"
-   onchange="toggleTransactionBillFields()">
-  Track as Bill / Set Reminder
- </label>
-</div>
-
-<div id="txBillDueDateBox" style="display:none;margin-top:10px">
- <label>Bill Due Date</label>
- <input id="txBillDueDate" type="date">
-</div>
 <div id="txPaymentLinkBox" style="display:none">
  <label>Payment For</label>
  <select id="txPaymentLink" onchange="updatePaymentLinkDetails();toggleTransactionBillFields()">
@@ -1364,6 +1352,19 @@ header{
  <div id="txDateBox" style="display:none;margin-top:12px">
   <label>Transaction Date</label>
   <input id="txDate" type="date">
+ </div>
+
+ <!-- Optional bill tracking appears after transaction selection fields. -->
+ <div id="txTrackBillBox" style="display:none;margin-top:12px">
+  <label>
+   <input type="checkbox" id="txTrackBill"
+    onchange="toggleTransactionBillFields()">
+   Track as Bill / Set Reminder
+  </label>
+ </div>
+ <div id="txBillDueDateBox" style="display:none;margin-top:10px">
+  <label>Bill Due Date</label>
+  <input id="txBillDueDate" type="date">
  </div>
 
   <button class="btn tx-save-compact" id="txSaveButton" onclick="addTransaction()">Save Transaction</button>
@@ -3725,6 +3726,10 @@ function updateTransactionSelectionVisibility() {
     dateBox.style.display = ready ? "block" : "none";
   }
 
+  if (typeof toggleTransactionBillFields === "function") {
+    toggleTransactionBillFields();
+  }
+
   if (!ready || type !== "expense") {
     const paymentSelect = el("txPaymentLink");
     if (paymentSelect) paymentSelect.value = "";
@@ -5453,23 +5458,28 @@ loan.bankReconciliationHistory =
 
  function toggleTransactionBillFields(){
 
- const type = document.getElementById("txType").value;
- const paymentLink = document.getElementById("txPaymentLink").value;
- const checkbox = document.getElementById("txTrackBill");
- const optionBox = document.getElementById("txTrackBillBox");
- const dueBox = document.getElementById("txBillDueDateBox");
+ const type = String(val("txType") || "").toLowerCase();
+ const paymentLink = val("txPaymentLink");
+ const category = val("txCategory");
+ const subcategory = val("txSubcategory");
+ const checkbox = el("txTrackBill");
+ const optionBox = el("txTrackBillBox");
+ const dueBox = el("txBillDueDateBox");
 
- const allowed = type === "Expense" && !paymentLink;
+ if (!checkbox || !optionBox || !dueBox) return;
+
+ const options = transactionSubcategories[type]?.[category] || [];
+ const categoryValid = (transactionCategories[type] || []).includes(category);
+ const subcategoryValid = !options.length ||
+   (!!subcategory && options.includes(subcategory));
+ const specialLinkedCategory = ["Bill", "Credit Card", "Loan EMI", "Recharge"].includes(category);
+ const allowed = type === "expense" && categoryValid &&
+   subcategoryValid && !paymentLink && !specialLinkedCategory;
 
  optionBox.style.display = allowed ? "block" : "none";
-
- if(!allowed){
-  checkbox.checked = false;
- }
-
- dueBox.style.display =
-  allowed && checkbox.checked ? "block" : "none";
- }
+ if (!allowed) checkbox.checked = false;
+ dueBox.style.display = allowed && checkbox.checked ? "block" : "none";
+}
 
 function cancelTransactionEdit() {
 

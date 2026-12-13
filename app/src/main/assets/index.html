@@ -5988,16 +5988,15 @@ function renderTransactions(){
      text-align:right;
      flex-shrink:0;
     ">
-     <strong style="
+     <strong class="tx-amount ${
+  isIncomeTransaction(t)
+    ? "tx-amount-income"
+    : String(t.type || "").toLowerCase() === "investment"
+      ? "tx-amount-investment"
+      : "tx-amount-expense"
+}" style="
       display:block;
       font-size:14px;
-      color:${
-  isIncomeTransaction(t)
-    ? "#299B70"
-    : String(t.type || "").toLowerCase() === "investment"
-      ? "#D5A12E"
-      : "#D95370"
-};
       white-space:nowrap;
      ">
       ${
@@ -13965,6 +13964,13 @@ render();
  border:0!important;border-radius:0!important;box-shadow:none!important;
  padding:0!important;display:inline!important;
 }
+</style>
+
+<!-- Transaction history semantic amount colors -->
+<style id="finuniq-transaction-amount-colors">
+#transactions #txList>div strong.tx-amount-income{color:#299B70!important}
+#transactions #txList>div strong.tx-amount-expense{color:#D95370!important}
+#transactions #txList>div strong.tx-amount-investment{color:#D5A12E!important}
 </style>
 
 </body>

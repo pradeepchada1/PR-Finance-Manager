@@ -1790,43 +1790,6 @@ header{
  <div class="card">
   <p>Track upcoming loan EMIs, credit card bills, bill payments, and mutual fund SIPs.</p>
 
-  <div class="card" style="margin:14px 0;padding:14px;border:1px solid #E6E1F0;border-radius:12px;background:#FAF9FD">
-   <h3 style="margin-top:0">Mobile Recharge Tracker</h3>
-   <p class="notice">Save your mobile recharge details to receive expiry reminders.</p>
-   <div class="field">
-    <label for="rechargeMobile">Mobile Number</label>
-    <input id="rechargeMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number">
-   </div>
-   <div class="field">
-    <label for="rechargeOperator">Operator</label>
-    <select id="rechargeOperator">
-     <option value="">Select Operator</option>
-     <option value="Jio">Jio</option>
-     <option value="Airtel">Airtel</option>
-     <option value="Vi">Vi</option>
-     <option value="BSNL">BSNL</option>
-     <option value="Other">Other</option>
-    </select>
-   </div>
-   <div class="field">
-    <label for="rechargeAmount">Recharge Amount (₹)</label>
-    <input id="rechargeAmount" type="number" min="0.01" step="0.01" placeholder="Enter recharge amount">
-   </div>
-   <div class="field">
-    <label for="rechargeDate">Recharge Date</label>
-    <input id="rechargeDate" type="date">
-   </div>
-   <div class="field">
-    <label for="rechargeValidity">Validity (Days)</label>
-    <input id="rechargeValidity" type="number" min="1" step="1" placeholder="Example: 28">
-   </div>
-   <p id="rechargeExpiryPreview" class="notice">Enter a valid recharge date and validity.</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button id="rechargeSaveButton" type="button" onclick="saveRecharge()">Save Recharge</button>
-    <button id="rechargeCancelButton" type="button" class="secondary" onclick="cancelRechargeEdit()" style="display:none">Cancel</button>
-   </div>
-  </div>
-
   <div id="reminderList"></div>
   <p class="notice">Payment and SIP notifications are scheduled for 9:00 AM, two days before and on the due date. Android battery optimization or device settings may delay notifications.</p>
   <p class="notice"><strong>Important:</strong> Scheduled EMI and bill auto-recording updates your Fin UniQ records only. It does not send money to your bank or verify that a debit succeeded. Check your bank account and correct the record if the payment did not go through.</p>

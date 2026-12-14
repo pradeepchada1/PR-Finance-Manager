@@ -4143,7 +4143,7 @@ const score=Math.max(0,Math.min(100,
      "#DC3545";
  if(healthRatingNode){
   healthRatingNode.textContent=healthRatingText;
-  healthRatingNode.style.color=healthColor;
+  healthRatingNode.style.setProperty("color",healthColor,"important");
   healthRatingNode.style.background="transparent";
   healthRatingNode.style.backgroundColor="transparent";
   healthRatingNode.style.border="0";
@@ -4167,7 +4167,7 @@ if (healthBar) {
         );
     }
 
-    el("health").style.color = healthColor;
+    el("health").style.setProperty("color",healthColor,"important");
 }
  const renderTasks = [
   () => drawChart(monthlyIncome, exp, inv),
@@ -11990,7 +11990,7 @@ let chartHTML=`
    </div>
    <div class="health-rating-copy">
     <span>YOUR FINANCIAL HEALTH</span>
-    <div class="health-rating-pill">${safe(healthRating)}</div>
+    <div class="health-rating-pill" style="color:${healthColor}!important;background-color:${healthSoft}!important;border:1px solid ${healthColor}33">${safe(healthRating)}</div>
     <span>Based on your monthly financial activity</span>
    </div>
   </div>

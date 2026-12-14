@@ -363,6 +363,24 @@ class MainActivity : FragmentActivity() {
     inner class PaymentBridge {
 
         @JavascriptInterface
+        fun scheduleBirthdayReminder(id: Int, name: String, dob: String) {
+            PaymentNotificationReceiver.scheduleBirthdayReminder(
+                this@MainActivity,
+                id,
+                name,
+                dob
+            )
+        }
+
+        @JavascriptInterface
+        fun cancelBirthdayReminder(id: Int) {
+            PaymentNotificationReceiver.cancelBirthdayReminder(
+                this@MainActivity,
+                id
+            )
+        }
+
+        @JavascriptInterface
         fun scheduleNotification(
             id: Int,
             title: String,

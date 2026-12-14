@@ -308,6 +308,50 @@ canvas{width:100%;height:170px}
 .global-search-empty{padding:18px 10px;text-align:center;color:#69758a;font-size:13px}
 
 
+/* Fin UniQ 1.2 — Bill Manager premium cards and action buttons */
+#billList{display:grid;gap:12px}
+.fuq-bill-card{
+ background:linear-gradient(145deg,#FFFFFF 0%,#FAF8FE 100%);
+ border:1px solid #E6DDF1;border-radius:16px;padding:14px;
+ box-shadow:0 5px 16px rgba(55,39,83,.07);
+}
+.fuq-bill-top,.fuq-bill-title,.fuq-bill-meta,.fuq-bill-actions{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.fuq-bill-title{justify-content:flex-start;min-width:0}
+.fuq-bill-title>div{min-width:0}
+.fuq-bill-title strong{display:block;color:#172443;font-size:14px;overflow-wrap:anywhere}
+.fuq-bill-title small{display:block;color:#747D95;font-size:11px;margin-top:4px}
+.fuq-bill-icon{
+ display:flex;align-items:center;justify-content:center;flex:0 0 38px;
+ width:38px;height:38px;border-radius:12px;background:#F0EBFC;color:#7654C8;
+ font-size:20px;font-weight:700;
+}
+.fuq-bill-status{padding:6px 9px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap}
+.fuq-bill-status.bill-status-paid{background:#E7F6EE;color:#19865C}
+.fuq-bill-status.bill-status-partial{background:#FFF4DF;color:#A66B13}
+.fuq-bill-status.bill-status-pending{background:#FCECEF;color:#C34C65}
+.fuq-bill-amount{font-size:23px;font-weight:800;color:#172443;margin:15px 0 8px}
+.fuq-bill-amount small{font-size:11px;font-weight:500;color:#747D95}
+.fuq-bill-progress{height:7px;background:#ECE7F3;border-radius:10px;overflow:hidden}
+.fuq-bill-progress span{display:block;height:100%;background:linear-gradient(90deg,#7654C8,#A58BD8);border-radius:10px}
+.fuq-bill-meta{font-size:11px;color:#747D95;margin-top:9px}
+.fuq-bill-meta b{color:#172443}
+.fuq-bill-actions{justify-content:flex-start;margin-top:14px}
+.fuq-bill-actions button{
+ flex:1;min-height:38px;border-radius:10px;padding:8px 12px;
+ font-size:12px;font-weight:700;border:1px solid transparent;
+}
+.fuq-bill-actions .fuq-bill-edit{background:#EEE8FA;color:#65409A;border-color:#DED2F0}
+.fuq-bill-actions .fuq-bill-delete{background:#FCECEF;color:#B83F58;border-color:#F3D4DC}
+.fuq-bill-managed{margin-top:12px;padding:9px;border-radius:9px;background:#F4F1F8;color:#747D95;font-size:11px}
+@media(max-width:360px){
+ .fuq-bill-card{padding:11px}
+ .fuq-bill-title strong{font-size:13px}
+ .fuq-bill-amount{font-size:20px}
+ .fuq-bill-actions button{padding:8px 7px}
+}
+
 /* Fin UniQ 1.2 — Lavender Premium theme. Presentation-only overrides; app logic unchanged. */
 :root{
  --navy:#F3EFFB;
@@ -5646,8 +5690,16 @@ if (typeLower === "investment") {
 
 
   // SYNCHRONISE TRANSACTION BILL REMINDER
-  const trackBill = !!el("txTrackBill")?.checked;
-  const billDueDate = val("txBillDueDate");
+  const isBillCategory =
+    String(record.type || "").toLowerCase() === "expense" &&
+    String(record.transactionCategory || "") === "Bill";
+  const hasExistingBillPayment = record.paymentLinkType === "bill";
+  const trackBill = isBillCategory
+    ? !hasExistingBillPayment
+    : !!el("txTrackBill")?.checked;
+  const billDueDate =
+    val("txBillDueDate") ||
+    (isBillCategory ? (record.date || today()) : "");
 
   // Preserve the existing reminder link while editing.
   if (existing?.billReminderId) {
@@ -6499,6 +6551,7 @@ loan.bankReconciliationHistory =
   const checkbox = el("txTrackBill");
   const optionBox = el("txTrackBillBox");
   const dueBox = el("txBillDueDateBox");
+  const dueDateInput = el("txBillDueDate");
 
   if (!checkbox || !optionBox || !dueBox) return;
 
@@ -6509,15 +6562,28 @@ loan.bankReconciliationHistory =
   const specialLinkedCategory = [
     "Credit Card", "Loan EMI", "Recharge"
   ].includes(category);
+  const billCategory = type === "expense" && category === "Bill";
+  const selectedBillPayment = billCategory && !!val("txBillRecord");
 
   const allowed = type === "expense" &&
     categoryValid &&
     subcategoryValid &&
-    !specialLinkedCategory;
+    !specialLinkedCategory &&
+    !billCategory;
 
   optionBox.style.display = allowed ? "block" : "none";
   if (!allowed) checkbox.checked = false;
-  dueBox.style.display = allowed && checkbox.checked ? "block" : "none";
+
+  // Expense → Bill is automatically listed in Bill Manager.
+  // A selected existing bill means this transaction is a payment against it.
+  if (billCategory && !selectedBillPayment && dueDateInput && !dueDateInput.value) {
+    dueDateInput.value = val("txDate") || today();
+  }
+  dueBox.style.display =
+    (billCategory && !selectedBillPayment) ||
+    (allowed && checkbox.checked)
+      ? "block"
+      : "none";
 }
 
 function cancelTransactionEdit() {
@@ -10752,47 +10818,50 @@ function renderBills(){
   const amount=Number(b.amount||0);
   const paid=Number(b.paidAmount||0);
   const remaining=Math.max(0,amount-paid);
-
   const status=remaining<=0
    ? "PAID"
    : paid>0
     ? "PARTIALLY PAID"
     : "PENDING";
-
-  const statusColor=remaining<=0
-   ? "var(--green)"
+  const statusClass=remaining<=0
+   ? "bill-status-paid"
    : paid>0
-    ? "var(--gold)"
-    : "var(--red)";
-
+    ? "bill-status-partial"
+    : "bill-status-pending";
   const dateText=b.date
    ? new Date(b.date+"T00:00:00").toLocaleDateString("en-IN")
    : "No due date";
+  const paidPercent=amount>0
+   ? Math.min(100,Math.max(0,(paid/amount)*100))
+   : 0;
 
   return `
-   <div class="list-item">
-    <div class="row">
-     <b>${safe(b.name)}</b>
-     <b>${money(amount)}</b>
+   <article class="fuq-bill-card">
+    <div class="fuq-bill-top">
+     <div class="fuq-bill-title">
+      <span class="fuq-bill-icon">▤</span>
+      <div>
+       <strong>${safe(b.name)}</strong>
+       <small>Due ${dateText}</small>
+      </div>
+     </div>
+     <span class="fuq-bill-status ${statusClass}">${status}</span>
     </div>
-
-    <div class="row">
-     <span>Due: ${dateText}</span>
-     <b style="color:${statusColor}">${status}</b>
+    <div class="fuq-bill-amount">${money(remaining)}
+     <small>remaining of ${money(amount)}</small>
     </div>
-
-    <div class="row">
-     <span>Paid: ${money(paid)}</span>
-     <span>Remaining: ${money(remaining)}</span>
+    <div class="fuq-bill-progress"><span style="width:${paidPercent}%"></span></div>
+    <div class="fuq-bill-meta">
+     <span>Paid <b>${money(paid)}</b></span>
+     <span>Total <b>${money(amount)}</b></span>
     </div>
-
     ${b.isRechargeExpiry
-      ? '<div class="muted">Recharge renewal • Managed in Recharge Manager</div>'
-      : `<div class="row">
-     <button onclick="editBill('${safe(b.id)}')">Edit</button>
-     <button onclick="deleteItem('bills','${safe(b.id)}')">Delete</button>
-    </div>`}
-   </div>
+      ? '<div class="fuq-bill-managed">Recharge renewal · Managed in Recharge Manager</div>'
+      : `<div class="fuq-bill-actions">
+       <button class="fuq-bill-edit" onclick="editBill('${safe(b.id)}')">Edit Bill</button>
+       <button class="fuq-bill-delete" onclick="deleteItem('bills','${safe(b.id)}')">Delete</button>
+      </div>`}
+   </article>
   `;
  }).join("");
  }

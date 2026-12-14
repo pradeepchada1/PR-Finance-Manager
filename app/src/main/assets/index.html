@@ -11829,15 +11829,31 @@ function deleteItem(group, id) {
  const name=val("settingName").trim();
  const dob=val("settingDateOfBirth").trim();
  if(!name)return alert("Please enter your name.");
+
  if(dob){
-  const parts=dob.split("-").map(Number);
-  const parsed=new Date(parts[0],parts[1]-1,parts[2]);
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)||parts.length!==3||
-     parsed.getFullYear()!==parts[0]||parsed.getMonth()!==parts[1]-1||
-     parsed.getDate()!==parts[2]||parsed>new Date()){
+  // Validate the native date input's YYYY-MM-DD value without timezone conversion.
+  const match=dob.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!match){
+   return alert("Please enter a valid date of birth that is not in the future.");
+  }
+
+  const year=Number(match[1]);
+  const month=Number(match[2]);
+  const day=Number(match[3]);
+  const parsed=new Date(year,month-1,day);
+  const todayDate=new Date();
+  todayDate.setHours(0,0,0,0);
+
+  if(
+   parsed.getFullYear()!==year||
+   parsed.getMonth()!==month-1||
+   parsed.getDate()!==day||
+   parsed>todayDate
+  ){
    return alert("Please enter a valid date of birth that is not in the future.");
   }
  }
+
  data.userName=name;
  data.dateOfBirth=dob;
  try{

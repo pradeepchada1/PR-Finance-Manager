@@ -4222,7 +4222,7 @@ function FinUniQAINormalize(text) {
     .replace(/\s+/g, " ")
     .trim();
  }
-
+ 
  const transactionCategories = {
   expense: [
     "Recharge",
@@ -4255,7 +4255,7 @@ function FinUniQAINormalize(text) {
   ]
 };
 
-
+ 
 const transactionSubcategories = {
   expense: {
     "Recharge": [
@@ -4775,7 +4775,7 @@ function updateTransactionCategories(
   updateTransactionSubcategories(selectedSubcategory);
 }
 
-
+ 
 function updateTransactionSelectionVisibility() {
   const type = String(val("txType") || "").toLowerCase();
   const category = val("txCategory");
@@ -4801,7 +4801,7 @@ function updateTransactionPaymentVisibility() {
   // Kept as a compatibility entry point for existing form handlers.
   updateTransactionSelectionVisibility();
 }
-
+ 
 function nextMonthlyDueDate(dateString){
  if(!dateString) return "";
 
@@ -4939,7 +4939,7 @@ function recalculateBillPayments(bill){
 
  bill.isPaid=bill.paidAmount>=Number(bill.amount||0);
 }
-
+ 
 
 function populateTransactionCardPurchases() {
   const select = el("txCardOriginalPurchase");
@@ -5073,7 +5073,7 @@ let rechargeRecord = null;
 let loanLedgerSnapshot = null;
 let existingLoanTransactionSnapshot = null;
 
-
+  
   // BILL EXPENSE / OPTIONAL EXISTING BILL LINK
   if (typeLower === "expense" && category === "Bill") {
     const billId = val("txBillRecord");
@@ -5607,6 +5607,7 @@ if (typeLower === "investment") {
  }
 
 
+
   // SYNCHRONISE TRANSACTION BILL REMINDER
   const trackBill = !!el("txTrackBill")?.checked;
   const billDueDate = val("txBillDueDate");
@@ -5639,7 +5640,7 @@ if (typeLower === "investment") {
       "Bill reminders cannot be attached to loan payments."
     );
   }
-
+ 
   // PROTECT BILL REMINDERS DURING LOAN LEDGER CHANGES
   if (existing?.billReminderId && loanForLedgerRebuild) {
     return alert(
@@ -5773,7 +5774,7 @@ if (investmentRecord) {
   );
 }
 
-
+ 
 if (rechargeRecord) {
   FinUniQUpsertCentralRecord(
     "recharges",
@@ -5869,7 +5870,7 @@ if (
   );
 }
 
-
+ 
 function establishLoanLedgerBaseline(loan) {
 
   if (!loan) {
@@ -5990,7 +5991,7 @@ function establishLoanLedgerBaseline(loan) {
     changed: true
   };
 }
-
+ 
  function canRebuildLoanLedger(loan, requireOriginalBalance = true) {
 
   if (!loan) {
@@ -6086,7 +6087,7 @@ if (transactionIds.has(paymentId)) {
 }
 
 transactionIds.add(paymentId);
-
+   
     if (
   payment.transactionRole !== "loan_prepayment" &&
   (
@@ -6262,7 +6263,7 @@ return {
   reason: ""
 };
  }
-
+ 
 function rebuildLoanLedger(loan) {
 
   const validation = canRebuildLoanLedger(loan);
@@ -6803,7 +6804,7 @@ function editTransaction(id) {
   }
 
   updateTransactionLinkedRecordDetails();
-
+ 
   // REFRESH BILL REMINDER VISIBILITY AFTER RESTORING FIELDS
   if (typeof toggleTransactionBillFields === "function") {
     toggleTransactionBillFields();
@@ -6821,7 +6822,7 @@ function editTransaction(id) {
   showPage("transactions");
   window.scrollTo(0, 0);
 }
-
+ 
 function renderTransactions(){
 
  const list=el("txList");
@@ -6889,7 +6890,7 @@ function renderTransactions(){
   }
  });
 
-
+ 
 // Display bills with their actual remaining balance.
 (Array.isArray(data.bills) ? data.bills : []).forEach(bill=>{
 
@@ -7046,7 +7047,7 @@ function renderTransactions(){
 
  `).join("");
 }
-
+ 
 function scheduleLoanReminder(loan){
 
  if (
@@ -7149,7 +7150,7 @@ if(due.getTime()>Date.now()){
 
  }
 }
-
+ 
 function cancelCardReminder(card){
  if(!window.FinUniQNotifications || !card || !card.id) return;
 
@@ -7255,7 +7256,7 @@ function updateRechargeExpiryPreview() {
     })
   : "Enter a valid recharge date and validity.";
 }
-
+ 
 function saveRecharge() {
 
  const mobile = val("rechargeMobile").trim();
@@ -7265,7 +7266,7 @@ function saveRecharge() {
  const validity = Number(val("rechargeValidity"));
  const expiry = calculateRechargeExpiry(date, validity);
 
-
+ 
 if (!/^\d{10}$/.test(mobile))
 
   return alert("Enter a valid 10-digit mobile number.");
@@ -7329,7 +7330,7 @@ if (!/^\d{10}$/.test(mobile))
 
  updateRechargeExpiryPreview();
  }
-
+ 
 function getRechargeLinkedTransaction(rechargeId) {
  return (Array.isArray(data.transactions) ? data.transactions : []).find(t =>
   t && (
@@ -7485,7 +7486,7 @@ function scheduleRechargeReminder(recharge) {
   );
  }
 }
-
+ 
 function cancelRechargeReminder(recharge) {
  if (!window.FinUniQNotifications || !recharge?.id) return;
 
@@ -7502,7 +7503,7 @@ function cancelRechargeReminder(recharge) {
  FinUniQNotifications.cancelNotification(baseId * 2 + 1);
 }
 
-
+ 
 function calculateLoanRemainingMonths(balance, annualRate, emi) {
   balance = Number(balance);
   annualRate = Number(annualRate);
@@ -7649,7 +7650,7 @@ else if (
       Math.abs(enteredPayment - oldPayment) > 0.000001;
 
     if (rateChanged || paymentChanged) {
-
+      
       // Establish a safe baseline for older loans before
       // validating changes to future loan terms.
 
@@ -8568,7 +8569,7 @@ function cancelLoanEdit(){
  el("loanUpdateButton").style.display="none";
  el("loanCancelButton").style.display="none";
 }
-
+ 
 function showLoanCalculator(type) {
  const prepayment = type === "prepayment";
  el("loanCalculatorWelcome").style.display = "none";
@@ -8758,7 +8759,7 @@ if (
 ) {
     return;
  }
-
+ 
     function sipDateForMonth(monthOffset) {
         const absoluteMonth = baseMonth - 1 + monthOffset;
         const year = baseYear + Math.floor(absoluteMonth / 12);
@@ -9115,7 +9116,7 @@ function calculateMFSIP(){
 
  const profit=total-invested;
 
-
+ 
  el("mfSipResult").innerHTML=`
   <div style="
     background:linear-gradient(135deg,#10294d,#173d68);
@@ -9172,7 +9173,7 @@ function calculateMFSIP(){
  drawMFInvestmentChart("mfSipChart",invested,profit);
 }
 
-
+ 
 function calculateMFLumpsum(){
 
  const amount=Number(el("mfLumpAmount").value);
@@ -9194,7 +9195,7 @@ function calculateMFLumpsum(){
 
  const profit=total-invested;
 
-
+ 
  el("mfLumpResult").innerHTML=`
   <div style="
     background:linear-gradient(135deg,#10294d,#173d68);
@@ -9254,7 +9255,7 @@ function calculateMFLumpsum(){
  );
 }
 
-
+ 
 function calculateMFSWP(){
 
  const investment=Number(el("mfSwpAmount").value);
@@ -9295,7 +9296,7 @@ function calculateMFSWP(){
   if(balance<=0)break;
  }
 
-
+ 
  el("mfSwpResult").innerHTML=`
   <div style="
     background:linear-gradient(135deg,#10294d,#173d68);
@@ -10718,7 +10719,7 @@ function renderBills(){
   `;
  }).join("");
  }
-
+ 
 function scheduleBillReminder(bill){
 
  // Keep automatic bill recording alarm in sync.
@@ -10989,7 +10990,7 @@ function addGoal(){
 
  save();
 }
-
+ 
 
 function renderGoals() {
 
@@ -11048,7 +11049,7 @@ function renderGoals() {
   }).join("")
   : "<div class='empty'>No goals created</div>";
 }
-
+ 
  function editGoal(id){
  const g=data.goals.find(
   x=>String(x.id)===String(id)
@@ -11080,7 +11081,7 @@ function renderGoals() {
  el("goalSaveButton").textContent="Save Goal";
  el("goalCancelButton").style.display="none";
  }
-
+ 
 function updateGoal(id){
  const g=data.goals.find(x=>x.id===id);if(!g)return;
  const v=prompt("Enter updated total savings",g.saved);
@@ -11212,7 +11213,7 @@ ctx.font="bold 12px Arial";
  );
  }
 
-
+ 
 function renderCategoryPieChart(canvasId,categories,label){
 
  const canvas=el(canvasId);
@@ -11431,7 +11432,7 @@ function renderReports(){
 ];
 
  // One combined chart
-
+ 
 let chartHTML=`
   <div style="
    background:linear-gradient(145deg,#071A38,#10294D);
@@ -11593,7 +11594,7 @@ let chartHTML=`
  "#C18A4C","#6B91B9","#D47B9C",
  "#86A66D","#B58BD8","#D2A45D"
 ];
-
+ 
  if(chartContainer){
 
   if(chartTotal<=0 || combinedCategories.length===0){
@@ -12055,7 +12056,7 @@ recharges.forEach(recharge => {
   </div>
   <div class="row">
    <span>Expires ${expiryText}</span>
-
+   
    <button type="button"
     onclick="editRecharge(this.dataset.id)"
     data-id="${safe(recharge.id)}">Edit</button>
@@ -12130,7 +12131,7 @@ function syncTransactionBillReminder(transaction, trackBill, dueDate) {
         // Preserve a bill that already has payment history.
         bill.sourceTransactionId = "";
         bill.isTransactionReminder = false;
-
+       
         // Keep reminders active for the outstanding bill balance.
         scheduleBillReminder(bill);
 
@@ -12270,7 +12271,7 @@ function deleteItem(group, id) {
     );
     return;
   }
-
+ 
    // Protect automatically generated bill payment transactions.
   if (
     group === "transactions" &&
@@ -12443,7 +12444,7 @@ function deleteItem(group, id) {
       return;
     }
   }
-
+ 
   // Prevent deleting investments with linked contribution history.
   if (group === "investments") {
     const linkedContributions = (data.transactions || []).filter(t =>
@@ -12514,7 +12515,7 @@ function deleteItem(group, id) {
       return;
     }
   }
-
+ 
   // Keep recharge expense history when removing only its expiry tracker.
   const linkedRechargeTransactions = group === "recharges"
     ? (data.transactions || []).filter(t =>
@@ -13169,7 +13170,7 @@ function restoreBackup() {
    localStorage.setItem(KEY, JSON.stringify(restoredData));
 
    // Cancel previous SIP reminders after successful saving.
-
+   
    // Cancel previous loan reminders.
    if (Array.isArray(data.loans)) {
     data.loans.forEach(loan => {
@@ -13333,7 +13334,7 @@ function restoreBackup() {
 
 function resetData(){
  if(!confirm("This permanently clears data of this version on this device. Export a backup first. Continue?"))return;
-
+ 
  // Cancel all existing loan reminders.
  if(Array.isArray(data.loans)){
   data.loans.forEach(loan=>{
@@ -13424,7 +13425,7 @@ function resetData(){
  save();
  alert("This Version data reset.");
 }
-
+ 
 // ======================================
 // FIN UNIQ - APP-WIDE OFFLINE SEARCH
 // ======================================
@@ -13656,7 +13657,7 @@ function askAssistant(presetQuestion) {
     FinUniQAIProcessing = false;
   }
    }
-
+ 
 function isLoanEmiRecordedForLoan(loan, dueDate, transactions) {
   if (!loan || !loan.id || !dueDate) return false;
 
@@ -13716,7 +13717,7 @@ if (!input) {
   question = (question || input.value || "").trim();
 
 question = question.toLowerCase();
-
+  
   const formatMoney = value => {
   const amount = Number(value);
 
@@ -13798,8 +13799,10 @@ const monthlyInvestmentContributions = monthlyTransactions
   .filter(t => String(t.type || "").toLowerCase() === "investment")
   .reduce((total, t) => total + Math.max(0, safeNumber(t.amount)), 0);
 const monthlyRemaining = monthlyIncome - monthlyExpenses - monthlyInvestmentContributions;
+ 
+  
 
-
+ 
   const loanBalance = loans.reduce(
     (total, item) => total + safeNumber(item.balance), 0
   );
@@ -14064,7 +14067,7 @@ else
     question.includes("expense") ||
     question.includes("spending")
   ) {
-
+   
     const categories = {};
 
 monthlyTransactions
@@ -14257,7 +14260,7 @@ answer +=
       "Estimated net worth: " + moneyText(netWorth) +
       "\n\nThis estimate excludes property, bank balances, cash and other assets or liabilities not recorded in the app.";
   }
-
+  
 else {
 
   // Search actual saved financial records
@@ -14622,7 +14625,7 @@ function processPendingLoanEmis() {
 
       const eventId = String(loan.id) + "_" + dueDate;
       const emi = emiAmount;
-
+     
       // The current outstanding balance is the starting
       // point for loans migrated to the new ledger.
       // Never recreate overdue EMIs before that date.
@@ -14636,7 +14639,7 @@ function processPendingLoanEmis() {
         if (processedIds.includes(eventId)) {
           successfullyProcessedIds.add(eventId);
         }
-
+       
         dueDate = nextEmiDate(dueDate, originalDay);
 
         loan.dueDate = dueDate;
@@ -14941,7 +14944,7 @@ render();
   rechargeValidity.addEventListener("input", updateRechargeExpiryPreview);
  }
 });
-
+ 
 </script>
 
 </body>

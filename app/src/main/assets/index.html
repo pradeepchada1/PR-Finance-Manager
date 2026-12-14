@@ -13352,9 +13352,9 @@ function ensureMonthlySalaryTransaction(){
   existingSalary.amount=amount;
   return true;
  }
- // Do not create automatic salary if a salary
-// transaction has already been entered manually.
-const manualSalaryExists = data.transactions.some(t=>
+ // Keep an existing manually entered Salary transaction in sync
+// with the configured monthly income for the current month.
+const manualSalary = data.transactions.find(t=>
   t &&
   t.source!=="FinUniQ_AutoSalary" &&
   isIncomeTransaction(t) &&
@@ -13362,7 +13362,11 @@ const manualSalaryExists = data.transactions.some(t=>
   String(t.date||"").slice(0,7)===currentMonth
 );
 
-if(manualSalaryExists)return false;
+if(manualSalary){
+  if(Number(manualSalary.amount)===amount)return false;
+  manualSalary.amount=amount;
+  return true;
+}
 
  // Create one automatic salary transaction per month.
  FinUniQSaveTransactionRecord({

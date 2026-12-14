@@ -1,9 +1,9 @@
-name: Build Fin UniQ v1.1 Release APK and AAB
+name: Build Fin UniQ Release APK and AAB
 
 on:
   workflow_dispatch:
   push:
-    branches: [ Version-1.1 ]
+    branches: [ Version-1.1, Version-1.2 ]
 
 permissions:
   contents: read
@@ -50,7 +50,7 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: Fin-UniQ-v1.1-APK
+          name: Fin-UniQ-${{ github.ref_name }}-APK
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
@@ -58,7 +58,7 @@ jobs:
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
-          name: Fin-UniQ-v1.1-AAB
+          name: Fin-UniQ-${{ github.ref_name }}-AAB
           path: app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
@@ -67,4 +67,4 @@ jobs:
         if: always()
         run: rm -f app/finuniq-upload.jks
 
-# APK build requested: keep the push trigger enabled for the Version-1.1 branch.
+# Pushes to Version-1.1 and Version-1.2 build the matching branch. Manual runs use the selected branch.

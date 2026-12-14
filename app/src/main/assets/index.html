@@ -8301,15 +8301,7 @@ function renderLoans() {
  onclick="reconcileLoanBalance('${loan.id}')">
  Reconcile Bank Balance
 </button>
-      ${(Array.isArray(loan.paymentHistory) && loan.paymentHistory.length) ? `
-       <div style="margin-top:7px;color:#9fb2ca;font-size:10px;">RECENT PAYMENT HISTORY</div>
-       ${loan.paymentHistory.slice(-4).reverse().map(payment => `
-        <div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:10px;">
-         <span>${safe(payment.date||"")} · ${safe(payment.label||"Payment")}</span>
-         <span style="color:#fff;white-space:nowrap;">${money(payment.amount)}</span>
-        </div>
-       `).join("")}
-      ` : ""}
+      ${renderLinkedTransactionHistory("Loan Payment History",(data.transactions||[]).filter(t=>t&&String(t.loanId||"")===String(loan.id)),"loan")}
      </div>
 
      <div style="
@@ -10130,6 +10122,52 @@ function deleteInvestment(id) {
     save();
 }
 
+// Central transaction history renderer used by linked financial managers.
+// Transactions remain the single source of truth; these are read-only views.
+function renderLinkedTransactionHistory(title, records, kind) {
+ const linked=(Array.isArray(records)?records:[])
+  .filter(t=>t&&typeof t==="object")
+  .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+ if(!linked.length)return `<div class="card-linked-history">
+  <div class="card-linked-history-heading">${safe(title)}</div>
+  <div class="card-linked-history-empty">No linked transactions recorded yet.</div>
+ </div>`;
+ return `<div class="card-linked-history">
+  <div class="card-linked-history-heading">${safe(title)} · ${linked.length}</div>
+  ${linked.slice(0,8).map(t=>{
+   const label=kind==="bill"
+    ? (t.paymentLinkType==="bill"?"Bill Payment":(t.billReminderId?"Bill Expense":"Bill Transaction"))
+    : kind==="investment"
+     ? (String(t.investmentContributionType||"").toLowerCase()==="sip"?"SIP Contribution":"Investment Contribution")
+     : (t.transactionRole==="loan_prepayment"?"Part-Payment":"EMI Payment");
+   const amount=Number(t.amount||0);
+   return `<div class="card-linked-history-row">
+    <div class="card-linked-history-main">
+     <b>${safe(t.name||label)}</b>
+     <small>${safe(t.date||"Date not set")} · ${label}</small>
+    </div>
+    <strong style="color:#299B70;white-space:nowrap;">${money(amount)}</strong>
+   </div>`;
+  }).join("")}
+  ${linked.length>8?`<div class="card-linked-history-empty">Showing latest 8 of ${linked.length} transactions.</div>`:""}
+ </div>`;
+}
+
+function getBillLinkedTransactions(bill) {
+ const transactions=Array.isArray(data.transactions)?data.transactions:[];
+ const ids=new Set();
+ const matches=transactions.filter(t=>{
+  if(!t)return false;
+  const linked=
+   (t.paymentLinkType==="bill"&&String(t.paymentLinkId||"")===String(bill.id))||
+   (t.billReminderId&&String(t.billReminderId)===String(bill.id))||
+   (bill.sourceTransactionId&&String(t.id)===String(bill.sourceTransactionId));
+  if(!linked||ids.has(String(t.id)))return false;
+  ids.add(String(t.id));return true;
+ });
+ return matches;
+}
+
 function renderInvestments() {
 
  const investments = Array.isArray(data.investments)
@@ -10279,6 +10317,8 @@ function renderInvestments() {
        </div>
       </div>
      ` : ""}
+
+     ${renderLinkedTransactionHistory("Investment History",(data.transactions||[]).filter(t=>t&&String(t.investmentId||"")===String(i.id)),"investment")}
 
      <div style="
       display:flex;
@@ -10880,6 +10920,7 @@ function renderBills(){
      <span>Paid <b>${money(paid)}</b></span>
      <span>Total <b>${money(amount)}</b></span>
     </div>
+    ${renderLinkedTransactionHistory("Bill Transaction History",getBillLinkedTransactions(b),"bill")}
     ${b.isRechargeExpiry
       ? '<div class="fuq-bill-managed">Recharge renewal · Managed in Recharge Manager</div>'
       : `<div class="fuq-bill-actions">

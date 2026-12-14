@@ -851,7 +851,7 @@ header{z-index:100!important;isolation:isolate!important}
 #reports #healthReport .health-score-ring{
  width:108px;height:108px;flex:0 0 108px;border-radius:50%;
  display:grid;place-items:center;position:relative;
- background:conic-gradient(#7654C8 var(--score-angle),#E7E1F1 0);
+ background:conic-gradient(var(--health-color,#7654C8) var(--score-angle),#E7E1F1 0);
  box-shadow:0 5px 16px rgba(118,84,200,.14);
 }
 #reports #healthReport .health-score-ring:before{
@@ -859,7 +859,7 @@ header{z-index:100!important;isolation:isolate!important}
  box-shadow:inset 0 1px 4px rgba(49,34,81,.06);
 }
 #reports #healthReport .health-score-ring strong{
- position:relative;color:#30234F;font-size:27px;font-weight:900;
+ position:relative;color:var(--health-color,#30234F);font-size:27px;font-weight:900;
 }
 #reports #healthReport .health-score-ring small{
  position:absolute;top:67px;z-index:1;color:#8A829B;font-size:9px;font-weight:700;
@@ -870,7 +870,7 @@ header{z-index:100!important;isolation:isolate!important}
 }
 #reports #healthReport .health-rating-pill{
  width:max-content;max-width:100%;padding:7px 12px;border-radius:999px;
- background:#EEE8FA;color:#684BAD;font-size:13px;font-weight:800;
+ background:var(--health-soft,#EEE8FA);color:var(--health-color,#684BAD);font-size:13px;font-weight:800;
 }
 #reports #healthReport .health-score-note{
  margin:14px 2px 0;color:#817B90;font-size:11px;line-height:1.55;
@@ -1285,7 +1285,7 @@ header{
 #dashboard .fuq-welcome{display:block!important;margin:2px 0 3px!important}
 #dashboard .fuq-welcome-copy{width:100%!important}
 #dashboard .fuq-welcome-copy p{display:block!important;white-space:normal!important;font-size:11px!important;margin:3px 0 5px!important}
-#dashboard #healthRatingText{font-weight:850!important;color:#7654C8!important}
+#dashboard #healthRatingText{font-weight:850!important}
 #dashboard>.fuq-health{display:grid!important;grid-template-columns:1fr auto!important;align-items:center!important;gap:3px 8px!important;min-width:0!important;max-width:none!important;width:100%!important;padding:6px 10px!important;margin:0 0 7px!important}
 #dashboard>.fuq-health .fuq-health-label{grid-column:1!important;grid-row:1!important}
 #dashboard>.fuq-health strong{grid-column:2!important;grid-row:1 / span 2!important;font-size:18px!important}
@@ -11832,17 +11832,13 @@ let chartHTML=`
  // Financial health report
  const healthScore=parseInt(el("health").textContent)||0;
 
- const healthRating=
-  healthScore>=80?"Excellent":
-  healthScore>=65?"Good":
-  healthScore>=50?"Fair":
-  healthScore>=35?"Needs Improvement":
-  "Poor";
-
+ const healthRating=healthScore>=80?"Excellent":healthScore>=50?"Average":"Poor";
+ const healthColor=healthScore>=80?"#299B70":healthScore>=50?"#D5A12E":"#DC3545";
+ const healthSoft=healthScore>=80?"#E6F5EE":healthScore>=50?"#FFF4D8":"#FDE9EC";
  const healthAngle=Math.max(0,Math.min(100,healthScore))*3.6;
  el("healthReport").innerHTML=`
   <div class="health-score-layout">
-   <div class="health-score-ring" style="--score-angle:${healthAngle}deg">
+   <div class="health-score-ring" style="--score-angle:${healthAngle}deg;--health-color:${healthColor};--health-soft:${healthSoft}">
     <strong>${healthScore}</strong><small>OUT OF 100</small>
    </div>
    <div class="health-rating-copy">

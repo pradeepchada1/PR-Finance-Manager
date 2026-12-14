@@ -12789,6 +12789,9 @@ question = question.toLowerCase();
   const monthlyIncomeTransactions = monthlyTransactions.filter(
     t => String(t.type || "").toLowerCase() === "income"
   );
+  const monthlyRecordedIncome = monthlyIncomeTransactions.reduce(
+    (total, t) => total + safeNumber(t.amount), 0
+  );
   const monthlyIncome = monthlyIncomeTransactions.length
     ? monthlyIncomeTransactions.reduce((total, t) => total + safeNumber(t.amount), 0)
     : safeNumber(data.income);

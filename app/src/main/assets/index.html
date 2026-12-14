@@ -10728,6 +10728,11 @@ function cancelBillEdit(){
  el("billCancelButton").style.display = "none";
 }
 
+
+function renderBills(){
+ const box=el("billList");
+ if(!box) return;
+
  if(!Array.isArray(data.bills)) data.bills=[];
 
  // Backfill Bill Manager entries for recharge records created before this update.
@@ -10791,6 +10796,7 @@ function cancelBillEdit(){
  }).join("");
  }
  
+
 function scheduleBillReminder(bill){
 
  // Keep automatic bill recording alarm in sync.

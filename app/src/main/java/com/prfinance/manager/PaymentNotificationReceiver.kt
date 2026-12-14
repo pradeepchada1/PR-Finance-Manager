@@ -25,6 +25,7 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
         private const val LOAN_EMI_PREFS = "fin_uniq_loan_emi_events"
         private const val BILL_AUTO_PREFS = "fin_uniq_bill_auto_events"
         private const val ONE_TIME_PREFS = "fin_uniq_one_time_reminders"
+        private const val BIRTHDAY_PREFS = "fin_uniq_birthday_reminders"
 
         // ---------------------------------------------------------
         // DATE VALIDATION
@@ -84,7 +85,10 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             billId: String = "",
             billName: String = "",
             billAmount: Double = 0.0,
-            billDueDate: String = ""
+            billDueDate: String = "",
+            birthday: Boolean = false,
+            birthdayName: String = "",
+            birthdayDob: String = ""
         ): PendingIntent {
 
             val intent = Intent(
@@ -109,6 +113,9 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
                 putExtra("bill_name", billName)
                 putExtra("bill_amount", billAmount)
                 putExtra("bill_due_date", billDueDate)
+                putExtra("birthday_reminder", birthday)
+                putExtra("birthday_name", birthdayName)
+                putExtra("birthday_dob", birthdayDob)
             }
 
             return PendingIntent.getBroadcast(
@@ -141,7 +148,10 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             billId: String = "",
             billName: String = "",
             billAmount: Double = 0.0,
-            billDueDate: String = ""
+            billDueDate: String = "",
+            birthday: Boolean = false,
+            birthdayName: String = "",
+            birthdayDob: String = ""
         ) {
 
             if (time <= System.currentTimeMillis()) return
@@ -167,7 +177,10 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
                 billId,
                 billName,
                 billAmount,
-                billDueDate
+                billDueDate,
+                birthday,
+                birthdayName,
+                birthdayDob
             )
 
             alarmManager.setAndAllowWhileIdle(
@@ -979,6 +992,103 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
         }
 
         // ---------------------------------------------------------
+        // ANNUAL BIRTHDAY REMINDER
+        // ---------------------------------------------------------
+
+        private fun nextBirthdayTime(dob: String): Long {
+            val parts = dob.split("-")
+            val month = parts[1].toInt()
+            val day = parts[2].toInt()
+            val now = Calendar.getInstance()
+            val year = now.get(Calendar.YEAR)
+
+            fun candidate(targetYear: Int): Calendar {
+                return Calendar.getInstance().apply {
+                    clear()
+                    set(targetYear, month - 1, day, 0, 0, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+            }
+
+            fun safeCandidate(targetYear: Int): Calendar {
+                return if (month == 2 && day == 29 && !isLeapYear(targetYear)) {
+                    candidate(targetYear).apply { set(Calendar.DAY_OF_MONTH, 28) }
+                } else candidate(targetYear)
+            }
+
+            var next = safeCandidate(year)
+            if (next.timeInMillis <= System.currentTimeMillis()) {
+                next = safeCandidate(year + 1)
+            }
+            return next.timeInMillis
+        }
+
+        private fun isLeapYear(year: Int): Boolean =
+            year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+
+        fun scheduleBirthdayReminder(
+            context: Context,
+            notificationId: Int,
+            name: String,
+            dob: String
+        ) {
+            if (notificationId <= 0 || name.isBlank() || !isValidDate(dob)) return
+
+            val prefs = context.getSharedPreferences(BIRTHDAY_PREFS, Context.MODE_PRIVATE)
+            val trigger = nextBirthdayTime(dob)
+            val title = "Happy Birthday, $name! 🎂"
+            val message = "Wishing you a wonderful birthday. Have a fantastic year ahead!"
+
+            prefs.edit()
+                .putString("${notificationId}_name", name)
+                .putString("${notificationId}_dob", dob)
+                .putString("${notificationId}_title", title)
+                .putString("${notificationId}_message", message)
+                .putLong("${notificationId}_birthday_time", trigger)
+                .apply()
+
+            setAlarm(
+                context,
+                notificationId,
+                title,
+                message,
+                trigger,
+                false,
+                birthday = true,
+                birthdayName = name,
+                birthdayDob = dob
+            )
+        }
+
+        fun cancelBirthdayReminder(context: Context, notificationId: Int) {
+            cancelAlarm(context, notificationId)
+            context.getSharedPreferences(BIRTHDAY_PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .remove("${notificationId}_name")
+                .remove("${notificationId}_dob")
+                .remove("${notificationId}_title")
+                .remove("${notificationId}_message")
+                .remove("${notificationId}_birthday_time")
+                .apply()
+        }
+
+        fun restoreBirthdayAlarms(context: Context) {
+            val prefs = context.getSharedPreferences(BIRTHDAY_PREFS, Context.MODE_PRIVATE)
+            val entries = prefs.all.toMap()
+            for ((key, value) in entries) {
+                if (!key.endsWith("_birthday_time") || value !is Long) continue
+                val id = key.removeSuffix("_birthday_time").toIntOrNull() ?: continue
+                val name = prefs.getString("${id}_name", "") ?: ""
+                val dob = prefs.getString("${id}_dob", "") ?: ""
+                if (name.isBlank() || !isValidDate(dob)) {
+                    cancelBirthdayReminder(context, id)
+                } else {
+                    scheduleBirthdayReminder(context, id, name, dob)
+                }
+            }
+        }
+
+        // ---------------------------------------------------------
         // RESTORE ONE-TIME ALARMS
         // ---------------------------------------------------------
 
@@ -1330,6 +1440,11 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
             false
         )
 
+        val isBirthdayReminder = intent.getBooleanExtra(
+            "birthday_reminder",
+            false
+        )
+
         // ---------------------------------------------------------
         // BILL AUTO-PAYMENT EVENT
         // ---------------------------------------------------------
@@ -1590,6 +1705,17 @@ class PaymentNotificationReceiver : BroadcastReceiver() {
 
         } catch (_: SecurityException) {
             // Notification permission has not been granted.
+        }
+
+        if (isBirthdayReminder) {
+            val birthdayName = intent.getStringExtra("birthday_name") ?: ""
+            val birthdayDob = intent.getStringExtra("birthday_dob") ?: ""
+            if (birthdayName.isNotBlank() && isValidDate(birthdayDob)) {
+                scheduleBirthdayReminder(context, id, birthdayName, birthdayDob)
+            } else {
+                cancelBirthdayReminder(context, id)
+            }
+            return
         }
 
         // ---------------------------------------------------------

@@ -2406,6 +2406,18 @@ header{
 .credit-card-slide{flex:0 0 78%;min-width:0;scroll-snap-align:center;position:relative;z-index:1;}
 .credit-card-visual{position:relative;min-height:168px;border-radius:17px;padding:14px 13px 11px;box-shadow:0 13px 25px rgba(31,35,66,.22);transform-origin:center center;transition:transform .35s ease,opacity .35s ease,filter .35s ease;backface-visibility:hidden;box-sizing:border-box;}
 @media(min-width:600px){.credit-card-slide{flex-basis:58%;}.credit-card-fan-track{padding-left:21%;padding-right:21%;}}
+/* Modern bill payment history. */
+#bills .bill-transaction-history{margin-top:11px;padding:11px 12px;border:1px solid #E7E0F3;border-radius:13px;background:#FFFFFF;box-shadow:0 3px 10px rgba(57,43,94,.045)}
+#bills .bill-history-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;color:#30234F;font-size:12px;font-weight:850}
+#bills .bill-history-heading b{min-width:21px;padding:2px 7px;border-radius:20px;background:#F0EAFE;color:#65409A;text-align:center;font-size:10px}
+#bills .bill-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #F0EDF5}
+#bills .bill-history-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+#bills .bill-history-main b{color:#263750;font-size:11px;font-weight:750;overflow-wrap:anywhere}
+#bills .bill-history-main small{color:#7B8494;font-size:9px}
+#bills .bill-history-row>strong{flex:0 0 auto;color:#25865F;font-size:11px;font-weight:850;white-space:nowrap}
+#bills .bill-history-tag{padding:2px 6px;border-radius:5px;background:#F0EAFE;color:#65409A;font-size:8px;font-weight:850;letter-spacing:.35px}
+#bills .bill-history-empty,#bills .bill-history-more{color:#7B8494;font-size:10px;line-height:1.4}
+#bills .bill-history-more{padding-top:6px;text-align:center}
 </style>
 
 
@@ -10721,6 +10733,21 @@ function cancelBillEdit(){
  el("billCancelButton").style.display = "none";
 }
 
+function renderBillTransactionHistory(bill){
+ const linked=(Array.isArray(data.transactions)?data.transactions:[])
+  .filter(t=>t && t.paymentLinkType==="bill" && String(t.paymentLinkId)===String(bill.id))
+  .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+ if(!linked.length){
+  return '<div class="bill-transaction-history"><div class="bill-history-heading">Payment History</div><div class="bill-history-empty">No payments recorded for this bill yet.</div></div>';
+ }
+ const visible=linked.slice(0,6);
+ const rows=visible.map(t=>{
+  const automatic=t.source==="FinUniQ_AutoBillPayment";
+  const tag=automatic?'<span class="bill-history-tag">AUTO RECORDED</span>':'';
+  return '<div class="bill-history-row"><div class="bill-history-main"><b>'+safe(t.name||bill.name||"Bill payment")+'</b><small>'+safe(t.date||"Date not set")+' · '+(automatic?"Automatic payment":"Manual payment")+'</small>'+tag+'</div><strong>'+money(t.amount)+'</strong></div>';
+ }).join("");
+ return '<div class="bill-transaction-history"><div class="bill-history-heading"><span>Payment History</span><b>'+linked.length+'</b></div>'+rows+(linked.length>visible.length?'<div class="bill-history-more">Showing latest '+visible.length+' of '+linked.length+' payments</div>':'')+'</div>';
+}
 function renderBills(){
  const box=el("billList");
  if(!box) return;
@@ -10784,6 +10811,7 @@ function renderBills(){
      <button onclick="deleteItem('bills','${safe(b.id)}')">Delete</button>
     </div>`}
    </div>
+   ${renderBillTransactionHistory(b)}
   `;
  }).join("");
  }

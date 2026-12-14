@@ -2370,6 +2370,35 @@ header{
   #dashboard .fuq-action{height:30px!important;min-height:30px!important}
 }
 
+/* Linked purchase, payment and refund history on each credit card. */
+#cards .card-linked-history{
+ margin-top:10px;padding:11px 12px;border:1px solid #E7E0F3;
+ border-radius:13px;background:#FFFFFF;box-shadow:0 3px 10px rgba(57,43,94,.045);
+}
+#cards .card-linked-history-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ margin-bottom:7px;color:#30234F;font-size:12px;font-weight:850;
+}
+#cards .card-linked-history-heading b{
+ min-width:21px;padding:2px 7px;border-radius:20px;
+ background:#F0EAFE;color:#65409A;text-align:center;font-size:10px;
+}
+#cards .card-linked-history-row{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:8px 0;border-top:1px solid #F0EDF5;
+}
+#cards .card-linked-history-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+#cards .card-linked-history-main b{
+ color:#263750;font-size:11px;font-weight:750;overflow-wrap:anywhere;
+}
+#cards .card-linked-history-main small{color:#7B8494;font-size:9px}
+#cards .card-linked-history-row>strong{
+ flex:0 0 auto;font-size:11px;font-weight:850;white-space:nowrap;
+}
+#cards .card-linked-history-empty,#cards .card-linked-history-more{
+ color:#7B8494;font-size:10px;line-height:1.4;
+}
+#cards .card-linked-history-more{padding-top:6px;text-align:center}
 /* Fin UniQ three-card fan carousel */
 .credit-card-fan-wrap{position:relative;width:100%;overflow:hidden;padding:4px 0 8px;touch-action:pan-y;}
 .credit-card-fan-track{display:flex;gap:0;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:12px 11% 18px;box-sizing:border-box;}
@@ -10419,6 +10448,44 @@ function getCreditCardTheme(cardName){
  return themes.find(t=>t.keys.some(k=>name.includes(k)))||{background:"linear-gradient(135deg,#3e4c63,#64748b 58%,#8998aa)",border:"rgba(220,230,245,.5)",accent:"#fff",muted:"#e8edf4"};
 }
 
+function renderCardTransactionHistory(card){
+ const linked=(Array.isArray(data.transactions)?data.transactions:[])
+  .filter(t=>
+   t &&
+   String(t.paymentLinkId)===String(card.id) &&
+   ["card","card_purchase","card_refund"].includes(String(t.paymentLinkType||""))
+  )
+  .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+ if(!linked.length){
+  return `<div class="card-linked-history">
+   <div class="card-linked-history-heading">Card Transactions</div>
+   <div class="card-linked-history-empty">No purchases, payments or refunds recorded yet.</div>
+  </div>`;
+ }
+ const visible=linked.slice(0,6);
+ const rows=visible.map(t=>{
+  const kind=t.paymentLinkType==="card_purchase"?"Purchase":
+   t.paymentLinkType==="card_refund"?"Refund":"Payment";
+  const color=t.paymentLinkType==="card_purchase"?"#D65370":"#25865F";
+  const sign=t.paymentLinkType==="card_purchase"?"+":"−";
+  return `<div class="card-linked-history-row">
+   <div class="card-linked-history-main">
+    <b>${safe(t.name||kind)}</b>
+    <small>${safe(t.date||"Date not set")} · ${kind}</small>
+   </div>
+   <strong style="color:${color}">${sign}${money(t.amount)}</strong>
+  </div>`;
+ }).join("");
+ return `<div class="card-linked-history">
+  <div class="card-linked-history-heading">
+   <span>Card Transactions</span>
+   <b>${linked.length}</b>
+  </div>
+  ${rows}
+  ${linked.length>visible.length?`<div class="card-linked-history-more">Showing latest ${visible.length} of ${linked.length} transactions</div>`:""}
+ </div>`;
+}
+
 function renderCards() {
  const cards = Array.isArray(data.cards)
   ? data.cards.filter(c => c && typeof c === "object" && !Array.isArray(c))
@@ -10452,6 +10519,7 @@ function renderCards() {
           <button class="btn danger small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();deleteItem('cards','${c.id}')">Delete</button>
          </div>
         </div>
+         ${renderCardTransactionHistory(c)}
        </div>`).join("")}
      </div>
      ${cards.length>1 ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px;">

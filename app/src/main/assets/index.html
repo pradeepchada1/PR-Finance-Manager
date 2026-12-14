@@ -2443,14 +2443,16 @@ header{
  color:#7B8494;font-size:10px;line-height:1.4;
 }
 #cards .card-linked-history-more{padding-top:6px;text-align:center}
-/* Fin UniQ three-card fan carousel */
-.credit-card-fan-wrap{position:relative;width:100%;overflow:hidden;padding:4px 0 8px;touch-action:pan-y;}
-.credit-card-fan-track{display:flex;gap:0;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:12px 11% 18px;box-sizing:border-box;}
+/* Fin UniQ 1.2 — compact horizontal credit cards; history stays below the carousel. */
+.credit-card-fan-wrap{position:relative;width:100%;overflow:hidden;padding:4px 0 7px;touch-action:pan-y;}
+.credit-card-fan-track{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:7px 5% 12px;box-sizing:border-box;}
 .credit-card-fan-track::-webkit-scrollbar{display:none;}
-.credit-card-slide{flex:0 0 64%;min-width:0;scroll-snap-align:center;position:relative;z-index:1;}
-.credit-card-slide:only-child{flex-basis:78%;}
-.credit-card-visual{position:relative;min-height:168px;border-radius:17px;padding:14px 13px 11px;box-shadow:0 13px 25px rgba(31,35,66,.22);transform-origin:center center;transition:transform .35s ease,opacity .35s ease,filter .35s ease;backface-visibility:hidden;box-sizing:border-box;}
-@media(min-width:600px){.credit-card-slide{flex-basis:58%;}.credit-card-fan-track{padding-left:21%;padding-right:21%;}}
+.credit-card-slide{flex:0 0 86%;min-width:0;scroll-snap-align:center;position:relative;z-index:1;}
+.credit-card-slide:only-child{flex-basis:94%;}
+.credit-card-visual{position:relative;min-height:132px;border-radius:16px;padding:11px 13px 9px;box-shadow:0 8px 18px rgba(31,35,66,.16);transition:border-color .2s ease,box-shadow .2s ease;box-sizing:border-box;cursor:pointer;}
+.credit-card-slide.is-selected .credit-card-visual{box-shadow:0 0 0 2px #7654C8,0 8px 18px rgba(31,35,66,.16);}
+#cards .card-linked-history{margin-top:10px;}
+@media(min-width:600px){.credit-card-slide{flex-basis:48%;}.credit-card-slide:only-child{flex-basis:62%;}.credit-card-fan-track{padding-left:5%;padding-right:5%;}}
 /* Bills Manager: lavender-only colour refinement; original layout and logic preserved. */
 #bills #billList .list-item{color:#102B50;border-bottom-color:#E4DCEE}
 #bills #billList .list-item .row>span,
@@ -10560,17 +10562,38 @@ function renderCardTransactionHistory(card){
  </div>`;
 }
 
+let selectedCreditCardId = null;
+
+function selectCreditCard(cardId){
+ selectedCreditCardId=String(cardId);
+ const cards=Array.isArray(data.cards)?data.cards:[];
+ const selected=cards.find(c=>c&&String(c.id)===selectedCreditCardId);
+ const history=el("selectedCardTransactionHistory");
+ if(history&&selected)history.innerHTML=renderCardTransactionHistory(selected);
+ const track=el("creditCardCarouselTrack");
+ if(track){
+  Array.from(track.children).forEach((slide,i)=>{
+   const card=cards[i];
+   slide.classList.toggle("is-selected",!!card&&String(card.id)===selectedCreditCardId);
+  });
+ }
+}
+
 function renderCards() {
  const cards = Array.isArray(data.cards)
   ? data.cards.filter(c => c && typeof c === "object" && !Array.isArray(c))
   : [];
 
+ let selectedCard=cards.find(c=>String(c.id)===String(selectedCreditCardId));
+ if(!selectedCard)selectedCard=cards[0]||null;
+ selectedCreditCardId=selectedCard?String(selectedCard.id):null;
+
  el("cardList").innerHTML = cards.length
   ? `<div class="credit-card-fan-wrap">
      <div id="creditCardCarouselTrack" class="credit-card-fan-track" onscroll="updateCreditCardCarousel(this)">
       ${cards.map((c,i) => `
-       <div class="credit-card-slide" data-card-index="${i}">
-        <div class="credit-card-visual" style="background:${getCreditCardTheme(c.name).background};border:1px solid ${getCreditCardTheme(c.name).border};">
+       <div class="credit-card-slide ${String(c.id)===String(selectedCreditCardId)?"is-selected":""}" data-card-index="${i}">
+        <div class="credit-card-visual" onclick="selectCreditCard('${c.id}')" style="background:${getCreditCardTheme(c.name).background};border:1px solid ${getCreditCardTheme(c.name).border};">
          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <div style="min-width:0;">
            <b style="color:#fff;font-size:13px;overflow-wrap:anywhere;">${safe(c.name)}</b>
@@ -10581,37 +10604,36 @@ function renderCards() {
            <b style="color:${getCreditCardTheme(c.name).accent};font-size:15px;">${money(c.due)}</b>
           </div>
          </div>
-         <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin-top:12px;padding-top:9px;border-top:1px solid rgba(255,255,255,.18);">
+         <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.18);">
           <div><small style="color:${getCreditCardTheme(c.name).muted};font-size:10px;">Credit Limit</small><div style="color:#fff;font-size:12px;">${money(c.limit)}</div></div>
           <div><small style="color:${getCreditCardTheme(c.name).muted};font-size:10px;">Reward Points</small><div style="color:${getCreditCardTheme(c.name).accent};font-size:12px;">${safe(c.points || 0)}</div></div>
-          <div style="grid-column:1 / -1;"><small style="color:${getCreditCardTheme(c.name).muted};font-size:10px;">Payment Due Date</small><div style="color:#fff;font-size:12px;">${safe(c.date || "Not entered")}</div></div>
+          <div style="grid-column:1 / -1;"><small style="color:${getCreditCardTheme(c.name).muted};font-size:10px;">Payment Due Date</small><div style="color:#fff;font-size:11px;">${safe(c.date || "Not entered")}</div></div>
          </div>
-         <div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:5px;border-top:1px solid rgba(255,255,255,.18);padding-top:8px;margin-top:9px;">
+         <div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:5px;border-top:1px solid rgba(255,255,255,.18);padding-top:7px;margin-top:7px;">
           <button class="btn small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();recordCardPurchase('${c.id}')">Add Purchase</button>
           <button class="btn secondary small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();recordCardRefund('${c.id}')">Refund</button>
           <button class="btn secondary small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();editCard('${c.id}')">Edit</button>
           <button class="btn danger small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();deleteItem('cards','${c.id}')">Delete</button>
          </div>
         </div>
-         ${renderCardTransactionHistory(c)}
        </div>`).join("")}
      </div>
-     ${cards.length>1 ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px;">
+     ${cards.length>1 ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:3px;">
       <button class="btn secondary small" type="button" onclick="moveCreditCardCarousel(-1)" aria-label="Previous credit card" style="padding:5px 12px;">‹</button>
       <div id="creditCardCarouselDots" style="display:flex;justify-content:center;align-items:center;gap:7px;">
        ${cards.map((c,i)=>`<button type="button" onclick="scrollCreditCardCarousel(${i})" aria-label="Show card ${i+1}" style="width:7px;height:7px;padding:0;border:0;border-radius:50%;background:${i===0?"var(--accent, #65409A)":"#aab2c3"};opacity:${i===0?"1":".55"};"></button>`).join("")}
       </div>
       <button class="btn secondary small" type="button" onclick="moveCreditCardCarousel(1)" aria-label="Next credit card" style="padding:5px 12px;">›</button>
      </div><div id="creditCardCarouselCount" class="muted" style="text-align:center;font-size:11px;margin-top:5px;">1 / ${cards.length}</div>` : ""}
-    </div>`
+    </div>
+    <div id="selectedCardTransactionHistory">${renderCardTransactionHistory(selectedCard)}</div>`
   : "<div class='empty'>No credit cards added</div>";
 
  if(cards.length>1) requestAnimationFrame(()=>{
   const track=el("creditCardCarouselTrack");
-  if(track){scrollCreditCardCarousel(0,false);updateCreditCardCarousel(track);}
+  if(track){scrollCreditCardCarousel(cards.findIndex(c=>String(c.id)===String(selectedCreditCardId)),false);updateCreditCardCarousel(track);}
  });
 }
-
 function scrollCreditCardCarousel(index, smooth=true){
  const track=el("creditCardCarouselTrack");
  if(!track||!track.children.length)return;
@@ -10643,20 +10665,9 @@ function updateCreditCardCarousel(track){
  if(!track||!track.children.length)return;
  const active=getCreditCardCarouselIndex(track);
  Array.from(track.children).forEach((slide,i)=>{
-  const offset=i-active;
-  const visual=slide.querySelector(".credit-card-visual");
-  if(!visual)return;
-  if(offset===0){
-   visual.style.transform="perspective(900px) rotateY(0deg) rotateZ(0deg) scale(1)";
-   visual.style.opacity="1";
-   visual.style.filter="none";
-  }else{
-   const side=Math.sign(offset);
-   visual.style.transform="perspective(900px) rotateY("+(side*-17)+"deg) rotateZ("+(side*5)+"deg) scale(.86)";
-   visual.style.opacity=Math.abs(offset)===1?".88":".48";
-   visual.style.filter="saturate(.82)";
-  }
-  slide.style.zIndex=String(100-Math.abs(offset));
+  const card=(Array.isArray(data.cards)?data.cards.filter(c=>c&&typeof c==="object"&&!Array.isArray(c)):[])[i];
+  slide.style.zIndex=String(100-Math.abs(i-active));
+  slide.classList.toggle("is-selected",!!card&&String(card.id)===String(selectedCreditCardId));
  });
  const dots=el("creditCardCarouselDots");
  if(dots)Array.from(dots.children).forEach((dot,i)=>{dot.style.background=i===active?"var(--accent, #65409A)":"#aab2c3";dot.style.opacity=i===active?"1":".55";});

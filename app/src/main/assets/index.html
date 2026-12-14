@@ -2403,7 +2403,7 @@ header{
 .credit-card-fan-wrap{position:relative;width:100%;overflow:hidden;padding:4px 0 8px;touch-action:pan-y;}
 .credit-card-fan-track{display:flex;gap:0;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:12px 11% 18px;box-sizing:border-box;}
 .credit-card-fan-track::-webkit-scrollbar{display:none;}
-.credit-card-slide{flex:0 0 78%;min-width:0;scroll-snap-align:center;position:relative;z-index:1;}
+.credit-card-slide{flex:0 0 64%;min-width:0;scroll-snap-align:center;position:relative;z-index:1;}
 .credit-card-visual{position:relative;min-height:168px;border-radius:17px;padding:14px 13px 11px;box-shadow:0 13px 25px rgba(31,35,66,.22);transform-origin:center center;transition:transform .35s ease,opacity .35s ease,filter .35s ease;backface-visibility:hidden;box-sizing:border-box;}
 @media(min-width:600px){.credit-card-slide{flex-basis:58%;}.credit-card-fan-track{padding-left:21%;padding-right:21%;}}
 /* Bills Manager: lavender-only colour refinement; original layout and logic preserved. */
@@ -10532,16 +10532,16 @@ function renderCards() {
      ${cards.length>1 ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px;">
       <button class="btn secondary small" type="button" onclick="moveCreditCardCarousel(-1)" aria-label="Previous credit card" style="padding:5px 12px;">‹</button>
       <div id="creditCardCarouselDots" style="display:flex;justify-content:center;align-items:center;gap:7px;">
-       ${cards.map((c,i)=>`<button type="button" onclick="scrollCreditCardCarousel(${i})" aria-label="Show card ${i+1}" style="width:7px;height:7px;padding:0;border:0;border-radius:50%;background:${i===Math.min(1,cards.length-1)?"var(--accent, #65409A)":"#aab2c3"};opacity:${i===Math.min(1,cards.length-1)?"1":".55"};"></button>`).join("")}
+       ${cards.map((c,i)=>`<button type="button" onclick="scrollCreditCardCarousel(${i})" aria-label="Show card ${i+1}" style="width:7px;height:7px;padding:0;border:0;border-radius:50%;background:${i===0?"var(--accent, #65409A)":"#aab2c3"};opacity:${i===0?"1":".55"};"></button>`).join("")}
       </div>
       <button class="btn secondary small" type="button" onclick="moveCreditCardCarousel(1)" aria-label="Next credit card" style="padding:5px 12px;">›</button>
-     </div><div id="creditCardCarouselCount" class="muted" style="text-align:center;font-size:11px;margin-top:5px;">${Math.min(1,cards.length-1)+1} / ${cards.length}</div>` : ""}
+     </div><div id="creditCardCarouselCount" class="muted" style="text-align:center;font-size:11px;margin-top:5px;">${0+1} / ${cards.length}</div>` : ""}
     </div>`
   : "<div class='empty'>No credit cards added</div>";
 
  if(cards.length>1) requestAnimationFrame(()=>{
   const track=el("creditCardCarouselTrack");
-  if(track){scrollCreditCardCarousel(Math.min(1,track.children.length-1),false);updateCreditCardCarousel(track);}
+  if(track){scrollCreditCardCarousel(0,false);updateCreditCardCarousel(track);}
  });
 }
 

@@ -2300,22 +2300,17 @@ header{
    PERSONAL PROFILE
   </div>
 
-  <label class="settings-label" for="settingName">
-   Your Name
-  </label>
-
+  <label class="settings-label" for="settingName">Your Name</label>
   <div class="settings-row">
-   <input class="settings-input"
-          id="settingName"
-          type="text"
-          placeholder="Enter your name"
-          style="margin:0;flex:1;min-width:0;">
-   <button class="settings-btn"
-           onclick="saveName()">
-    SAVE
-   </button>
+   <input class="settings-input" id="settingName" type="text" placeholder="Enter your name" autocomplete="name" style="margin:0;flex:1;min-width:0;">
   </div>
- </div>
+  <label class="settings-label" for="settingDateOfBirth" style="margin-top:8px;">Date of Birth</label>
+  <div class="settings-row">
+   <input class="settings-input" id="settingDateOfBirth" type="date" style="margin:0;flex:1;min-width:0;">
+   <button class="settings-btn" onclick="saveProfile()">SAVE</button>
+  </div>
+  <p class="settings-muted">Save your birthday to receive a personal reminder at 12:00 AM on your birthday. The reminder is scheduled on this device.</p>
+ </div>>
 
  <!-- DATA VAULT -->
  <div class="settings-panel">
@@ -2740,6 +2735,12 @@ function FinUniQDeleteCentralRecord(collection, id) {
  const ReminderCoordinator = {
  syncAll() {
   if (!window.FinUniQNotifications) return;
+  try {
+   if (data.userName && data.dateOfBirth) FinUniQNotifications.scheduleBirthdayReminder(910001,String(data.userName),String(data.dateOfBirth));
+   else FinUniQNotifications.cancelBirthdayReminder(910001);
+  } catch (error) {
+   console.error("Birthday reminder sync failed:",error);
+  }
 
   // Loan EMI reminders — preserves automatic EMI processing.
   (Array.isArray(data.loans) ? data.loans : []).forEach(loan => {
@@ -3145,6 +3146,7 @@ renderTasks.forEach((task, index) => {
 });
  if(el("settingIncome"))el("settingIncome").value=data.income;
  if(el("settingName"))el("settingName").value=data.userName||"";
+ if(el("settingDateOfBirth"))el("settingDateOfBirth").value=data.dateOfBirth||"";
 }
 
 
@@ -11823,18 +11825,35 @@ function deleteItem(group, id) {
   }
 }
 
- function saveName(){
+ function saveProfile(){
  const name=val("settingName").trim();
-
- if(!name){
-  return alert("Please enter your name.");
+ const dob=val("settingDateOfBirth").trim();
+ if(!name)return alert("Please enter your name.");
+ if(dob){
+  const parts=dob.split("-").map(Number);
+  const parsed=new Date(parts[0],parts[1]-1,parts[2]);
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)||parts.length!==3||
+     parsed.getFullYear()!==parts[0]||parsed.getMonth()!==parts[1]-1||
+     parsed.getDate()!==parts[2]||parsed>new Date()){
+   return alert("Please enter a valid date of birth that is not in the future.");
+  }
  }
-
  data.userName=name;
- save();
-
- alert("Name updated successfully.");
+ data.dateOfBirth=dob;
+ try{
+  if(window.FinUniQNotifications){
+   if(dob)FinUniQNotifications.scheduleBirthdayReminder(910001,name,dob);
+   else FinUniQNotifications.cancelBirthdayReminder(910001);
+  }
+  save();
+  alert(dob
+   ? "Profile saved. Your birthday reminder is set for 12:00 AM on your birthday."
+   : "Profile saved. Add your date of birth to enable the birthday reminder.");
+ }catch(error){
+  console.error("Profile save failed:",error);
+  alert("Profile could not be saved. Please try again.");
  }
+}
 function saveIncome(){
 
  const rawAmount=val("settingIncome").trim();

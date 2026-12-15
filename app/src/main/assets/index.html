@@ -2565,6 +2565,42 @@ header{
 .calc-history-item small{grid-column:1/-1;color:#9a93a7;font-size:10px}
 @media(max-width:380px){.calc-tool-shell{padding:11px}.calc-convert-grid{gap:7px}.calc-scientific-grid{gap:6px}.calc-scientific-grid button{min-height:44px;font-size:13px}}
 </style>
+<style>
+
+/* Fin UniQ four-tier Financial Health Score */
+#dashboard .fuq-health-levels{
+ grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:3px;width:100%;margin-top:2px;
+}
+#dashboard .fuq-health-levels span{
+ display:block;text-align:center;padding:3px 1px;border-radius:5px;
+ font-size:8px!important;font-weight:800;line-height:1.1;
+}
+#dashboard .fuq-health-levels .poor{background:#FCECEF;color:#C84256}
+#dashboard .fuq-health-levels .average{background:#FFF4DF;color:#A87517}
+#dashboard .fuq-health-levels .good{background:#EAF2FC;color:#3475B9}
+#dashboard .fuq-health-levels .excellent{background:#E8F6EF;color:#19865C}
+#reports #healthReport .health-tier-scale{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:13px;
+}
+#reports #healthReport .health-tier-scale>div{
+ display:flex;flex-direction:column;gap:4px;min-width:0;
+ padding:9px 5px;border-radius:10px;text-align:center;
+}
+#reports #healthReport .health-tier-scale b{font-size:10px}
+#reports #healthReport .health-tier-scale span{font-size:10px;font-weight:700}
+#reports #healthReport .tier-poor{background:#FCECEF;color:#C84256}
+#reports #healthReport .tier-average{background:#FFF4DF;color:#A87517}
+#reports #healthReport .tier-good{background:#EAF2FC;color:#3475B9}
+#reports #healthReport .tier-excellent{background:#E8F6EF;color:#19865C}
+@media(max-width:360px){
+ #reports #healthReport .health-tier-scale{gap:3px}
+ #reports #healthReport .health-tier-scale>div{padding:7px 2px}
+ #reports #healthReport .health-tier-scale b,
+ #reports #healthReport .health-tier-scale span{font-size:9px}
+}
+
+</style>
 </head>
 <body>
 
@@ -2634,6 +2670,9 @@ header{
       <small id="healthRatingText" class="fuq-health-rating">--</small>
       <div class="fuq-health-track" role="progressbar" aria-label="Financial health score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <span id="healthBarFill"></span>
+      </div>
+      <div class="fuq-health-levels" aria-label="Score levels">
+        <span class="poor">0–39</span><span class="average">40–59</span><span class="good">60–79</span><span class="excellent">80–100</span>
       </div>
       <small class="fuq-health-outof">Out of 100</small>
     </div>
@@ -4344,12 +4383,10 @@ const score=Math.max(0,Math.min(100,
  Math.round(cashScore+emiScore+expenseScore+investmentScore)
 ));
  el("health").textContent=score+"/100";
- const healthRatingText = score>=80 ? "Excellent" : score>=50 ? "Average" : "Poor";
+ const healthTier=getFinUniQHealthTier(score);
+ const healthRatingText=healthTier.label;
  const healthRatingNode=el("healthRatingText");
- const healthColor =
-     score >= 80 ? "#299B70" :
-     score >= 50 ? "#D5A12E" :
-     "#DC3545";
+ const healthColor=healthTier.color;
  if(healthRatingNode){
   healthRatingNode.textContent=healthRatingText;
   healthRatingNode.style.setProperty("color",healthColor,"important");
@@ -11794,6 +11831,14 @@ ctx.font="bold 12px Arial";
  );
 }
 
+function getFinUniQHealthTier(score){
+ const value=Math.max(0,Math.min(100,Number(score)||0));
+ if(value>=80)return {label:"Excellent",color:"#269B70",soft:"#E8F6EF",range:"80–100"};
+ if(value>=60)return {label:"Good",color:"#4389D5",soft:"#EAF2FC",range:"60–79"};
+ if(value>=40)return {label:"Average",color:"#D99A27",soft:"#FFF4DF",range:"40–59"};
+ return {label:"Poor",color:"#E05265",soft:"#FCECEF",range:"0–39"};
+}
+
 function renderReports(){
 
  const month=populateFinUniQMonthFilter("reportMonthFilter",false);
@@ -12292,10 +12337,10 @@ let chartHTML=`
 
  // Financial health report
  const healthScore=parseInt(el("health").textContent)||0;
-
- const healthRating=healthScore>=80?"Excellent":healthScore>=50?"Average":"Poor";
- const healthColor=healthScore>=80?"#299B70":healthScore>=50?"#D5A12E":"#DC3545";
- const healthSoft=healthScore>=80?"#E6F5EE":healthScore>=50?"#FFF4D8":"#FDE9EC";
+ const healthTier=getFinUniQHealthTier(healthScore);
+ const healthRating=healthTier.label;
+ const healthColor=healthTier.color;
+ const healthSoft=healthTier.soft;
  const healthAngle=Math.max(0,Math.min(100,healthScore))*3.6;
  el("healthReport").innerHTML=`
   <div class="health-score-layout">
@@ -12307,6 +12352,12 @@ let chartHTML=`
     <div class="health-rating-pill" style="color:${healthColor}!important;background-color:${healthSoft}!important;border:1px solid ${healthColor}33">${safe(healthRating)}</div>
     <span>Based on your monthly financial activity</span>
    </div>
+  </div>
+  <div class="health-tier-scale" aria-label="Financial health score ranges">
+   <div class="tier-poor"><b>Poor</b><span>0–39</span></div>
+   <div class="tier-average"><b>Average</b><span>40–59</span></div>
+   <div class="tier-good"><b>Good</b><span>60–79</span></div>
+   <div class="tier-excellent"><b>Excellent</b><span>80–100</span></div>
   </div>
   <p class="health-score-note">
    Based on monthly cash flow, EMI burden, regular expenses and investment contribution.

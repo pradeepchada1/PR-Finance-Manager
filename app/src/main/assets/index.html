@@ -3738,63 +3738,33 @@ header{
   </div>
  </div>
 
- <!-- APPLICATION -->
- <div class="settings-panel">
-  <div class="settings-heading">
-   <span class="settings-icon">✨</span>
-   ABOUT FIN UNIQ
-  </div>
-
-  <div class="settings-row">
-   <div style="width:39px;height:39px;border-radius:11px;
-               display:flex;align-items:center;justify-content:center;
-               background:#19385d;border:1px solid #9c804a;
-               font-size:21px;">
-    💎
+ <!-- ABOUT APP & RESET -->
+ <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch;">
+  <div class="settings-panel" style="min-width:0;padding:9px;display:flex;flex-direction:column;gap:7px;">
+   <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+    <span style="font-size:17px;">💎</span>
+    <b style="color:#f1d18a;font-size:12px;line-height:1.2;">About Fin UniQ</b>
    </div>
-   <div style="flex:1;">
-    <b style="color:white;font-size:14px;">Fin UniQ</b>
-    <small style="display:block;color:#a9bfd7;font-size:10px;">
-     Smart Offline Personal Finance Manager
-    </small>
+   <div style="color:#a9bfd7;font-size:10px;line-height:1.4;">
+    Version 1.2<br>Smart Offline Finance Manager
    </div>
-   <span style="background:#244b43;color:#73e0b4;
-                padding:5px 8px;border-radius:7px;
-                font-size:10px;font-weight:800;">
-    VERSION 1.2
-   </span>
+   <button type="button" class="settings-btn secondary" style="width:100%;margin-top:auto;padding:8px 5px;font-size:10px;white-space:normal;line-height:1.25;" onclick="showPage('howToUse',null,false)">
+    HOW TO USE
+   </button>
   </div>
 
-  <div class="settings-info" style="margin-top:9px;">
-   🔒 Your financial data stays on this device.
+  <div class="settings-panel" style="min-width:0;padding:9px;display:flex;flex-direction:column;gap:7px;">
+   <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+    <span style="font-size:17px;">⚠️</span>
+    <b style="color:#ff9eaa;font-size:12px;line-height:1.2;">Reset Data</b>
+   </div>
+   <div style="color:#a9bfd7;font-size:10px;line-height:1.4;">
+    Clear current version data. Export a backup first.
+   </div>
+   <button type="button" class="settings-btn danger" style="width:100%;margin-top:auto;padding:8px 5px;font-size:10px;white-space:normal;line-height:1.25;" onclick="resetData()">
+    RESET DATA
+   </button>
   </div>
-
-  <button type="button" class="settings-btn secondary" style="width:100%;margin-top:9px;display:flex;align-items:center;justify-content:space-between;text-align:left;" onclick="showPage('howToUse',null,false)">
-   <span style="display:flex;align-items:center;gap:9px;">
-    <span style="font-size:19px;">📖</span>
-    <span><b style="display:block;">How to Use Fin UniQ?</b><small style="display:block;font-weight:500;color:#b8cce8;margin-top:3px;">Step-by-step app guide</small></span>
-   </span>
-   <span aria-hidden="true" style="font-size:18px;">›</span>
-  </button>
-
-  <div class="settings-divider"></div>
-
-  <div style="display:flex;align-items:center;gap:7px;">
-   <span>⚠️</span>
-   <b style="color:#ff9eaa;font-size:12px;">
-    Reset Data
-   </b>
-  </div>
-
-  <p class="settings-reset-note">
-   Reset only affects Current Version Data. Export a backup first.
-   It does not erase New Version or Old Version. data
-  </p>
-
-  <button class="settings-btn danger"
-          onclick="resetData()">
-   RESET DATA
-  </button>
  </div>
 
  <p style="text-align:center;color:#7892b2;

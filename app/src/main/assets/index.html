@@ -13905,9 +13905,9 @@ function runGlobalSearch() {
   const normalize = value => String(value == null ? "" : value)
     .toLocaleLowerCase()
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
-    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/\s+/g, " ")
     .trim();
   const terms = normalize(query).split(" ").filter(Boolean);
   const compactQuery = query.replace(/[^0-9]/g, "");

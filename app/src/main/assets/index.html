@@ -13919,33 +13919,51 @@ function runGlobalSearch() {
     );
   };
 
-  // Calculator destinations are listed individually so every new tool is discoverable.
-  const destinations = [
-    {title:"Calculators",detail:"Open the complete calculator hub",keywords:"calculator calculators tools financial tools",page:"calculators",priority:80},
-    {title:"Standard Calculator",detail:"Basic arithmetic · Standard calculator",keywords:"standard simple basic calculator arithmetic add subtract multiply divide percentage percent",page:"simpleCalculator",priority:110},
-    {title:"Scientific Calculator",detail:"Trigonometry · Logarithms · Powers · Roots · DEG/RAD",keywords:"scientific advanced calculator sin cos tan trigonometry inverse trig log logarithm ln natural log square root sqrt power exponent factorial pi radians degrees",page:"scientificCalculator",priority:115},
-    {title:"Unit Converter",detail:"Length · Weight · Area · Volume · Speed · Time · Data · Temperature · Pressure · Energy",keywords:"unit converter conversion convert length distance weight mass area volume speed time data storage bytes kb mb gb pressure energy temperature celsius fahrenheit",page:"unitConverter",priority:115},
-    {title:"Calculation History",detail:"View, reuse or clear saved calculator results",keywords:"calculator history calculation history previous calculations recent results",page:"calcHistory",priority:105,action:()=>renderCalcHistory()},
-    {title:"Mutual Fund Calculator",detail:"SIP · Lump-sum · SWP projections",keywords:"mutual fund investment calculator sip swp lumpsum lump sum systematic investment systematic withdrawal",page:"mfCalculator",priority:105,action:()=>showMFCalculator("SIP")},
-    {title:"SIP Calculator",detail:"Monthly investment growth projection",keywords:"sip sip calculator monthly investment systematic investment plan recurring investment",page:"mfCalculator",priority:112,action:()=>showMFCalculator("SIP")},
-    {title:"SWP Calculator",detail:"Monthly withdrawal and remaining corpus projection",keywords:"swp swp calculator systematic withdrawal plan monthly withdrawal regular withdrawal",page:"mfCalculator",priority:112,action:()=>showMFCalculator("SWP")},
-    {title:"Lump-sum Calculator",detail:"One-time mutual fund investment projection",keywords:"lumpsum lump sum lumpsum calculator lump sum calculator one time investment single investment",page:"mfCalculator",priority:112,action:()=>showMFCalculator("LUMPSUM")},
-    {title:"Loan Calculator",detail:"EMI · Prepayment",keywords:"loan calculator loan calculators emi prepayment",page:"loanCalculators",priority:100,action:()=>showLoanCalculator("emi")},
-    {title:"Loan EMI Calculator",detail:"Calculate monthly loan instalment",keywords:"loan emi emi calculator calculate emi monthly installment instalment equated monthly instalment",page:"loanCalculators",priority:112,action:()=>showLoanCalculator("emi")},
-    {title:"Loan Prepayment Calculator",detail:"Part-payment · Interest saved · EMI or tenure reduction",keywords:"loan prepayment prepayment calculator part payment extra payment reduce tenure reduce emi foreclosure interest saved",page:"loanCalculators",priority:112,action:()=>showLoanCalculator("prepayment")},
-    {title:"Transactions",detail:"Income, expenses and transaction history",keywords:"transactions transaction income salary earnings expenses expense spending payments payment history cashflow",page:"transactions",priority:60},
-    {title:"Loan Manager",detail:"Loans, outstanding balances and repayment details",keywords:"loan manager loans my loans outstanding balance repayment home loan personal loan gold loan loan details",page:"loans",priority:60},
-    {title:"Investments",detail:"Investment portfolio and holdings",keywords:"investments investment portfolio holdings mutual funds stocks shares etf fd rd ppf epf nps gold bonds",page:"investments",priority:60},
-    {title:"Credit Cards",detail:"Credit card details, purchases and dues",keywords:"credit card cards card bill card payment outstanding limit purchases refunds",page:"cards",priority:60},
-    {title:"Bills",detail:"Bill records and payment tracking",keywords:"bills bill payments utilities due dates subscriptions expenses",page:"bills",priority:60},
-    {title:"Budgets",detail:"Budget limits and spending progress",keywords:"budget budgets monthly budget category limit spending limit budget planner",page:"budget",priority:60},
-    {title:"Financial Goals",detail:"Savings targets and goal progress",keywords:"financial goals goals savings target target amount goal planner",page:"goals",priority:60},
-    {title:"Reports",detail:"Category-wise spending, cash flow and financial health",keywords:"reports report analytics analysis charts graphs category wise spending summary financial health net worth",page:"reports",priority:60},
-    {title:"Payment Reminders",detail:"Upcoming EMIs, bills and SIP reminders",keywords:"reminders reminder notifications emi reminder sip reminder bill reminder due alert alerts",page:"reminders",priority:60},
-    {title:"Fin UniQ AI",detail:"Offline financial assistant",keywords:"fin uniq ai assistant financial assistant chatbot smart insights",page:"assistant",priority:60},
-    {title:"Settings",detail:"Profile, preferences, security and app settings",keywords:"settings setting profile name date of birth birthday theme appearance security fingerprint backup restore export import data",page:"settings",priority:60},
-    {title:"Dashboard",detail:"Home overview and monthly financial summary",keywords:"dashboard home overview monthly overview balance summary",page:"dashboard",priority:50}
-  ];
+  // Auto-discover every app page and its controls. New pages/features become
+  // searchable from their own headings, labels, buttons, placeholders or data-search text.
+  // Special tools can register extra aliases/actions through FinUniQRegisterSearchFeature().
+  const destinations = [];
+  const seenPages = new Set();
+  document.querySelectorAll(".page[id]").forEach(page => {
+    const pageId = page.id;
+    if (!pageId || seenPages.has(pageId) || pageId === "globalSearch") return;
+    seenPages.add(pageId);
+    const heading = page.querySelector("h1,h2,h3,[data-search-title]");
+    const title = (heading?.textContent || page.getAttribute("aria-label") || pageId)
+      .replace(/\\s+/g," ").trim();
+    const parts = [
+      pageId.replace(/([a-z])([A-Z])/g,"$1 $2"),
+      page.getAttribute("data-search") || "",
+      page.getAttribute("aria-label") || "",
+      ...Array.from(page.querySelectorAll("h1,h2,h3,h4,label,button,[role=button],input,select,textarea,[data-search]"))
+        .map(node => node.getAttribute("data-search") || node.getAttribute("aria-label") ||
+          node.getAttribute("placeholder") || node.textContent || node.value || "")
+    ];
+    const searchable = parts.join(" ").replace(/\\s+/g," ").trim();
+    const detailNode = page.querySelector("p");
+    const detail = (detailNode?.textContent || searchable || "Open " + title)
+      .replace(/\\s+/g," ").trim().slice(0,180);
+    destinations.push({title,detail,keywords:searchable,page:pageId,priority:pageId==="calculators"?80:60});
+  });
+
+  // Optional searchable sub-features (for example, a calculator mode inside a page).
+  window.FinUniQSearchRegistry = window.FinUniQSearchRegistry || [];
+  window.FinUniQRegisterSearchFeature = function(feature) {
+    if (!feature || !feature.title || !feature.page) return false;
+    const key = String(feature.id || feature.title).toLowerCase();
+    const list = window.FinUniQSearchRegistry;
+    const index = list.findIndex(item => String(item.id || item.title).toLowerCase() === key);
+    const normalized = {
+      title:String(feature.title), detail:String(feature.detail || "Open " + feature.title),
+      keywords:String(feature.keywords || ""), page:String(feature.page),
+      priority:Number(feature.priority || 90), action:typeof feature.action === "function" ? feature.action : null
+    };
+    if (index >= 0) list[index] = normalized; else list.push(normalized);
+    return true;
+  };
+  window.FinUniQSearchRegistry.forEach(feature => {
+    if (feature && feature.page && el(feature.page)) destinations.push(feature);
+  });
 
   const destinationMatches = destinations
     .filter(item => matchesTerms(item.title + " " + item.keywords))

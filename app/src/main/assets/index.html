@@ -1057,7 +1057,35 @@ header{
 @media(max-width:599px){
   .tx-save-compact{padding:7px 13px!important;font-size:11px!important;max-width:170px!important}
 }
-\n/* End Fin UniQ unified premium lavender interface. */
+\n
+/* Add Transaction: grouped, compact and responsive entry flow */
+#transactions .tx-entry-card{padding:16px!important;background:linear-gradient(160deg,#fff 0%,#faf8ff 100%)!important;border:1px solid #e8e0f5!important;box-shadow:0 8px 24px rgba(77,55,125,.07)!important;color:#26314c!important}
+#transactions .tx-entry-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#transactions .tx-entry-heading h3{margin:0 0 4px!important;color:#292443!important;font-size:18px!important}
+#transactions .tx-entry-heading p{margin:0;color:#817b99;font-size:11px;line-height:1.45}
+#transactions .tx-entry-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#eee7fb;color:#7654c8;font-size:25px;font-weight:700;flex-shrink:0}
+#transactions .tx-entry-section{padding:13px 0 3px;border-top:1px solid #eee9f6}
+#transactions .tx-section-title{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+#transactions .tx-section-title>span{width:25px;height:25px;display:grid;place-items:center;border-radius:9px;background:#eee7fb;color:#7654c8;font-size:11px;font-weight:800;flex-shrink:0}
+#transactions .tx-section-title strong{display:block;color:#30294a;font-size:13px}
+#transactions .tx-section-title small{display:block;color:#89839e;font-size:10px;margin-top:2px}
+#transactions .tx-entry-card label{display:block;color:#706b83!important;font-size:11px!important;font-weight:650;margin:3px 0 4px}
+#transactions .tx-entry-card input:not([type=checkbox]),#transactions .tx-entry-card select{background:#fff!important;color:#292443!important;border:1px solid #e4deef!important;border-radius:11px!important;min-height:43px;padding:10px 11px!important;margin:3px 0 10px!important;font-size:13px!important;box-shadow:0 1px 2px rgba(30,20,60,.025)}
+#transactions .tx-entry-card input:focus,#transactions .tx-entry-card select:focus{outline:none;border-color:#a88add!important;box-shadow:0 0 0 3px rgba(155,125,210,.13)!important}
+#transactions .tx-entry-card .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#transactions #txSubcategoryBox{margin-top:0!important}
+#transactions .tx-linked-fields{margin-top:2px}
+#transactions .tx-linked-fields .field{margin-top:7px;padding:10px 11px 1px;background:#f7f3fd;border:1px solid #eee7f7;border-radius:12px}
+#transactions .tx-linked-fields p{font-size:10px!important;line-height:1.5;color:#77718b!important;margin:2px 0 8px!important}
+#transactions .tx-entry-optional{padding-bottom:7px}
+#transactions #txTrackBillBox label{display:flex;align-items:center;gap:8px;padding:10px 11px;background:#f5f0fc;border:1px solid #e9e0f6;border-radius:10px;color:#51476b!important;font-size:11px!important}
+#transactions #txTrackBill{accent-color:#8d6bd0;width:17px;height:17px;margin:0;flex-shrink:0}
+#transactions .tx-entry-actions{display:flex;gap:9px;align-items:center;margin-top:10px}
+#transactions .tx-entry-actions .tx-save-compact{flex:1;width:100%!important;max-width:none!important;min-height:45px;padding:11px 14px!important;border-radius:12px!important;background:linear-gradient(135deg,#8c6acb,#7250b8)!important;color:#fff!important;font-size:13px!important;box-shadow:0 5px 13px rgba(118,84,200,.2)!important}
+#transactions .tx-entry-actions #txCancelButton{flex:0 0 auto;min-height:43px;padding:10px 13px!important}
+@media(max-width:380px){#transactions .tx-entry-card{padding:12px!important}#transactions .tx-entry-card .formgrid{gap:7px}#transactions .tx-entry-card input:not([type=checkbox]),#transactions .tx-entry-card select{padding:9px!important;font-size:12px!important}}
+
+/* End Fin UniQ unified premium lavender interface. */
 
 /* Preserved stylesheet section: finuniq-dashboard-layout-refinement */
 /* Keep the complete welcome text block on the left and Financial Health on its right. */
@@ -2713,74 +2741,59 @@ header{
 
 <section id="transactions" class="page">
  <h2>Transactions</h2>
- <div class="card">
-  <h3>Add Transaction</h3>
-  <label>Description</label><input id="txName" placeholder="e.g. Groceries">
+ <div class="card tx-entry-card">
+  <div class="tx-entry-heading">
+   <div><h3>Add Transaction</h3><p>Record income, expenses and investments in one place.</p></div>
+   <span class="tx-entry-icon">＋</span>
+  </div>
 
-<div class="formgrid">
- <div>
-  <label>Amount (₹)</label>
-  <input id="txAmount" type="number" min="0">
- </div>
- <div>
-  <label>Type</label>
-  <select id="txType"
- onchange="updateTransactionCategories();updateTransactionSubcategories();updateTransactionPaymentVisibility();updateTransactionSelectionVisibility();toggleTransactionBillFields()">
-   <option>Expense</option>
-   <option>Income</option>
-   <option>Investment</option>
-  </select>
- </div>
-</div>
+  <div class="tx-entry-section">
+   <div class="tx-section-title"><span>1</span><div><strong>Basic Details</strong><small>What happened and how much?</small></div></div>
+   <label for="txName">Description</label>
+   <input id="txName" placeholder="e.g. Groceries, salary, SIP">
+   <div class="formgrid">
+    <div><label for="txAmount">Amount (₹)</label><input id="txAmount" type="number" min="0" inputmode="decimal" placeholder="0.00"></div>
+    <div><label for="txType">Transaction Type</label>
+     <select id="txType" onchange="updateTransactionCategories();updateTransactionSubcategories();updateTransactionPaymentVisibility();updateTransactionSelectionVisibility();toggleTransactionBillFields()">
+      <option>Expense</option><option>Income</option><option>Investment</option>
+     </select>
+    </div>
+   </div>
+  </div>
 
-<div class="formgrid">
- <div>
-  <label>Category</label>
-  <select id="txCategory"
- onchange="updateTransactionSubcategories();updateTransactionSelectionVisibility()">
-   <option>Household</option>
-   <option>Food</option>
-   <option>Travel</option>
-   <option>Utilities</option>
-   <option>Loan EMI</option>
-   <option>Insurance</option>
-   <option>Investment</option>
-   <option>Shopping</option>
-   <option>Other</option>
-  </select>
- </div>
+  <div class="tx-entry-section">
+   <div class="tx-section-title"><span>2</span><div><strong>Classification</strong><small>Choose the category that best matches.</small></div></div>
+   <div class="formgrid tx-category-grid">
+    <div><label for="txCategory">Category</label>
+     <select id="txCategory" onchange="updateTransactionSubcategories();updateTransactionSelectionVisibility()">
+      <option>Household</option><option>Food</option><option>Travel</option><option>Utilities</option><option>Loan EMI</option><option>Insurance</option><option>Investment</option><option>Shopping</option><option>Other</option>
+     </select>
+    </div>
+    <div id="txSubcategoryBox" style="display:none;margin-top:0">
+     <label for="txSubcategory">Subcategory</label>
+     <select id="txSubcategory" onchange="updateTransactionSubcategoryFields();updateTransactionSelectionVisibility()"></select>
+    </div>
+   </div>
+   <div id="txSubcategoryFields" class="tx-linked-fields"></div>
+  </div>
 
-<div id="txSubcategoryBox" style="display:none;margin-top:12px">
-  <label>Subcategory</label>
-  <select id="txSubcategory"
-   onchange="updateTransactionSubcategoryFields();updateTransactionSelectionVisibility()">
-  </select>
-</div>
+  <div class="tx-entry-section tx-entry-optional">
+   <div class="tx-section-title"><span>3</span><div><strong>Date & Reminders</strong><small>Additional details appear only when relevant.</small></div></div>
+   <div id="txDateBox" style="display:none;margin-top:12px">
+    <label for="txDate">Transaction Date</label><input id="txDate" type="date">
+   </div>
+   <div id="txTrackBillBox" style="display:none;margin-top:12px">
+    <label><input type="checkbox" id="txTrackBill" onchange="toggleTransactionBillFields()"> Track as Bill / Set Reminder</label>
+   </div>
+   <div id="txBillDueDateBox" style="display:none;margin-top:10px">
+    <label for="txBillDueDate">Bill Due Date</label><input id="txBillDueDate" type="date">
+   </div>
+  </div>
 
-<div id="txSubcategoryFields"></div>
-
-</div>
-
- <div id="txDateBox" style="display:none;margin-top:12px">
-  <label>Transaction Date</label>
-  <input id="txDate" type="date">
- </div>
-
- <!-- Optional bill tracking appears after transaction selection fields. -->
- <div id="txTrackBillBox" style="display:none;margin-top:12px">
-  <label>
-   <input type="checkbox" id="txTrackBill"
-    onchange="toggleTransactionBillFields()">
-   Track as Bill / Set Reminder
-  </label>
- </div>
- <div id="txBillDueDateBox" style="display:none;margin-top:10px">
-  <label>Bill Due Date</label>
-  <input id="txBillDueDate" type="date">
- </div>
-
-  <button class="btn tx-save-compact" id="txSaveButton" onclick="addTransaction()">Save Transaction</button>
-<button class="btn danger" id="txCancelButton" onclick="cancelTransactionEdit()" style="display:none">Cancel Edit</button>
+  <div class="tx-entry-actions">
+   <button class="btn tx-save-compact" id="txSaveButton" onclick="addTransaction()">Save Transaction</button>
+   <button class="btn danger" id="txCancelButton" onclick="cancelTransactionEdit()" style="display:none">Cancel Edit</button>
+  </div>
  </div>
  <div class="card"><h3>Transaction History</h3><div id="txList"></div></div>
 </section>

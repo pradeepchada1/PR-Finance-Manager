@@ -27,22 +27,50 @@ jobs:
           mkdir -p _site
           cp -R pwa/. _site/
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont
+          import struct, zlib
+          def chunk(kind, data):
+              return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+          glyphs = {
+              "F": ["11110","10000","11100","10000","10000","10000","10000"],
+              "Q": ["01110","10001","10001","10001","10101","10010","01101"]
+          }
           for size, name in [(180, "apple-touch-icon.png"), (192, "icon-192.png"), (512, "icon-512.png")]:
-              im = Image.new("RGB", (size, size), "#071a38")
-              d = ImageDraw.Draw(im)
-              pad = int(size * .14)
-              d.rounded_rectangle((pad, pad, size-pad, size-pad), radius=int(size*.18), fill="#e9b94f")
-              try:
-                  font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(size*.25))
-              except OSError:
-                  font = ImageFont.load_default()
-              text = "FQ"
-              box = d.textbbox((0,0), text, font=font)
-              x = (size-(box[2]-box[0]))/2
-              y = (size-(box[3]-box[1]))/2 - box[1]
-              d.text((x,y), text, fill="#071a38", font=font)
-              im.save("_site/" + name, optimize=True)
+              scale = max(2, size // 40)
+              margin = size // 7
+              radius = size // 6
+              gold = (233,185,79)
+              navy = (7,26,56)
+              rows = []
+              for y in range(size):
+                  row = bytearray([0])
+                  for x in range(size):
+                      left, top, right, bottom = margin, margin, size-margin, size-margin
+                      cx = min(max(x, left+radius), right-radius)
+                      cy = min(max(y, top+radius), bottom-radius)
+                      inside = (x-cx)**2 + (y-cy)**2 <= radius**2
+                      color = gold if inside else navy
+                      row.extend(color)
+                  rows.append(bytes(row))
+              text_scale = max(3, size // 42)
+              glyph_width = 5*text_scale
+              gap = text_scale
+              total_width = glyph_width*2 + gap
+              start_x = (size-total_width)//2
+              start_y = (size-7*text_scale)//2
+              for ci, ch in enumerate("FQ"):
+                  for gy, line in enumerate(glyphs[ch]):
+                      for gx, bit in enumerate(line):
+                          if bit == "1":
+                              for yy in range(start_y+gy*text_scale, start_y+(gy+1)*text_scale):
+                                  for xx in range(start_x+ci*(glyph_width+gap)+gx*text_scale, start_x+ci*(glyph_width+gap)+(gx+1)*text_scale):
+                                      pos = 1 + xx*3
+                                      row = bytearray(rows[yy])
+                                      row[pos:pos+3] = bytes(navy)
+                                      rows[yy] = bytes(row)
+              raw = b"".join(rows)
+              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">2I5B", size, size, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+              with open("_site/" + name, "wb") as f:
+                  f.write(png)
           PY
       - name: Configure Pages
         uses: actions/configure-pages@v5

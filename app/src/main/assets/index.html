@@ -3766,8 +3766,16 @@ header{
   </div>
 
   <div class="settings-info" style="margin-top:9px;">
-   🔒 Your financial records are stored locally on this device.
+   🔒 Your financial data stays on this device.
   </div>
+
+  <button type="button" class="settings-btn secondary" style="width:100%;margin-top:9px;display:flex;align-items:center;justify-content:space-between;text-align:left;" onclick="showPage('howToUse',null,false)">
+   <span style="display:flex;align-items:center;gap:9px;">
+    <span style="font-size:19px;">📖</span>
+    <span><b style="display:block;">How to Use Fin UniQ?</b><small style="display:block;font-weight:500;color:#b8cce8;margin-top:3px;">Step-by-step app guide</small></span>
+   </span>
+   <span aria-hidden="true" style="font-size:18px;">›</span>
+  </button>
 
   <div class="settings-divider"></div>
 
@@ -3795,6 +3803,75 @@ header{
  </p>
 
 </div>
+</section>
+
+<!-- HOW TO USE GUIDE -->
+<section id="howToUse" class="page">
+ <div class="settings-wrap" style="max-width:760px;margin:0 auto;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">
+   <button type="button" class="settings-btn secondary" onclick="showPage('settings',null,false)" aria-label="Back to Settings" style="min-width:42px;padding:9px;">←</button>
+   <div style="flex:1;">
+    <h2 style="margin:0;color:white;font-size:21px;">How to Use Fin UniQ</h2>
+    <p class="muted" style="font-size:11px;margin:3px 0 0;">A simple guide to managing your finances</p>
+   </div>
+  </div>
+
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">🚀</span> GETTING STARTED</div>
+   <p class="settings-muted" style="margin:0;line-height:1.6;">Use the steps below to set up Fin UniQ and explore its features. Your records are stored locally on this device.</p>
+  </div>
+
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">01</span> DASHBOARD</div>
+   <p class="settings-muted" style="margin:0;line-height:1.6;">Start here to view your available balance, monthly overview, quick actions and Financial Health Score.</p>
+  </div>
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">02</span> INCOME</div>
+   <p class="settings-muted" style="margin:0;line-height:1.6;">Set your monthly income in Settings and record income entries using Add Transaction. Choose the correct income category and date.</p>
+  </div>
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">03</span> EXPENSES & TRANSACTIONS</div>
+   <p class="settings-muted" style="margin:0;line-height:1.6;">Use Add Transaction to record expenses. Select a category, enter the amount and date, then save. Review, edit or delete entries in Transactions.</p>
+  </div>
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">04</span> LOAN MANAGER</div>
+   <p class="settings-muted" style="margin:0;line-height:1.6;">Add each loan with its balance, interest rate, EMI and tenure. Record EMI payments and part-payments here and review each loan's payment history.</p>
+  </div>
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">05</span> INVESTMENTS</div>
+   <p class="settings-muted" style="margin:0;line-height:1.6;">Record mutual funds, SIPs, lump-sum investments, stocks and other investment entries. Keep amounts and dates up to date for useful reports.</p>
+  </div>
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">06</span> BILLS & REMINDERS</div>
+   <p class="settings-muted" style="margin:0;line-height:1.6;">Add bills, card dues and recurring payments where supported. Allow notification permissions so scheduled reminders can reach you.</p>
+  </div>
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">07</span> REPORTS</div>
+   <p class="settings-muted" style="margin:0;line-height:1.6;">Choose a report month to review monthly activity. Tap a category in the category summary to view its matching transactions.</p>
+  </div>
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">08</span> CALCULATORS</div>
+   <p class="settings-muted" style="margin:0;line-height:1.6;">Explore the standard and scientific calculators, unit converter, mutual fund SIP/lump-sum/SWP calculators and loan EMI/prepayment calculators.</p>
+  </div>
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">09</span> FIN UNIQ AI</div>
+   <p class="settings-muted" style="margin:0;line-height:1.6;">Open Fin UniQ AI to ask questions about the financial records saved in the app and explore its available offline insights.</p>
+  </div>
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">10</span> BACKUP & RESTORE</div>
+   <p class="settings-muted" style="margin:0;line-height:1.6;">Create a backup regularly from Data Vault. Keep the backup file in a safe place and use Restore when you need to recover your records.</p>
+  </div>
+  <div class="settings-panel">
+   <div class="settings-heading"><span class="settings-icon">💡</span> HELPFUL TIPS</div>
+   <ul class="settings-muted" style="margin:0;padding-left:18px;line-height:1.7;">
+    <li>Enter transactions regularly to keep reports accurate.</li>
+    <li>Check loan balances after recording payments.</li>
+    <li>Back up your data before resetting or changing devices.</li>
+    <li>Fin UniQ stores data on this device; uninstalling the app or clearing its data may remove records that are not backed up.</li>
+   </ul>
+  </div>
+  <button type="button" class="settings-btn secondary" style="width:100%;" onclick="showPage('settings',null,false)">← BACK TO SETTINGS</button>
+ </div>
 </section>
 
 </main>
@@ -4166,7 +4243,8 @@ window.FinUniQPageParents = {
     simpleCalculator: "calculators",
     unitConverter: "calculators",
     scientificCalculator: "calculators",
-    calcHistory: "calculators"
+    calcHistory: "calculators",
+    howToUse: "settings"
 };
 
 function openHeaderPage(id) {

@@ -12030,70 +12030,10 @@ let chartHTML=`
   </div>
  `;
 
- let reportHTML=chartHTML;
-
- // Expense category details
- reportHTML+="<h4>Expense Categories</h4>";
-
- reportHTML+=Object.entries(detailedExpenseCategories)
-  .filter(([,value])=>value>0)
-  .map(([name,value])=>`
-   <div class="row list-item">
-    <span>${safe(name)}</span>
-    <b>${money(value)}</b>
-   </div>
-  `).join("")||
-  "<div class='empty'>No expense data this month</div>";
-
- // Income category details
- reportHTML+="<h4>Income Categories</h4>";
-
- reportHTML+=Object.entries(incomeCategories)
-  .filter(([,value])=>value>0)
-  .map(([name,value])=>`
-   <div class="row list-item">
-    <span>${safe(name)}</span>
-    <b>${money(value)}</b>
-   </div>
-  `).join("")||
-  "<div class='empty'>No recorded income categories</div>";
-
- // Investment category details
- reportHTML+="<h4>Investment Categories</h4>";
-
- reportHTML+=Object.entries(investmentCategories)
-  .filter(([,value])=>value>0)
-  .map(([name,value])=>`
-   <div class="row list-item">
-    <span>${safe(name)}</span>
-    <b>${money(value)}</b>
-   </div>
-  `).join("")||
-  "<div class='empty'>No investment transactions this month</div>";
-
- // Upcoming bills
- const upcomingBills = (
- Array.isArray(data.bills) ? data.bills : []
-).filter(bill =>
- bill &&
- typeof bill === "object" &&
- !Array.isArray(bill) &&
- String(bill.date || "").startsWith(month)
-);
-
- if(upcomingBills.length){
-
-  reportHTML+="<h4>Upcoming Bills (Not counted as paid expenses)</h4>";
-
-  upcomingBills.forEach(bill=>{
-   reportHTML+=`
-    <div class="row list-item">
-     <span>${safe(bill.name||"Bill")} - ${safe(bill.date||"")}</span>
-     <b>${money(bill.amount)}</b>
-    </div>
-   `;
-  });
- }
+ // Keep the Reports page focused on the monthly combined chart.
+ // Detailed categories remain available through the chart's clickable
+ // Category Summary; upcoming unpaid bills are not report transactions.
+ const reportHTML=chartHTML;
 
  el("categoryReport").innerHTML=reportHTML;
 

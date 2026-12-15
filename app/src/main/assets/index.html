@@ -4357,53 +4357,15 @@ if (el("overviewIncomeSmall")) el("overviewIncomeSmall").textContent=money(month
  el("overviewRemaining").textContent=money(remainingBalance);
  el("overviewCenter").textContent=money(remainingBalance);
  el("overviewCenterLabel").textContent=remainingBalance<0?"Deficit":"Remaining Balance";
-const regularExpensesForHealth=regularExpenses;
-
-const monthlyEMI = loanTotals.emis;
-
-const cashRemaining=
- monthlyIncome-regularExpensesForHealth-monthlyEMI-partPayments-inv;
-
-const cashRate=monthlyIncome>0?
- cashRemaining/monthlyIncome:0;
-
-const emiRate=monthlyIncome>0?
- monthlyEMI/monthlyIncome:1;
-
-const expenseRate=monthlyIncome>0?
- regularExpensesForHealth/monthlyIncome:1;
-
-const investmentRate=monthlyIncome>0?
- inv/monthlyIncome:0;
-
-const cashScore=monthlyIncome<=0?0:
- cashRate>=0.30?35:
- cashRate>=0.20?30:
- cashRate>=0.10?24:
- cashRate>=0?18:
- cashRate>=-0.10?8:0;
-
-const emiScore=monthlyIncome<=0?0:
- emiRate<=0.20?30:
- emiRate<=0.30?24:
- emiRate<=0.40?16:
- emiRate<=0.50?8:0;
-
-const expenseScore=monthlyIncome<=0?0:
- expenseRate<=0.30?20:
- expenseRate<=0.50?16:
- expenseRate<=0.70?10:
- expenseRate<=0.90?5:0;
-
-const investmentScore=monthlyIncome<=0?0:
- investmentRate>=0.20?15:
- investmentRate>=0.10?12:
- investmentRate>=0.05?8:
- investmentRate>0?5:0;
-
-const score=Math.max(0,Math.min(100,
- Math.round(cashScore+emiScore+expenseScore+investmentScore)
-));
+const monthlyHealthMetrics=calculateFinUniQMonthlyHealthScore(
+ monthlyIncome,regularExpenses,loanTotals.emis,partPayments,inv
+);
+const overallHealthMetrics=calculateFinUniQOverallHealthScore(
+ monthlyHealthMetrics,monthlyIncome,loanTotals.emis,totalPortfolio(),totalLoans()
+);
+const score=overallHealthMetrics.score;
+window.FinUniQOverallHealthScore=overallHealthMetrics;
+window.FinUniQMonthlyHealthScore=monthlyHealthMetrics;
  el("health").textContent=score+"/100";
  const healthTier=getFinUniQHealthTier(score);
  const healthRatingText=healthTier.label;
@@ -11782,6 +11744,41 @@ function getFinUniQHealthTier(score){
  return {label:"Poor",color:"#E05265",soft:"#FCECEF",range:"0–39"};
 }
 
+function calculateFinUniQMonthlyHealthScore(income,regularExpenses,monthlyEmis,partPayments,investments){
+ const inc=Math.max(0,Number(income)||0);
+ const regular=Math.max(0,Number(regularExpenses)||0);
+ const emis=Math.max(0,Number(monthlyEmis)||0);
+ const parts=Math.max(0,Number(partPayments)||0);
+ const invested=Math.max(0,Number(investments)||0);
+ const cashRemaining=inc-regular-emis-parts-invested;
+ const cashRate=inc>0?cashRemaining/inc:0;
+ const emiRate=inc>0?emis/inc:1;
+ const expenseRate=inc>0?regular/inc:1;
+ const investmentRate=inc>0?invested/inc:0;
+ const cashScore=inc<=0?0:cashRate>=.30?35:cashRate>=.20?30:cashRate>=.10?24:cashRate>=0?18:cashRate>=-.10?8:0;
+ const emiScore=inc<=0?0:emiRate<=.20?30:emiRate<=.30?24:emiRate<=.40?16:emiRate<=.50?8:0;
+ const expenseScore=inc<=0?0:expenseRate<=.30?20:expenseRate<=.50?16:expenseRate<=.70?10:expenseRate<=.90?5:0;
+ const investmentScore=inc<=0?0:investmentRate>=.20?15:investmentRate>=.10?12:investmentRate>=.05?8:investmentRate>0?5:0;
+ return {score:Math.max(0,Math.min(100,Math.round(cashScore+emiScore+expenseScore+investmentScore))),cashScore,emiScore,expenseScore,investmentScore,cashRemaining};
+}
+
+function calculateFinUniQOverallHealthScore(monthlyScore,income,monthlyEmis,portfolioValue,loanBalance){
+ const inc=Math.max(0,Number(income)||0);
+ const emis=Math.max(0,Number(monthlyEmis)||0);
+ const portfolio=Math.max(0,Number(portfolioValue)||0);
+ const loans=Math.max(0,Number(loanBalance)||0);
+ const monthly=monthlyScore||{cashScore:0};
+ const emiRate=inc>0?emis/inc:1;
+ const debtScore=inc<=0?0:emiRate<=.20?30:emiRate<=.30?24:emiRate<=.40?16:emiRate<=.50?8:0;
+ const investmentRatio=inc>0?portfolio/(inc*6):(portfolio>0?1:0);
+ const investmentScore=investmentRatio>=1?20:investmentRatio>=.5?15:investmentRatio>=.167?10:portfolio>0?5:0;
+ const netWorth=portfolio-loans;
+ const netWorthRatio=inc>0?netWorth/(inc*6):(netWorth>0?1:netWorth<0?-1:0);
+ const netWorthScore=netWorthRatio>=1?15:netWorthRatio>=.5?12:netWorth>0?8:netWorthRatio>=-.5?4:0;
+ const score=Math.max(0,Math.min(100,Math.round((monthly.cashScore||0)+debtScore+investmentScore+netWorthScore)));
+ return {score,debtScore,investmentScore,netWorthScore,netWorth,monthlyCashScore:monthly.cashScore||0};
+}
+
 function renderReports(){
 
  const month=populateFinUniQMonthFilter("reportMonthFilter",false);
@@ -12278,23 +12275,30 @@ let chartHTML=`
   }
  }
 
- // Financial health report
- const healthScore=parseInt(el("health").textContent)||0;
- const healthTier=getFinUniQHealthTier(healthScore);
- const healthRating=healthTier.label;
- const healthColor=healthTier.color;
- const healthSoft=healthTier.soft;
- const healthAngle=Math.max(0,Math.min(100,healthScore))*3.6;
+ // Financial health report: overall position plus selected-month activity.
+ const monthlyHealthMetrics=calculateFinUniQMonthlyHealthScore(
+  inc,regularExpenses,loanEmis,loanPartPayments,inv
+ );
+ const monthlyHealthScore=monthlyHealthMetrics.score;
+ const overallHealthMetrics=window.FinUniQOverallHealthScore||{score:parseInt(el("health").textContent)||0};
+ const overallHealthScore=overallHealthMetrics.score;
+ const overallTier=getFinUniQHealthTier(overallHealthScore);
+ const monthlyTier=getFinUniQHealthTier(monthlyHealthScore);
+ const scoreCard=(label,score,tier,detail)=>`
+  <div style="flex:1;min-width:0;padding:13px;border:1px solid #E8E1F1;border-radius:15px;background:#FBFAFE;">
+   <div style="font-size:11px;font-weight:800;color:#756B88;">${label}</div>
+   <div style="display:flex;align-items:center;gap:9px;margin-top:8px;">
+    <div style="width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(${tier.color} ${score*3.6}deg,#EEEAF5 0);">
+     <div style="width:47px;height:47px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px;font-weight:900;color:#172443;">${score}</div>
+    </div>
+    <div style="min-width:0;"><div style="font-size:13px;font-weight:850;color:${tier.color};">${safe(tier.label)}</div><div style="font-size:10px;color:#817994;">Out of 100</div></div>
+   </div>
+   <div style="font-size:10px;color:#77738A;margin-top:8px;line-height:1.4;">${detail}</div>
+  </div>`;
  el("healthReport").innerHTML=`
-  <div class="health-score-layout">
-   <div class="health-score-ring" style="--score-angle:${healthAngle}deg;--health-color:${healthColor};--health-soft:${healthSoft}">
-    <strong>${healthScore}</strong><small>OUT OF 100</small>
-   </div>
-   <div class="health-rating-copy">
-    <span>YOUR FINANCIAL HEALTH</span>
-    <div class="health-rating-pill" style="color:${healthColor}!important;background-color:${healthSoft}!important;border:1px solid ${healthColor}33">${safe(healthRating)}</div>
-    <span>Based on your monthly financial activity</span>
-   </div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;">
+   ${scoreCard("OVERALL FINANCIAL HEALTH",overallHealthScore,overallTier,"Latest recorded loan balances, investment portfolio and current cash-flow health.")}
+   ${scoreCard("SELECTED MONTH · "+safe(finUniQMonthLabel(month).toUpperCase()),monthlyHealthScore,monthlyTier,"Income, regular expenses, EMIs, part-payments and investments for this month.")}
   </div>
   <div class="health-tier-scale" aria-label="Financial health score ranges">
    <div class="tier-poor"><b>Poor</b><span>0–39</span></div>
@@ -12303,7 +12307,7 @@ let chartHTML=`
    <div class="tier-excellent"><b>Excellent</b><span>80–100</span></div>
   </div>
   <p class="health-score-note">
-   Based on monthly cash flow, EMI burden, regular expenses and investment contribution.
+   Overall score uses the latest loan balances and recorded investment values, together with current-month cash flow. Monthly score changes with the selected report month. Bank cash and emergency-fund balances are not separately recorded in the current app data, so they are not assumed.
    This is an indicative financial wellness score, not a credit score or professional financial assessment.
   </p>
  `;

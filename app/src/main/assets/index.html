@@ -3520,13 +3520,6 @@ header{
 <section id="reports" class="page">
  <h2>Financial Reports</h2>
 
- <div class="card" style="margin-bottom:14px;">
-  <label for="reportMonthFilter" style="display:block;font-size:12px;font-weight:700;margin-bottom:8px;">REPORT MONTH</label>
-  <select id="reportMonthFilter" onchange="renderReports()" style="width:100%;padding:11px;border-radius:10px;border:1px solid #DCD2EA;background:#F8F5FC;color:#172443;">
-  </select>
-  <small id="reportMonthCaption" style="display:block;color:#7A718B;font-size:11px;margin-top:7px;">Category charts and summaries update for the selected month.</small>
- </div>
-
  <div class="card">
   <div id="categoryReport"></div>
  </div>
@@ -11779,8 +11772,6 @@ function calculateFinUniQOverallHealthScore(monthlyScore,income,monthlyEmis,port
 function renderReports(){
 
  const month=populateFinUniQMonthFilter("reportMonthFilter",false);
- const reportCaption=el("reportMonthCaption");
- if(reportCaption)reportCaption.textContent="Showing income, expenses, investments, loan EMIs and category breakdown for "+finUniQMonthLabel(month)+". Only categories with activity in this month are included.";
 
  const transactions = Array.isArray(data.transactions)
  ? data.transactions.filter(t =>
@@ -11938,18 +11929,12 @@ let chartHTML=`
    color:#FFFFFF;
   ">
 
-   <div style="font-size:18px;font-weight:850;">
-    Expense Analytics
-   </div>
-
-   <div style="
-    font-size:10px;
-    letter-spacing:1.5px;
-    color:#91A9C9;
-    margin-top:5px;
-    margin-bottom:15px;
-   ">
-    MONTHLY CATEGORY BREAKDOWN
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;">
+    <div style="font-size:18px;font-weight:850;white-space:nowrap;">
+     Expense Analytics
+    </div>
+    <select id="reportMonthFilter" aria-label="Select report month" onchange="renderReports()" style="width:auto;max-width:48%;min-width:128px;padding:9px 10px;border-radius:10px;border:1px solid rgba(220,210,234,.55);background:#FFFFFF;color:#172443;font-size:12px;font-weight:700;">
+    </select>
    </div>
 
    <div style="

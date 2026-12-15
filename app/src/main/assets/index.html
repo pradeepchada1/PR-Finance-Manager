@@ -2622,6 +2622,37 @@ header{
 .fuq-loan-empty{background:#fff;border:1px dashed #D9CFE8;border-radius:15px;padding:25px 15px;text-align:center;color:#747D95}.fuq-loan-empty div{font-size:28px;color:#7654C8;margin-bottom:7px}.fuq-loan-empty b,.fuq-loan-empty span{display:block}.fuq-loan-empty b{color:#172443;font-size:13px}.fuq-loan-empty span{font-size:11px;margin-top:5px;line-height:1.5}
 @media(max-width:360px){.fuq-loan-card{padding:11px}.fuq-loan-overview-stats{gap:5px}.fuq-loan-overview-stats b{font-size:10px}.fuq-loan-balance strong{font-size:20px}}
 
+
+/* Fin UniQ header actions: larger touch targets, compact AI caption */
+.header-actions{gap:9px!important}
+.header-actions>button{
+ width:44px!important;height:44px!important;min-width:44px!important;
+ padding:5px!important;border-radius:12px!important;
+}
+.header-actions>button[aria-label="Search everything in Fin UniQ"] svg,
+.header-actions>button[aria-label="Notifications"] svg{
+ width:27px!important;height:27px!important;
+}
+.header-actions>button.fuq-header-ai{
+ width:44px!important;height:48px!important;min-width:44px!important;
+ padding:3px 2px!important;gap:0!important;flex-direction:column!important;
+ justify-content:center!important;overflow:visible!important;
+}
+.header-actions>button.fuq-header-ai svg{
+ width:31px!important;height:31px!important;flex:0 0 31px!important;
+}
+.fuq-header-ai-label{
+ display:block!important;font-size:9px!important;line-height:10px!important;
+ font-weight:900!important;letter-spacing:.65px!important;
+ color:#6246A7!important;margin-top:-1px!important;
+}
+@media(max-width:380px){
+ .header-actions{gap:5px!important}
+ .header-actions>button{width:40px!important;height:42px!important;min-width:40px!important}
+ .header-actions>button.fuq-header-ai{width:42px!important;min-width:42px!important}
+ .header-actions>button[aria-label="Search everything in Fin UniQ"] svg,
+ .header-actions>button[aria-label="Notifications"] svg{width:25px!important;height:25px!important}
+}
 </style>
 </head>
 <body>
@@ -2642,8 +2673,8 @@ header{
   </button>
 
   <!-- Fin UniQ AI Robot -->
-  <button type="button" onclick="openHeaderPage('assistant')" aria-label="Fin UniQ AI">
-    <svg width="30" height="30" viewBox="0 0 64 64">
+  <button type="button" class="fuq-header-ai" onclick="openHeaderPage('assistant')" aria-label="Fin UniQ AI">
+    <svg width="32" height="32" viewBox="0 0 64 64">
       <path d="M25 8 Q32 2 39 8 L42 15 H22 Z" fill="#FFFFFF"/>
       <rect x="2" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/>
       <rect x="50" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/>
@@ -2653,6 +2684,7 @@ header{
       <path d="M34 33 Q34 25 40 25 Q46 25 46 33 Q46 36 43 36 H37 Q34 36 34 33Z" fill="#4DDDE8"/>
       <path d="M27 42 H37 Q39 42 39 44 Q39 49 32 49 Q25 49 25 44 Q25 42 27 42Z" fill="#4DDDE8"/>
     </svg>
+    <span class="fuq-header-ai-label">AI</span>
   </button>
 
   <!-- Notifications -->
@@ -2663,12 +2695,7 @@ header{
     </svg>
   </button>
 
-  <!-- Generic Settings Gear -->
-  <button type="button" onclick="openHeaderPage('settings')" aria-label="Settings">
-    <svg width="23" height="23" viewBox="0 0 24 24" fill="#FFFFFF">
-      <path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54A.49.49 0 0 0 13.88 2h-3.76a.49.49 0 0 0-.49.42L9.27 4.96a7.3 7.3 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.72 8.48a.5.5 0 0 0 .12.64l2.03 1.58a6.1 6.1 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .61.22l2.39-.96c.5.39 1.05.7 1.63.94l.36 2.54a.49.49 0 0 0 .49.42h3.76a.49.49 0 0 0 .49-.42l.36-2.54c.58-.24 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.02-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/>
-    </svg>
-  </button>
+
 
 </div>
 

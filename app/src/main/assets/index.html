@@ -1085,6 +1085,36 @@ header{
 #transactions .tx-entry-actions #txCancelButton{flex:0 0 auto;min-height:43px;padding:10px 13px!important}
 @media(max-width:380px){#transactions .tx-entry-card{padding:12px!important}#transactions .tx-entry-card .formgrid{gap:7px}#transactions .tx-entry-card input:not([type=checkbox]),#transactions .tx-entry-card select{padding:9px!important;font-size:12px!important}}
 
+
+/* Fin UniQ calculators hub and simple calculator */
+#calculators .calc-hub-header{padding:8px 2px 13px}
+#calculators .calc-hub-kicker,.calc-simple-heading .calc-hub-kicker{font-size:10px;font-weight:850;letter-spacing:1.4px;color:#8B6BCB}
+#calculators .calc-hub-header h2,.calc-simple-heading h2{font-size:23px;font-weight:850;color:#30234F;margin:5px 0}
+#calculators .calc-hub-header p,.calc-simple-heading p{font-size:12px;color:#817B96;margin:0;line-height:1.5}
+#calculators .calc-hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+#calculators .calc-hub-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:150px;padding:14px;border:1px solid #E9E2F3;border-radius:17px;background:linear-gradient(145deg,#fff,#faf8ff);box-shadow:0 7px 18px rgba(68,48,112,.07);color:#30294A}
+#calculators .calc-hub-card:active{transform:scale(.985)}
+#calculators .calc-hub-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:#F0EAFB;font-size:21px}
+#calculators .calc-hub-title{font-size:13px;font-weight:850;line-height:1.25}
+#calculators .calc-hub-subtitle{font-size:10px;color:#858099;line-height:1.45;padding-right:7px}
+#calculators .calc-hub-arrow{position:absolute;right:12px;bottom:10px;font-size:22px;color:#8D70C8}
+#calculators .calc-hub-note{font-size:10px;color:#918AA1;line-height:1.5;margin:14px 2px}
+#calculators .calc-hub-mf .calc-hub-icon{background:#E9F5EF}
+#calculators .calc-hub-loan .calc-hub-icon{background:#EAF1FC}
+#simpleCalculator .calc-simple-shell{background:linear-gradient(150deg,#fff,#faf8ff);border:1px solid #e9e2f3;border-radius:19px;padding:15px;box-shadow:0 8px 24px rgba(68,48,112,.07)}
+#simpleCalculator .calc-back{border-radius:20px;margin-bottom:17px}
+#simpleCalculator .calc-simple-heading h2{margin-bottom:3px}
+#simpleCalculator .calc-display{background:linear-gradient(140deg,#30234F,#594486);border-radius:16px;padding:16px;margin:17px 0 13px;color:#fff;min-height:94px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;overflow:hidden}
+#simpleCalculator #simpleCalcExpression{font-size:12px;color:#d9cdef;min-height:18px;max-width:100%;overflow-wrap:anywhere}
+#simpleCalculator #simpleCalcDisplay{font-size:32px;font-weight:800;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+#simpleCalculator .calc-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#simpleCalculator .calc-key{min-height:55px;border:1px solid #ebe5f3;border-radius:13px;background:#fff;color:#30294a;font-size:18px;font-weight:750;box-shadow:0 3px 8px rgba(58,43,91,.045)}
+#simpleCalculator .calc-key:active{transform:scale(.96)}
+#simpleCalculator .calc-key-soft{background:#f0ebf8;color:#7254ae}
+#simpleCalculator .calc-key-op{background:#e9e1f7;color:#704fb6}
+#simpleCalculator .calc-key-equal{background:linear-gradient(135deg,#8d6bcf,#7050b7);color:#fff;border-color:#8060c3}
+@media(max-width:360px){#calculators .calc-hub-grid{gap:8px}#calculators .calc-hub-card{padding:11px;min-height:140px}#simpleCalculator .calc-key{min-height:49px}}
+
 /* End Fin UniQ unified premium lavender interface. */
 
 /* Preserved stylesheet section: finuniq-dashboard-layout-refinement */
@@ -2728,10 +2758,10 @@ header{
       </button>
 
       <button class="fuq-action fuq-action-amber"
-        onclick="showPage('reports')">
-        <span class="fuq-action-icon">▥</span>
-        <strong>Reports</strong>
-        <small>Financial insights</small>
+        onclick="showPage('calculators')">
+        <span class="fuq-action-icon">🧮</span>
+        <strong>Calculators</strong>
+        <small>Plan & calculate</small>
       </button>
 
     </div>
@@ -2849,7 +2879,7 @@ header{
 <!-- LOAN CALCULATORS PAGE -->
 <section id="loanCalculators" class="page">
  <div class="card">
-  <button class="btn secondary" onclick="showPage('loans',null)">← Back to Loan Manager</button>
+  <button class="btn secondary" onclick="showPage('calculators',null)">← Back to Calculators</button>
   <div style="margin:18px 0 12px;">
    <div class="muted" style="font-size:10px;font-weight:800;letter-spacing:1.2px;">FIN UNIQ · LOAN TOOLS</div>
    <h2 style="margin:6px 0;">Loan Calculators</h2>
@@ -3091,8 +3121,8 @@ header{
 
         <button class="btn secondary"
                 style="border-radius:20px;padding:8px 14px;"
-                onclick="showPage('investments',null)">
-            ← Back to Investments
+                onclick="showPage('calculators',null)">
+            ← Back to Calculators
         </button>
 
         <div style="margin:20px 0 5px;">
@@ -3294,6 +3324,49 @@ header{
 </button>
   </div>
 </div>
+
+<!-- FIN UNIQ CALCULATORS HUB -->
+<section id="calculators" class="page">
+ <div class="calc-hub-header">
+  <div class="calc-hub-kicker">FIN UNIQ · SMART TOOLS</div>
+  <h2>Calculators</h2>
+  <p>Make informed everyday money decisions with quick estimates.</p>
+ </div>
+ <div class="calc-hub-grid">
+  <button class="calc-hub-card calc-hub-simple" onclick="showPage('simpleCalculator',null)">
+   <span class="calc-hub-icon">🧮</span><span class="calc-hub-title">Calculator</span>
+   <span class="calc-hub-subtitle">Simple arithmetic for everyday calculations</span><span class="calc-hub-arrow">›</span>
+  </button>
+  <button class="calc-hub-card calc-hub-mf" onclick="showPage('mfCalculator',null);showMFCalculator('SIP')">
+   <span class="calc-hub-icon">📈</span><span class="calc-hub-title">Mutual Fund Calculator</span>
+   <span class="calc-hub-subtitle">SIP · Lump-sum · SWP</span><span class="calc-hub-arrow">›</span>
+  </button>
+  <button class="calc-hub-card calc-hub-loan" onclick="showPage('loanCalculators',null);showLoanCalculator('emi')">
+   <span class="calc-hub-icon">🏦</span><span class="calc-hub-title">Loan Calculator</span>
+   <span class="calc-hub-subtitle">EMI · Prepayment</span><span class="calc-hub-arrow">›</span>
+  </button>
+ </div>
+ <p class="calc-hub-note">All results are estimates. Investment returns are not guaranteed and actual loan schedules may vary.</p>
+</section>
+
+<!-- SIMPLE CALCULATOR -->
+<section id="simpleCalculator" class="page">
+ <div class="calc-simple-shell">
+  <button class="btn secondary calc-back" onclick="showPage('calculators',null)">← Back to Calculators</button>
+  <div class="calc-simple-heading"><div class="calc-hub-kicker">FIN UNIQ · QUICK TOOL</div><h2>Simple Calculator</h2><p>Fast arithmetic whenever you need it.</p></div>
+  <div class="calc-display">
+   <div id="simpleCalcExpression" aria-live="polite">Ready</div>
+   <output id="simpleCalcDisplay" aria-live="polite">0</output>
+  </div>
+  <div class="calc-keypad">
+   <button class="calc-key calc-key-soft" data-calc="clear">AC</button><button class="calc-key calc-key-soft" data-calc="back">⌫</button><button class="calc-key calc-key-soft" data-calc="%">%</button><button class="calc-key calc-key-op" data-calc="÷">÷</button>
+   <button class="calc-key" data-calc="7">7</button><button class="calc-key" data-calc="8">8</button><button class="calc-key" data-calc="9">9</button><button class="calc-key calc-key-op" data-calc="×">×</button>
+   <button class="calc-key" data-calc="4">4</button><button class="calc-key" data-calc="5">5</button><button class="calc-key" data-calc="6">6</button><button class="calc-key calc-key-op" data-calc="−">−</button>
+   <button class="calc-key" data-calc="1">1</button><button class="calc-key" data-calc="2">2</button><button class="calc-key" data-calc="3">3</button><button class="calc-key calc-key-op" data-calc="+">+</button>
+   <button class="calc-key calc-key-soft" data-calc="sign">±</button><button class="calc-key" data-calc="0">0</button><button class="calc-key" data-calc=".">.</button><button class="calc-key calc-key-equal" data-calc="=">=</button>
+  </div>
+ </div>
+</section>
 
 <section id="reports" class="page">
  <h2>Financial Reports</h2>
@@ -3912,8 +3985,9 @@ function num(id){ const raw=val(id); return raw.trim()===""?0:Number(raw); }
 
 // Fin UniQ parent-child page navigation
 window.FinUniQPageParents = {
-    mfCalculator: "investments",
-    loanCalculators: "loans"
+    mfCalculator: "calculators",
+    loanCalculators: "calculators",
+    simpleCalculator: "calculators"
 };
 
 function openHeaderPage(id) {
@@ -15340,6 +15414,28 @@ render();
  }
 });
  
+</script>
+
+
+<script>
+/* Fin UniQ simple calculator - no eval, offline arithmetic */
+(function(){
+ let current="0",stored=null,operator=null,replaceNext=false,lastExpression="";
+ const display=document.getElementById("simpleCalcDisplay");
+ const expression=document.getElementById("simpleCalcExpression");
+ if(!display||display.dataset.bound==="1")return;
+ display.dataset.bound="1";
+ const fmt=n=>{if(!Number.isFinite(n))return "Error";const v=Number(n.toPrecision(12));return v.toLocaleString("en-IN",{maximumFractionDigits:10,useGrouping:true});};
+ function paint(){display.textContent=fmt(Number(current));expression.textContent=lastExpression||"Ready";}
+ function clear(){current="0";stored=null;operator=null;replaceNext=false;lastExpression="";paint();}
+ function inputDigit(d){if(replaceNext){current=d==="."?"0.":d;replaceNext=false;}else if(d==="."){if(!current.includes("."))current+=".";}else current=current==="0"?d:current+d;paint();}
+ function calculate(a,b,op){if(op==="+")return a+b;if(op==="−")return a-b;if(op==="×")return a*b;if(op==="÷")return b===0?NaN:a/b;return b;}
+ function choose(op){const n=Number(current);if(!Number.isFinite(n))return;if(operator&&stored!==null&&!replaceNext){const result=calculate(stored,n,operator);if(!Number.isFinite(result)){current="0";lastExpression="Cannot divide by zero";stored=null;operator=null;replaceNext=true;paint();return;}current=String(Number(result.toPrecision(12)));stored=Number(current);}else stored=n;operator=op;lastExpression=fmt(stored)+" "+op;replaceNext=true;paint();}
+ function equal(){if(operator===null||stored===null)return;const a=stored,b=Number(current),op=operator,result=calculate(a,b,op);lastExpression=fmt(a)+" "+op+" "+fmt(b)+" =";current=Number.isFinite(result)?String(Number(result.toPrecision(12))):"0";if(!Number.isFinite(result))lastExpression="Cannot divide by zero";stored=null;operator=null;replaceNext=true;paint();}
+ function press(key){if(key>="0"&&key<="9"||key==="."){inputDigit(key);return;}if(key==="clear"){clear();return;}if(key==="back"){if(!replaceNext)current=current.length>1?current.slice(0,-1):"0";paint();return;}if(key==="sign"){current=String(-Number(current));paint();return;}if(key==="%"){current=String(Number(current)/100);paint();return;}if(key==="="){equal();return;}if(["+","−","×","÷"].includes(key)){choose(key);}}
+ document.querySelectorAll("#simpleCalculator [data-calc]").forEach(b=>b.addEventListener("click",()=>press(b.dataset.calc)));
+ paint();
+})();
 </script>
 
 </body>

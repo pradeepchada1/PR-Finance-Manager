@@ -5735,9 +5735,24 @@ if (
   );
  }
 
-    // Preserve the current ledger for rollback.
-    loanForLedgerRebuild = loan;
-    loanLedgerSnapshot = JSON.parse(JSON.stringify(loan));
+    // A past-dated payment may already be reflected in the
+    // outstanding balance entered when the loan was created.
+    // Ask before applying it again to avoid double-counting.
+    const historicalPaymentOnly =
+      String(date) < String(today()) &&
+      confirm(
+        "This loan payment is dated before today (" + date + ").\n\n" +
+        "Is the outstanding balance entered in Loan Manager already AFTER this payment?\n\n" +
+        "OK = Record this payment in history only; do not reduce the balance again.\n" +
+        "Cancel = Apply this payment to the loan balance."
+      );
+
+    // Preserve the current ledger for rollback only when the
+    // payment should change the outstanding balance.
+    if (!historicalPaymentOnly) {
+      loanForLedgerRebuild = loan;
+      loanLedgerSnapshot = JSON.parse(JSON.stringify(loan));
+    }
 
     existingLoanTransactionSnapshot = existing
       ? JSON.parse(JSON.stringify(existing))
@@ -5801,7 +5816,13 @@ if (
 
     record.loanId = String(loan.id);
     record.loanPaymentType = paymentType;
-    record.loanBalanceApplied = true;
+    record.loanBalanceApplied = !historicalPaymentOnly;
+
+    if (historicalPaymentOnly) {
+      // Keep the transaction visible in reports/history, but exclude it
+      // from the current-balance ledger because it is already reflected.
+      record.loanBaselineHistorical = true;
+    }
 
     if (paymentType === "partial_prepayment") {
       record.category = "Loan Part-Payment";

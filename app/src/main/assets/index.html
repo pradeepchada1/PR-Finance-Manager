@@ -2855,7 +2855,19 @@ header{
    <button class="btn danger" id="txCancelButton" onclick="cancelTransactionEdit()" style="display:none">Cancel Edit</button>
   </div>
  </div>
- <div class="card"><h3>Transaction History</h3><div id="txList"></div></div>
+ <div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+   <h3 style="margin:0;">Transaction History</h3>
+   <span id="txMonthCount" class="muted" style="font-size:11px;"></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;">
+   <label for="txMonthFilter" style="font-size:12px;font-weight:700;margin:0;">Filter by month</label>
+   <select id="txMonthFilter" onchange="renderTransactions()" style="flex:1;min-width:160px;padding:10px;border-radius:10px;border:1px solid #DCD2EA;background:#F8F5FC;color:#172443;">
+    <option value="__all__">All Months</option>
+   </select>
+  </div>
+  <div id="txList"></div>
+ </div>
 </section>
 
 <section id="loans" class="page">
@@ -3449,6 +3461,13 @@ header{
 
 <section id="reports" class="page">
  <h2>Financial Reports</h2>
+
+ <div class="card" style="margin-bottom:14px;">
+  <label for="reportMonthFilter" style="display:block;font-size:12px;font-weight:700;margin-bottom:8px;">REPORT MONTH</label>
+  <select id="reportMonthFilter" onchange="renderReports()" style="width:100%;padding:11px;border-radius:10px;border:1px solid #DCD2EA;background:#F8F5FC;color:#172443;">
+  </select>
+  <small id="reportMonthCaption" style="display:block;color:#7A718B;font-size:11px;margin-top:7px;">Category charts and summaries update for the selected month.</small>
+ </div>
 
  <div class="card">
   <div id="categoryReport"></div>
@@ -7182,6 +7201,37 @@ function editTransaction(id) {
   window.scrollTo(0, 0);
 }
  
+// Build month options from the user's actual dated records while keeping
+// the current selection stable when the page is refreshed.
+function getFinUniQAvailableMonths(includeBills=true){
+ const months=new Set([today().slice(0,7)]);
+ const addDate=value=>{
+  const month=String(value||"").slice(0,7);
+  if(/^\\d{4}-\\d{2}$/.test(month))months.add(month);
+ };
+ (Array.isArray(data.transactions)?data.transactions:[]).forEach(t=>addDate(t&&t.date));
+ (Array.isArray(data.loans)?data.loans:[]).forEach(x=>addDate(x&&x.dueDate));
+ if(includeBills)(Array.isArray(data.bills)?data.bills:[]).forEach(x=>addDate(x&&x.date));
+ return Array.from(months).sort((a,b)=>b.localeCompare(a));
+}
+function finUniQMonthLabel(month){
+ const parts=String(month||"").split("-");
+ if(parts.length!==2)return month;
+ return new Date(Number(parts[0]),Number(parts[1])-1,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+}
+function populateFinUniQMonthFilter(id,allowAll){
+ const select=el(id);
+ if(!select)return allowAll?"__all__":today().slice(0,7);
+ const previous=select.value;
+ const months=getFinUniQAvailableMonths(true);
+ const options=(allowAll?'<option value="__all__">All Months</option>':"")+
+  months.map(month=>'<option value="'+month+'">'+finUniQMonthLabel(month)+'</option>').join("");
+ select.innerHTML=options;
+ const valid=Array.from(select.options).some(option=>option.value===previous);
+ select.value=valid?previous:(allowAll?"__all__":today().slice(0,7));
+ return select.value;
+}
+
 function renderTransactions(){
 
  const list=el("txList");
@@ -7279,16 +7329,23 @@ function renderTransactions(){
  });
 });
 
- entries.sort((a,b)=>
+ const selectedMonth=populateFinUniQMonthFilter("txMonthFilter",true);
+ const filteredEntries=selectedMonth==="__all__"
+  ? entries
+  : entries.filter(t=>String(t.date||"").slice(0,7)===selectedMonth);
+
+ filteredEntries.sort((a,b)=>
   String(b.date||"").localeCompare(String(a.date||""))
  );
+ const countLabel=el("txMonthCount");
+ if(countLabel)countLabel.textContent=filteredEntries.length+" item(s)"+(selectedMonth==="__all__"?" · All months":" · "+finUniQMonthLabel(selectedMonth));
 
- if(!entries.length){
+ if(!filteredEntries.length){
   list.innerHTML='<p class="muted">No transactions yet.</p>';
   return;
  }
 
- list.innerHTML=entries.map(t=>`
+ list.innerHTML=filteredEntries.map(t=>`
 
   <div style="
    background:linear-gradient(135deg,#10294d,#0b203c);
@@ -11739,7 +11796,9 @@ ctx.font="bold 12px Arial";
 
 function renderReports(){
 
- const month=today().slice(0,7);
+ const month=populateFinUniQMonthFilter("reportMonthFilter",false);
+ const reportCaption=el("reportMonthCaption");
+ if(reportCaption)reportCaption.textContent="Showing income, expenses, investments, loan EMIs and category breakdown for "+finUniQMonthLabel(month)+". Only categories with activity in this month are included.";
 
  const transactions = Array.isArray(data.transactions)
  ? data.transactions.filter(t =>
@@ -11775,7 +11834,7 @@ function renderReports(){
     (total, t) => total + safeNumber(t.amount),
     0
    )
- : safeNumber(data.income);
+ : (month===today().slice(0,7)?safeNumber(data.income):0);
 
  // Reconcile expense totals with the dashboard.
  const loanTotals=getMonthlyLoanTotals(month,monthly);

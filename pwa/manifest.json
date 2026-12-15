@@ -1,0 +1,24 @@
+{
+  "name": "Fin UniQ",
+  "short_name": "Fin UniQ",
+  "description": "Smart Offline Personal Finance Manager",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fa",
+  "theme_color": "#071a38",
+  "lang": "en-IN",
+  "categories": [
+    "finance",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

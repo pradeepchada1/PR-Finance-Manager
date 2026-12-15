@@ -5821,6 +5821,10 @@ if (
       // Keep the transaction visible in reports/history, but exclude it
       // from the current-balance ledger because it is already reflected.
       record.loanBaselineHistorical = true;
+    } else {
+      // If an archived payment is edited and the user confirms that
+      // it is NOT already reflected in the opening balance, reactivate it.
+      delete record.loanBaselineHistorical;
     }
 
     if (paymentType === "partial_prepayment") {
@@ -6152,33 +6156,42 @@ if (typeLower === "investment") {
       );
 
     const previousHistoryEntry =
-  historyEntryIndex >= 0
-    ? loanForLedgerRebuild.paymentHistory[historyEntryIndex]
-    : null;
+      historyEntryIndex >= 0
+        ? loanForLedgerRebuild.paymentHistory[historyEntryIndex]
+        : null;
 
-const temporaryHistoryEntry = {
-  id: record.id,
-  transactionId: record.id,
-  date: record.date,
-  amount: record.amount,
-  label: previousHistoryEntry?.label ||
-    (
-      record.transactionRole === "loan_prepayment"
-        ? "Part-Payment"
-        : "EMI"
-    )
-};
-
-    if (historyEntryIndex >= 0) {
-      loanForLedgerRebuild.paymentHistory[historyEntryIndex] =
-        temporaryHistoryEntry;
+    if (record.loanBaselineHistorical) {
+      // A baseline historical payment is already reflected in the
+      // verified opening balance. It must not appear in the active
+      // paymentHistory validated and rebuilt against that balance.
+      if (historyEntryIndex >= 0) {
+        loanForLedgerRebuild.paymentHistory.splice(historyEntryIndex, 1);
+      }
     } else {
-      loanForLedgerRebuild.paymentHistory.push(
-        temporaryHistoryEntry
-      );
+      const temporaryHistoryEntry = {
+        id: record.id,
+        transactionId: record.id,
+        date: record.date,
+        amount: record.amount,
+        label: previousHistoryEntry?.label ||
+          (
+            record.transactionRole === "loan_prepayment"
+              ? "Part-Payment"
+              : "EMI"
+          )
+      };
+
+      if (historyEntryIndex >= 0) {
+        loanForLedgerRebuild.paymentHistory[historyEntryIndex] =
+          temporaryHistoryEntry;
+      } else {
+        loanForLedgerRebuild.paymentHistory.push(
+          temporaryHistoryEntry
+        );
+      }
     }
 
-    // Rebuild only after the temporary history entry exists.
+    // Rebuild only after active payment history is synchronized.
     const result = rebuildLoanLedger(loanForLedgerRebuild);
 
     if (!result.success) {

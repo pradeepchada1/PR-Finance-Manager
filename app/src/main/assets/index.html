@@ -11871,6 +11871,7 @@ let chartHTML=`
    <div id="combinedCategoryLegend"
     style="display:grid;gap:8px;">
    </div>
+   <div id="categoryTransactionDetails" style="display:none;margin-top:14px;padding:13px;border:1px solid #E4DCEE;border-radius:14px;background:#FFFFFF;color:#172443;"></div>
 
    <div style="
     margin-top:15px;
@@ -12146,57 +12147,65 @@ let chartHTML=`
     const color=premiumColors[index%premiumColors.length];
 
     return `
-     <div style="
-      display:flex;
-      align-items:center;
-      gap:10px;
-      padding:11px;
-      border-radius:12px;
-      background:linear-gradient(135deg,#173655,#122D4D);
-      border:1px solid rgba(150,190,240,.13);
-      color:#FFFFFF;
-     ">
-
-      <div style="
-       width:11px;
-       height:11px;
-       min-width:11px;
-       border-radius:50%;
-       background:${color};
-       box-shadow:0 0 9px ${color}66;
-      "></div>
-
-      <div style="flex:1;min-width:0;">
-       <div style="
-        font-size:13px;
-        font-weight:700;
-        overflow-wrap:anywhere;
-       ">${safe(item.name)}</div>
-
-       <div style="
-        font-size:10px;
-        color:#91A9C9;
-        margin-top:3px;
-       ">${safe(item.type)}</div>
-      </div>
-
-      <div style="text-align:right;">
-       <div style="
-        font-size:13px;
-        font-weight:800;
-        color:#FFFFFF;
-       ">${money(item.value)}</div>
-
-       <div style="
-        font-size:11px;
-        color:${color};
-        margin-top:3px;
-       ">${percentage}%</div>
-      </div>
-
-     </div>
+     <button type="button" class="report-category-item"
+      data-report-category="${safe(item.name)}" data-report-type="${safe(item.type)}"
+      style="width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:11px;border-radius:12px;background:linear-gradient(135deg,#FFFFFF,#F7F5FC);border:1px solid #E7E2F0;color:#172443;cursor:pointer;">
+      <span style="width:11px;height:11px;min-width:11px;border-radius:50%;background:${color};"></span>
+      <span style="flex:1;min-width:0;">
+       <span style="display:block;font-size:13px;font-weight:700;overflow-wrap:anywhere;">${safe(item.name)}</span>
+       <span style="display:block;font-size:10px;color:#747D95;margin-top:3px;">${safe(item.type)}</span>
+      </span>
+      <span style="text-align:right;">
+       <span style="display:block;font-size:13px;font-weight:800;color:#172443;">${money(item.value)}</span>
+       <span style="display:block;font-size:11px;color:${color};margin-top:3px;">${percentage}%</span>
+      </span>
+      <span aria-hidden="true" style="font-size:18px;color:#8060B0;">›</span>
+     </button>
     `;
    }).join("");
+
+   legend.querySelectorAll(".report-category-item").forEach(button=>{
+    button.addEventListener("click",()=>{
+     const categoryName=button.getAttribute("data-report-category")||"";
+     const categoryType=button.getAttribute("data-report-type")||"";
+     const details=el("categoryTransactionDetails");
+     if(!details)return;
+     const matches=monthly.filter(t=>{
+      const type=String(t.type||"").toLowerCase();
+      const role=String(t.transactionRole||"").toLowerCase();
+      const category=String(t.category||"Other");
+      if(categoryType==="Income")return isIncomeTransaction(t)&&category.toLowerCase()===categoryName.toLowerCase();
+      if(categoryType==="Investment")return type==="investment"&&category.toLowerCase()===categoryName.toLowerCase();
+      if(categoryName==="Loan EMI")return (type==="expense"||type==="loan")&&(role==="loan_emi"||role==="loan_emi_manual"||((type==="loan"||category.toLowerCase().includes("loan"))&&role!=="loan_prepayment"));
+      if(categoryName==="Loan Part-Payment")return role==="loan_prepayment";
+      if(category.toLowerCase()==="daily expenses"){
+       const sub=String(t.transactionSubcategory||t.subcategory||"Other").trim()||"Other";
+       return type==="expense"&&isSpendingExpense(t)&&sub.toLowerCase()===categoryName.toLowerCase();
+      }
+      return type==="expense"&&isSpendingExpense(t)&&!category.toLowerCase().includes("loan")&&category.toLowerCase()===categoryName.toLowerCase();
+     });
+     const hasScheduled=categoryType==="Expense"&&categoryName==="Loan EMI"&&scheduledLoanEmis>0;
+     let rows=matches.map(t=>`
+      <div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #EEE9F4;">
+       <div style="min-width:0;"><div style="font-size:13px;font-weight:700;color:#172443;overflow-wrap:anywhere;">${safe(t.name||t.description||t.category||"Transaction")}</div>
+       <div style="font-size:11px;color:#747D95;margin-top:4px;">${safe(t.date||"")} · ${safe(t.type||categoryType)}</div></div>
+       <b style="white-space:nowrap;color:#172443;">${money(safeNumber(t.amount))}</b>
+      </div>`).join("");
+     if(hasScheduled)rows+=`<div style="padding:10px 0;color:#65409A;font-size:12px;">Scheduled loan EMIs (planned, not yet recorded as paid): <b>${money(scheduledLoanEmis)}</b></div>`;
+     details.style.display="block";
+     details.innerHTML=`
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+       <div><b style="font-size:15px;">${safe(categoryName)} Transactions</b><div style="font-size:11px;color:#747D95;margin-top:3px;">${safe(categoryType)} · ${matches.length+(hasScheduled?1:0)} item(s) this month</div></div>
+       <button type="button" id="closeCategoryTransactionDetails" style="border:0;border-radius:9px;background:#EEE7F8;color:#65409A;padding:7px 10px;font-weight:700;">Close</button>
+      </div>
+      ${rows||""}
+      ${matches.length===0&&!hasScheduled?'<div style="padding:15px;text-align:center;color:#747D95;font-size:12px;">No matching transactions found for this category this month.</div>':""}
+     `;
+     const close=el("closeCategoryTransactionDetails");
+     if(close)close.addEventListener("click",()=>{details.style.display="none";details.innerHTML="";});
+     details.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+   });
   }
  }
 

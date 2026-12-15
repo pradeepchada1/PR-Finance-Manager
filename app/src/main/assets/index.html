@@ -8620,7 +8620,7 @@ function renderFinUniQLoanPaymentHistory(loan) {
   return '<div class="fuq-loan-payment-row"><div class="fuq-loan-payment-top"><div class="fuq-loan-payment-name"><b>'+safe(t.name||title)+'</b><small>'+safe(t.date||"Date not set")+' · '+title+'</small></div><div class="fuq-loan-payment-value"><strong>'+money(amount)+'</strong><span class="'+(archived?'history-only':(part?'part':'paid'))+'">'+(archived?"History only":(part?"Part-payment":"Recorded"))+'</span></div></div>'+
    (archived?'<div class="fuq-loan-history-note">This older payment is retained for reference and is not deducted again from the current opening balance.</div>':
     (hasBreakdown?'<div class="fuq-loan-payment-breakdown"><span>Principal <b>'+money(Number.isFinite(principal)?principal:0)+'</b></span><span>Interest <b>'+money(Number.isFinite(interest)?interest:0)+'</b></span></div>':'')+
-    (t.openingLoanBalance!=null||t.closingLoanBalance!=null?'<div class="fuq-loan-payment-breakdown"><span>Opening <b>'+money(t.openingLoanBalance||0)+'</b></span><span>Closing <b>'+money(t.closingLoanBalance||0)+'</b></span></div>':'')))+'</div>';
+    (t.openingLoanBalance!=null||t.closingLoanBalance!=null?'<div class="fuq-loan-payment-breakdown"><span>Opening <b>'+money(t.openingLoanBalance||0)+'</b></span><span>Closing <b>'+money(t.closingLoanBalance||0)+'</b></span></div>':''))+'</div>';
  }).join("");
 }
 function renderLoans() {

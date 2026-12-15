@@ -7207,7 +7207,7 @@ function getFinUniQAvailableMonths(includeBills=true){
  const months=new Set([today().slice(0,7)]);
  const addDate=value=>{
   const month=String(value||"").slice(0,7);
-  if(/^\\d{4}-\\d{2}$/.test(month))months.add(month);
+  if(/^\d{4}-\d{2}$/.test(month))months.add(month);
  };
  (Array.isArray(data.transactions)?data.transactions:[]).forEach(t=>addDate(t&&t.date));
  (Array.isArray(data.loans)?data.loans:[]).forEach(x=>addDate(x&&x.dueDate));
@@ -7228,7 +7228,7 @@ function populateFinUniQMonthFilter(id,allowAll){
   months.map(month=>'<option value="'+month+'">'+finUniQMonthLabel(month)+'</option>').join("");
  select.innerHTML=options;
  const valid=Array.from(select.options).some(option=>option.value===previous);
- select.value=valid?previous:(allowAll?"__all__":today().slice(0,7));
+ select.value=valid?previous:today().slice(0,7);
  return select.value;
 }
 

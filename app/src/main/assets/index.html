@@ -3000,6 +3000,11 @@ header{
             <option>Stocks</option>
             <option>Gold</option>
             <option>Fixed Deposit</option>
+            <option>Recurring Deposit</option>
+            <option>PPF / EPF / VPF</option>
+            <option>NPS</option>
+            <option>Bonds &amp; Debentures</option>
+            <option>Real Estate</option>
             <option>Other</option>
         </select>
 
@@ -4582,7 +4587,7 @@ function updateTransactionSubcategoryFields() {
       <div class="field">
         <label>Select Existing Investment</label>
         <select id="txInvestmentRecord"
-          onchange="updateTransactionLinkedRecordDetails()">
+          onchange="updateTransactionInvestmentContributionOptions();updateTransactionLinkedRecordDetails()">
           <option value="">Select Investment</option>
         </select>
       </div>
@@ -4599,7 +4604,6 @@ function updateTransactionSubcategoryFields() {
         <select id="txInvestmentContributionType"
           onchange="updateTransactionLinkedRecordDetails()">
           <option value="lumpsum">Lump-sum Contribution</option>
-          <option value="sip">SIP Contribution</option>
         </select>
       </div>
 
@@ -4616,6 +4620,45 @@ function updateTransactionSubcategoryFields() {
 
   updateTransactionLinkedRecordDetails();
  updateTransactionSelectionVisibility();
+}
+
+function getTransactionInvestmentTypes(category) {
+  const typeMap = {
+    "Mutual Funds": ["Mutual Fund"],
+    "Stocks": ["Stocks"],
+    "ETFs": ["ETF"],
+    "Fixed Deposits (FD)": ["Fixed Deposit"],
+    "Recurring Deposits (RD)": ["Recurring Deposit"],
+    "PPF / EPF / VPF": ["PPF / EPF / VPF"],
+    "NPS": ["NPS"],
+    "Gold": ["Gold"],
+    "Bonds & Debentures": ["Bonds & Debentures"],
+    "Real Estate": ["Real Estate"],
+    "Other": ["Other"]
+  };
+  return typeMap[category] || [];
+}
+
+function updateTransactionInvestmentContributionOptions(preferredValue) {
+  const contributionSelect = el("txInvestmentContributionType");
+  if (!contributionSelect) return;
+
+  const investmentId = val("txInvestmentRecord");
+  const investment = (data.investments || []).find(i =>
+    String(i.id) === String(investmentId)
+  );
+  const requested = preferredValue || val("txInvestmentContributionType") || "lumpsum";
+  const sipAllowed = !!investment &&
+    investment.type === "Mutual Fund" &&
+    investment.sipEnabled === true;
+
+  contributionSelect.innerHTML = "";
+  contributionSelect.add(new Option("Lump-sum Contribution", "lumpsum"));
+  if (sipAllowed) {
+    contributionSelect.add(new Option("SIP Contribution", "sip"));
+  }
+  contributionSelect.value =
+    requested === "sip" && sipAllowed ? "sip" : "lumpsum";
 }
 
 function updateTransactionLinkedRecordDetails() {
@@ -4676,6 +4719,7 @@ function updateTransactionLinkedRecordDetails() {
   }
 
   // INVESTMENT DETAILS
+  updateTransactionInvestmentContributionOptions();
   const investment = (data.investments || []).find(
     i => String(i.id) === String(investmentId)
   );
@@ -4795,21 +4839,19 @@ function populateTransactionLinkedRecords() {
   }
  }
 
-  // INVESTMENTS
+  // INVESTMENTS — show only records matching the selected category.
   const investmentSelect = el("txInvestmentRecord");
   const noInvestmentHint = el("txNoInvestmentHint");
-
-  if (noInvestmentHint) {
-    noInvestmentHint.style.display =
-      (Array.isArray(data.investments) && data.investments.length > 0)
-        ? "none"
-        : "block";
-  }
+  const category = val("txCategory");
+  const allowedTypes = getTransactionInvestmentTypes(category);
+  const matchingInvestments = (data.investments || []).filter(investment =>
+    investment && allowedTypes.includes(String(investment.type || ""))
+  );
 
   if (investmentSelect) {
     investmentSelect.innerHTML = '<option value="">Select Investment</option>';
 
-    (data.investments || []).forEach(investment => {
+    matchingInvestments.forEach(investment => {
       investmentSelect.add(new Option(
         `${investment.name} (${investment.type})`,
         String(investment.id)
@@ -4817,9 +4859,28 @@ function populateTransactionLinkedRecords() {
     });
 
     if (editingRecord?.investmentId) {
-      investmentSelect.value = String(editingRecord.investmentId);
+      const linkedInvestment = (data.investments || []).find(i =>
+        String(i.id) === String(editingRecord.investmentId)
+      );
+      if (linkedInvestment && allowedTypes.includes(String(linkedInvestment.type || ""))) {
+        investmentSelect.value = String(editingRecord.investmentId);
+      }
     }
   }
+
+  if (noInvestmentHint) {
+    noInvestmentHint.style.display = matchingInvestments.length ? "none" : "block";
+    noInvestmentHint.innerHTML = matchingInvestments.length
+      ? ""
+      : `No ${category || "matching"} investment found. Add one in Investment Manager first.
+        <button type="button" class="btn secondary" style="display:block;margin-top:9px;width:100%;" onclick="showPage('investments',null);document.getElementById('invName')?.focus();">
+          + Add New Investment
+        </button>`;
+  }
+
+  updateTransactionInvestmentContributionOptions(
+    editingRecord?.investmentContributionType || "lumpsum"
+  );
 }
 
 // Only genuine purchases/consumption count toward spending and budgets.
@@ -5644,6 +5705,16 @@ if (typeLower === "investment") {
 
   if (!["lumpsum", "sip"].includes(contributionType)) {
     return alert("Select a valid contribution type.");
+  }
+
+  const allowedInvestmentTypes = getTransactionInvestmentTypes(category);
+  if (!allowedInvestmentTypes.includes(String(investment.type || ""))) {
+    return alert("Select an investment that matches the chosen category.");
+  }
+
+  if (contributionType === "sip" &&
+      (investment.type !== "Mutual Fund" || investment.sipEnabled !== true)) {
+    return alert("SIP contributions are available only for Mutual Funds with SIP enabled.");
   }
 
   if (

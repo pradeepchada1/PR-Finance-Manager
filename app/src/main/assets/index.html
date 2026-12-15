@@ -2711,6 +2711,9 @@ header{
     <div class="fuq-welcome-copy">
       <h2 id="welcomeMessage">Welcome back!</h2>
       <p>Build Wealth <span>•</span> Achieve Dreams</p>
+      <div class="fuq-live-datetime" aria-label="Current date and time">
+        <span id="fuqLiveDate"></span><span class="fuq-live-separator">•</span><span id="fuqLiveTime"></span>
+      </div>
     </div>
 
     <div class="fuq-health">
@@ -15585,6 +15588,36 @@ render();
   const result=add();if(p!==tokens.length)throw Error("Check the expression");if(!Number.isFinite(result))throw Error("Result is outside the valid range");return result;
  }
  window.calculateScientific=function(){const raw=$("scientificExpression").value.trim();try{if(!raw)throw Error("Enter an expression");const result=evaluateExpression(raw);$("scientificResult").textContent=fmt(result);addHistory(raw,result);}catch(e){$("scientificResult").textContent=e.message||"Invalid expression";}};
+})();
+</script>
+
+<style id="fuq-live-datetime-style">
+#dashboard .fuq-live-datetime{
+ display:flex;align-items:center;flex-wrap:nowrap;gap:5px;
+ margin-top:5px;min-width:0;white-space:nowrap;
+ color:#76679a;font-size:10px;font-weight:650;line-height:1.35;
+ font-variant-numeric:tabular-nums;letter-spacing:.05px;
+}
+#dashboard .fuq-live-datetime span{display:inline-block}
+#dashboard .fuq-live-datetime .fuq-live-separator{opacity:.65}
+@media(max-width:360px){
+ #dashboard .fuq-live-datetime{font-size:9px;gap:4px}
+}
+</style>
+<script id="fuq-live-datetime-script">
+(function(){
+ const dateNode=document.getElementById("fuqLiveDate");
+ const timeNode=document.getElementById("fuqLiveTime");
+ if(!dateNode||!timeNode)return;
+ const dateFormat=new Intl.DateTimeFormat("en-IN",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+ const timeFormat=new Intl.DateTimeFormat("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
+ function updateFinUniQLiveDateTime(){
+  const now=new Date();
+  dateNode.textContent=dateFormat.format(now);
+  timeNode.textContent=timeFormat.format(now);
+ }
+ updateFinUniQLiveDateTime();
+ window.setInterval(updateFinUniQLiveDateTime,1000);
 })();
 </script>
 

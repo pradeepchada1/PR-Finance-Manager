@@ -2600,6 +2600,28 @@ header{
  #reports #healthReport .health-tier-scale span{font-size:9px}
 }
 
+
+/* Fin UniQ multi-loan manager — unified lavender cards and per-loan history */
+.fuq-loan-overview{background:linear-gradient(135deg,#7654C8,#60419F);border-radius:17px;padding:16px;color:#fff;margin:0 0 12px;box-shadow:0 8px 22px rgba(89,62,145,.16)}
+.fuq-loan-overview-main small,.fuq-loan-overview-stats small{display:block;color:#EEE8FA;font-size:10px;letter-spacing:.5px}
+.fuq-loan-overview-main strong{display:block;font-size:25px;margin-top:5px}
+.fuq-loan-overview-stats{display:grid;grid-template-columns:1.25fr .8fr .9fr;gap:8px;border-top:1px solid #ffffff35;margin-top:13px;padding-top:11px}
+.fuq-loan-overview-stats b{display:block;font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+.fuq-loan-card{background:#fff;border:1px solid #E6E0F0;border-radius:17px;padding:13px;margin:10px 0;box-shadow:0 5px 18px rgba(37,43,83,.055);color:#172443}
+.fuq-loan-card-head{display:flex;align-items:center;gap:10px;min-width:0}
+.fuq-loan-type-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:13px;background:#F0EBFC;color:#7654C8;font-size:21px;font-weight:800}
+.fuq-loan-card-title{flex:1;min-width:0}.fuq-loan-card-title b{display:block;font-size:14px;overflow-wrap:anywhere}.fuq-loan-card-title small{display:block;color:#747D95;font-size:10px;margin-top:3px}
+.fuq-loan-status{font-size:9px;font-weight:800;padding:6px 9px;border-radius:20px;white-space:nowrap}.fuq-loan-status.active{background:#E8F6EF;color:#21865E}.fuq-loan-status.closed{background:#F1EFF5;color:#777184}
+.fuq-loan-balance{background:#F7F4FC;border:1px solid #ECE5F5;border-radius:12px;padding:11px;margin-top:12px}.fuq-loan-balance small,.fuq-loan-metrics small{display:block;color:#747D95;font-size:10px}.fuq-loan-balance strong{display:block;color:#65409A;font-size:22px;margin-top:4px;overflow-wrap:anywhere}
+.fuq-loan-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px;padding:12px 2px}.fuq-loan-metrics b{display:block;color:#172443;font-size:12px;margin-top:4px;overflow-wrap:anywhere}.fuq-loan-metrics b small{display:inline;font-size:9px}
+.fuq-loan-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fuq-loan-card-actions button{border:1px solid #DED3EF;border-radius:10px;padding:10px 8px;font-size:11px;font-weight:700}.fuq-loan-primary{background:#7654C8;color:#fff}.fuq-loan-secondary{background:#F1ECFA;color:#60419F}
+.fuq-loan-history{border-top:1px solid #ECE7F2;margin-top:12px;padding-top:10px}.fuq-loan-history summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:#49316F;padding:3px 0}.fuq-loan-history summary::-webkit-details-marker{display:none}.fuq-loan-history summary:after{content:"＋";font-size:16px;color:#7654C8}.fuq-loan-history[open] summary:after{content:"−"}.fuq-loan-history-count{margin-left:auto;color:#747D95;font-size:10px;font-weight:600}
+.fuq-loan-history-list{padding-top:8px}.fuq-loan-payment-row{padding:10px 0;border-top:1px solid #F0ECF5}.fuq-loan-payment-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.fuq-loan-payment-name{min-width:0}.fuq-loan-payment-name b{display:block;font-size:11px;color:#172443;overflow-wrap:anywhere}.fuq-loan-payment-name small{display:block;font-size:10px;color:#747D95;margin-top:4px}.fuq-loan-payment-value{text-align:right;flex:0 0 auto}.fuq-loan-payment-value strong{display:block;font-size:12px;color:#172443}.fuq-loan-payment-value span{display:inline-block;font-size:9px;font-weight:700;padding:4px 6px;border-radius:15px;margin-top:4px;background:#E8F6EF;color:#21865E}.fuq-loan-payment-value span.part{background:#FFF3DF;color:#A66B13}.fuq-loan-payment-value span.history-only{background:#F0EBFC;color:#7654C8}
+.fuq-loan-payment-breakdown{display:flex;gap:16px;flex-wrap:wrap;margin-top:7px;color:#747D95;font-size:9px}.fuq-loan-payment-breakdown b{color:#35415B;margin-left:3px}.fuq-loan-history-note{margin-top:7px;padding:8px;border-radius:8px;background:#F4F0FA;color:#65577C;font-size:10px;line-height:1.45}.fuq-loan-history-empty{padding:14px 8px;text-align:center;color:#747D95;font-size:11px}
+.fuq-loan-footer{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #ECE7F2;margin-top:10px;padding-top:9px}.fuq-loan-footer button{border:0;background:#F0EBFC;color:#65409A;border-radius:8px;padding:7px 12px;font-size:10px;font-weight:700}.fuq-loan-footer button.delete{background:#FCECEF;color:#B83F58}
+.fuq-loan-empty{background:#fff;border:1px dashed #D9CFE8;border-radius:15px;padding:25px 15px;text-align:center;color:#747D95}.fuq-loan-empty div{font-size:28px;color:#7654C8;margin-bottom:7px}.fuq-loan-empty b,.fuq-loan-empty span{display:block}.fuq-loan-empty b{color:#172443;font-size:13px}.fuq-loan-empty span{font-size:11px;margin-top:5px;line-height:1.5}
+@media(max-width:360px){.fuq-loan-card{padding:11px}.fuq-loan-overview-stats{gap:5px}.fuq-loan-overview-stats b{font-size:10px}.fuq-loan-balance strong{font-size:20px}}
+
 </style>
 </head>
 <body>
@@ -8537,194 +8559,52 @@ if (
   render();
  }
 
-function renderLoans() {
-
- const loans = Array.isArray(data.loans)
-  ? data.loans
-  : [];
-
- const totalOutstanding = safeTotal(loans, "balance");
-
- if (el("loanSummary")) {
-  el("loanSummary").innerHTML = `
-   <div style="
-    background:linear-gradient(135deg,#10294d,#0b203c);
-    border:1px solid rgba(233,185,79,.3);
-    border-radius:13px;
-    padding:12px 14px;
-    margin-bottom:9px;
-   ">
-    <div style="
-     color:#a9bad2;
-     font-size:11px;
-    ">TOTAL OUTSTANDING LOANS</div>
-
-    <div style="
-     color:#e9b94f;
-     font-size:21px;
-     font-weight:700;
-     margin-top:4px;
-    ">${money(totalOutstanding)}</div>
-   </div>
-  `;
- }
-
- const loanList = el("loanList");
- if (!loanList) {
-  console.warn("Fin UniQ: loanList element is missing; skipping Loan Manager list render.");
-  return;
- }
- loanList.innerHTML = loans.length
-  ? loans.map(loan => {
-
-   if (!loan || typeof loan !== "object") return "";
-
-   return `
-    <div style="
-     background:${getCreditCardTheme(loan.name).background};
-     border:1px solid rgba(233,185,79,.18);
-     border-radius:12px;
-     padding:10px 12px;
-     margin-bottom:7px;
-    ">
-
-     <div style="
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:10px;
-     ">
-      <b style="
-       color:#fff;
-       font-size:13px;
-       overflow-wrap:anywhere;
-      ">${safe(loan.name)}</b>
-
-      <b style="
-       color:#e9b94f;
-       font-size:15px;
-       white-space:nowrap;
-      ">${money(loan.balance)}</b>
-     </div>
-
-     <div style="
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:5px 10px;
-      margin-top:8px;
-      padding-top:7px;
-      border-top:1px solid rgba(255,255,255,.07);
-     ">
-      <div>
-       <small style="color:${getCreditCardTheme(loan.name).muted};font-size:10px;">Interest Rate</small>
-       <div style="color:#fff;font-size:12px;">
-        ${safe(loan.rate)}%
-       </div>
-      </div>
-
-      <div style="
- margin-top:7px;
- padding:7px 9px;
- background:rgba(233,185,79,.07);
- border:1px solid rgba(233,185,79,.18);
- border-radius:8px;
-">
- <div style="
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  font-size:10px;
- ">
-  <span style="color:#9fb2ca;">Bank Verified Balance</span>
-  <b style="color:#e9b94f;">
-   ${loan.bankVerifiedBalance != null
-     ? money(loan.bankVerifiedBalance)
-     : "Not verified"}
-  </b>
- </div>
-
- <div style="
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  margin-top:4px;
-  font-size:10px;
- ">
-  <span style="color:#9fb2ca;">Statement Date</span>
-  <span style="color:#fff;">
-   ${safe(loan.bankVerifiedDate || "—")}
-  </span>
- </div>
-
- ${loan.bankVerifiedBalance != null ? `
-  <div style="
-   display:flex;
-   justify-content:space-between;
-   gap:8px;
-   margin-top:4px;
-   font-size:10px;
-  ">
-   <span style="color:#9fb2ca;">Difference (Bank − Calculated)</span>
-   <b style="color:#fff;">
-    ${money(
-      Number(loan.bankVerifiedBalance) -
-      Number(loan.balance || 0)
-    )}
-   </b>
-  </div>
- ` : ""}
-</div>
-
-      <div>
-       <small style="color:#9fb2ca;font-size:10px;">Monthly EMI</small>
-       <div style="color:#fff;font-size:12px;">
-        ${money(loan.payment)}
-       </div>
-      </div>
-
-      <div>
-       <small style="color:#9fb2ca;font-size:10px;">Remaining Months</small>
-       <div style="color:#fff;font-size:12px;">
-        ${safe(loan.months || "—")}
-       </div>
-      </div>
-     </div>
-
-     <div style="margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.07);">
-      <button class="btn small" style="padding:5px 10px;font-size:10px;"
-       onclick="recordLoanPartPayment('${loan.id}')">Record Part-Payment</button>
-       <button class="btn secondary small"
- style="padding:5px 10px;font-size:10px;margin-left:5px;"
- onclick="reconcileLoanBalance('${loan.id}')">
- Reconcile Bank Balance
-</button>
-      ${renderLinkedTransactionHistory("Loan Payment History",(data.transactions||[]).filter(t=>t&&String(t.loanId||"")===String(loan.id)),"loan")}
-     </div>
-
-     <div style="
-      display:flex;
-      justify-content:flex-end;
-      gap:6px;
-      border-top:1px solid rgba(255,255,255,.07);
-      padding-top:7px;
-      margin-top:7px;
-     ">
-      <button class="btn secondary small"
-       style="padding:4px 11px;font-size:10px;"
-       onclick="editLoan('${loan.id}')">Edit</button>
-
-      <button class="btn danger small"
-       style="padding:4px 11px;font-size:10px;"
-       onclick="deleteItem('loans','${loan.id}')">Delete</button>
-     </div>
-
-    </div>
-   `;
-
-  }).join("")
-  : "<div class='empty'>No loans entered yet</div>";
+function getFinUniQLoanType(name) {
+ const value=String(name||"").toLowerCase();
+ if(value.includes("home")) return {label:"Home Loan",icon:"⌂",tone:"home"};
+ if(value.includes("personal")) return {label:"Personal Loan",icon:"♙",tone:"personal"};
+ if(value.includes("soft")) return {label:"Soft Loan",icon:"✦",tone:"soft"};
+ if(value.includes("gold")) return {label:"Gold Loan",icon:"◇",tone:"gold"};
+ return {label:"Other Loan",icon:"₹",tone:"other"};
 }
-
+function getFinUniQLoanPayments(loan) {
+ const transactions=Array.isArray(data.transactions)?data.transactions:[];
+ const ids=new Set();
+ [loan.paymentHistory,loan.baselinePaymentHistory].forEach(list=>(Array.isArray(list)?list:[]).forEach(item=>{
+  const id=String(item?.transactionId||item?.id||"");if(id)ids.add(id);
+ }));
+ const linked=transactions.filter(t=>t&&(String(t.loanId||"")===String(loan.id)||ids.has(String(t.id||""))));
+ const unique=new Map();linked.forEach(t=>unique.set(String(t.id||t.date+"_"+t.amount),t));
+ return Array.from(unique.values()).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+}
+function renderFinUniQLoanPaymentHistory(loan) {
+ const payments=getFinUniQLoanPayments(loan);
+ if(!payments.length)return '<div class="fuq-loan-history-empty">No payments recorded for this loan yet.</div>';
+ return payments.map(t=>{
+  const part=t.transactionRole==="loan_prepayment",archived=t.loanBaselineHistorical===true;
+  const title=part?"Part-payment":(["loan_emi","loan_emi_manual"].includes(String(t.transactionRole||""))?"EMI payment":"Loan payment");
+  const principal=Number(t.principalAmount),interest=Number(t.interestAmount),hasBreakdown=Number.isFinite(principal)||Number.isFinite(interest),amount=Number(t.amount||0);
+  return '<div class="fuq-loan-payment-row"><div class="fuq-loan-payment-top"><div class="fuq-loan-payment-name"><b>'+safe(t.name||title)+'</b><small>'+safe(t.date||"Date not set")+' · '+title+'</small></div><div class="fuq-loan-payment-value"><strong>'+money(amount)+'</strong><span class="'+(archived?'history-only':(part?'part':'paid'))+'">'+(archived?"History only":(part?"Part-payment":"Recorded"))+'</span></div></div>'+
+   (archived?'<div class="fuq-loan-history-note">This older payment is retained for reference and is not deducted again from the current opening balance.</div>':
+    (hasBreakdown?'<div class="fuq-loan-payment-breakdown"><span>Principal <b>'+money(Number.isFinite(principal)?principal:0)+'</b></span><span>Interest <b>'+money(Number.isFinite(interest)?interest:0)+'</b></span></div>':'')+
+    (t.openingLoanBalance!=null||t.closingLoanBalance!=null?'<div class="fuq-loan-payment-breakdown"><span>Opening <b>'+money(t.openingLoanBalance||0)+'</b></span><span>Closing <b>'+money(t.closingLoanBalance||0)+'</b></span></div>':'')))+'</div>';
+ }).join("");
+}
+function renderLoans() {
+ const loans=Array.isArray(data.loans)?data.loans.filter(l=>l&&typeof l==="object"):[];
+ const totalOutstanding=safeTotal(loans,"balance"),monthlyTotal=loans.reduce((sum,l)=>sum+Math.max(0,Number(l.payment)||0),0),totalPayments=loans.reduce((sum,l)=>sum+getFinUniQLoanPayments(l).length,0);
+ const summary=el("loanSummary");
+ if(summary)summary.innerHTML='<div class="fuq-loan-overview"><div class="fuq-loan-overview-main"><small>TOTAL OUTSTANDING</small><strong>'+money(totalOutstanding)+'</strong></div><div class="fuq-loan-overview-stats"><div><small>Monthly payments</small><b>'+money(monthlyTotal)+'</b></div><div><small>Active loans</small><b>'+loans.filter(l=>Number(l.balance)>0).length+'</b></div><div><small>Payment entries</small><b>'+totalPayments+'</b></div></div></div>';
+ const host=el("loanList");if(!host){console.warn("Fin UniQ: loanList element is missing.");return;}
+ host.innerHTML=loans.length?loans.map(loan=>{
+  const type=getFinUniQLoanType(loan.name),payments=getFinUniQLoanPayments(loan),balance=Math.max(0,Number(loan.balance)||0),rate=Number(loan.rate)||0,emi=Math.max(0,Number(loan.payment)||0),due=loan.dueDate?String(loan.dueDate):"Not set",id=String(loan.id).replace(/'/g,"\\'");
+  return '<article class="fuq-loan-card fuq-loan-'+type.tone+'"><div class="fuq-loan-card-head"><div class="fuq-loan-type-icon">'+type.icon+'</div><div class="fuq-loan-card-title"><b>'+safe(loan.name||type.label)+'</b><small>'+type.label+'</small></div><span class="fuq-loan-status '+(balance>0?"active":"closed")+'">'+(balance>0?"Active":"Closed")+'</span></div>'+
+   '<div class="fuq-loan-balance"><small>Current outstanding</small><strong>'+money(balance)+'</strong></div><div class="fuq-loan-metrics"><div><small>Monthly payment</small><b>'+money(emi)+'</b></div><div><small>Interest rate</small><b>'+safe(rate)+'%</b></div><div><small>Remaining tenure</small><b>'+safe(loan.months||"—")+' <small>months</small></b></div><div><small>Next due date</small><b>'+safe(due)+'</b></div></div>'+
+   '<div class="fuq-loan-card-actions"><button class="fuq-loan-primary" onclick="recordLoanPartPayment(\''+id+'\')">＋ Part-payment</button><button class="fuq-loan-secondary" onclick="reconcileLoanBalance(\''+id+'\')">Reconcile</button></div>'+
+   '<details class="fuq-loan-history"><summary><span>Payment history</span><span class="fuq-loan-history-count">'+payments.length+' entries</span></summary><div class="fuq-loan-history-list">'+renderFinUniQLoanPaymentHistory(loan)+'</div></details>'+
+   '<div class="fuq-loan-footer"><button onclick="editLoan(\''+id+'\')">Edit loan</button><button class="delete" onclick="deleteItem(\'loans\',\''+id+'\')">Delete</button></div></article>';
+ }).join(""):'<div class="fuq-loan-empty"><div>♧</div><b>No loans added yet</b><span>Add your home, personal, soft, gold or other loan to track them separately.</span></div>';
+}
 function recordLoanPartPayment(id) {
 
   const loan = (data.loans || []).find(

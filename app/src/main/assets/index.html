@@ -5324,6 +5324,27 @@ function recalculateBillPayments(bill){
 }
  
 
+function isTransactionForCardPurchase(transaction, card) {
+  if (!transaction || !card || card.id == null) return false;
+
+  const isPurchase =
+    transaction.paymentLinkType === "card_purchase" ||
+    transaction.transactionRole === "card_purchase" ||
+    (
+      transaction.transactionSubcategory === "Credit Card Purchase" &&
+      transaction.type === "Expense"
+    );
+
+  const linkedCardId =
+    transaction.paymentLinkId ??
+    transaction.cardId ??
+    transaction.creditCardId;
+
+  return isPurchase &&
+    linkedCardId != null &&
+    String(linkedCardId) === String(card.id);
+}
+
 function populateTransactionCardPurchases() {
   const select = el("txCardOriginalPurchase");
   if (!select) return;
@@ -5331,6 +5352,11 @@ function populateTransactionCardPurchases() {
   select.innerHTML = '<option value="">Select Purchase</option>';
 
   const cardId = val("txCardRecord");
+  const card = (data.cards || []).find(c =>
+    c && String(c.id) === String(cardId)
+  );
+
+  if (!card) return;
 
   const editingRecord = (data.transactions || []).find(t =>
     t &&
@@ -5339,13 +5365,10 @@ function populateTransactionCardPurchases() {
   );
 
   const purchases = (data.transactions || []).filter(t =>
-    t &&
-    t.paymentLinkType === "card_purchase" &&
-    String(t.paymentLinkId) === String(cardId)
+    isTransactionForCardPurchase(t, card)
   );
 
   purchases.forEach(purchase => {
-
     const refunded = (data.transactions || [])
       .filter(t =>
         t &&
@@ -5365,11 +5388,19 @@ function populateTransactionCardPurchases() {
 
     if (refundable > 0) {
       select.add(new Option(
-        `${purchase.name} — Refundable ₹${refundable.toLocaleString("en-IN")}`,
+        `${purchase.name || "Card purchase"} — Refundable ₹${refundable.toLocaleString("en-IN")}`,
         String(purchase.id)
       ));
     }
   });
+
+  if (select.options.length === 1) {
+    select.add(new Option(
+      "No refundable purchases found for this card",
+      ""
+    ));
+    select.options[1].disabled = true;
+  }
 }
 
 function addTransaction() {
@@ -5519,8 +5550,7 @@ let existingLoanTransactionSnapshot = null;
   const purchase = (data.transactions || []).find(t =>
     t &&
     String(t.id) === String(purchaseId) &&
-    t.paymentLinkType === "card_purchase" &&
-    String(t.paymentLinkId) === String(card.id)
+    isTransactionForCardPurchase(t, card)
   );
 
   if (!purchase) {

@@ -2535,6 +2535,36 @@ header{
 </style>
 
 
+<style>
+/* Fin UniQ advanced calculator pages */
+#simpleCalculator .calc-tool-shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 15px}
+#simpleCalculator .calc-tool-shortcuts button{min-height:66px;border:1px solid #e7def2;border-radius:13px;background:#f6f2fb;color:#594080;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:700}
+#simpleCalculator .calc-tool-shortcuts b{font-size:21px}
+#simpleCalculator .calc-tool-shortcuts span{font-size:10px}
+.calc-tool-shell{background:linear-gradient(150deg,#fff,#faf8ff);border:1px solid #e9e2f3;border-radius:19px;padding:15px;box-shadow:0 8px 24px rgba(68,48,112,.07);color:#30294a}
+.calc-tool-shell .calc-back{border-radius:20px;margin-bottom:17px}
+.calc-tool-heading h2{margin:5px 0;color:#30234F}.calc-tool-heading p{font-size:12px;color:#858099;margin:0 0 18px}
+.calc-tool-shell label{display:block;color:#6f6680;font-size:12px;margin:8px 0 4px}
+.calc-convert-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.calc-convert-result{display:flex;align-items:center;min-height:43px;padding:10px;border:1px solid #e3d9ef;border-radius:10px;background:#f7f3fc;color:#30234F;font-weight:800;margin:5px 0 12px;overflow-wrap:anywhere}
+.calc-convert-answer{padding:16px;border-radius:14px;background:linear-gradient(135deg,#30234F,#674F91);color:#fff;margin-top:12px}
+.calc-convert-answer small{display:block;color:#e2d8f0;font-size:10px;letter-spacing:1px}
+.calc-convert-answer strong{display:block;font-size:24px;margin-top:7px;overflow-wrap:anywhere}
+.calc-tool-note{font-size:11px;color:#858099;line-height:1.5;margin-top:14px}
+.calc-angle-row{display:flex;align-items:center;justify-content:space-between;margin:8px 0;color:#6f6680;font-size:13px}
+.calc-scientific-input{font-size:18px!important;min-height:54px!important}
+.calc-scientific-result{min-height:46px;text-align:right;font-size:25px;font-weight:800;color:#594080;padding:8px 4px;overflow-wrap:anywhere}
+.calc-scientific-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.calc-scientific-grid button{min-height:48px;border:1px solid #e8e1f1;border-radius:11px;background:#f5f1fa;color:#57417e;font-weight:750;font-size:15px}
+.calc-scientific-grid button:active{transform:scale(.96)}
+.calc-scientific-grid .calc-scientific-equal{background:linear-gradient(135deg,#8d6bcf,#7050b7);color:#fff}
+.calc-history-list{display:grid;gap:8px;margin-top:12px}
+.calc-history-item{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;padding:13px;border:1px solid #e8e1f1;border-radius:12px;background:#fff;color:#30294a}
+.calc-history-item span{font-size:12px;color:#817994;overflow-wrap:anywhere}
+.calc-history-item b{font-size:16px;color:#49316F}
+.calc-history-item small{grid-column:1/-1;color:#9a93a7;font-size:10px}
+@media(max-width:380px){.calc-tool-shell{padding:11px}.calc-convert-grid{gap:7px}.calc-scientific-grid{gap:6px}.calc-scientific-grid button{min-height:44px;font-size:13px}}
+</style>
 </head>
 <body>
 
@@ -3349,11 +3379,16 @@ header{
  <p class="calc-hub-note">All results are estimates. Investment returns are not guaranteed and actual loan schedules may vary.</p>
 </section>
 
-<!-- SIMPLE CALCULATOR -->
+<!-- STANDARD CALCULATOR -->
 <section id="simpleCalculator" class="page">
  <div class="calc-simple-shell">
   <button class="btn secondary calc-back" onclick="showPage('calculators',null)">← Back to Calculators</button>
-  <div class="calc-simple-heading"><div class="calc-hub-kicker">FIN UNIQ · QUICK TOOL</div><h2>Simple Calculator</h2><p>Fast arithmetic whenever you need it.</p></div>
+  <div class="calc-simple-heading"><div class="calc-hub-kicker">FIN UNIQ · SMART CALCULATOR</div><h2>Calculator</h2><p>Standard calculations and advanced tools.</p></div>
+  <div class="calc-tool-shortcuts">
+   <button onclick="showPage('unitConverter',null)"><b>⇄</b><span>Unit converter</span></button>
+   <button onclick="showPage('scientificCalculator',null)"><b>ƒ(x)</b><span>Scientific</span></button>
+   <button onclick="showPage('calcHistory',null);renderCalcHistory()"><b>◷</b><span>History</span></button>
+  </div>
   <div class="calc-display">
    <div id="simpleCalcExpression" aria-live="polite">Ready</div>
    <output id="simpleCalcDisplay" aria-live="polite">0</output>
@@ -3365,6 +3400,50 @@ header{
    <button class="calc-key" data-calc="1">1</button><button class="calc-key" data-calc="2">2</button><button class="calc-key" data-calc="3">3</button><button class="calc-key calc-key-op" data-calc="+">+</button>
    <button class="calc-key calc-key-soft" data-calc="sign">±</button><button class="calc-key" data-calc="0">0</button><button class="calc-key" data-calc=".">.</button><button class="calc-key calc-key-equal" data-calc="=">=</button>
   </div>
+ </div>
+</section>
+
+<section id="unitConverter" class="page">
+ <div class="calc-tool-shell">
+  <button class="btn secondary calc-back" onclick="showPage('simpleCalculator',null)">← Back to Calculator</button>
+  <div class="calc-tool-heading"><div class="calc-hub-kicker">FIN UNIQ · CONVERSION TOOLS</div><h2>Unit Converter</h2><p>Convert common measurements instantly, fully offline.</p></div>
+  <label for="unitCategory">Conversion category</label><select id="unitCategory" onchange="updateUnitOptions()"></select>
+  <div class="calc-convert-grid">
+   <div><label for="unitFromValue">From</label><input id="unitFromValue" type="number" inputmode="decimal" value="1" oninput="convertUnits()"><select id="unitFrom" onchange="convertUnits()"></select></div>
+   <div><label for="unitToValue">To</label><output id="unitToValue" class="calc-convert-result">0</output><select id="unitTo" onchange="convertUnits()"></select></div>
+  </div>
+  <div class="calc-convert-answer"><small>CONVERTED VALUE</small><strong id="unitResult">0</strong></div>
+  <p class="calc-tool-note">Temperature conversions use exact offset formulas. Other conversions use standard unit factors.</p>
+ </div>
+</section>
+
+<section id="scientificCalculator" class="page">
+ <div class="calc-tool-shell">
+  <button class="btn secondary calc-back" onclick="showPage('simpleCalculator',null)">← Back to Calculator</button>
+  <div class="calc-tool-heading"><div class="calc-hub-kicker">FIN UNIQ · ADVANCED MATH</div><h2>Scientific Calculator</h2><p>Trigonometry, powers, roots and logarithms.</p></div>
+  <div class="calc-angle-row"><span>Angle mode</span><button id="calcAngleMode" class="btn secondary small" onclick="toggleCalcAngle()">DEG</button></div>
+  <input id="scientificExpression" class="calc-scientific-input" value="" placeholder="Enter expression" inputmode="none" onkeydown="if(event.key==='Enter')calculateScientific()">
+  <div id="scientificResult" class="calc-scientific-result">0</div>
+  <div class="calc-scientific-grid">
+   <button onclick="insertScientific('sin(')">sin</button><button onclick="insertScientific('cos(')">cos</button><button onclick="insertScientific('tan(')">tan</button><button onclick="insertScientific('sqrt(')">√</button>
+   <button onclick="insertScientific('asin(')">sin⁻¹</button><button onclick="insertScientific('acos(')">cos⁻¹</button><button onclick="insertScientific('atan(')">tan⁻¹</button><button onclick="insertScientific('^2')">x²</button>
+   <button onclick="insertScientific('log(')">log</button><button onclick="insertScientific('ln(')">ln</button><button onclick="insertScientific('π')">π</button><button onclick="insertScientific('^')">xʸ</button>
+   <button onclick="insertScientific('(')">(</button><button onclick="insertScientific(')')">)</button><button onclick="insertScientific('!')">n!</button><button onclick="insertScientific('/')">÷</button>
+   <button onclick="insertScientific('7')">7</button><button onclick="insertScientific('8')">8</button><button onclick="insertScientific('9')">9</button><button onclick="insertScientific('*')">×</button>
+   <button onclick="insertScientific('4')">4</button><button onclick="insertScientific('5')">5</button><button onclick="insertScientific('6')">6</button><button onclick="insertScientific('-')">−</button>
+   <button onclick="insertScientific('1')">1</button><button onclick="insertScientific('2')">2</button><button onclick="insertScientific('3')">3</button><button onclick="insertScientific('+')">+</button>
+   <button onclick="insertScientific('0')">0</button><button onclick="insertScientific('.')">.</button><button onclick="clearScientific()">AC</button><button class="calc-scientific-equal" onclick="calculateScientific()">=</button>
+  </div>
+  <p class="calc-tool-note">Functions: sin, cos, tan, inverse trig, square root, log, ln, powers and factorial. Use parentheses for function arguments.</p>
+ </div>
+</section>
+
+<section id="calcHistory" class="page">
+ <div class="calc-tool-shell">
+  <button class="btn secondary calc-back" onclick="showPage('simpleCalculator',null)">← Back to Calculator</button>
+  <div class="calc-tool-heading"><div class="calc-hub-kicker">FIN UNIQ · YOUR ACTIVITY</div><h2>Calculation History</h2><p>Your recent calculations are saved on this device only.</p></div>
+  <div class="row"><strong>Recent calculations</strong><button class="btn danger small" onclick="clearCalcHistory()">Clear history</button></div>
+  <div id="calcHistoryList" class="calc-history-list"></div>
  </div>
 </section>
 
@@ -3987,7 +4066,10 @@ function num(id){ const raw=val(id); return raw.trim()===""?0:Number(raw); }
 window.FinUniQPageParents = {
     mfCalculator: "calculators",
     loanCalculators: "calculators",
-    simpleCalculator: "calculators"
+    simpleCalculator: "calculators",
+    unitConverter: "simpleCalculator",
+    scientificCalculator: "simpleCalculator",
+    calcHistory: "simpleCalculator"
 };
 
 function openHeaderPage(id) {
@@ -15427,23 +15509,74 @@ render();
 
 
 <script>
-/* Fin UniQ simple calculator - no eval, offline arithmetic */
+/* Fin UniQ calculator suite — offline, no eval */
 (function(){
+ const HISTORY_KEY="finuniq_calculator_history_v1";
+ const $=id=>document.getElementById(id);
+ const fmt=n=>Number.isFinite(n)?Number(n.toPrecision(12)).toLocaleString("en-IN",{maximumFractionDigits:10}):"Error";
  let current="0",stored=null,operator=null,replaceNext=false,lastExpression="";
- const display=document.getElementById("simpleCalcDisplay");
- const expression=document.getElementById("simpleCalcExpression");
- if(!display||display.dataset.bound==="1")return;
- display.dataset.bound="1";
- const fmt=n=>{if(!Number.isFinite(n))return "Error";const v=Number(n.toPrecision(12));return v.toLocaleString("en-IN",{maximumFractionDigits:10,useGrouping:true});};
- function paint(){display.textContent=fmt(Number(current));expression.textContent=lastExpression||"Ready";}
+ function addHistory(expression,result){
+  try{let a=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");a.unshift({expression,result:String(result),time:new Date().toISOString()});localStorage.setItem(HISTORY_KEY,JSON.stringify(a.slice(0,100)));}catch(e){console.warn("Calculator history unavailable",e);}
+ }
+ const display=$("simpleCalcDisplay"),expression=$("simpleCalcExpression");
+ function paint(){if(display)display.textContent=fmt(Number(current));if(expression)expression.textContent=lastExpression||"Ready";}
  function clear(){current="0";stored=null;operator=null;replaceNext=false;lastExpression="";paint();}
  function inputDigit(d){if(replaceNext){current=d==="."?"0.":d;replaceNext=false;}else if(d==="."){if(!current.includes("."))current+=".";}else current=current==="0"?d:current+d;paint();}
  function calculate(a,b,op){if(op==="+")return a+b;if(op==="−")return a-b;if(op==="×")return a*b;if(op==="÷")return b===0?NaN:a/b;return b;}
  function choose(op){const n=Number(current);if(!Number.isFinite(n))return;if(operator&&stored!==null&&!replaceNext){const result=calculate(stored,n,operator);if(!Number.isFinite(result)){current="0";lastExpression="Cannot divide by zero";stored=null;operator=null;replaceNext=true;paint();return;}current=String(Number(result.toPrecision(12)));stored=Number(current);}else stored=n;operator=op;lastExpression=fmt(stored)+" "+op;replaceNext=true;paint();}
- function equal(){if(operator===null||stored===null)return;const a=stored,b=Number(current),op=operator,result=calculate(a,b,op);lastExpression=fmt(a)+" "+op+" "+fmt(b)+" =";current=Number.isFinite(result)?String(Number(result.toPrecision(12))):"0";if(!Number.isFinite(result))lastExpression="Cannot divide by zero";stored=null;operator=null;replaceNext=true;paint();}
- function press(key){if(key>="0"&&key<="9"||key==="."){inputDigit(key);return;}if(key==="clear"){clear();return;}if(key==="back"){if(!replaceNext)current=current.length>1?current.slice(0,-1):"0";paint();return;}if(key==="sign"){current=String(-Number(current));paint();return;}if(key==="%"){current=String(Number(current)/100);paint();return;}if(key==="="){equal();return;}if(["+","−","×","÷"].includes(key)){choose(key);}}
+ function equal(){if(operator===null||stored===null)return;const a=stored,b=Number(current),op=operator,result=calculate(a,b,op),expr=fmt(a)+" "+op+" "+fmt(b);lastExpression=expr+" =";current=Number.isFinite(result)?String(Number(result.toPrecision(12))):"0";if(!Number.isFinite(result))lastExpression="Cannot divide by zero";else addHistory(expr,result);stored=null;operator=null;replaceNext=true;paint();}
+ function press(key){if((key>="0"&&key<="9")||key==="."){inputDigit(key);return;}if(key==="clear"){clear();return;}if(key==="back"){if(!replaceNext)current=current.length>1?current.slice(0,-1):"0";paint();return;}if(key==="sign"){current=String(-Number(current));paint();return;}if(key==="%"){current=String(Number(current)/100);paint();return;}if(key==="="){equal();return;}if(["+","−","×","÷"].includes(key))choose(key);}
  document.querySelectorAll("#simpleCalculator [data-calc]").forEach(b=>b.addEventListener("click",()=>press(b.dataset.calc)));
  paint();
+ window.renderCalcHistory=function(){
+  const host=$("calcHistoryList");if(!host)return;let rows=[];try{rows=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){}
+  host.innerHTML=rows.length?rows.map((x,i)=>'<button class="calc-history-item" onclick="reuseCalcHistory('+i+')"><span>'+String(x.expression).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</span><b>'+String(x.result).replace(/[&<>"]/g,"")+'</b><small>'+new Date(x.time).toLocaleString()+'</small></button>').join(""):'<div class="empty">No calculations yet. Your completed calculations will appear here.</div>';
+ };
+ window.reuseCalcHistory=function(i){let rows=[];try{rows=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){}if(rows[i]){current=String(rows[i].result);lastExpression=rows[i].expression+" =";stored=null;operator=null;replaceNext=true;paint();showPage("simpleCalculator",null);}};
+ window.clearCalcHistory=function(){if(!confirm("Clear all calculator history on this device?"))return;localStorage.removeItem(HISTORY_KEY);renderCalcHistory();};
+ const unitData={
+  Length:{Meter:1,Kilometer:1000,Centimeter:.01,Millimeter:.001,Mile:1609.344,Yard:.9144,Foot:.3048,Inch:.0254},
+  Weight:{Kilogram:1,Gram:.001,Milligram:.000001,Tonne:1000,Pound:.45359237,Ounce:.028349523125},
+  Area:{'Square meter':1,'Square kilometer':1000000,'Square centimeter':.0001,'Square foot':.09290304,Acre:4046.8564224,Hectare:10000},
+  Volume:{Liter:1,Milliliter:.001,'Cubic meter':1000,'US gallon':3.785411784,Cup:.2365882365},
+  Speed:{'Meter/second':1,'Kilometer/hour':.2777777778,'Mile/hour':.44704,Knot:.514444},
+  Time:{Second:1,Minute:60,Hour:3600,Day:86400,Week:604800},
+  'Data storage':{Byte:1,KB:1000,MB:1000000,GB:1000000000,TB:1000000000000,Kibibyte:1024,Mebibyte:1048576,Gibibyte:1073741824},
+  Pressure:{Pascal:1,Kilopascal:1000,Bar:100000,Atmosphere:101325,PSI:6894.757293},
+  Energy:{Joule:1,Kilojoule:1000,Calorie:4.184,'Kilowatt-hour':3600000},
+  Temperature:{Celsius:"c",Fahrenheit:"f",Kelvin:"k"}
+ };
+ window.updateUnitOptions=function(){
+  const cat=$("unitCategory").value,units=Object.keys(unitData[cat]||{});["unitFrom","unitTo"].forEach((id,idx)=>{$(id).innerHTML=units.map(u=>'<option>'+u+'</option>').join("");$(id).selectedIndex=idx?Math.min(1,units.length-1):0;});convertUnits();
+ };
+ window.convertUnits=function(){
+  const cat=$("unitCategory").value,from=$("unitFrom").value,to=$("unitTo").value,v=Number($("unitFromValue").value);if(!Number.isFinite(v)){ $("unitResult").textContent="Enter a valid value";$("unitToValue").textContent="—";return;}
+  let out;if(cat==="Temperature"){let c=from==="Celsius"?v:from==="Fahrenheit"?(v-32)*5/9:v-273.15;out=to==="Celsius"?c:to==="Fahrenheit"?c*9/5+32:c+273.15;}else out=v*unitData[cat][from]/unitData[cat][to];
+  const result=Number(out.toPrecision(12));$("unitResult").textContent=fmt(result)+" "+to;$("unitToValue").textContent=fmt(result);
+ };
+ const cat=$("unitCategory");if(cat){cat.innerHTML=Object.keys(unitData).map(x=>'<option>'+x+'</option>').join("");updateUnitOptions();}
+ let angleMode="DEG";
+ window.toggleCalcAngle=function(){angleMode=angleMode==="DEG"?"RAD":"DEG";$("calcAngleMode").textContent=angleMode;};
+ window.insertScientific=function(v){const f=$("scientificExpression");const start=f.selectionStart??f.value.length,end=f.selectionEnd??f.value.length;f.value=f.value.slice(0,start)+v+f.value.slice(end);f.focus();const p=start+v.length;f.setSelectionRange(p,p);};
+ window.clearScientific=function(){$("scientificExpression").value="";$("scientificResult").textContent="0";};
+ function evaluateExpression(input){
+  const tokens=input.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[a-zA-Z]+|π|[()+\-*/^!]/gi)||[];
+  if(tokens.join("").toLowerCase()!==input.replace(/\s+/g,"").replace(/π/g,"pi").toLowerCase().replace(/pi/g,"π"))throw Error("Invalid expression");
+  let p=0;const peek=()=>tokens[p],take=()=>tokens[p++];
+  const factorial=n=>{if(n<0||!Number.isInteger(n)||n>170)throw Error("Factorial requires an integer from 0 to 170");let r=1;for(let i=2;i<=n;i++)r*=i;return r;};
+  function primary(){let t=take();if(t===undefined)throw Error("Incomplete expression");if(t==="("){let v=add();if(take()!==")")throw Error("Missing )");return v;}
+   if(t==="π"||t.toLowerCase()==="pi")return Math.PI;if(t.toLowerCase()==="e")return Math.E;
+   if(/^(sin|cos|tan|asin|acos|atan|sqrt|log|ln|abs)$/i.test(t)){if(take()!=="(")throw Error("Use "+t+"(value)");let v=add();if(take()!==")")throw Error("Missing )");let a=angleMode==="DEG"?Math.PI/180:1;switch(t.toLowerCase()){case"sin":return Math.sin(v*a);case"cos":return Math.cos(v*a);case"tan":return Math.tan(v*a);case"asin":return Math.asin(v)/a;case"acos":return Math.acos(v)/a;case"atan":return Math.atan(v)/a;case"sqrt":return Math.sqrt(v);case"log":return Math.log10(v);case"ln":return Math.log(v);case"abs":return Math.abs(v);}}
+   if(!Number.isNaN(Number(t)))return Number(t);throw Error("Unknown value: "+t);
+  }
+  function postfix(){let v=primary();while(peek()==="!") {take();v=factorial(v);}return v;}
+  function power(){let v=postfix();if(peek()==="^"){take();v=Math.pow(v,unary());}return v;}
+  function unary(){if(peek()==="+"){take();return unary();}if(peek()==="-"){take();return -unary();}return power();}
+  function mul(){let v=unary();while(peek()==="*"||peek()==="/"){let op=take(),b=unary();v=op==="*"?v*b:v/b;}return v;}
+  function add(){let v=mul();while(peek()==="+"||peek()==="-"){let op=take(),b=mul();v=op==="+"?v+b:v-b;}return v;}
+  const result=add();if(p!==tokens.length)throw Error("Check the expression");if(!Number.isFinite(result))throw Error("Result is outside the valid range");return result;
+ }
+ window.calculateScientific=function(){const raw=$("scientificExpression").value.trim();try{if(!raw)throw Error("Enter an expression");const result=evaluateExpression(raw);$("scientificResult").textContent=fmt(result);addHistory(raw,result);}catch(e){$("scientificResult").textContent=e.message||"Invalid expression";}};
 })();
 </script>
 

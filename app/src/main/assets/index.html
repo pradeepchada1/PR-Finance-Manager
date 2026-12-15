@@ -5747,12 +5747,11 @@ if (
         "Cancel = Apply this payment to the loan balance."
       );
 
-    // Preserve the current ledger for rollback only when the
-    // payment should change the outstanding balance.
-    if (!historicalPaymentOnly) {
-      loanForLedgerRebuild = loan;
-      loanLedgerSnapshot = JSON.parse(JSON.stringify(loan));
-    }
+    // Rebuild from the verified starting balance in both cases.
+    // A historical-only payment is flagged below and therefore excluded
+    // from the active ledger, restoring the correct current balance.
+    loanForLedgerRebuild = loan;
+    loanLedgerSnapshot = JSON.parse(JSON.stringify(loan));
 
     existingLoanTransactionSnapshot = existing
       ? JSON.parse(JSON.stringify(existing))

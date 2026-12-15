@@ -4274,6 +4274,9 @@ function showPage(id, button, fromBack = false) {
     window.scrollTo(0, 0);
 }
 
+// Explicitly expose page navigation to HTML onclick handlers in Android WebView.
+window.showPage = showPage;
+
 function sum(type) {
     const month = today().slice(0, 7);
 

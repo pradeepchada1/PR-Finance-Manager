@@ -22,10 +22,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Prepare PWA site
+      - name: Prepare PWA site and iOS icons
         run: |
           mkdir -p _site
           cp -R pwa/. _site/
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          for size, name in [(180, "apple-touch-icon.png"), (192, "icon-192.png"), (512, "icon-512.png")]:
+              im = Image.new("RGB", (size, size), "#071a38")
+              d = ImageDraw.Draw(im)
+              pad = int(size * .14)
+              d.rounded_rectangle((pad, pad, size-pad, size-pad), radius=int(size*.18), fill="#e9b94f")
+              try:
+                  font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(size*.25))
+              except OSError:
+                  font = ImageFont.load_default()
+              text = "FQ"
+              box = d.textbbox((0,0), text, font=font)
+              x = (size-(box[2]-box[0]))/2
+              y = (size-(box[3]-box[1]))/2 - box[1]
+              d.text((x,y), text, fill="#071a38", font=font)
+              im.save("_site/" + name, optimize=True)
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact

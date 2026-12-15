@@ -13897,155 +13897,98 @@ function runGlobalSearch() {
   resultsBox.replaceChildren();
 
   if (!query) {
-    meta.textContent = "Enter a keyword to search app features or your saved records.";
+    meta.textContent = "Search calculators, app sections or your saved financial records.";
     return;
   }
 
+  // Normalize spelling, punctuation, accents and Indian-style number formatting.
   const normalize = value => String(value == null ? "" : value)
     .toLocaleLowerCase()
-    .normalize("NFC")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .replace(/\s+/g, " ")
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .replace(/\\s+/g, " ")
     .trim();
   const terms = normalize(query).split(" ").filter(Boolean);
+  const compactQuery = query.replace(/[^0-9]/g, "");
   const matchesTerms = value => {
     const text = normalize(value);
-    return terms.every(term => text.includes(term));
+    const words = text.split(" ");
+    return terms.every(term =>
+      text.includes(term) || words.some(word => word.startsWith(term))
+    );
   };
 
-  // Search destinations from specific tools to broad app sections.
-  // Keep aliases here so new user wording can be supported without changing navigation.
+  // Calculator destinations are listed individually so every new tool is discoverable.
   const destinations = [
-    {
-      title: "SIP Calculator",
-      detail: "Mutual Fund Calculator · Monthly investment projection",
-      keywords: "sip sip calculator systematic investment plan monthly sip monthly investment recurring investment",
-      page: "mfCalculator", action: () => showMFCalculator("SIP"), priority: 100
-    },
-    {
-      title: "SWP Calculator",
-      detail: "Mutual Fund Calculator · Systematic withdrawal projection",
-      keywords: "swp swp calculator systematic withdrawal plan monthly withdrawal withdrawal plan regular withdrawal",
-      page: "mfCalculator", action: () => showMFCalculator("SWP"), priority: 100
-    },
-    {
-      title: "Lumpsum Calculator",
-      detail: "Mutual Fund Calculator · One-time investment projection",
-      keywords: "lumpsum lump sum lumpsum calculator lump sum calculator one time investment single investment",
-      page: "mfCalculator", action: () => showMFCalculator("LUMPSUM"), priority: 100
-    },
-    {
-      title: "Loan Prepayment Calculator",
-      detail: "Loan Manager · Advanced prepayment and tenure calculation",
-      keywords: "advanced loan calculator advanced loan manager loan prepayment prepayment calculator part payment extra payment reduce tenure reduce emi loan foreclosure",
-      page: "loanCalculators", action: () => showLoanCalculator("prepayment"), priority: 95
-    },
-    {
-      title: "Loan EMI Calculator",
-      detail: "Loan Manager · Calculate monthly EMI",
-      keywords: "loan calculator loan emi emi calculator calculate emi monthly installment equated monthly instalment",
-      page: "loanCalculators", action: () => showLoanCalculator("emi"), priority: 90
-    },
-    {
-      title: "Transactions",
-      detail: "Income, expenses and transaction history",
-      keywords: "transactions transaction income salary earnings expenses expense spending payments payment history cashflow",
-      page: "transactions", priority: 60
-    },
-    {
-      title: "Loan Manager",
-      detail: "Loans, outstanding balances and repayment details",
-      keywords: "loan manager loans my loans outstanding balance repayment home loan personal loan gold loan loan details",
-      page: "loans", priority: 60
-    },
-    {
-      title: "Investments",
-      detail: "Investment portfolio and holdings",
-      keywords: "investments investment portfolio holdings mutual funds stocks shares etf fd rd ppf epf nps gold bonds",
-      page: "investments", priority: 60
-    },
-    {
-      title: "Credit Cards",
-      detail: "Credit card details, purchases and dues",
-      keywords: "credit card cards card bill card payment outstanding limit purchases refunds",
-      page: "cards", priority: 60
-    },
-    {
-      title: "Bills",
-      detail: "Bill records and payment tracking",
-      keywords: "bills bill payments utilities due dates subscriptions expenses",
-      page: "bills", priority: 60
-    },
-    {
-      title: "Budgets",
-      detail: "Budget limits and spending progress",
-      keywords: "budget budgets monthly budget category limit spending limit budget planner",
-      page: "budget", priority: 60
-    },
-    {
-      title: "Financial Goals",
-      detail: "Savings targets and goal progress",
-      keywords: "financial goals goals savings target target amount goal planner",
-      page: "goals", priority: 60
-    },
-    {
-      title: "Reports",
-      detail: "Category-wise spending, cash flow and financial health",
-      keywords: "reports report analytics analysis charts graphs category wise spending summary financial health net worth",
-      page: "reports", priority: 60
-    },
-    {
-      title: "Payment Reminders",
-      detail: "Upcoming EMIs, bills and SIP reminders",
-      keywords: "reminders reminder notifications emi reminder sip reminder bill reminder due alert alerts",
-      page: "reminders", priority: 60
-    },
-    {
-      title: "Fin UniQ AI",
-      detail: "Offline financial assistant",
-      keywords: "fin uniq ai assistant financial assistant ai chatbot ask questions smart insights",
-      page: "assistant", priority: 60
-    },
-    {
-      title: "Settings",
-      detail: "Profile, preferences, security and app settings",
-      keywords: "settings setting profile name date of birth birthday theme appearance security fingerprint backup restore export import data",
-      page: "settings", priority: 60
-    },
-    {
-      title: "Dashboard",
-      detail: "Home overview and monthly financial summary",
-      keywords: "dashboard home overview monthly overview balance summary",
-      page: "dashboard", priority: 50
-    }
+    {title:"Calculators",detail:"Open the complete calculator hub",keywords:"calculator calculators tools financial tools",page:"calculators",priority:80},
+    {title:"Standard Calculator",detail:"Basic arithmetic · Standard calculator",keywords:"standard simple basic calculator arithmetic add subtract multiply divide percentage percent",page:"simpleCalculator",priority:110},
+    {title:"Scientific Calculator",detail:"Trigonometry · Logarithms · Powers · Roots · DEG/RAD",keywords:"scientific advanced calculator sin cos tan trigonometry inverse trig log logarithm ln natural log square root sqrt power exponent factorial pi radians degrees",page:"scientificCalculator",priority:115},
+    {title:"Unit Converter",detail:"Length · Weight · Area · Volume · Speed · Time · Data · Temperature · Pressure · Energy",keywords:"unit converter conversion convert length distance weight mass area volume speed time data storage bytes kb mb gb pressure energy temperature celsius fahrenheit",page:"unitConverter",priority:115},
+    {title:"Calculation History",detail:"View, reuse or clear saved calculator results",keywords:"calculator history calculation history previous calculations recent results",page:"calcHistory",priority:105,action:()=>renderCalcHistory()},
+    {title:"Mutual Fund Calculator",detail:"SIP · Lump-sum · SWP projections",keywords:"mutual fund investment calculator sip swp lumpsum lump sum systematic investment systematic withdrawal",page:"mfCalculator",priority:105,action:()=>showMFCalculator("SIP")},
+    {title:"SIP Calculator",detail:"Monthly investment growth projection",keywords:"sip sip calculator monthly investment systematic investment plan recurring investment",page:"mfCalculator",priority:112,action:()=>showMFCalculator("SIP")},
+    {title:"SWP Calculator",detail:"Monthly withdrawal and remaining corpus projection",keywords:"swp swp calculator systematic withdrawal plan monthly withdrawal regular withdrawal",page:"mfCalculator",priority:112,action:()=>showMFCalculator("SWP")},
+    {title:"Lump-sum Calculator",detail:"One-time mutual fund investment projection",keywords:"lumpsum lump sum lumpsum calculator lump sum calculator one time investment single investment",page:"mfCalculator",priority:112,action:()=>showMFCalculator("LUMPSUM")},
+    {title:"Loan Calculator",detail:"EMI · Prepayment",keywords:"loan calculator loan calculators emi prepayment",page:"loanCalculators",priority:100,action:()=>showLoanCalculator("emi")},
+    {title:"Loan EMI Calculator",detail:"Calculate monthly loan instalment",keywords:"loan emi emi calculator calculate emi monthly installment instalment equated monthly instalment",page:"loanCalculators",priority:112,action:()=>showLoanCalculator("emi")},
+    {title:"Loan Prepayment Calculator",detail:"Part-payment · Interest saved · EMI or tenure reduction",keywords:"loan prepayment prepayment calculator part payment extra payment reduce tenure reduce emi foreclosure interest saved",page:"loanCalculators",priority:112,action:()=>showLoanCalculator("prepayment")},
+    {title:"Transactions",detail:"Income, expenses and transaction history",keywords:"transactions transaction income salary earnings expenses expense spending payments payment history cashflow",page:"transactions",priority:60},
+    {title:"Loan Manager",detail:"Loans, outstanding balances and repayment details",keywords:"loan manager loans my loans outstanding balance repayment home loan personal loan gold loan loan details",page:"loans",priority:60},
+    {title:"Investments",detail:"Investment portfolio and holdings",keywords:"investments investment portfolio holdings mutual funds stocks shares etf fd rd ppf epf nps gold bonds",page:"investments",priority:60},
+    {title:"Credit Cards",detail:"Credit card details, purchases and dues",keywords:"credit card cards card bill card payment outstanding limit purchases refunds",page:"cards",priority:60},
+    {title:"Bills",detail:"Bill records and payment tracking",keywords:"bills bill payments utilities due dates subscriptions expenses",page:"bills",priority:60},
+    {title:"Budgets",detail:"Budget limits and spending progress",keywords:"budget budgets monthly budget category limit spending limit budget planner",page:"budget",priority:60},
+    {title:"Financial Goals",detail:"Savings targets and goal progress",keywords:"financial goals goals savings target target amount goal planner",page:"goals",priority:60},
+    {title:"Reports",detail:"Category-wise spending, cash flow and financial health",keywords:"reports report analytics analysis charts graphs category wise spending summary financial health net worth",page:"reports",priority:60},
+    {title:"Payment Reminders",detail:"Upcoming EMIs, bills and SIP reminders",keywords:"reminders reminder notifications emi reminder sip reminder bill reminder due alert alerts",page:"reminders",priority:60},
+    {title:"Fin UniQ AI",detail:"Offline financial assistant",keywords:"fin uniq ai assistant financial assistant chatbot smart insights",page:"assistant",priority:60},
+    {title:"Settings",detail:"Profile, preferences, security and app settings",keywords:"settings setting profile name date of birth birthday theme appearance security fingerprint backup restore export import data",page:"settings",priority:60},
+    {title:"Dashboard",detail:"Home overview and monthly financial summary",keywords:"dashboard home overview monthly overview balance summary",page:"dashboard",priority:50}
   ];
 
   const destinationMatches = destinations
     .filter(item => matchesTerms(item.title + " " + item.keywords))
-    .sort((a, b) => b.priority - a.priority);
+    .sort((a,b) => b.priority-a.priority);
 
   const collections = [
-    { label: "Transactions", key: "transactions", page: "transactions" },
-    { label: "Loans", key: "loans", page: "loans" },
-    { label: "Investments", key: "investments", page: "investments" },
-    { label: "Credit Cards", key: "cards", page: "cards" },
-    { label: "Bills", key: "bills", page: "bills" },
-    { label: "Mobile Recharges", key: "recharges", page: "reminders" },
-    { label: "Budgets", key: "budgets", page: "budget" },
-    { label: "Financial Goals", key: "goals", page: "goals" }
+    {label:"Transactions",key:"transactions",page:"transactions"},
+    {label:"Loans",key:"loans",page:"loans"},
+    {label:"Investments",key:"investments",page:"investments"},
+    {label:"Credit Cards",key:"cards",page:"cards"},
+    {label:"Bills",key:"bills",page:"bills"},
+    {label:"Mobile Recharges",key:"recharges",page:"reminders"},
+    {label:"Budgets",key:"budgets",page:"budget"},
+    {label:"Financial Goals",key:"goals",page:"goals"}
   ];
 
   const recordMatches = [];
+  const flatten = value => {
+    if (value == null) return "";
+    if (Array.isArray(value)) return value.map(flatten).join(" ");
+    if (typeof value === "object") return Object.entries(value)
+      .map(([key,val]) => key + " " + flatten(val)).join(" ");
+    return String(value);
+  };
   collections.forEach(group => {
     const items = Array.isArray(data[group.key]) ? data[group.key] : [];
     items.forEach(item => {
       if (!item || typeof item !== "object") return;
-      const searchable = normalize(JSON.stringify(item));
-      if (terms.every(term => searchable.includes(term))) {
-        recordMatches.push({ group, item });
+      const searchable = normalize(flatten(item));
+      const digitText = flatten(item).replace(/[^0-9]/g,"");
+      const tokenHits = terms.filter(term =>
+        searchable.includes(term) || searchable.split(" ").some(word=>word.startsWith(term))
+      ).length;
+      const allTermsMatch = tokenHits === terms.length;
+      const numberMatch = compactQuery.length >= 2 && digitText.includes(compactQuery);
+      if (allTermsMatch || (numberMatch && tokenHits >= Math.max(0,terms.length-1))) {
+        const titleText = normalize(item.name || item.description || item.category || item.type || "");
+        const score = tokenHits * 10 + (titleText.includes(normalize(query)) ? 8 : 0) + (numberMatch ? 5 : 0);
+        recordMatches.push({group,item,score});
       }
     });
   });
+  recordMatches.sort((a,b)=>b.score-a.score);
 
   const total = destinationMatches.length + recordMatches.length;
   meta.textContent = total
@@ -14060,54 +14003,50 @@ function runGlobalSearch() {
     strong.textContent = title;
     const small = document.createElement("small");
     small.textContent = detail;
-    button.append(strong, small);
-    button.addEventListener("click", onOpen);
+    button.append(strong,small);
+    button.addEventListener("click",onOpen);
     resultsBox.appendChild(button);
   };
 
   if (destinationMatches.length) {
-    const heading = document.createElement("h3");
-    heading.textContent = "App features";
+    const heading=document.createElement("h3");
+    heading.textContent="App features & calculators";
     resultsBox.appendChild(heading);
-    destinationMatches.forEach(destination => {
-      makeResult(destination.title, destination.detail, () => {
-        showPage(destination.page, null, false);
-        if (typeof destination.action === "function") destination.action();
+    destinationMatches.forEach(destination=>{
+      makeResult(destination.title,destination.detail,()=>{
+        showPage(destination.page,null,false);
+        if(typeof destination.action==="function") destination.action();
       });
     });
   }
 
   if (recordMatches.length) {
-    const heading = document.createElement("h3");
-    heading.textContent = "Your records";
+    const heading=document.createElement("h3");
+    heading.textContent="Your records";
     resultsBox.appendChild(heading);
-    recordMatches.slice(0, 100).forEach(({group, item}) => {
-      const title = item.name || item.description || item.category ||
-        item.type || group.label.replace(/s$/, "") || "Saved record";
-      const details = [];
-      if (item.category) details.push(String(item.category));
-      if (item.date) details.push(String(item.date));
-      if (item.amount !== undefined && item.amount !== null)
-        details.push("₹" + Number(item.amount || 0).toLocaleString("en-IN"));
-      if (item.balance !== undefined && item.balance !== null)
-        details.push("Outstanding ₹" + Number(item.balance || 0).toLocaleString("en-IN"));
-      if (item.current !== undefined && item.current !== null)
-        details.push("Current value ₹" + Number(item.current || 0).toLocaleString("en-IN"));
-      makeResult(String(title), group.label + (details.length ? " · " + details.join(" · ") : ""),
-        () => showPage(group.page, null, false));
+    recordMatches.slice(0,100).forEach(({group,item})=>{
+      const title=item.name||item.description||item.category||item.type||group.label.replace(/s$/,"")||"Saved record";
+      const details=[];
+      if(item.category) details.push(String(item.category));
+      if(item.date) details.push(String(item.date));
+      const amount=item.amount??item.payment??item.due;
+      if(amount!==undefined&&amount!==null) details.push("₹"+Number(amount||0).toLocaleString("en-IN"));
+      if(item.balance!==undefined&&item.balance!==null) details.push("Outstanding ₹"+Number(item.balance||0).toLocaleString("en-IN"));
+      if(item.current!==undefined&&item.current!==null) details.push("Current value ₹"+Number(item.current||0).toLocaleString("en-IN"));
+      makeResult(String(title),group.label+(details.length?" · "+details.join(" · "):""),()=>showPage(group.page,null,false));
     });
-    if (recordMatches.length > 100) {
-      const note = document.createElement("div");
-      note.className = "global-search-meta";
-      note.textContent = "Showing the first 100 matching records.";
+    if(recordMatches.length>100){
+      const note=document.createElement("div");
+      note.className="global-search-meta";
+      note.textContent="Showing the first 100 matching records.";
       resultsBox.appendChild(note);
     }
   }
 
   if (!total) {
-    const empty = document.createElement("div");
-    empty.className = "global-search-empty";
-    empty.textContent = "Try a feature name, calculator, category, amount, date, or saved-record detail.";
+    const empty=document.createElement("div");
+    empty.className="global-search-empty";
+    empty.textContent="Try calculator, scientific, converter, SIP, EMI, a category, amount, date or saved-record detail.";
     resultsBox.appendChild(empty);
   }
 }

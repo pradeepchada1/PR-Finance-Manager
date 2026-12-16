@@ -763,6 +763,16 @@ private fun handleAppBackPress() {
         fileCallback?.onReceiveValue(null)
         fileCallback = null
 
+        if (::webView.isInitialized) {
+            webView.removeJavascriptInterface("Android")
+            webView.removeJavascriptInterface("FinUniQNotifications")
+            webView.stopLoading()
+            webView.webChromeClient = null
+            webView.webViewClient = WebViewClient()
+            webView.removeAllViews()
+            webView.destroy()
+        }
+
         super.onDestroy()
     }
 }

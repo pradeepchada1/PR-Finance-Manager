@@ -14228,6 +14228,7 @@ function restoreBackup() {
    allSections.forEach(key => {
 
     const records = incoming[key] || [];
+    const seenRecordIds = new Set();
 
     records.forEach((record, index) => {
 
@@ -14240,6 +14241,26 @@ function restoreBackup() {
        "Invalid " + key +
        " record at position " + (index + 1)
       );
+     }
+
+     // Duplicate IDs can make edit/delete actions target the wrong record.
+     // Keep accepting legacy records that do not contain an ID.
+     if (
+      record.id !== undefined &&
+      record.id !== null &&
+      String(record.id).trim()
+     ) {
+      const recordId = String(record.id).trim();
+
+      if (seenRecordIds.has(recordId)) {
+       throw Error(
+        "Duplicate record ID in " + key +
+        " at position " + (index + 1) +
+        ". The backup was not restored."
+       );
+      }
+
+      seenRecordIds.add(recordId);
      }
 
     });

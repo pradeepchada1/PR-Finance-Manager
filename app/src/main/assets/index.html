@@ -14545,14 +14545,14 @@ function runGlobalSearch() {
     .sort((a,b) => b.priority-a.priority);
 
   const collections = [
-    {label:"Transactions",key:"transactions",page:"transactions"},
-    {label:"Loans",key:"loans",page:"loans"},
-    {label:"Investments",key:"investments",page:"investments"},
-    {label:"Credit Cards",key:"cards",page:"cards"},
-    {label:"Bills",key:"bills",page:"bills"},
-    {label:"Mobile Recharges",key:"recharges",page:"reminders"},
+    {label:"Transactions",key:"transactions",page:"transactions",edit:"editTransaction"},
+    {label:"Loans",key:"loans",page:"loans",edit:"editLoan"},
+    {label:"Investments",key:"investments",page:"investments",edit:"editInvestment"},
+    {label:"Credit Cards",key:"cards",page:"cards",edit:"editCard"},
+    {label:"Bills",key:"bills",page:"bills",edit:"editBill"},
+    {label:"Mobile Recharges",key:"recharges",page:"reminders",edit:"editRecharge"},
     {label:"Budgets",key:"budgets",page:"budget"},
-    {label:"Financial Goals",key:"goals",page:"goals"}
+    {label:"Financial Goals",key:"goals",page:"goals",edit:"editGoal"}
   ];
 
   const recordMatches = [];
@@ -14627,7 +14627,14 @@ function runGlobalSearch() {
       if(amount!==undefined&&amount!==null) details.push("₹"+Number(amount||0).toLocaleString("en-IN"));
       if(item.balance!==undefined&&item.balance!==null) details.push("Outstanding ₹"+Number(item.balance||0).toLocaleString("en-IN"));
       if(item.current!==undefined&&item.current!==null) details.push("Current value ₹"+Number(item.current||0).toLocaleString("en-IN"));
-      makeResult(String(title),group.label+(details.length?" · "+details.join(" · "):""),()=>showPage(group.page,null,false));
+      makeResult(String(title),group.label+(details.length?" · "+details.join(" · "):"")+(group.edit&&typeof window[group.edit]==="function"?" · Tap to open record":" · Tap to open section"),()=>{
+        showPage(group.page,null,false);
+        // Open the exact saved record in its existing editor when supported.
+        // Read-only/system-generated records safely fall back to their list page.
+        if(group.edit&&typeof window[group.edit]==="function"&&item.id!=null){
+          try{window[group.edit](item.id);}catch(error){console.warn("Fin UniQ search record editor unavailable:",error);}
+        }
+      });
     });
     if(recordMatches.length>100){
       const note=document.createElement("div");

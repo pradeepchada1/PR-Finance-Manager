@@ -9913,22 +9913,33 @@ function calculateMFSIP(){
  const amount=Number(el("mfSipAmount").value);
  const annualReturn=Number(el("mfSipReturn").value);
  const years=Number(el("mfSipYears").value);
+ const stepUpField=el("mfSipStepUp");
+ const stepUp=stepUpField?Number(stepUpField.value||0):0;
 
  if(!Number.isFinite(amount)||amount<=0||
     !Number.isFinite(annualReturn)||annualReturn<0||
-    !Number.isFinite(years)||years<=0){
-  alert("Please enter valid SIP details.");
+    !Number.isFinite(years)||years<=0||
+    !Number.isFinite(stepUp)||stepUp<0||stepUp>100){
+  alert("Please enter valid SIP details. Step-up must be between 0% and 100%.");
   return;
  }
 
  const months=Math.round(years*12);
  const monthlyRate=annualReturn/1200;
+ let monthlyContribution=amount;
+ let invested=0;
+ let total=0;
 
- const invested=amount*months;
-
- const total=monthlyRate===0
-  ?invested
-  :amount*((Math.pow(1+monthlyRate,months)-1)/monthlyRate);
+ // End-of-month SIP contributions; the contribution increases
+ // once at the beginning of each new investment year.
+ for(let month=1;month<=months;month++){
+  if(month>1&&(month-1)%12===0){
+   monthlyContribution*=1+stepUp/100;
+  }
+  total*=1+monthlyRate;
+  total+=monthlyContribution;
+  invested+=monthlyContribution;
+ }
 
  const profit=total-invested;
 
@@ -9981,8 +9992,7 @@ function calculateMFSIP(){
   </div>
 
   <p class="muted" style="font-size:12px;margin-top:13px;">
-   Assumes investments are made at the end of each month.
-   Actual mutual fund returns may vary.
+   Assumes end-of-month investments and a ${stepUp}% SIP increase after each completed year. Actual mutual fund returns may vary.
   </p>
  `;
 
@@ -10096,20 +10106,27 @@ function calculateMFSWP(){
  let balance=investment;
  let totalWithdrawal=0;
  let actualMonths=0;
+ let totalGrowth=0;
+ let depletionMonth=null;
 
  for(let i=0;i<months;i++){
 
-  balance=balance*(1+monthlyRate);
+  const growth=balance*monthlyRate;
+  balance+=growth;
+  totalGrowth+=growth;
 
   if(balance<=0)break;
 
   const amount=Math.min(withdrawal,balance);
-
   balance-=amount;
   totalWithdrawal+=amount;
   actualMonths++;
 
-  if(balance<=0)break;
+  if(balance<=0.000001){
+   balance=0;
+   depletionMonth=actualMonths;
+   break;
+  }
  }
 
  
@@ -10165,11 +10182,22 @@ function calculateMFSWP(){
    <div style="font-size:16px;font-weight:800;margin-top:7px;">
     ${actualMonths} months
    </div>
+   <small class="muted" style="display:block;margin-top:6px;">
+    ${depletionMonth!==null
+      ?"The estimated balance is exhausted in month "+depletionMonth+"."
+      :"The investment remains positive at the end of the selected period."}
+   </small>
+  </div>
+
+  <div class="card" style="margin-top:10px;padding:13px;">
+   <small class="muted">Estimated Growth Before Withdrawals</small>
+   <div style="font-size:16px;font-weight:800;color:#4EBD91;margin-top:7px;">
+    ${money(totalGrowth)}
+   </div>
   </div>
 
   <p class="muted" style="font-size:12px;margin-top:13px;">
-   Returns are estimated monthly before each withdrawal.
-   Actual market performance may vary.
+   Returns are estimated monthly before each withdrawal. Taxes, exit loads, inflation and market volatility are not included. Actual mutual fund performance may vary.
   </p>
  `;
 
@@ -10332,6 +10360,18 @@ function showMFCalculator(mode){
       <input id="mfSipYears" type="number" min="1"
        placeholder="e.g. 10"
        style="${fieldStyle}">
+
+      <label style="${labelStyle}">
+       Annual SIP Step-up (%)
+      </label>
+
+      <input id="mfSipStepUp" type="number" min="0" max="100" step="1"
+       value="0" placeholder="e.g. 10"
+       style="${fieldStyle}">
+
+      <p style="${introStyle};margin:0 0 5px;">
+       Optional: increase your monthly SIP once every year. Keep at 0% for a regular SIP.
+      </p>
 
     </div>
 

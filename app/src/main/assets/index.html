@@ -12739,11 +12739,15 @@ let chartHTML=`
       if(categoryType==="Investment")return type==="investment"&&category.toLowerCase()===categoryName.toLowerCase();
       if(categoryName==="Loan EMI")return (type==="expense"||type==="loan")&&(role==="loan_emi"||role==="loan_emi_manual"||((type==="loan"||category.toLowerCase().includes("loan"))&&role!=="loan_prepayment"));
       if(categoryName==="Loan Part-Payment")return role==="loan_prepayment";
-      if(category.toLowerCase()==="daily expenses"){
+      // Daily Expenses is a form-group label; reports display its
+      // selected subcategory (for example Shopping or Food) instead.
+      if(type==="expense"&&isSpendingExpense(t)){
        const sub=String(t.transactionSubcategory||t.subcategory||"Other").trim()||"Other";
-       return type==="expense"&&isSpendingExpense(t)&&sub.toLowerCase()===categoryName.toLowerCase();
+       const isDailyGroup=category.toLowerCase()==="daily expenses";
+       if(isDailyGroup&&sub.toLowerCase()===categoryName.toLowerCase())return true;
+       return !category.toLowerCase().includes("loan")&&category.toLowerCase()===categoryName.toLowerCase();
       }
-      return type==="expense"&&isSpendingExpense(t)&&!category.toLowerCase().includes("loan")&&category.toLowerCase()===categoryName.toLowerCase();
+      return false;
      });
      const hasScheduled=categoryType==="Expense"&&categoryName==="Loan EMI"&&scheduledLoanEmis>0;
      let rows=matches.map(t=>`

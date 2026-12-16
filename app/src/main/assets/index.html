@@ -14457,6 +14457,38 @@ function restoreBackup() {
     }
    }
 
+   // Clear queued bill auto-payment events belonging to the previous data.
+   if (
+    window.FinUniQNotifications &&
+    typeof FinUniQNotifications.getPendingBillAutoPayments === "function" &&
+    typeof FinUniQNotifications.acknowledgeBillAutoPayment === "function"
+   ) {
+    try {
+     const rawPendingBills =
+      FinUniQNotifications.getPendingBillAutoPayments();
+
+     const pendingBills =
+      typeof rawPendingBills === "string"
+       ? JSON.parse(rawPendingBills || "[]")
+       : rawPendingBills;
+
+     if (Array.isArray(pendingBills)) {
+      pendingBills.forEach(event => {
+       if (event && event.id) {
+        FinUniQNotifications.acknowledgeBillAutoPayment(
+         String(event.id)
+        );
+       }
+      });
+     }
+    } catch (error) {
+     console.error(
+      "Old pending bill-payment cleanup failed:",
+      error
+     );
+    }
+   }
+
    // Apply restored data only after validation and confirmation.
    data = restoredData;
 

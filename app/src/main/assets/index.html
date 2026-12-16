@@ -14633,34 +14633,36 @@ function runGlobalSearch() {
     );
   };
 
-  // Auto-discover every app page and its controls. New pages/features become
-  // searchable from their own headings, labels, buttons, placeholders or data-search text.
-  // Special tools can register extra aliases/actions through FinUniQRegisterSearchFeature().
-  const destinations = [];
-  const seenPages = new Set();
-  document.querySelectorAll(".page[id]").forEach(page => {
-    const pageId = page.id;
-    if (!pageId || seenPages.has(pageId) || pageId === "globalSearch") return;
-    seenPages.add(pageId);
-    const heading = page.querySelector("h1,h2,h3,[data-search-title]");
-    const title = (heading?.textContent || page.getAttribute("aria-label") || pageId)
-      .replace(/\\s+/g," ").trim();
-    const parts = [
-      pageId.replace(/([a-z])([A-Z])/g,"$1 $2"),
-      page.getAttribute("data-search") || "",
-      page.getAttribute("aria-label") || "",
-      ...Array.from(page.querySelectorAll("h1,h2,h3,h4,label,button,[role=button],input,select,textarea,[data-search]"))
-        .map(node => node.getAttribute("data-search") || node.getAttribute("aria-label") ||
-          node.getAttribute("placeholder") || node.textContent || node.value || "")
-    ];
-    const searchable = parts.join(" ").replace(/\\s+/g," ").trim();
-    const detailNode = page.querySelector("p");
-    const detail = (detailNode?.textContent || searchable || "Open " + title)
-      .replace(/\\s+/g," ").trim().slice(0,180);
-    destinations.push({title,detail,keywords:searchable,page:pageId,priority:pageId==="calculators"?80:60});
-  });
+  // Cache the static page/controls index once. The saved-record collections remain
+  // live on every query so newly added, edited or deleted financial records appear immediately.
+  if (!Array.isArray(window.FinUniQSearchDestinationCache)) {
+    const destinations = [];
+    const seenPages = new Set();
+    document.querySelectorAll(".page[id]").forEach(page => {
+      const pageId = page.id;
+      if (!pageId || seenPages.has(pageId) || pageId === "globalSearch") return;
+      seenPages.add(pageId);
+      const heading = page.querySelector("h1,h2,h3,[data-search-title]");
+      const title = (heading?.textContent || page.getAttribute("aria-label") || pageId)
+        .replace(/\\s+/g," ").trim();
+      const parts = [
+        pageId.replace(/([a-z])([A-Z])/g,"$1 $2"),
+        page.getAttribute("data-search") || "",
+        page.getAttribute("aria-label") || "",
+        ...Array.from(page.querySelectorAll("h1,h2,h3,h4,label,button,[role=button],input,select,textarea,[data-search]"))
+          .map(node => node.getAttribute("data-search") || node.getAttribute("aria-label") ||
+            node.getAttribute("placeholder") || node.textContent || node.value || "")
+      ];
+      const searchable = parts.join(" ").replace(/\\s+/g," ").trim();
+      const detailNode = page.querySelector("p");
+      const detail = (detailNode?.textContent || searchable || "Open " + title)
+        .replace(/\\s+/g," ").trim().slice(0,180);
+      destinations.push({title,detail,keywords:searchable,page:pageId,priority:pageId==="calculators"?80:60});
+    });
+    window.FinUniQSearchDestinationCache = destinations;
+  }
 
-  // Optional searchable sub-features (for example, a calculator mode inside a page).
+  // Optional searchable sub-features can register aliases/actions at runtime.
   window.FinUniQSearchRegistry = window.FinUniQSearchRegistry || [];
   window.FinUniQRegisterSearchFeature = function(feature) {
     if (!feature || !feature.title || !feature.page) return false;
@@ -14668,16 +14670,16 @@ function runGlobalSearch() {
     const list = window.FinUniQSearchRegistry;
     const index = list.findIndex(item => String(item.id || item.title).toLowerCase() === key);
     const normalized = {
-      title:String(feature.title), detail:String(feature.detail || "Open " + feature.title),
-      keywords:String(feature.keywords || ""), page:String(feature.page),
-      priority:Number(feature.priority || 90), action:typeof feature.action === "function" ? feature.action : null
+      id:key,title:String(feature.title),detail:String(feature.detail || "Open " + feature.title),
+      keywords:String(feature.keywords || ""),page:String(feature.page),
+      priority:Number(feature.priority || 90),action:typeof feature.action === "function" ? feature.action : null
     };
     if (index >= 0) list[index] = normalized; else list.push(normalized);
     return true;
   };
-  window.FinUniQSearchRegistry.forEach(feature => {
-    if (feature && feature.page && el(feature.page)) destinations.push(feature);
-  });
+  const destinations = window.FinUniQSearchDestinationCache.concat(
+    window.FinUniQSearchRegistry.filter(feature => feature && feature.page && el(feature.page))
+  );
 
   const scope = el("globalSearchScope")?.value || "all";
   const destinationMatches = destinations

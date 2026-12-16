@@ -4835,7 +4835,8 @@ function renderFinUniQDashboardV13(monthlyIncome, regularExpenses, loanTotals, i
  bills.forEach(b=>{const gap=dateGap(b.date);const remaining=Math.max(0,amount(b.amount)-amount(b.paidAmount));if(gap!==null&&gap>=-7&&gap<=45&&remaining>0)upcoming.push({name:b.name||"Bill",type:"Bill payment",date:b.date,amount:remaining,icon:"▤",gap});});
  cards.forEach(c=>{
   const cycles=Array.isArray(c.paymentCycles)?c.paymentCycles:[];
-  const cycle=cycles.find(x=>{const gap=dateGap(x.dueDate);return gap!==null&&gap>=-7&&gap<=45&&amount(x.remaining)>0;});
+  const cycle=cycles.filter(x=>{const gap=dateGap(x.dueDate);return gap!==null&&gap>=-7&&gap<=45&&amount(x.remaining)>0;})
+   .sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)))[0];
   if(cycle)upcoming.push({name:c.name||"Credit card",type:"Card due",date:cycle.dueDate,amount:amount(cycle.remaining),icon:"▣",gap:dateGap(cycle.dueDate)});
   else if(!cycles.length){const gap=dateGap(c.date);if(gap!==null&&gap>=-7&&gap<=45&&amount(c.due)>0)upcoming.push({name:c.name||"Credit card",type:"Card due",date:c.date,amount:amount(c.due),icon:"▣",gap});}
  });

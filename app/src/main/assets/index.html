@@ -3267,6 +3267,8 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    <label>Outstanding Balance (₹)</label><input id="calcBalance" type="number" min="0" step="0.01" placeholder="e.g. 500000">
    <label>Annual Interest Rate (%)</label><input id="calcRate" type="number" min="0" step="0.01" placeholder="e.g. 8.5">
    <label>Monthly EMI (₹)</label><input id="calcEMI" type="number" min="0" step="0.01" placeholder="e.g. 15000">
+   <label>One-time Prepayment Now (₹)</label><input id="calcOneTime" type="number" min="0" step="0.01" value="0" placeholder="e.g. 100000">
+   <small class="muted" style="display:block;margin:-5px 0 12px;">Applied immediately to principal before the next monthly interest calculation.</small>
    <label>Extra Monthly Prepayment (₹)</label><input id="calcExtra" type="number" min="0" step="0.01" value="0">
    <button class="btn" onclick="calculateLoan()">Calculate Prepayment</button>
    <div id="loanResult" class="notice" style="margin-top:12px;"></div>
@@ -9398,44 +9400,77 @@ function showLoanCalculator(type) {
 }
 
 function calculateLoan(){
- const balance = Number(val("calcBalance"));
- const annualRate = Number(val("calcRate"));
- const baseEmi = Number(val("calcEMI"));
- const extra = Number(val("calcExtra") || 0);
+ const balance=Number(val("calcBalance"));
+ const annualRate=Number(val("calcRate"));
+ const baseEmi=Number(val("calcEMI"));
+ const extra=Number(val("calcExtra")||0);
+ const oneTime=Number(val("calcOneTime")||0);
+ const result=el("loanResult");
 
- if (!Number.isFinite(balance) || balance <= 0 ||
-     !Number.isFinite(annualRate) || annualRate < 0 ||
-     !Number.isFinite(baseEmi) || baseEmi <= 0 ||
-     !Number.isFinite(extra) || extra < 0) {
-  return alert("Enter a valid outstanding balance, interest rate, EMI and extra prepayment.");
- }
-
- let remaining = balance;
- const monthlyRate = annualRate / 1200;
- const totalPayment = baseEmi + extra;
- if (monthlyRate > 0 && totalPayment <= remaining * monthlyRate) {
-  el("loanResult").textContent = "Your EMI plus extra payment does not cover the monthly interest. Increase the payment amount.";
+ if(!Number.isFinite(balance)||balance<=0||
+    !Number.isFinite(annualRate)||annualRate<0||
+    !Number.isFinite(baseEmi)||baseEmi<=0||
+    !Number.isFinite(extra)||extra<0||
+    !Number.isFinite(oneTime)||oneTime<0||oneTime>=balance){
+  result.textContent="Enter valid loan details. One-time prepayment must be lower than the outstanding balance.";
   return;
  }
 
- let months = 0;
- let interest = 0;
- while (remaining > 0.005 && months < 1200) {
-  const monthlyInterest = remaining * monthlyRate;
-  if (totalPayment <= monthlyInterest && monthlyRate > 0) break;
-  const payment = Math.min(remaining + monthlyInterest, totalPayment);
-  interest += monthlyInterest;
-  remaining = Math.max(0, remaining + monthlyInterest - payment);
-  months++;
+ const monthlyRate=annualRate/1200;
+
+ function projectLoan(startBalance,monthlyExtra,initialPrepayment){
+  let remaining=startBalance-initialPrepayment;
+  let interest=0;
+  let paid=initialPrepayment;
+  let months=0;
+  if(remaining<=0)return {months:0,interest:0,paid};
+  if(monthlyRate>0&&baseEmi+monthlyExtra<=remaining*monthlyRate){
+   return null;
+  }
+  while(remaining>0.005&&months<1200){
+   const monthInterest=remaining*monthlyRate;
+   const scheduledPayment=baseEmi+monthlyExtra;
+   if(monthlyRate>0&&scheduledPayment<=monthInterest)return null;
+   const payment=Math.min(remaining+monthInterest,scheduledPayment);
+   interest+=monthInterest;
+   paid+=payment;
+   remaining=Math.max(0,remaining+monthInterest-payment);
+   months++;
+  }
+  return remaining<=0.005?{months,interest,paid}:null;
  }
 
- if (remaining > 0.005) {
-  el("loanResult").textContent = "The payoff period is longer than the supported 100-year calculation.";
+ const baseline=projectLoan(balance,0,0);
+ const accelerated=projectLoan(balance,extra,oneTime);
+ if(!baseline){
+  result.textContent="The entered EMI does not cover monthly interest. Increase the EMI.";
+  return;
+ }
+ if(!accelerated){
+  result.textContent="The selected EMI and prepayment combination could not repay the loan within 100 years.";
   return;
  }
 
- el("loanResult").innerHTML =
-  `Estimated payoff: <b>${months} months (${Math.floor(months / 12)} years ${months % 12} months)</b><br>Estimated total interest from now: <b>${money(interest)}</b><br>Estimated total paid: <b>${money(balance + interest)}</b><br><span class="muted">Illustrative estimate; actual lender schedules may differ.</span>`;
+ const monthsSaved=Math.max(0,baseline.months-accelerated.months);
+ const interestSaved=Math.max(0,baseline.interest-accelerated.interest);
+ const totalOutflow=accelerated.paid;
+ result.innerHTML=
+  `<div style="background:#F0EBFC;border:1px solid #E4DCF7;border-radius:14px;padding:14px;">
+    <div style="font-size:11px;color:#6E6590;font-weight:800;">WITH YOUR PREPAYMENT PLAN</div>
+    <div style="font-size:25px;font-weight:850;color:#684BAD;margin:5px 0 12px;">${accelerated.months} months</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+     <div><small>Interest with plan</small><b style="display:block;margin-top:4px;">${money(accelerated.interest)}</b></div>
+     <div><small>Interest without prepayment</small><b style="display:block;margin-top:4px;">${money(baseline.interest)}</b></div>
+     <div><small>Estimated interest saved</small><b style="display:block;margin-top:4px;color:#23845F;">${money(interestSaved)}</b></div>
+     <div><small>Tenure reduced</small><b style="display:block;margin-top:4px;color:#23845F;">${monthsSaved} months</b></div>
+     <div><small>One-time prepayment</small><b style="display:block;margin-top:4px;">${money(oneTime)}</b></div>
+     <div><small>Extra monthly amount</small><b style="display:block;margin-top:4px;">${money(extra)}</b></div>
+    </div>
+   </div>
+   <p class="muted" style="font-size:12px;margin:10px 0 0;">
+    Estimated total outflow including the one-time prepayment: <b>${money(totalOutflow)}</b>.
+    Comparison assumes the same EMI continues and all prepayments reduce principal immediately. Actual lender treatment, fees and dates may differ.
+   </p>`;
 }
 
 function calculateLoanEmi() {

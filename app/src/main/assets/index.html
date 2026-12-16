@@ -13931,8 +13931,6 @@ function deleteItem(group, id) {
  const dob=val("settingDateOfBirth").trim();
  const incomeRaw=val("settingIncome").trim();
 
- if(!name)return alert("Please enter your name.");
-
  let monthlyIncome=data.income;
  if(incomeRaw!==""){
   monthlyIncome=Number(incomeRaw);
@@ -13970,15 +13968,15 @@ function deleteItem(group, id) {
  data.income=monthlyIncome;
  try{
   if(window.FinUniQNotifications){
-   if(dob)FinUniQNotifications.scheduleBirthdayReminder(910001,name,dob);
+   if(dob)FinUniQNotifications.scheduleBirthdayReminder(910001,name||"You",dob);
    else FinUniQNotifications.cancelBirthdayReminder(910001);
   }
   // Keep the existing monthly salary automation and duplicate checks.
   ensureMonthlySalaryTransaction();
   save();
   alert(dob
-   ? "Profile and monthly income saved. Your birthday reminder is set for 12:00 AM on your birthday."
-   : "Profile and monthly income saved. Add your date of birth to enable the birthday reminder.");
+   ? "Monthly income and profile details saved. Your birthday reminder is set for 12:00 AM on your birthday."
+   : "Monthly income saved successfully. Name and date of birth are optional; add your date of birth anytime to enable the birthday reminder.");
  }catch(error){
   console.error("Profile save failed:",error);
   alert("Profile could not be saved. Please try again.");

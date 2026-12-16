@@ -16174,9 +16174,18 @@ if(ensureMonthlySalaryTransaction()){
 processPendingLoanEmis();
 processPendingBillAutoPayments();
 
-// Check for new events while the app is open.
-setInterval(processPendingLoanEmis, 30000);
-setInterval(processPendingBillAutoPayments, 30000);
+// Process pending events only while the WebView is visible.
+// Native alarms remain responsible for exact reminder delivery; this lightweight
+// poll reconciles events when the app is open and immediately after it resumes.
+const processVisiblePendingEvents = () => {
+  if (document.visibilityState !== "visible") return;
+  try { processPendingLoanEmis(); } catch (error) { console.error("Fin UniQ EMI event processing failed:", error); }
+  try { processPendingBillAutoPayments(); } catch (error) { console.error("Fin UniQ bill event processing failed:", error); }
+};
+setInterval(processVisiblePendingEvents, 30000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") processVisiblePendingEvents();
+});
 
 render();
 

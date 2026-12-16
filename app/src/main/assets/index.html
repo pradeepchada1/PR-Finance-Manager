@@ -2633,6 +2633,19 @@ header{
 .fuq-dash-ai-button{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:11px 13px;border:0;border-radius:11px;background:linear-gradient(120deg,#7654c8,#9475d6);color:#fff;font-size:11px;font-weight:800}
 @media(max-width:390px){.fuq-dash-panel{padding:12px;margin:9px 0}.fuq-dash-heading h3{font-size:14px}.fuq-cashflow-chart{gap:4px}.fuq-dash-mini{padding:8px}.fuq-dash-mini b{font-size:11px}}
 
+
+/* Fin UniQ 1.3 Global Search 2.0 */
+.fuq-search-tools{display:flex;align-items:center;gap:9px;margin:10px 0}
+.fuq-search-scope-label{font-size:11px;color:#7b8195;font-weight:700;white-space:nowrap}
+#globalSearchScope{flex:1;min-width:0;border:1px solid #e4dcf2;border-radius:10px;background:#f8f6fc;color:#594b78;padding:10px;font-size:12px}
+.fuq-search-suggestions{display:flex;gap:7px;overflow-x:auto;padding:3px 0 10px;scrollbar-width:none}
+.fuq-search-suggestions::-webkit-scrollbar{display:none}
+.fuq-search-suggestions button{flex:0 0 auto;border:1px solid #e6dff2;background:#f5f1fc;color:#7055ae;border-radius:18px;padding:7px 11px;font-size:10px;font-weight:750}
+.global-search-result{width:100%;text-align:left;display:flex;flex-direction:column;gap:4px;padding:12px;margin:7px 0;border:1px solid #ece6f4;border-radius:12px;background:#fff;color:#28334d}
+.global-search-result strong{font-size:12px}
+.global-search-result small{font-size:10px;color:#7d8295;line-height:1.45}
+.global-search-result:active{background:#f4effb}
+
 </style>
 
 
@@ -3550,8 +3563,24 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   <p class="muted">Search across your saved financial records and app sections. Your data stays on this device.</p>
   <div class="card global-search-card">
     <label for="globalSearchInput">Search everything</label>
-    <input id="globalSearchInput" type="search" placeholder="Try a name, category, amount, date, note..." autocomplete="off" oninput="runGlobalSearch()">
-    <div class="global-search-meta" id="globalSearchMeta">Enter a keyword to search your records.</div>
+    <input id="globalSearchInput" type="search" placeholder="Search names, categories, amounts, dates, notes..." autocomplete="off" oninput="runGlobalSearch()" onkeydown="if(event.key==='Enter')runGlobalSearch()">
+    <div class="fuq-search-tools">
+      <label class="fuq-search-scope-label" for="globalSearchScope">Search in</label>
+      <select id="globalSearchScope" onchange="runGlobalSearch()" aria-label="Filter search results">
+        <option value="all">Everything</option><option value="features">App features</option>
+        <option value="transactions">Transactions</option><option value="loans">Loans</option>
+        <option value="investments">Investments</option><option value="cards">Credit cards</option>
+        <option value="bills">Bills</option><option value="budgets">Budgets</option><option value="goals">Goals</option>
+      </select>
+    </div>
+    <div class="fuq-search-suggestions" aria-label="Popular searches">
+      <button type="button" onclick="setFinUniQSearchQuery('Home Loan')">Home Loan</button>
+      <button type="button" onclick="setFinUniQSearchQuery('SIP')">SIP</button>
+      <button type="button" onclick="setFinUniQSearchQuery('EMI')">EMI</button>
+      <button type="button" onclick="setFinUniQSearchQuery('Shopping')">Shopping</button>
+      <button type="button" onclick="setFinUniQSearchQuery('Salary')">Salary</button>
+    </div>
+    <div class="global-search-meta" id="globalSearchMeta">Search all your records or choose a category.</div>
     <div id="globalSearchResults" aria-live="polite"></div>
   </div>
 </section>
@@ -14202,6 +14231,14 @@ function resetData(){
 // ======================================
 // FIN UNIQ - APP-WIDE OFFLINE SEARCH
 // ======================================
+function setFinUniQSearchQuery(value) {
+  const input=el("globalSearchInput");
+  if(!input)return;
+  input.value=String(value||"");
+  if(el("globalSearchScope"))el("globalSearchScope").value="all";
+  runGlobalSearch();
+}
+
 function runGlobalSearch() {
   const input = el("globalSearchInput");
   const resultsBox = el("globalSearchResults");
@@ -14280,8 +14317,9 @@ function runGlobalSearch() {
     if (feature && feature.page && el(feature.page)) destinations.push(feature);
   });
 
+  const scope = el("globalSearchScope")?.value || "all";
   const destinationMatches = destinations
-    .filter(item => matchesTerms(item.title + " " + item.keywords))
+    .filter(item => (scope === "all" || scope === "features") && matchesTerms(item.title + " " + item.keywords))
     .sort((a,b) => b.priority-a.priority);
 
   const collections = [
@@ -14314,7 +14352,8 @@ function runGlobalSearch() {
       ).length;
       const allTermsMatch = tokenHits === terms.length;
       const numberMatch = compactQuery.length >= 2 && digitText.includes(compactQuery);
-      if (allTermsMatch || (numberMatch && tokenHits >= Math.max(0,terms.length-1))) {
+      if ((scope === "all" || scope === group.key) &&
+          (allTermsMatch || (numberMatch && tokenHits >= Math.max(0,terms.length-1)))) {
         const titleText = normalize(item.name || item.description || item.category || item.type || "");
         const score = tokenHits * 10 + (titleText.includes(normalize(query)) ? 8 : 0) + (numberMatch ? 5 : 0);
         recordMatches.push({group,item,score});

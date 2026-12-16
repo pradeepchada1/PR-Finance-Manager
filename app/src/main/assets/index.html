@@ -3100,10 +3100,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   <!-- Fin UniQ 1.3 Dashboard 2.0: live financial widgets -->
 
 
-  <section class="fuq-dash-panel" id="fuqDashBudget">
-    <div class="fuq-dash-heading"><div><h3>Budget Overview</h3><p>How much of your monthly budget is used</p></div><button type="button" onclick="showPage('budget',null,false)">View budgets</button></div>
-    <div id="fuqDashBudgetContent"><p class="fuq-dash-empty">Your budget summary will appear here.</p></div>
-  </section>
+
 
   <section class="fuq-dash-panel" id="fuqDashUpcoming">
     <div class="fuq-dash-heading"><div><h3>Upcoming Payments</h3><p>EMIs, bills, card dues and SIPs</p></div><button type="button" onclick="showPage('reminders',null,false)">View calendar</button></div>
@@ -3630,6 +3627,11 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 </section>
 <section id="budget" class="page">
  <h2>Monthly Budget Planner</h2>
+
+  <section class="fuq-dash-panel" id="fuqDashBudget">
+    <div class="fuq-dash-heading"><div><h3>Budget Overview</h3><p>How much of your monthly budget is used</p></div><button type="button" onclick="showPage('budget',null,false)">View budgets</button></div>
+    <div id="fuqDashBudgetContent"><p class="fuq-dash-empty">Your budget summary will appear here.</p></div>
+  </section>
  <div class="card">
   <h3>Set Category Budget</h3>
   <label>Category</label><select id="budgetCategory">

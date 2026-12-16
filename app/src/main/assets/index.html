@@ -14709,10 +14709,13 @@ function runGlobalSearch() {
     const items = Array.isArray(data[group.key]) ? data[group.key] : [];
     items.forEach(item => {
       if (!item || typeof item !== "object") return;
-      const searchable = normalize(flatten(item));
-      const digitText = flatten(item).replace(/[^0-9]/g,"");
+      // Flatten each record once; reuse normalized text and tokens for matching.
+      const rawText = flatten(item);
+      const searchable = normalize(rawText);
+      const searchableWords = searchable.split(" ");
+      const digitText = rawText.replace(/[^0-9]/g,"");
       const tokenHits = terms.filter(term =>
-        searchable.includes(term) || searchable.split(" ").some(word=>word.startsWith(term))
+        searchable.includes(term) || searchableWords.some(word=>word.startsWith(term))
       ).length;
       const allTermsMatch = tokenHits === terms.length;
       const numberMatch = compactQuery.length >= 2 && digitText.includes(compactQuery);

@@ -2701,6 +2701,21 @@ header{
 .fuq-calendar-name b{display:block;color:#303b55;font-size:11px;overflow-wrap:anywhere}
 .fuq-calendar-event>strong{font-size:11px;color:#293550;white-space:nowrap}
 
+
+/* Fin UniQ 1.3 transparent health score breakdown */
+.fuq-health-breakdown{width:100%;margin-top:8px;text-align:left}
+.fuq-health-breakdown summary{cursor:pointer;color:#7764a0;font-size:10px;font-weight:800;list-style:none}
+.fuq-health-breakdown summary::-webkit-details-marker{display:none}
+.fuq-health-breakdown summary:after{content:"＋";float:right}
+.fuq-health-breakdown[open] summary:after{content:"−"}
+.fuq-health-breakdown-content{padding-top:9px}
+.fuq-health-factor{margin:8px 0}
+.fuq-health-factor>div:first-child{display:flex;justify-content:space-between;gap:8px;color:#59617a;font-size:10px}
+.fuq-health-factor b{color:#39435c}
+.fuq-health-factor-track{height:5px;margin-top:5px;border-radius:10px;background:#ece8f3;overflow:hidden}
+.fuq-health-factor-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#9c83d3,#6d57ae)}
+.fuq-health-breakdown-content p{margin:9px 0 0;color:#8b8fa0;font-size:9px;line-height:1.45}
+
 </style>
 
 
@@ -2891,6 +2906,12 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
         <span id="healthBarFill"></span>
       </div>
       <small class="fuq-health-outof">Out of 100</small>
+      <details class="fuq-health-breakdown">
+        <summary>View score breakdown</summary>
+        <div id="fuqHealthBreakdownContent" class="fuq-health-breakdown-content">
+          <span>Score details will appear here.</span>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -4671,6 +4692,19 @@ const overallHealthMetrics=calculateFinUniQOverallHealthScore(
 const score=overallHealthMetrics.score;
 window.FinUniQOverallHealthScore=overallHealthMetrics;
 window.FinUniQMonthlyHealthScore=monthlyHealthMetrics;
+ const healthBreakdown=el("fuqHealthBreakdownContent");
+ if(healthBreakdown){
+  const factors=[
+   {label:"Monthly cash flow",score:overallHealthMetrics.monthlyCashScore,max:35},
+   {label:"Debt affordability",score:overallHealthMetrics.debtScore,max:30},
+   {label:"Investment base",score:overallHealthMetrics.investmentScore,max:20},
+   {label:"Net worth",score:overallHealthMetrics.netWorthScore,max:15}
+  ];
+  healthBreakdown.innerHTML=factors.map(item=>{
+   const pct=Math.max(0,Math.min(100,item.score/item.max*100));
+   return '<div class="fuq-health-factor"><div><span>'+item.label+'</span><b>'+item.score+'/'+item.max+'</b></div><div class="fuq-health-factor-track"><i style="width:'+pct.toFixed(1)+'%"></i></div></div>';
+  }).join("")+'<p>Based on your saved income, expenses, loan EMIs, investments and loan balances. This is an educational indicator, not a credit score.</p>';
+ }
  el("health").textContent=score+"/100";
  const healthTier=getFinUniQHealthTier(score);
  const healthRatingText=healthTier.label;

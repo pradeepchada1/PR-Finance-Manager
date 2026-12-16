@@ -14120,6 +14120,17 @@ function restoreBackup() {
     throw Error("Invalid backup format.");
    }
 
+   // Prevent an older app build from silently restoring a future backup schema.
+   if (incoming.schemaVersion !== undefined) {
+    const backupSchemaVersion = Number(incoming.schemaVersion);
+    if (!Number.isInteger(backupSchemaVersion) || backupSchemaVersion < 1) {
+     throw Error("Invalid backup schema version.");
+    }
+    if (backupSchemaVersion > 3) {
+     throw Error("This backup was created by a newer Fin UniQ version. Update the app before restoring it.");
+    }
+   }
+
    // Validate income.
    if (
     incoming.income !== undefined &&

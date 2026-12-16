@@ -3198,8 +3198,14 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    <h3 style="margin:0;flex:1 1 auto;min-width:0;">Transaction History</h3>
    <div style="display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 auto;min-width:0;">
     <span id="txMonthCount" class="muted" style="font-size:10px;white-space:nowrap;"></span>
-    <select id="txMonthFilter" aria-label="Filter transactions by month" onchange="renderTransactions()" style="width:auto;max-width:126px;min-width:0;flex:0 1 126px;padding:7px 24px 7px 8px;margin:0;font-size:11px;border-radius:8px;border:1px solid #DCD2EA;background:#F8F5FC;color:#172443;">
+    <select id="txMonthFilter" aria-label="Filter transactions by month" onchange="renderTransactions()" style="width:auto;max-width:116px;min-width:0;flex:0 1 116px;padding:7px 20px 7px 7px;margin:0;font-size:10px;border-radius:8px;border:1px solid #DCD2EA;background:#F8F5FC;color:#172443;">
      <option value="__all__">All Months</option>
+    </select>
+    <select id="txSortFilter" aria-label="Sort transactions" onchange="renderTransactions()" style="width:auto;max-width:112px;min-width:0;flex:0 1 112px;padding:7px 20px 7px 7px;margin:0;font-size:10px;border-radius:8px;border:1px solid #DCD2EA;background:#F8F5FC;color:#172443;">
+     <option value="date_desc">Newest</option>
+     <option value="date_asc">Oldest</option>
+     <option value="amount_desc">Amount: High</option>
+     <option value="amount_asc">Amount: Low</option>
     </select>
    </div>
   </div>
@@ -7894,9 +7900,21 @@ function renderTransactions(){
   ? entries
   : entries.filter(t=>String(t.date||"").slice(0,7)===selectedMonth);
 
- filteredEntries.sort((a,b)=>
-  String(b.date||"").localeCompare(String(a.date||""))
- );
+ const sortMode=el("txSortFilter")?.value||"date_desc";
+ filteredEntries.sort((a,b)=>{
+  if(sortMode==="date_asc"){
+   return String(a.date||"").localeCompare(String(b.date||""));
+  }
+  if(sortMode==="amount_desc"){
+   return Number(b.amount||0)-Number(a.amount||0) ||
+    String(b.date||"").localeCompare(String(a.date||""));
+  }
+  if(sortMode==="amount_asc"){
+   return Number(a.amount||0)-Number(b.amount||0) ||
+    String(b.date||"").localeCompare(String(a.date||""));
+  }
+  return String(b.date||"").localeCompare(String(a.date||""));
+ });
  const countLabel=el("txMonthCount");
  if(countLabel)countLabel.textContent=filteredEntries.length+" item(s)"+(selectedMonth==="__all__"?" · All months":" · "+finUniQMonthLabel(selectedMonth));
 

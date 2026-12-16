@@ -14635,7 +14635,9 @@ function runGlobalSearch() {
 
   // Cache the static page/controls index once. The saved-record collections remain
   // live on every query so newly added, edited or deleted financial records appear immediately.
-  if (!Array.isArray(window.FinUniQSearchDestinationCache)) {
+  const currentSearchPageCount = document.querySelectorAll(".page[id]").length;
+  if (!Array.isArray(window.FinUniQSearchDestinationCache) ||
+      window.FinUniQSearchDestinationCachePageCount !== currentSearchPageCount) {
     const destinations = [];
     const seenPages = new Set();
     document.querySelectorAll(".page[id]").forEach(page => {
@@ -14660,6 +14662,7 @@ function runGlobalSearch() {
       destinations.push({title,detail,keywords:searchable,page:pageId,priority:pageId==="calculators"?80:60});
     });
     window.FinUniQSearchDestinationCache = destinations;
+    window.FinUniQSearchDestinationCachePageCount = currentSearchPageCount;
   }
 
   // Optional searchable sub-features can register aliases/actions at runtime.

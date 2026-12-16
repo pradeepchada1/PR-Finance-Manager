@@ -10998,7 +10998,7 @@ function renderInvestments() {
   });
   const entries=Object.entries(groups).filter(([,value])=>value>0).sort((a,b)=>b[1]-a[1]);
   const palette=["#8060C8","#4389D5","#299B70","#D99B43","#D95370","#62A9A5","#9B82C8"];
-  const returnPct=invested>0?(profit/invested*100):0;
+  const returnPct=investedAmount>0?(profit/investedAmount*100):0;
   allocationHost.innerHTML='<div class="fuq-portfolio-return" style="color:'+(profit>=0?'#299B70':'#D95370')+'">'+(profit>=0?'+':'−')+Math.abs(returnPct).toFixed(2)+'% <small>overall gain / loss</small></div>'+
    (entries.length?entries.map(([label,value],index)=>{
     const pct=currentValue>0?value/currentValue*100:0;

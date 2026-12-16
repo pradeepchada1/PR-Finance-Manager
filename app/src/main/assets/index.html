@@ -1430,17 +1430,22 @@ header{
 /* Transaction date and semantic amount colours */
 #transactions #txList .tx-date{color:#172443!important;font-weight:700!important}
 #transactions #txList>div>div:first-child>div:last-child strong{font-weight:850!important}
-/* Keep the Fin UniQ AI robot's original white, navy and cyan artwork.
-   Other header icons remain dark monochrome. */
-.header-actions button:nth-child(2) svg{fill:initial!important;color:initial!important;stroke:none!important}
-.header-actions button:nth-child(2) svg path:nth-of-type(1){fill:#FFFFFF!important}
-.header-actions button:nth-child(2) svg rect:nth-of-type(1),
-.header-actions button:nth-child(2) svg rect:nth-of-type(2),
-.header-actions button:nth-child(2) svg rect:nth-of-type(3){fill:#FFFFFF!important}
-.header-actions button:nth-child(2) svg rect:nth-of-type(4){fill:#10294D!important}
-.header-actions button:nth-child(2) svg path:nth-of-type(2),
-.header-actions button:nth-child(2) svg path:nth-of-type(3),
-.header-actions button:nth-child(2) svg path:nth-of-type(4){fill:#4DDDE8!important}
+/* Explicit icon styling: preserve the robot artwork and keep bell/search black. */
+.header-actions button[aria-label="Fin UniQ AI"] svg{
+  fill:initial!important;stroke:none!important;color:initial!important;
+}
+.header-actions button[aria-label="Fin UniQ AI"] svg path,
+.header-actions button[aria-label="Fin UniQ AI"] svg rect{stroke:none!important}
+.header-actions button[aria-label="Fin UniQ AI"] svg path:nth-of-type(1),
+.header-actions button[aria-label="Fin UniQ AI"] svg rect{fill:#FFFFFF!important}
+.header-actions button[aria-label="Fin UniQ AI"] svg rect:nth-of-type(4){fill:#10294D!important}
+.header-actions button[aria-label="Fin UniQ AI"] svg path:nth-of-type(2),
+.header-actions button[aria-label="Fin UniQ AI"] svg path:nth-of-type(3),
+.header-actions button[aria-label="Fin UniQ AI"] svg path:nth-of-type(4){fill:#4DDDE8!important}
+.header-actions button[aria-label="Notifications"] svg,
+.header-actions button[aria-label="Notifications"] svg path{
+  fill:#111111!important;stroke:none!important;
+}
 
 /* Fin UniQ unified calculator, loan, reports and settings refinements */
 #mfCalculator .mf-calculator-shell #mfCalculatorContent [style*="background:#0a1d36"],

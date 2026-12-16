@@ -2533,25 +2533,25 @@ header{
 #bills #billList .list-item .row button{background-color:#EEE7F8;color:#65409A;border-color:#DCCFEB}
 #bills #billList .list-item .row button:last-child{background-color:#FBECEF;color:#B83F58;border-color:#F0CFD7}
 
-/* Final header icon treatment: Fin AI, Notifications, Search */
+/* Final header icon treatment: original Fin UniQ AI robot + dark action icons */
 .header-actions{gap:7px!important}
 .header-actions button{
   width:42px!important;height:42px!important;min-width:42px!important;
-  flex:0 0 42px!important;padding:4px!important;
+  flex:0 0 42px!important;padding:2px!important;
   background:transparent!important;color:#111111!important;
 }
+.header-actions button[aria-label="Fin UniQ AI"]{
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:0!important;
+}
 .header-actions button[aria-label="Fin UniQ AI"] svg{
-  width:36px!important;height:36px!important;fill:initial!important;
+  width:32px!important;height:32px!important;display:block!important;
 }
-.header-actions button[aria-label="Fin UniQ AI"] svg path:first-of-type,
-.header-actions button[aria-label="Fin UniQ AI"] svg rect:nth-of-type(-n+3){
-  fill:#111111!important;
-}
-.header-actions button[aria-label="Fin UniQ AI"] svg rect:nth-of-type(4){
-  fill:#2583E8!important;
-}
-.header-actions button[aria-label="Fin UniQ AI"] svg path:nth-of-type(n+2){
-  fill:#FFFFFF!important;
+.header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
+  display:block!important;font-size:8px!important;line-height:8px!important;
+  font-weight:800!important;letter-spacing:.2px!important;color:#111111!important;
+  background:#FFFFFF!important;border-radius:3px!important;
+  padding:0 3px!important;margin-top:-1px!important;
 }
 .header-actions button[aria-label="Notifications"] svg{
   width:30px!important;height:30px!important;fill:#111111!important;stroke:none!important;
@@ -2567,12 +2567,10 @@ header{
 @media(max-width:360px){
   .header-actions{gap:3px!important}
   .header-actions button{width:38px!important;height:40px!important;min-width:38px!important;flex-basis:38px!important}
-  .header-actions button[aria-label="Fin UniQ AI"] svg{width:34px!important;height:34px!important}
+  .header-actions button[aria-label="Fin UniQ AI"] svg{width:29px!important;height:29px!important}
   .header-actions button[aria-label="Notifications"] svg,
   .header-actions button[aria-label="Search Fin UniQ"] svg{width:28px!important;height:28px!important}
-}
-
-</style>
+}</style>
 
 
 <style>
@@ -2677,16 +2675,17 @@ header{
 
   <!-- Fin UniQ AI Robot -->
   <button type="button" onclick="openHeaderPage('assistant')" aria-label="Fin UniQ AI">
-    <svg width="32" height="32" viewBox="0 0 64 64">
-      <path d="M25 8 Q32 2 39 8 L42 15 H22 Z" fill="#111111"/>
-      <rect x="2" y="27" width="12" height="24" rx="6" fill="#111111"/>
-      <rect x="50" y="27" width="12" height="24" rx="6" fill="#111111"/>
-      <rect x="7" y="13" width="50" height="43" rx="14" fill="#111111"/>
-      <rect x="11" y="19" width="42" height="34" rx="11" fill="#2583E8"/>
-      <path d="M18 33 Q18 25 24 25 Q30 25 30 33 Q30 36 27 36 H21 Q18 36 18 33Z" fill="#FFFFFF"/>
-      <path d="M34 33 Q34 25 40 25 Q46 25 46 33 Q46 36 43 36 H37 Q34 36 34 33Z" fill="#FFFFFF"/>
-      <path d="M27 42 H37 Q39 42 39 44 Q39 49 32 49 Q25 49 25 44 Q25 42 27 42Z" fill="#FFFFFF"/>
+    <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M25 8 Q32 2 39 8 L42 15 H22 Z" fill="#FFFFFF"/>
+      <rect x="2" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/>
+      <rect x="50" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/>
+      <rect x="7" y="13" width="50" height="43" rx="14" fill="#FFFFFF"/>
+      <rect x="11" y="19" width="42" height="34" rx="11" fill="#10294D"/>
+      <path d="M18 33 Q18 25 24 25 Q30 25 30 33 Q30 36 27 36 H21 Q18 36 18 33Z" fill="#4DDDE8"/>
+      <path d="M34 33 Q34 25 40 25 Q46 25 46 33 Q46 36 43 36 H37 Q34 36 34 33Z" fill="#4DDDE8"/>
+      <path d="M27 42 H37 Q39 42 39 44 Q39 49 32 49 Q25 49 25 44 Q25 42 27 42Z" fill="#4DDDE8"/>
     </svg>
+    <span class="header-ai-label">AI</span>
   </button>
 
   <!-- Notifications -->

@@ -113,8 +113,9 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#091e3e;
 border-top:1px solid var(--border);display:flex;justify-content:space-around;
 z-index:30;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
 nav button{background:none;border:0;color:var(--muted);font-size:10px;
-display:flex;flex-direction:column;align-items:center;gap:4px}
-nav button b{font-size:20px}
+display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 1px}
+nav button b{font-size:20px;line-height:1.1}
+nav button span{font-size:10px;white-space:nowrap}
 nav button.active{color:var(--gold)}
 table{width:100%;border-collapse:collapse;font-size:12px}
 td,th{text-align:left;padding:10px 5px;border-bottom:1px solid var(--border)}
@@ -2665,13 +2666,6 @@ header{
 
 <div class="header-actions">
 
-  <!-- Search -->
-  <button type="button" onclick="openHeaderPage('globalSearch')" aria-label="Search everything in Fin UniQ">
-    <svg width="23" height="23" viewBox="0 0 24 24" fill="#FFFFFF">
-      <path d="M10.5 2a8.5 8.5 0 1 0 5.35 15.1l4.25 4.25a1.7 1.7 0 0 0 2.4-2.4l-4.25-4.25A8.5 8.5 0 0 0 10.5 2Zm0 3.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Z"/>
-    </svg>
-  </button>
-
   <!-- Fin UniQ AI Robot -->
   <button type="button" class="fuq-header-ai" onclick="openHeaderPage('assistant')" aria-label="Fin UniQ AI">
     <svg width="32" height="32" viewBox="0 0 64 64">
@@ -3850,14 +3844,30 @@ header{
  </div>
 </section>
 
+
+<section id="more" class="page">
+ <h2 style="margin:4px 0 6px;">More</h2>
+ <p class="muted" style="margin:0 0 14px;">Access the rest of your Fin UniQ tools and settings.</p>
+ <div class="grid">
+  <button type="button" class="card" style="text-align:left;color:inherit;border:1px solid var(--border);font-weight:600;" onclick="showPage('loans',null,false)">
+   <span style="font-size:22px;display:block;margin-bottom:7px;">▤</span>Loan Manager
+   <small class="muted" style="display:block;font-weight:400;margin-top:5px;">Manage loans, EMIs and payments</small>
+  </button>
+  <button type="button" class="card" style="text-align:left;color:inherit;border:1px solid var(--border);font-weight:600;" onclick="showPage('settings',null,false)">
+   <span style="font-size:22px;display:block;margin-bottom:7px;">⚙</span>Settings
+   <small class="muted" style="display:block;font-weight:400;margin-top:5px;">Backup, privacy and app preferences</small>
+  </button>
+ </div>
+</section>
+
 </main>
 
-<nav>
- <button class="active" onclick="showPage('dashboard',this)"><b>⌂</b>Home</button>
- <button onclick="showPage('transactions',this)"><b>⇄</b>Transactions</button>
- <button onclick="showPage('reports',this)"><b>▥</b>Reports</button>
- <button onclick="showPage('loans',this)"><b>▤</b>Loan Manager</button>
- <button onclick="showPage('settings',this)"><b>⚙</b>Settings</button>
+<nav aria-label="Main navigation">
+ <button class="active" type="button" onclick="showPage('dashboard',this)" aria-label="Home"><b>⌂</b><span>Home</span></button>
+ <button type="button" onclick="showPage('globalSearch',this)" aria-label="Search"><b>⌕</b><span>Search</span></button>
+ <button type="button" onclick="showPage('transactions',this)" aria-label="Transactions"><b>⇄</b><span>Transactions</span></button>
+ <button type="button" onclick="showPage('reports',this)" aria-label="Reports"><b>▥</b><span>Reports</span></button>
+ <button type="button" onclick="showPage('more',this)" aria-label="More"><b>⋯</b><span>More</span></button>
 </nav>
 
 <script>

@@ -3647,7 +3647,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   <p class="muted">Search across your saved financial records and app sections. Your data stays on this device.</p>
   <div class="card global-search-card">
     <label for="globalSearchInput">Search everything</label>
-    <input id="globalSearchInput" type="search" placeholder="Search names, categories, amounts, dates, notes..." autocomplete="off" oninput="runGlobalSearch()" onkeydown="if(event.key==='Enter')runGlobalSearch()">
+    <input id="globalSearchInput" type="search" placeholder="Search names, categories, amounts, dates, notes..." autocomplete="off" oninput="scheduleGlobalSearch()" onkeydown="if(event.key==='Enter')runGlobalSearch()">
     <div class="fuq-search-tools">
       <label class="fuq-search-scope-label" for="globalSearchScope">Search in</label>
       <select id="globalSearchScope" onchange="runGlobalSearch()" aria-label="Filter search results">
@@ -14589,6 +14589,16 @@ function setFinUniQSearchQuery(value) {
   input.value=String(value||"");
   if(el("globalSearchScope"))el("globalSearchScope").value="all";
   runGlobalSearch();
+}
+
+// Debounce keystroke searches to avoid repeatedly scanning every record while typing.
+let finUniQSearchTimer=null;
+function scheduleGlobalSearch(){
+ if(finUniQSearchTimer!==null)clearTimeout(finUniQSearchTimer);
+ finUniQSearchTimer=setTimeout(()=>{
+  finUniQSearchTimer=null;
+  runGlobalSearch();
+ },180);
 }
 
 function runGlobalSearch() {

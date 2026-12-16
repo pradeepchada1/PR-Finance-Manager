@@ -2657,6 +2657,16 @@ header{
 .fuq-ai-prompt-chips{display:flex;flex-wrap:wrap;gap:7px}
 .fuq-ai-prompt-chips button{border:1px solid #355174;border-radius:20px;padding:7px 10px;background:#173457;color:#e5eaf4;font-size:10px;font-weight:700}
 
+
+/* Fin UniQ 1.3 Reports & Analytics comparison */
+.fuq-report-comparison{grid-column:1/-1;margin-top:12px;padding:13px;border:1px solid #e8e1f2;border-radius:13px;background:linear-gradient(135deg,#faf8ff,#fff)}
+.fuq-report-comparison-title{font-size:11px;color:#74678d;font-weight:800;margin-bottom:10px}
+.fuq-report-comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fuq-report-comparison-grid>div{padding:9px;border-radius:10px;background:#fff;border:1px solid #eee9f5}
+.fuq-report-comparison-grid small{display:block;color:#858ba0;font-size:9px}
+.fuq-report-comparison-grid b{display:block;color:#293550;font-size:13px;margin-top:5px}
+.fuq-report-comparison-change{font-size:11px;font-weight:800;margin-top:10px}
+
 </style>
 
 
@@ -12240,6 +12250,25 @@ function renderReports(){
   <div class="report-metric investment"><span>Investments</span><b>${money(inv)}</b></div>
   <div class="report-metric balance"><span>Net Monthly Cash Balance</span><b>${money(inc-exp-inv)}</b></div>
  `;
+
+ // Period comparison: compare the selected report month with the preceding month.
+ const reportMonthDate=new Date(month+"-01T00:00:00");
+ const previousMonthDate=new Date(reportMonthDate.getFullYear(),reportMonthDate.getMonth()-1,1);
+ const previousMonthKey=previousMonthDate.getFullYear()+"-"+String(previousMonthDate.getMonth()+1).padStart(2,"0");
+ const previousRows=transactions.filter(t=>String(t.date||"").startsWith(previousMonthKey));
+ const previousIncomeRows=previousRows.filter(isIncomeTransaction);
+ const previousIncome=previousIncomeRows.length?previousIncomeRows.reduce((sum,t)=>sum+safeNumber(t.amount),0):(previousMonthKey===today().slice(0,7)?safeNumber(data.income):0);
+ const previousLoanTotals=getMonthlyLoanTotals(previousMonthKey,previousRows);
+ const previousRegularExpenses=previousRows.filter(t=>isSpendingExpense(t)&&!String(t.category||"").toLowerCase().includes("loan")).reduce((sum,t)=>sum+safeNumber(t.amount),0);
+ const previousOutflow=previousRegularExpenses+previousLoanTotals.emis+previousLoanTotals.partPayments;
+ const previousInvestments=previousRows.filter(t=>String(t.type||"").toLowerCase()==="investment").reduce((sum,t)=>sum+safeNumber(t.amount),0);
+ const previousBalance=previousIncome-previousOutflow-previousInvestments;
+ const currentBalance=inc-exp-inv;
+ const balanceChange=currentBalance-previousBalance;
+ const comparisonNode=el("reportSummary");
+ if(comparisonNode){
+  comparisonNode.innerHTML+='<div class="fuq-report-comparison"><div class="fuq-report-comparison-title">Compared with '+safe(previousMonthDate.toLocaleDateString("en-IN",{month:"long",year:"numeric"}))+'</div><div class="fuq-report-comparison-grid"><div><small>Previous net balance</small><b>'+money(previousBalance)+'</b></div><div><small>Selected month balance</small><b>'+money(currentBalance)+'</b></div></div><div class="fuq-report-comparison-change" style="color:'+(balanceChange>=0?'#21834c':'#c34256')+'">'+(balanceChange>=0?'▲':'▼')+' '+money(Math.abs(balanceChange))+' '+(balanceChange>=0?'improvement':'lower')+' in net cash balance</div></div>';
+ }
 
  // "Daily Expenses" is a form group in the transaction form.
  // Reports should show its selected item (Food, Transportation,

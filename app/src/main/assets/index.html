@@ -2881,7 +2881,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 
     <div class="fuq-action-grid">
 
-      <button class="fuq-action fuq-action-purple"
+      <button class="fuq-action fuq-action-purple fuq-action-transactions"
         onclick="showPage('transactions')">
         <span class="fuq-action-icon">＋</span>
         <strong>Transactions</strong>
@@ -2895,7 +2895,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
         <small>Goals & savings plans</small>
       </button>
 
-      <button class="fuq-action fuq-action-lavender"
+      <button class="fuq-action fuq-action-lavender fuq-action-cards"
         onclick="showPage('cards')">
         <span class="fuq-action-icon">▣</span>
         <strong>Credit Cards</strong>
@@ -2922,11 +2922,11 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
         <strong>Calculators</strong>
         <small>Plan & calculate</small>
       </button>
-      <button class="fuq-action fuq-action-blue" type="button" onclick="showPage('globalSearch',null,false)" aria-label="Open Search">
+      <button class="fuq-action fuq-action-blue fuq-action-search" type="button" onclick="showPage('globalSearch',null,false)" aria-label="Open Search">
         <span class="fuq-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span>
         <strong>Search</strong><small>Find anything quickly</small>
       </button>
-      <button class="fuq-action fuq-action-purple" type="button" onclick="showPage('assistant',null,false)" aria-label="Open Fin AI Assistant">
+      <button class="fuq-action fuq-action-purple fuq-action-finai" type="button" onclick="showPage('assistant',null,false)" aria-label="Open Fin AI Assistant">
         <span class="fuq-action-icon fuq-action-finai-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="30" height="30"><path d="M25 8 Q32 2 39 8 L42 15 H22 Z" fill="#FFFFFF"/><rect x="2" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/><rect x="50" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/><rect x="7" y="13" width="50" height="43" rx="14" fill="#FFFFFF"/><rect x="11" y="19" width="42" height="34" rx="11" fill="#10294D"/><path d="M18 33 Q18 25 24 25 Q30 25 30 33 Q30 36 27 36 H21 Q18 36 18 33Z" fill="#4DDDE8"/><path d="M34 33 Q34 25 40 25 Q46 25 46 33 Q46 36 43 36 H37 Q34 36 34 33Z" fill="#4DDDE8"/><path d="M27 42 H37 Q39 42 39 44 Q39 49 32 49 Q25 49 25 44 Q25 42 27 42Z" fill="#4DDDE8"/></svg></span>
         <strong>Fin AI Assistant</strong><small>Your personal finance assistant</small>
       </button>
@@ -15661,6 +15661,50 @@ render();
  window.setInterval(updateFinUniQLiveDateTime,1000);
 })();
 </script>
+
+
+<style id="fuq-dashboard-distinct-colors">
+/* Dashboard summary: every metric has its own clear accent color. */
+#dashboard .fuq-assets{background:linear-gradient(145deg,#EAF4FF 0%,#FFFFFF 78%)!important;border-color:#D3E6FA!important}
+#dashboard .fuq-assets .fuq-summary-icon{background:linear-gradient(145deg,#C7E3FF,#E6F3FF)!important;color:#236FB7!important}
+#dashboard .fuq-assets small,#dashboard .fuq-assets strong{color:#236FB7!important}
+#dashboard .fuq-liabilities{background:linear-gradient(145deg,#FFF0F3 0%,#FFFFFF 78%)!important;border-color:#F3D3DC!important}
+#dashboard .fuq-liabilities .fuq-summary-icon{background:linear-gradient(145deg,#F8C7D2,#FCE7EC)!important;color:#B83F60!important}
+#dashboard .fuq-liabilities small,#dashboard .fuq-liabilities strong{color:#B83F60!important}
+#dashboard .fuq-networth{background:linear-gradient(145deg,#F1EBFF 0%,#FFFFFF 78%)!important;border-color:#E2D6FA!important}
+#dashboard .fuq-networth .fuq-summary-icon{background:linear-gradient(145deg,#D9C8FF,#EEE6FF)!important;color:#6845B5!important}
+#dashboard .fuq-networth small,#dashboard .fuq-networth strong{color:#6845B5!important}
+#dashboard .fuq-income{background:linear-gradient(145deg,#EAF8F0 0%,#FFFFFF 78%)!important;border-color:#CDEBDD!important}
+#dashboard .fuq-income .fuq-summary-icon{background:linear-gradient(145deg,#BDEBD4,#E0F7EA)!important;color:#21875F!important}
+#dashboard .fuq-income small,#dashboard .fuq-income strong{color:#21875F!important}
+#dashboard .fuq-expenses{background:linear-gradient(145deg,#FFF5E8 0%,#FFFFFF 78%)!important;border-color:#F5E0C1!important}
+#dashboard .fuq-expenses .fuq-summary-icon{background:linear-gradient(145deg,#FFE0B5,#FFF0D9)!important;color:#B87520!important}
+#dashboard .fuq-expenses small,#dashboard .fuq-expenses strong{color:#B87520!important}
+#dashboard .fuq-balance{background:linear-gradient(145deg,#E7F8F8 0%,#FFFFFF 78%)!important;border-color:#C8E9E8!important}
+#dashboard .fuq-balance .fuq-summary-icon{background:linear-gradient(145deg,#BCEBE8,#DDF7F5)!important;color:#16817D!important}
+#dashboard .fuq-balance small,#dashboard .fuq-balance strong{color:#16817D!important}
+/* Quick Actions: unique palette for every shortcut. */
+#dashboard .fuq-action-transactions{color:#6044A6!important;background:linear-gradient(135deg,#F5F0FF,#E5D9FB)!important;border:1px solid #D9C9F2!important}
+#dashboard .fuq-action-transactions .fuq-action-icon{color:#6044A6!important;background:#DCCCF7!important}
+#dashboard .fuq-action-blue{color:#326FAF!important;background:linear-gradient(135deg,#F0F7FF,#DDEBFC)!important;border-color:#D5E5F8!important}
+#dashboard .fuq-action-blue .fuq-action-icon{color:#347FC4!important;background:#D4E7FC!important}
+#dashboard .fuq-action-cards{color:#147D83!important;background:linear-gradient(135deg,#EAFBFA,#D4F1EF)!important;border:1px solid #BFE6E3!important}
+#dashboard .fuq-action-cards .fuq-action-icon{color:#147D83!important;background:#C8ECE9!important}
+#dashboard .fuq-action-ruby{color:#B94763!important;background:linear-gradient(135deg,#FFF4F5,#F9E1E7)!important;border-color:#F2D8DF!important}
+#dashboard .fuq-action-ruby .fuq-action-icon{color:#C84E69!important;background:#F8DCE4!important}
+#dashboard .fuq-action-green{color:#25815F!important;background:linear-gradient(135deg,#F0FAF5,#DDF2E7)!important;border-color:#D4EBDD!important}
+#dashboard .fuq-action-green .fuq-action-icon{color:#299B70!important;background:#D4EFDF!important}
+#dashboard .fuq-action-amber{color:#986D1D!important;background:linear-gradient(135deg,#FFFAEF,#F8EBCB)!important;border-color:#F0E3C3!important}
+#dashboard .fuq-action-amber .fuq-action-icon{color:#A87920!important;background:#F5E6BE!important}
+#dashboard .fuq-action-search{color:#4056A6!important;background:linear-gradient(135deg,#F0F2FF,#DFE5FF)!important;border:1px solid #D1D9FA!important}
+#dashboard .fuq-action-search .fuq-action-icon{color:#4056A6!important;background:#D9E0FF!important}
+#dashboard .fuq-action-finai{color:#155B8D!important;background:linear-gradient(135deg,#EAF8FF,#D6EEFA)!important;border:1px solid #C5E4F3!important}
+#dashboard .fuq-action-finai .fuq-action-icon{color:#155B8D!important;background:#CBEAF7!important}
+/* Date and live clock use separate, high-contrast accent colors. */
+#dashboard .fuq-live-datetime #fuqLiveDate{color:#7654C8!important}
+#dashboard .fuq-live-datetime #fuqLiveTime{color:#B87520!important}
+#dashboard .fuq-live-datetime .fuq-live-separator{color:#8993A6!important;opacity:1!important}
+</style>
 
 </body>
 </html>

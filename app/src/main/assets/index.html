@@ -2575,7 +2575,65 @@ header{
   .header-actions button[aria-label="Fin UniQ AI"] svg{width:29px!important;height:29px!important}
   .header-actions button[aria-label="Notifications"] svg,
   .header-actions button[aria-label="Search Fin UniQ"] svg{width:28px!important;height:28px!important}
-}</style>
+}
+/* Fin UniQ 1.3 Dashboard 2.0 — premium lavender widgets */
+.fuq-dash-panel{background:linear-gradient(145deg,#fff 0%,#fcfaff 100%);border:1px solid #e7e0f1;border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 6px 20px rgba(55,43,91,.055);min-width:0}
+.fuq-dash-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.fuq-dash-heading h3{margin:0;color:#172443;font-size:15px;font-weight:800}
+.fuq-dash-heading p{margin:4px 0 0;color:#7b8195;font-size:11px;line-height:1.4}
+.fuq-dash-heading>button{flex:0 0 auto;border:1px solid #e4dcf4;background:#f2edfb;color:#694ba8;border-radius:9px;padding:7px 9px;font-size:10px;font-weight:750}
+.fuq-dash-chip{font-size:9px;font-weight:800;letter-spacing:.5px;color:#7357b2;background:#f0ebfb;border-radius:20px;padding:6px 8px;white-space:nowrap}
+.fuq-dash-empty{margin:0;padding:12px 5px;text-align:center;color:#858ba0;font-size:11px}
+.fuq-cashflow-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;min-height:135px;padding:8px 0 0}
+.fuq-cashflow-month{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:6px;min-width:0;height:130px}
+.fuq-cashflow-bars{height:100px;width:100%;display:flex;align-items:end;justify-content:center;gap:3px;border-bottom:1px solid #ece8f3;padding:0 2px}
+.fuq-cashflow-bar{width:38%;max-width:16px;min-height:2px;border-radius:5px 5px 1px 1px}
+.fuq-cashflow-bar.income{background:linear-gradient(180deg,#75a9e8,#4389d5)}
+.fuq-cashflow-bar.expense{background:linear-gradient(180deg,#ee9aa9,#d95370)}
+.fuq-cashflow-month small{font-size:9px;color:#7b8195;white-space:nowrap}
+.fuq-dash-legend{display:flex;gap:16px;margin-top:8px;color:#737b91;font-size:10px}
+.fuq-dash-legend span{display:flex;align-items:center;gap:6px}
+.fuq-dash-legend i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.fuq-dash-legend i.income{background:#4389d5}.fuq-dash-legend i.expense{background:#d95370}
+.fuq-dash-progress{height:9px;background:#eeeaf4;border-radius:20px;overflow:hidden;margin:8px 0}
+.fuq-dash-progress span{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#8a6bd0,#b09ae5)}
+.fuq-dash-budget-row{padding:10px 0;border-bottom:1px solid #f0edf5}
+.fuq-dash-budget-row:last-child{border-bottom:0}
+.fuq-dash-budget-meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#4f5870}
+.fuq-dash-budget-meta b{color:#263451}
+.fuq-dash-submeta{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#858ba0}
+.fuq-dash-payment{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0edf5}
+.fuq-dash-payment:last-child{border-bottom:0}
+.fuq-dash-payment-icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:#f0ebfb;color:#7455b8;display:grid;place-items:center;font-size:16px;font-weight:800}
+.fuq-dash-payment-main{flex:1;min-width:0}
+.fuq-dash-payment-main b{display:block;color:#263451;font-size:12px;overflow-wrap:anywhere}
+.fuq-dash-payment-main small{display:block;color:#858ba0;font-size:10px;margin-top:3px}
+.fuq-dash-payment-amount{text-align:right;white-space:nowrap;color:#263451;font-size:12px;font-weight:800}
+.fuq-dash-payment-amount small{display:block;color:#858ba0;font-size:9px;font-weight:500;margin-top:3px}
+.fuq-dash-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.fuq-dash-mini{background:#f7f4fc;border:1px solid #ece6f5;border-radius:12px;padding:10px;min-width:0}
+.fuq-dash-mini small{display:block;color:#7e8297;font-size:9px}
+.fuq-dash-mini b{display:block;color:#684ba8;font-size:13px;margin-top:5px;overflow-wrap:anywhere}
+.fuq-dash-profit{font-size:11px;font-weight:750;margin-top:10px}
+.fuq-dash-goal{padding:10px 0;border-bottom:1px solid #f0edf5}
+.fuq-dash-goal:last-child{border-bottom:0}
+.fuq-dash-goal-head{display:flex;justify-content:space-between;gap:8px;color:#303b55;font-size:11px;font-weight:750}
+.fuq-dash-goal small{display:block;color:#858ba0;font-size:10px;margin-top:5px}
+.fuq-dash-tx{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #f0edf5}
+.fuq-dash-tx:last-child{border-bottom:0}
+.fuq-dash-tx-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#f0ebfb;color:#7455b8;display:grid;place-items:center}
+.fuq-dash-tx-main{flex:1;min-width:0}
+.fuq-dash-tx-main b{display:block;color:#293550;font-size:11px;overflow-wrap:anywhere}
+.fuq-dash-tx-main small{display:block;color:#858ba0;font-size:9px;margin-top:3px}
+.fuq-dash-tx-amount{font-size:11px;font-weight:800;white-space:nowrap}
+.fuq-dash-ai{background:linear-gradient(145deg,#f6f2ff,#fff);border-color:#e2d8f4}
+.fuq-dash-ai-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#e9e0fa;color:#7555b8;font-size:19px}
+.fuq-dash-insight{padding:9px 10px;border-radius:11px;background:#fff;border:1px solid #eee8f7;margin:7px 0;color:#59627a;font-size:11px;line-height:1.5}
+.fuq-dash-insight b{color:#684ba8}
+.fuq-dash-ai-button{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:11px 13px;border:0;border-radius:11px;background:linear-gradient(120deg,#7654c8,#9475d6);color:#fff;font-size:11px;font-weight:800}
+@media(max-width:390px){.fuq-dash-panel{padding:12px;margin:9px 0}.fuq-dash-heading h3{font-size:14px}.fuq-cashflow-chart{gap:4px}.fuq-dash-mini{padding:8px}.fuq-dash-mini b{font-size:11px}}
+
+</style>
 
 
 <style>
@@ -2933,6 +2991,45 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 
     </div>
   </div>
+
+
+  <!-- Fin UniQ 1.3 Dashboard 2.0: live financial widgets -->
+  <section class="fuq-dash-panel" id="fuqDashCashflow">
+    <div class="fuq-dash-heading"><div><h3>Cash Flow Trends</h3><p>Income and spending over the last six months</p></div><span class="fuq-dash-chip">6 MONTHS</span></div>
+    <div id="fuqDashCashflowChart" class="fuq-cashflow-chart"><p class="fuq-dash-empty">Add transactions to see your cash-flow history.</p></div>
+    <div class="fuq-dash-legend"><span><i class="income"></i>Income</span><span><i class="expense"></i>Expenses</span></div>
+  </section>
+
+  <section class="fuq-dash-panel" id="fuqDashBudget">
+    <div class="fuq-dash-heading"><div><h3>Budget Overview</h3><p>How much of your monthly budget is used</p></div><button type="button" onclick="showPage('budgets',null,false)">View budgets</button></div>
+    <div id="fuqDashBudgetContent"><p class="fuq-dash-empty">Your budget summary will appear here.</p></div>
+  </section>
+
+  <section class="fuq-dash-panel" id="fuqDashUpcoming">
+    <div class="fuq-dash-heading"><div><h3>Upcoming Payments</h3><p>EMIs, bills, card dues and SIPs</p></div><button type="button" onclick="showPage('reminders',null,false)">View calendar</button></div>
+    <div id="fuqDashUpcomingList"><p class="fuq-dash-empty">No upcoming payments found.</p></div>
+  </section>
+
+  <section class="fuq-dash-panel" id="fuqDashInvestments">
+    <div class="fuq-dash-heading"><div><h3>Investment Portfolio</h3><p>Invested amount and current value</p></div><button type="button" onclick="showPage('investments',null,false)">View portfolio</button></div>
+    <div id="fuqDashInvestmentContent"></div>
+  </section>
+
+  <section class="fuq-dash-panel" id="fuqDashGoals">
+    <div class="fuq-dash-heading"><div><h3>Financial Goals</h3><p>Track your progress towards important milestones</p></div><button type="button" onclick="showPage('goals',null,false)">View goals</button></div>
+    <div id="fuqDashGoalsContent"></div>
+  </section>
+
+  <section class="fuq-dash-panel" id="fuqDashRecent">
+    <div class="fuq-dash-heading"><div><h3>Recent Transactions</h3><p>Your latest recorded activity</p></div><button type="button" onclick="showPage('transactions',null,false)">View all</button></div>
+    <div id="fuqDashRecentList"></div>
+  </section>
+
+  <section class="fuq-dash-panel fuq-dash-ai" id="fuqDashInsights">
+    <div class="fuq-dash-heading"><div><h3>Fin AI · Financial Insights</h3><p>Helpful observations from your saved records</p></div><span class="fuq-dash-ai-mark">✦</span></div>
+    <div id="fuqDashInsightList"></div>
+    <button type="button" class="fuq-dash-ai-button" onclick="showPage('assistant',null,false)">Open Fin AI Assistant <span>→</span></button>
+  </section>
 
 </section>
 
@@ -4524,9 +4621,132 @@ renderTasks.forEach((task, index) => {
     );
   }
 });
+ try { renderFinUniQDashboardV13(monthlyIncome,regularExpenses,loanTotals,inv); } catch(error) { console.error("Fin UniQ Dashboard 2.0 rendering failed:",error); }
  if(el("settingIncome"))el("settingIncome").value=data.income;
  if(el("settingName"))el("settingName").value=data.userName||"";
  if(el("settingDateOfBirth"))el("settingDateOfBirth").value=data.dateOfBirth||"";
+}
+
+
+/* Fin UniQ 1.3 Dashboard 2.0 live widgets.
+   Read-only summaries: this function never creates or edits financial records. */
+function renderFinUniQDashboardV13(monthlyIncome, regularExpenses, loanTotals, investmentOutflow) {
+ const host=id=>document.getElementById(id);
+ const validRows=key=>Array.isArray(data[key])?data[key].filter(x=>x&&typeof x==="object"&&!Array.isArray(x)):[];
+ const now=today();
+ const month=now.slice(0,7);
+ const tx=validRows("transactions");
+ const budgets=validRows("budgets");
+ const investments=validRows("investments");
+ const goals=validRows("goals");
+ const loans=validRows("loans");
+ const bills=validRows("bills");
+ const cards=validRows("cards");
+ const fmtDate=value=>{const d=String(value||"");return /^\d{4}-\d{2}-\d{2}$/.test(d)?new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short"}):"Date not set";};
+ const amount=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?n:0;};
+ const monthStart=new Date(now+"T00:00:00");
+ const dateGap=value=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||"")))return null;return Math.round((new Date(value+"T00:00:00")-monthStart)/86400000);};
+
+ // Six-month cash-flow history from saved transactions and the existing EMI ledger.
+ const monthKeys=[];
+ for(let offset=5;offset>=0;offset--){
+  const d=new Date(monthStart.getFullYear(),monthStart.getMonth()-offset,1);
+  monthKeys.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"));
+ }
+ const cash=monthKeys.map(key=>{
+  const rows=tx.filter(t=>String(t.date||"").slice(0,7)===key);
+  const income=rows.filter(isIncomeTransaction).reduce((a,t)=>a+amount(t.amount),0);
+  const expenses=rows.filter(isSpendingExpense).reduce((a,t)=>a+amount(t.amount),0);
+  const scheduled=getMonthlyLoanTotals(key,rows);
+  return {key,income:income|| (key===month?Math.max(0,Number(monthlyIncome)||0):0),expenses:expenses+scheduled.scheduledEmis};
+ });
+ const chart=host("fuqDashCashflowChart");
+ if(chart){
+  const max=Math.max(1,...cash.flatMap(x=>[x.income,x.expenses]));
+  chart.innerHTML=cash.map(x=>{
+   const label=new Date(x.key+"-01T00:00:00").toLocaleDateString("en-IN",{month:"short"});
+   const ih=Math.max(2,Math.round(x.income/max*94));
+   const eh=Math.max(2,Math.round(x.expenses/max*94));
+   return '<div class="fuq-cashflow-month"><div class="fuq-cashflow-bars"><span class="fuq-cashflow-bar income" style="height:'+ih+'%"></span><span class="fuq-cashflow-bar expense" style="height:'+eh+'%"></span></div><small>'+safe(label)+'</small></div>';
+  }).join("");
+ }
+
+ // Budget totals use the same spending-expense classification as the existing Budget Manager.
+ const budgetHost=host("fuqDashBudgetContent");
+ if(budgetHost){
+  if(!budgets.length) budgetHost.innerHTML='<p class="fuq-dash-empty">No budgets created yet. Add a category budget to track monthly usage.</p>';
+  else{
+   let totalBudget=0,totalSpent=0;
+   const rows=budgets.map(b=>{
+    const limit=amount(b.amount);
+    const spent=tx.filter(t=>isSpendingExpense(t)&&t.category===b.category&&String(t.date||"").slice(0,7)===month).reduce((a,t)=>a+amount(t.amount),0);
+    totalBudget+=limit;totalSpent+=spent;
+    const pct=limit>0?Math.min(100,spent/limit*100):0;
+    return '<div class="fuq-dash-budget-row"><div class="fuq-dash-budget-meta"><b>'+safe(b.category||"Other")+'</b><span>'+money(spent)+' / '+money(limit)+'</span></div><div class="fuq-dash-progress"><span style="width:'+pct.toFixed(1)+'%;'+(pct>=100?'background:linear-gradient(90deg,#d95370,#e58b9d)':'')+'"></span></div><div class="fuq-dash-submeta"><span>'+Math.round(pct)+'% used</span><span>'+money(Math.max(0,limit-spent))+' remaining</span></div></div>';
+   });
+   const pct=totalBudget>0?Math.min(100,totalSpent/totalBudget*100):0;
+   budgetHost.innerHTML='<div class="fuq-dash-summary"><div class="fuq-dash-mini"><small>Total budget</small><b>'+money(totalBudget)+'</b></div><div class="fuq-dash-mini"><small>Spent</small><b>'+money(totalSpent)+'</b></div><div class="fuq-dash-mini"><small>Remaining</small><b>'+money(Math.max(0,totalBudget-totalSpent))+'</b></div></div><div class="fuq-dash-progress"><span style="width:'+pct.toFixed(1)+'%"></span></div>'+rows.join("");
+  }
+ }
+
+ // Upcoming payment list: display only; scheduled items are never inserted into transactions.
+ const upcoming=[];
+ loans.forEach(l=>{const gap=dateGap(l.dueDate);if(gap!==null&&gap>=-7&&gap<=45&&amount(l.payment)>0)upcoming.push({name:(l.name||"Loan")+" EMI",type:"Loan EMI",date:l.dueDate,amount:amount(l.payment),icon:"⌂",gap});});
+ bills.forEach(b=>{const gap=dateGap(b.date);const remaining=Math.max(0,amount(b.amount)-amount(b.paidAmount));if(gap!==null&&gap>=-7&&gap<=45&&remaining>0)upcoming.push({name:b.name||"Bill",type:"Bill payment",date:b.date,amount:remaining,icon:"▤",gap});});
+ cards.forEach(c=>{
+  const cycles=Array.isArray(c.paymentCycles)?c.paymentCycles:[];
+  const cycle=cycles.find(x=>{const gap=dateGap(x.dueDate);return gap!==null&&gap>=-7&&gap<=45&&amount(x.remaining)>0;});
+  if(cycle)upcoming.push({name:c.name||"Credit card",type:"Card due",date:cycle.dueDate,amount:amount(cycle.remaining),icon:"▣",gap:dateGap(cycle.dueDate)});
+  else if(!cycles.length){const gap=dateGap(c.date);if(gap!==null&&gap>=-7&&gap<=45&&amount(c.due)>0)upcoming.push({name:c.name||"Credit card",type:"Card due",date:c.date,amount:amount(c.due),icon:"▣",gap});}
+ });
+ investments.forEach(i=>{
+  if(i.type!=="Mutual Fund"||i.sipEnabled!==true||!/^\d{4}-\d{2}-\d{2}$/.test(String(i.sipDate||""))||amount(i.sipAmount)<=0)return;
+  let due=i.sipDate;
+  for(let n=0;n<240&&due<now;n++)due=nextMonthlyDueDate(due);
+  const gap=dateGap(due);if(gap!==null&&gap>=0&&gap<=45)upcoming.push({name:(i.name||"Mutual Fund")+" SIP",type:"SIP investment",date:due,amount:amount(i.sipAmount),icon:"↗",gap});
+ });
+ upcoming.sort((a,b)=>a.date.localeCompare(b.date));
+ const up=host("fuqDashUpcomingList");
+ if(up)up.innerHTML=upcoming.length?upcoming.slice(0,6).map(x=>'<div class="fuq-dash-payment"><div class="fuq-dash-payment-icon">'+x.icon+'</div><div class="fuq-dash-payment-main"><b>'+safe(x.name)+'</b><small>'+safe(x.type)+' · '+fmtDate(x.date)+(x.gap<0?' · Overdue':x.gap===0?' · Today':'')+'</small></div><div class="fuq-dash-payment-amount">'+money(x.amount)+'<small>'+(x.gap<0?Math.abs(x.gap)+' days overdue':x.gap===0?'Due today':'In '+x.gap+' days')+'</small></div></div>').join(""):'<p class="fuq-dash-empty">No payments due in the next 45 days.</p>';
+
+ // Portfolio snapshot uses existing invested/current values.
+ const invested=investments.reduce((a,i)=>a+amount(i.amount),0);
+ const current=investments.reduce((a,i)=>a+amount(i.current),0);
+ const profit=current-invested;
+ const invHost=host("fuqDashInvestmentContent");
+ if(invHost)invHost.innerHTML='<div class="fuq-dash-summary"><div class="fuq-dash-mini"><small>Invested</small><b>'+money(invested)+'</b></div><div class="fuq-dash-mini"><small>Current value</small><b>'+money(current)+'</b></div><div class="fuq-dash-mini"><small>Investments</small><b>'+investments.length+'</b></div></div><div class="fuq-dash-profit" style="color:'+(profit>=0?'#299b70':'#d95370')+'">'+(profit>=0?'Unrealized gain: +':'Unrealized loss: −')+money(Math.abs(profit))+'</div>';
+
+ // Goal progress follows the same target/saved fields as Goal Manager.
+ const goalHost=host("fuqDashGoalsContent");
+ if(goalHost)goalHost.innerHTML=goals.length?goals.slice(0,4).map(g=>{
+  const target=amount(g.target),saved=Math.max(0,Number(g.saved)||0),pct=target>0?Math.min(100,saved/target*100):0;
+  return '<div class="fuq-dash-goal"><div class="fuq-dash-goal-head"><span>'+safe(g.name||"Financial goal")+'</span><b>'+Math.round(pct)+'%</b></div><div class="fuq-dash-progress"><span style="width:'+pct.toFixed(1)+'%;background:linear-gradient(90deg,#299b70,#78c9a5)"></span></div><small>'+money(saved)+' saved of '+money(target)+(g.date?' · Target '+fmtDate(g.date):'')+'</small></div>';
+ }).join(""):'<p class="fuq-dash-empty">Create a savings goal to track your progress here.</p>';
+
+ // Recent real transactions only; scheduled reminders remain in the payment widget.
+ const recent=tx.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,5);
+ const recentHost=host("fuqDashRecentList");
+ if(recentHost)recentHost.innerHTML=recent.length?recent.map(t=>{
+  const income=isIncomeTransaction(t),investment=String(t.type||"").toLowerCase()==="investment";
+  const sign=income?"+":"−",color=income?"#299b70":investment?"#8a69c8":"#d95370";
+  return '<div class="fuq-dash-tx"><div class="fuq-dash-tx-icon">'+(income?'↙':investment?'↗':'₹')+'</div><div class="fuq-dash-tx-main"><b>'+safe(t.name||t.category||"Transaction")+'</b><small>'+safe(t.category||t.type||"")+' · '+fmtDate(t.date)+'</small></div><span class="fuq-dash-tx-amount" style="color:'+color+'">'+sign+money(amount(t.amount))+'</span></div>';
+ }).join(""):'<p class="fuq-dash-empty">Your latest transactions will appear here.</p>';
+
+ // Explainable, rule-based offline observations; no invented AI-generated financial facts.
+ const balance=Number(monthlyIncome||0)-Number(regularExpenses||0)-Number(loanTotals?.emis||0)-Number(loanTotals?.partPayments||0)-Number(investmentOutflow||0);
+ const budgetOver=budgets.some(b=>{
+  const limit=amount(b.amount);
+  const spent=tx.filter(t=>isSpendingExpense(t)&&t.category===b.category&&String(t.date||"").slice(0,7)===month).reduce((a,t)=>a+amount(t.amount),0);
+  return limit>0&&spent>limit;
+ });
+ const insight=[];
+ if(balance<0)insight.push("<b>Cash flow needs attention:</b> Recorded monthly outflow is higher than income. Review discretionary spending and upcoming commitments.");
+ else insight.push("<b>Positive monthly balance:</b> Your recorded income is currently above monthly outflow. Consider assigning part of the surplus to a savings goal.");
+ if(budgetOver)insight.push("<b>Budget alert:</b> At least one category has exceeded its monthly budget.");
+ if(loans.length)insight.push("<b>Debt tracking:</b> Your loan balances and scheduled EMIs are included in the dashboard summary.");
+ if(!goals.length)insight.push("<b>Build a savings habit:</b> Add a financial goal to measure progress towards your next milestone.");
+ const insightHost=host("fuqDashInsightList");
+ if(insightHost)insightHost.innerHTML=insight.slice(0,3).map(x=>'<div class="fuq-dash-insight">'+x+'</div>').join("");
 }
 
 

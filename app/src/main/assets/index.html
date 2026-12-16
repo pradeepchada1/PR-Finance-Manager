@@ -2685,6 +2685,22 @@ header{
 .fuq-portfolio-track{height:8px;background:#eeeaf4;border-radius:20px;overflow:hidden;margin-top:6px}
 .fuq-portfolio-track i{height:100%;display:block;border-radius:20px}
 
+
+/* Fin UniQ 1.3 payment calendar */
+.fuq-calendar-panel{margin-top:14px;padding:14px;border:1px solid #e6def2;border-radius:16px;background:linear-gradient(145deg,#fff,#faf8ff);box-shadow:0 5px 18px rgba(50,39,80,.05)}
+.fuq-calendar-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.fuq-calendar-heading h3{margin:0;color:#263451;font-size:15px}
+.fuq-calendar-heading p{margin:4px 0 0;color:#858ba0;font-size:10px}
+.fuq-calendar-heading>span{font-size:22px;color:#8060c8}
+.fuq-calendar-event{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #efebf5}
+.fuq-calendar-event:last-child{border-bottom:0}
+.fuq-calendar-date{width:76px;flex:0 0 76px}
+.fuq-calendar-date b{display:block;color:#7155b7;font-size:10px}
+.fuq-calendar-date small,.fuq-calendar-name small{display:block;color:#858ba0;font-size:9px;margin-top:3px}
+.fuq-calendar-name{flex:1;min-width:0}
+.fuq-calendar-name b{display:block;color:#303b55;font-size:11px;overflow-wrap:anywhere}
+.fuq-calendar-event>strong{font-size:11px;color:#293550;white-space:nowrap}
+
 </style>
 
 
@@ -3804,6 +3820,10 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   <p>Track upcoming loan EMIs, credit card bills, bill payments, and mutual fund SIPs.</p>
 
   <div id="reminderList"></div>
+  <div class="fuq-calendar-panel">
+   <div class="fuq-calendar-heading"><div><h3>Upcoming Payment Calendar</h3><p>Next 45 days · Based on your saved due dates</p></div><span>▦</span></div>
+   <div id="fuqPaymentCalendarList"><p class="fuq-dash-empty">Your upcoming payment schedule will appear here.</p></div>
+  </div>
   <p class="notice">Payment and SIP notifications are scheduled for 9:00 AM, two days before and on the due date. Android battery optimization or device settings may delay notifications.</p>
   <p class="notice"><strong>Important:</strong> Scheduled EMI and bill auto-recording updates your Fin UniQ records only. It does not send money to your bank or verify that a debit succeeded. Check your bank account and correct the record if the payment did not go through.</p>
  </div>
@@ -12959,8 +12979,33 @@ recharges.forEach(recharge => {
 });
  el("reminderList").innerHTML = items.join("") ||
   "<div class='empty'>Add loan, card, bill, recharge, or SIP details to see reminders here.</div>";
+ try { renderFinUniQPaymentCalendarV13(); } catch(error) { console.error("Fin UniQ payment calendar:",error); }
 
  }
+
+
+/* Read-only due-date calendar; native reminder scheduling remains unchanged. */
+function renderFinUniQPaymentCalendarV13(){
+ const host=el("fuqPaymentCalendarList");if(!host)return;
+ const base=new Date(today()+"T00:00:00");
+ const gap=date=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||"")))return null;return Math.round((new Date(date+"T00:00:00")-base)/86400000);};
+ const rows=[];
+ (Array.isArray(data.loans)?data.loans:[]).forEach(x=>{const n=gap(x?.dueDate),v=Number(x?.payment);if(n!==null&&n>=-7&&n<=45&&v>0)rows.push({name:(x.name||"Loan")+" EMI",type:"Loan EMI",date:x.dueDate,amount:v});});
+ (Array.isArray(data.bills)?data.bills:[]).forEach(x=>{const n=gap(x?.date),v=Math.max(0,Number(x?.amount||0)-Number(x?.paidAmount||0));if(n!==null&&n>=-7&&n<=45&&v>0)rows.push({name:x.name||"Bill payment",type:"Bill",date:x.date,amount:v});});
+ (Array.isArray(data.cards)?data.cards:[]).forEach(x=>{const n=gap(x?.date),v=Number(x?.due);if(n!==null&&n>=-7&&n<=45&&v>0)rows.push({name:(x.name||"Credit card")+" payment",type:"Credit card",date:x.date,amount:v});});
+ (Array.isArray(data.investments)?data.investments:[]).forEach(x=>{
+  if(x?.type!=="Mutual Fund"||!x.sipEnabled||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.sipDate||""))||Number(x.sipAmount)<=0)return;
+  const p=x.sipDate.split("-").map(Number),day=p[2];let d=new Date(p[0],p[1]-1,day);
+  for(let k=0;k<240&&d<base;k++){const next=new Date(d.getFullYear(),d.getMonth()+1,1);d=new Date(next.getFullYear(),next.getMonth(),Math.min(day,new Date(next.getFullYear(),next.getMonth()+1,0).getDate()));}
+  const date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),n=gap(date);
+  if(n!==null&&n>=0&&n<=45)rows.push({name:(x.name||"Mutual Fund")+" SIP",type:"SIP",date,amount:Number(x.sipAmount)});
+ });
+ rows.sort((a,b)=>a.date.localeCompare(b.date));
+ host.innerHTML=rows.length?rows.map(x=>{
+  const n=gap(x.date),label=new Date(x.date+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short"});
+  return '<div class="fuq-calendar-event"><div class="fuq-calendar-date"><b>'+safe(label)+'</b><small>'+(n<0?Math.abs(n)+'d overdue':n===0?'Due today':'In '+n+' days')+'</small></div><div class="fuq-calendar-name"><b>'+safe(x.name)+'</b><small>'+safe(x.type)+'</small></div><strong>'+money(x.amount)+'</strong></div>';
+ }).join(""):'<p class="fuq-dash-empty">No dated payments due in the next 45 days.</p>';
+}
 
 function cancelBillReminder(bill){
  if(!window.FinUniQNotifications||!bill.id)return;

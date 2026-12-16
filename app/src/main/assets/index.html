@@ -4905,10 +4905,10 @@ function drawChart(inc,exp,inv){
   const investments=Math.max(0,Number(inv||0));
   const remaining=Math.max(0,income-expenses-investments);
   const parts=[
-   {value:income,stops:["#B9E0FF","#58A9FF","#236BD0","#153F91"],glow:"#438FF0"},
-   {value:expenses,stops:["#FFC0C4","#FF7180","#E33450","#8D1736"],glow:"#F04E68"},
-   {value:investments,stops:["#FFF3B8","#FFD66B","#E9A928","#98600E"],glow:"#F2C04F"},
-   {value:remaining,stops:["#B9FFD8","#66E7AE","#1DB77E","#086B4B"],glow:"#35C991"}
+   {value:income,color:"#4389D5"},
+   {value:expenses,color:"#D95370"},
+   {value:investments,color:"#D5A12E"},
+   {value:remaining,color:"#299B70"}
   ];
   ctx.clearRect(0,0,c.width,c.height);
   const total=parts.reduce((sum,p)=>sum+p.value,0);
@@ -4923,17 +4923,11 @@ function drawChart(inc,exp,inv){
    const gap=Math.min(.018,span/5);
    const start=angle+gap/2,finish=angle+span-gap/2;
    if(finish<=start){angle+=span;return;}
-   const gradient=ctx.createLinearGradient(48,48,272,272);
-   gradient.addColorStop(0,part.stops[0]);
-   gradient.addColorStop(.34,part.stops[1]);
-   gradient.addColorStop(.72,part.stops[2]);
-   gradient.addColorStop(1,part.stops[3]);
    ctx.beginPath();ctx.arc(160,160,112,start,finish);
-   ctx.strokeStyle=gradient;ctx.lineWidth=34;ctx.lineCap="butt";
-   ctx.shadowColor=part.glow;ctx.shadowBlur=13;ctx.stroke();
-   ctx.shadowBlur=0;
+   ctx.strokeStyle=part.color;ctx.lineWidth=34;ctx.lineCap="butt";
+   ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.stroke();
    ctx.beginPath();ctx.arc(160,160,94,start,finish);
-   ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=1.5;ctx.stroke();
+   ctx.strokeStyle="rgba(255,255,255,.32)";ctx.lineWidth=1.5;ctx.stroke();
    angle+=span;
   });
   ctx.shadowBlur=0;
@@ -16441,6 +16435,29 @@ render();
 #dashboard .fuq-chart-legend strong{color:#30264F!important}
 #dashboard .fuq-overview-footer small{color:#817797!important}
 #dashboard .fuq-overview-footer strong{color:#30264F!important}
+
+/* Monthly Overview readability: remove bloom/glare and keep every value crisp. */
+#dashboard .fuq-overview-card:before{display:none!important}
+#dashboard .fuq-total-income,
+#dashboard .fuq-chart-center,
+#dashboard .fuq-chart-legend,
+#dashboard .fuq-overview-footer{filter:none!important}
+#dashboard .fuq-chart-container{filter:none!important}
+#dashboard .fuq-chart-center strong,
+#dashboard .fuq-chart-center small,
+#dashboard .fuq-total-income strong,
+#dashboard .fuq-chart-legend span,
+#dashboard .fuq-chart-legend strong,
+#dashboard .fuq-overview-footer small,
+#dashboard .fuq-overview-footer strong,
+#dashboard #overviewIncomeLegend,
+#dashboard #overviewExpenses,
+#dashboard #overviewInvestments,
+#dashboard #overviewRemaining{
+ text-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard .fuq-dot{box-shadow:none!important;filter:none!important}
+#dashboard .fuq-chart-container canvas{filter:none!important;opacity:1!important}
 </style>
 
 </body>

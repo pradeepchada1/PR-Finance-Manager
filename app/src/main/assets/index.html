@@ -14096,10 +14096,27 @@ function restoreBackup() {
 
    }
 
-   // Ask before replacing existing data.
-   if (!confirm(
-    "Replace This Version data with this backup? Export current data first if needed."
-   )) {
+   // Show a clear restore preview before replacing any local records.
+   const countRecords=key=>Array.isArray(incoming[key])?incoming[key].length:0;
+   const restorePreview=[
+    "FIN UNIQ BACKUP RESTORE",
+    "",
+    "Backup schema: "+(incoming.schemaVersion||"Legacy / unspecified"),
+    "Transactions: "+countRecords("transactions"),
+    "Loans: "+countRecords("loans"),
+    "Investments: "+countRecords("investments"),
+    "Credit cards: "+countRecords("cards"),
+    "Bills: "+countRecords("bills"),
+    "Budgets: "+countRecords("budgets"),
+    "Goals: "+countRecords("goals"),
+    "Recharges: "+countRecords("recharges"),
+    "",
+    "This will replace the financial records currently stored on this device.",
+    "Export your current backup before continuing if you may need it.",
+    "",
+    "Continue with restore?"
+   ].join("\\n");
+   if (!confirm(restorePreview)) {
     return;
    }
 

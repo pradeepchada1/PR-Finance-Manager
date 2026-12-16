@@ -12445,6 +12445,61 @@ function renderReports(){
   comparisonNode.innerHTML+='<div class="fuq-report-comparison"><div class="fuq-report-comparison-title">Compared with '+safe(previousMonthDate.toLocaleDateString("en-IN",{month:"long",year:"numeric"}))+'</div><div class="fuq-report-comparison-grid"><div><small>Previous net balance</small><b>'+money(previousBalance)+'</b></div><div><small>Selected month balance</small><b>'+money(currentBalance)+'</b></div></div><div class="fuq-report-comparison-change" style="color:'+(balanceChange>=0?'#21834c':'#c34256')+'">'+(balanceChange>=0?'▲':'▼')+' '+money(Math.abs(balanceChange))+' '+(balanceChange>=0?'improvement':'lower')+' in net cash balance</div></div>';
  }
 
+ 
+ // Six-month trend, ending at the selected report month.
+ // Uses the same transaction and EMI reconciliation rules as the summary.
+ const trendMonths=[];
+ for(let offset=5;offset>=0;offset--){
+  const d=new Date(reportMonthDate.getFullYear(),reportMonthDate.getMonth()-offset,1);
+  const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  const rows=transactions.filter(t=>String(t.date||"").startsWith(key));
+  const incomeRows=rows.filter(isIncomeTransaction);
+  const trendIncome=incomeRows.length
+   ?incomeRows.reduce((sum,t)=>sum+safeNumber(t.amount),0)
+   :(key===today().slice(0,7)?safeNumber(data.income):0);
+  const trendLoans=getMonthlyLoanTotals(key,rows);
+  const trendRegular=rows.filter(t=>isSpendingExpense(t)&&!String(t.category||"").toLowerCase().includes("loan"))
+   .reduce((sum,t)=>sum+safeNumber(t.amount),0);
+  const trendOutflow=trendRegular+trendLoans.emis+trendLoans.partPayments;
+  const trendInvestment=rows.filter(t=>String(t.type||"").toLowerCase()==="investment")
+   .reduce((sum,t)=>sum+safeNumber(t.amount),0);
+  trendMonths.push({
+   key,
+   label:d.toLocaleDateString("en-IN",{month:"short"}),
+   income:trendIncome,
+   outflow:trendOutflow,
+   investment:trendInvestment,
+   balance:trendIncome-trendOutflow-trendInvestment
+  });
+ }
+ const trendScale=Math.max(1,...trendMonths.flatMap(x=>[x.income,x.outflow+x.investment]));
+ const trendHTML='<div style="margin-top:14px;padding:13px;border:1px solid #E7E0F0;border-radius:14px;background:linear-gradient(145deg,#FBF9FF,#FFFFFF);">'+
+  '<div style="font-size:12px;font-weight:850;color:#49316F;margin-bottom:4px;">6-Month Cash Flow Trend</div>'+
+  '<div style="font-size:10px;color:#7C8192;margin-bottom:12px;">Income compared with expenses, EMIs, part-payments and investments</div>'+
+  trendMonths.map(x=>{
+   const incomeWidth=Math.max(0,Math.min(100,x.income/trendScale*100));
+   const outWidth=Math.max(0,Math.min(100,(x.outflow+x.investment)/trendScale*100));
+   const positive=x.balance>=0;
+   return '<div style="padding:9px 0;border-top:1px solid #F0ECF5;">'+
+    '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px;">'+
+     '<b style="font-size:11px;color:#34405B;">'+safe(x.label)+' '+safe(x.key.slice(0,4))+'</b>'+
+     '<b style="font-size:11px;color:'+(positive?'#21875F':'#C34F68')+';">'+(positive?'+':'−')+money(Math.abs(x.balance))+'</b>'+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:48px 1fr;gap:7px;align-items:center;margin:3px 0;">'+
+     '<small style="font-size:9px;color:#21875F;">Income</small><div style="height:7px;border-radius:10px;background:#EDEAF3;overflow:hidden;"><i style="display:block;width:'+incomeWidth.toFixed(1)+'%;height:100%;background:#43A77B;border-radius:10px;"></i></div>'+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:48px 1fr;gap:7px;align-items:center;margin:3px 0;">'+
+     '<small style="font-size:9px;color:#B87520;">Outflow</small><div style="height:7px;border-radius:10px;background:#EDEAF3;overflow:hidden;"><i style="display:block;width:'+outWidth.toFixed(1)+'%;height:100%;background:#D9A34E;border-radius:10px;"></i></div>'+
+    '</div>'+
+    '<div style="display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#81869A;margin-top:5px;">'+
+     '<span>Outflow '+money(x.outflow)+'</span><span>Investments '+money(x.investment)+'</span>'+
+    '</div>'+
+   '</div>';
+  }).join("")+
+  '<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:9px;font-size:9px;color:#777D91;"><span>🟢 Income</span><span>🟠 Total outflow + investments</span><span>Net balance shown at right</span></div>'+
+  '</div>';
+ if(comparisonNode)comparisonNode.innerHTML+=trendHTML;
+
  // "Daily Expenses" is a form group in the transaction form.
  // Reports should show its selected item (Food, Transportation,
  // Household, etc.) as the actual expense category.

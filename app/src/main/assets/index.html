@@ -2532,6 +2532,46 @@ header{
 #bills #billList .list-item .row>b:first-child{color:#102B50}
 #bills #billList .list-item .row button{background-color:#EEE7F8;color:#65409A;border-color:#DCCFEB}
 #bills #billList .list-item .row button:last-child{background-color:#FBECEF;color:#B83F58;border-color:#F0CFD7}
+
+/* Final header icon treatment: Fin AI, Notifications, Search */
+.header-actions{gap:7px!important}
+.header-actions button{
+  width:42px!important;height:42px!important;min-width:42px!important;
+  flex:0 0 42px!important;padding:4px!important;
+  background:transparent!important;color:#111111!important;
+}
+.header-actions button[aria-label="Fin UniQ AI"] svg{
+  width:36px!important;height:36px!important;fill:initial!important;
+}
+.header-actions button[aria-label="Fin UniQ AI"] svg path:first-of-type,
+.header-actions button[aria-label="Fin UniQ AI"] svg rect:nth-of-type(-n+3){
+  fill:#111111!important;
+}
+.header-actions button[aria-label="Fin UniQ AI"] svg rect:nth-of-type(4){
+  fill:#2583E8!important;
+}
+.header-actions button[aria-label="Fin UniQ AI"] svg path:nth-of-type(n+2){
+  fill:#FFFFFF!important;
+}
+.header-actions button[aria-label="Notifications"] svg{
+  width:30px!important;height:30px!important;fill:#111111!important;stroke:none!important;
+}
+.header-actions button[aria-label="Search Fin UniQ"] svg{
+  width:30px!important;height:30px!important;fill:none!important;
+  stroke:#111111!important;stroke-width:2.2!important;
+}
+.header-actions button[aria-label="Search Fin UniQ"] svg path,
+.header-actions button[aria-label="Search Fin UniQ"] svg circle{
+  fill:none!important;stroke:#111111!important;
+}
+@media(max-width:360px){
+  .header-actions{gap:3px!important}
+  .header-actions button{width:38px!important;height:40px!important;min-width:38px!important;flex-basis:38px!important}
+  .header-actions button[aria-label="Fin UniQ AI"] svg{width:34px!important;height:34px!important}
+  .header-actions button[aria-label="Notifications"] svg,
+  .header-actions button[aria-label="Search Fin UniQ"] svg{width:28px!important;height:28px!important}
+}
+
 </style>
 
 
@@ -2638,26 +2678,32 @@ header{
   <!-- Fin UniQ AI Robot -->
   <button type="button" onclick="openHeaderPage('assistant')" aria-label="Fin UniQ AI">
     <svg width="32" height="32" viewBox="0 0 64 64">
-      <path d="M25 8 Q32 2 39 8 L42 15 H22 Z" fill="#FFFFFF"/>
-      <rect x="2" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/>
-      <rect x="50" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/>
-      <rect x="7" y="13" width="50" height="43" rx="14" fill="#FFFFFF"/>
-      <rect x="11" y="19" width="42" height="34" rx="11" fill="#10294D"/>
-      <path d="M18 33 Q18 25 24 25 Q30 25 30 33 Q30 36 27 36 H21 Q18 36 18 33Z" fill="#4DDDE8"/>
-      <path d="M34 33 Q34 25 40 25 Q46 25 46 33 Q46 36 43 36 H37 Q34 36 34 33Z" fill="#4DDDE8"/>
-      <path d="M27 42 H37 Q39 42 39 44 Q39 49 32 49 Q25 49 25 44 Q25 42 27 42Z" fill="#4DDDE8"/>
+      <path d="M25 8 Q32 2 39 8 L42 15 H22 Z" fill="#111111"/>
+      <rect x="2" y="27" width="12" height="24" rx="6" fill="#111111"/>
+      <rect x="50" y="27" width="12" height="24" rx="6" fill="#111111"/>
+      <rect x="7" y="13" width="50" height="43" rx="14" fill="#111111"/>
+      <rect x="11" y="19" width="42" height="34" rx="11" fill="#2583E8"/>
+      <path d="M18 33 Q18 25 24 25 Q30 25 30 33 Q30 36 27 36 H21 Q18 36 18 33Z" fill="#FFFFFF"/>
+      <path d="M34 33 Q34 25 40 25 Q46 25 46 33 Q46 36 43 36 H37 Q34 36 34 33Z" fill="#FFFFFF"/>
+      <path d="M27 42 H37 Q39 42 39 44 Q39 49 32 49 Q25 49 25 44 Q25 42 27 42Z" fill="#FFFFFF"/>
     </svg>
   </button>
 
   <!-- Notifications -->
   <button type="button" onclick="openHeaderPage('reminders')" aria-label="Notifications">
-    <svg width="23" height="23" viewBox="0 0 24 24" fill="#FFFFFF">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="#111111" aria-hidden="true">
       <path d="M12 2a2 2 0 0 0-2 2v.4A7 7 0 0 0 5 11v4l-2 3v1h18v-1l-2-3v-4a7 7 0 0 0-5-6.6V4a2 2 0 0 0-2-2Z"/>
       <path d="M9 21a3 3 0 0 0 6 0H9Z"/>
     </svg>
   </button>
 
-
+  <!-- App-wide search -->
+  <button type="button" onclick="openHeaderPage('globalSearch')" aria-label="Search Fin UniQ">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="10.8" cy="10.8" r="6.8"/>
+      <path d="m16 16 5 5"/>
+    </svg>
+  </button>
 
 </div>
 

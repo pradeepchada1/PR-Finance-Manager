@@ -12500,33 +12500,22 @@ function renderReports(){
    balance:trendIncome-trendOutflow-trendInvestment
   });
  }
- const trendScale=Math.max(1,...trendMonths.flatMap(x=>[x.income,x.outflow+x.investment]));
- const trendHTML='<div style="margin-top:14px;padding:13px;border:1px solid #E7E0F0;border-radius:14px;background:linear-gradient(145deg,#FBF9FF,#FFFFFF);">'+
-  '<div style="font-size:12px;font-weight:850;color:#49316F;margin-bottom:4px;">6-Month Cash Flow Trend</div>'+
-  '<div style="font-size:10px;color:#7C8192;margin-bottom:12px;">Income compared with expenses, EMIs, part-payments and investments</div>'+
-  trendMonths.map(x=>{
-   const incomeWidth=Math.max(0,Math.min(100,x.income/trendScale*100));
-   const outWidth=Math.max(0,Math.min(100,(x.outflow+x.investment)/trendScale*100));
-   const positive=x.balance>=0;
-   return '<div style="padding:9px 0;border-top:1px solid #F0ECF5;">'+
-    '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px;">'+
-     '<b style="font-size:11px;color:#34405B;">'+safe(x.label)+' '+safe(x.key.slice(0,4))+'</b>'+
-     '<b style="font-size:11px;color:'+(positive?'#21875F':'#C34F68')+';">'+(positive?'+':'−')+money(Math.abs(x.balance))+'</b>'+
-    '</div>'+
-    '<div style="display:grid;grid-template-columns:48px 1fr;gap:7px;align-items:center;margin:3px 0;">'+
-     '<small style="font-size:9px;color:#21875F;">Income</small><div style="height:7px;border-radius:10px;background:#EDEAF3;overflow:hidden;"><i style="display:block;width:'+incomeWidth.toFixed(1)+'%;height:100%;background:#43A77B;border-radius:10px;"></i></div>'+
-    '</div>'+
-    '<div style="display:grid;grid-template-columns:48px 1fr;gap:7px;align-items:center;margin:3px 0;">'+
-     '<small style="font-size:9px;color:#B87520;">Outflow</small><div style="height:7px;border-radius:10px;background:#EDEAF3;overflow:hidden;"><i style="display:block;width:'+outWidth.toFixed(1)+'%;height:100%;background:#D9A34E;border-radius:10px;"></i></div>'+
-    '</div>'+
-    '<div style="display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#81869A;margin-top:5px;">'+
-     '<span>Outflow '+money(x.outflow)+'</span><span>Investments '+money(x.investment)+'</span>'+
-    '</div>'+
-   '</div>';
-  }).join("")+
-  '<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:9px;font-size:9px;color:#777D91;"><span>🟢 Income</span><span>🟠 Total outflow + investments</span><span>Net balance shown at right</span></div>'+
-  '</div>';
- if(comparisonNode)comparisonNode.innerHTML+=trendHTML;
+ const trendValues=trendMonths.flatMap(x=>[x.income,x.outflow+x.investment,x.balance]);
+ const trendMin=Math.min(0,...trendValues),trendMax=Math.max(1,...trendValues),trendRange=Math.max(1,trendMax-trendMin);
+ const trendX=i=>42+i*276/Math.max(1,trendMonths.length-1);
+ const trendY=v=>18+(132-(v-trendMin)/trendRange*112);
+ const points=key=>trendMonths.map((x,i)=>trendX(i).toFixed(1)+","+trendY(key==="outflow"?x.outflow+x.investment:x[key]).toFixed(1)).join(" ");
+ const grid=[0,1,2,3].map(i=>{const v=trendMax-trendRange*i/3,y=18+i*37.3;return '<line x1="36" y1="'+y.toFixed(1)+'" x2="326" y2="'+y.toFixed(1)+'" stroke="#E9E4F1" stroke-dasharray="3 4"/><text x="31" y="'+(y+3).toFixed(1)+'" text-anchor="end" font-size="8" fill="#858096">'+(Math.abs(v)>=100000?'₹'+(v/100000).toFixed(1)+'L':Math.round(v/1000)+'k')+'</text>';}).join("");
+ const labels=trendMonths.map((x,i)=>'<text x="'+trendX(i).toFixed(1)+'" y="170" text-anchor="middle" font-size="9" fill="#777D91">'+safe(x.label)+'</text>').join("");
+ const trendHTML='<div style="grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box;margin-top:14px;padding:14px;border:1px solid #E7E0F0;border-radius:16px;background:linear-gradient(145deg,#FBF9FF,#FFFFFF);overflow:hidden;">'+
+ '<div style="font-size:13px;font-weight:850;color:#49316F;margin-bottom:4px;">6-Month Cash Flow Trend</div><div style="font-size:10px;color:#7C8192;margin-bottom:8px;">Monthly income, total outflow and net cash balance</div>'+
+ '<div style="width:100%;min-width:0;overflow:hidden;"><svg viewBox="0 0 340 180" width="100%" height="auto" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Six month cash flow line chart" style="display:block;max-width:100%;">'+grid+
+ '<polyline points="'+points("income")+'" fill="none" stroke="#438BE0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
+ '<polyline points="'+points("outflow")+'" fill="none" stroke="#D94B59" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
+ '<polyline points="'+points("balance")+'" fill="none" stroke="#28A879" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
+ trendMonths.map((x,i)=>'<circle cx="'+trendX(i).toFixed(1)+'" cy="'+trendY(x.income).toFixed(1)+'" r="3" fill="#438BE0"/><circle cx="'+trendX(i).toFixed(1)+'" cy="'+trendY(x.outflow+x.investment).toFixed(1)+'" r="3" fill="#D94B59"/><circle cx="'+trendX(i).toFixed(1)+'" cy="'+trendY(x.balance).toFixed(1)+'" r="3" fill="#28A879"/>').join("")+labels+'</svg></div>'+
+ '<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:10px;"><span style="color:#438BE0;font-weight:750;">● Income</span><span style="color:#D94B59;font-weight:750;">● Outflow + investments</span><span style="color:#28A879;font-weight:750;">● Net balance</span></div></div>';
+ 
 
  // "Daily Expenses" is a form group in the transaction form.
  // Reports should show its selected item (Food, Transportation,
@@ -12650,7 +12639,7 @@ let chartHTML=`
    <div id="combinedCategoryLegend"
     style="display:grid;gap:8px;">
    </div>
-   <div id="categoryTransactionDetails" style="display:none;margin-top:14px;padding:13px;border:1px solid #E4DCEE;border-radius:14px;background:#FFFFFF;color:#172443;"></div>
+   
 
    <div style="
     margin-top:15px;
@@ -12674,6 +12663,9 @@ let chartHTML=`
  const reportHTML=chartHTML;
 
  el("categoryReport").innerHTML=reportHTML;
+  populateFinUniQMonthFilter("reportMonthFilter",false);
+  const insertedMonthFilter=el("reportMonthFilter");
+  if(insertedMonthFilter&&Array.from(insertedMonthFilter.options).some(option=>option.value===month))insertedMonthFilter.value=month;
 
  // Draw premium circular donut chart with category connectors.
  const chartContainer=el("combinedCategoryChart");
@@ -12866,6 +12858,7 @@ let chartHTML=`
     const color=premiumColors[index%premiumColors.length];
 
     return `
+     <div class="report-category-wrap" style="min-width:0;border-radius:12px;">
      <button type="button" class="report-category-item"
       data-report-category="${safe(item.name)}" data-report-type="${safe(item.type)}"
       style="width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:11px;border-radius:12px;background:linear-gradient(135deg,#FFFFFF,#F7F5FC);border:1px solid #E7E2F0;color:#172443;cursor:pointer;">
@@ -12880,6 +12873,8 @@ let chartHTML=`
       </span>
       <span aria-hidden="true" style="font-size:18px;color:#8060B0;">›</span>
      </button>
+     <div class="report-category-details" style="display:none;margin-top:7px;padding:13px;border:1px solid #E4DCEE;border-radius:12px;background:#FFFFFF;color:#172443;"></div>
+     </div>
     `;
    }).join("");
 
@@ -12887,8 +12882,11 @@ let chartHTML=`
     button.addEventListener("click",()=>{
      const categoryName=button.getAttribute("data-report-category")||"";
      const categoryType=button.getAttribute("data-report-type")||"";
-     const details=el("categoryTransactionDetails");
+     const wrapper=button.closest(".report-category-wrap");
+     const details=wrapper?wrapper.querySelector(".report-category-details"):null;
      if(!details)return;
+     legend.querySelectorAll(".report-category-details").forEach(node=>{if(node!==details){node.style.display="none";node.innerHTML="";}});
+     if(details.style.display==="block"){details.style.display="none";details.innerHTML="";return;}
      const matches=monthly.filter(t=>{
       const type=String(t.type||"").toLowerCase();
       const role=String(t.transactionRole||"").toLowerCase();
@@ -12924,7 +12922,7 @@ let chartHTML=`
       ${rows||""}
       ${matches.length===0&&!hasScheduled?'<div style="padding:15px;text-align:center;color:#747D95;font-size:12px;">No matching transactions found for this category this month.</div>':""}
      `;
-     const close=el("closeCategoryTransactionDetails");
+     const close=details.querySelector("#closeCategoryTransactionDetails");
      if(close)close.addEventListener("click",()=>{details.style.display="none";details.innerHTML="";});
      details.scrollIntoView({behavior:"smooth",block:"nearest"});
     });

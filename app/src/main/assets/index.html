@@ -3194,15 +3194,14 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   </div>
  </div>
  <div class="card">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-   <h3 style="margin:0;">Transaction History</h3>
-   <span id="txMonthCount" class="muted" style="font-size:11px;"></span>
-  </div>
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;">
-   <label for="txMonthFilter" style="font-size:12px;font-weight:700;margin:0;">Filter by month</label>
-   <select id="txMonthFilter" onchange="renderTransactions()" style="flex:1;min-width:160px;padding:10px;border-radius:10px;border:1px solid #DCD2EA;background:#F8F5FC;color:#172443;">
-    <option value="__all__">All Months</option>
-   </select>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;margin-bottom:8px;">
+   <h3 style="margin:0;flex:1 1 auto;min-width:0;">Transaction History</h3>
+   <div style="display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 auto;min-width:0;">
+    <span id="txMonthCount" class="muted" style="font-size:10px;white-space:nowrap;"></span>
+    <select id="txMonthFilter" aria-label="Filter transactions by month" onchange="renderTransactions()" style="width:auto;max-width:126px;min-width:0;flex:0 1 126px;padding:7px 24px 7px 8px;margin:0;font-size:11px;border-radius:8px;border:1px solid #DCD2EA;background:#F8F5FC;color:#172443;">
+     <option value="__all__">All Months</option>
+    </select>
+   </div>
   </div>
   <div id="txList"></div>
  </div>

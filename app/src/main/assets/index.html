@@ -3978,32 +3978,35 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   </div>
  </div>
 
- <!-- ABOUT FIN UNIQ -->
- <div class="settings-panel" style="min-width:0;">
-  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-   <span style="font-size:19px;">💎</span>
-   <b style="color:#f1d18a;font-size:13px;line-height:1.2;">About Fin UniQ</b>
+ <!-- ABOUT + RESET DATA: side-by-side compact cards -->
+ <div class="settings-about-reset-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;margin:0 0 10px;">
+  <!-- ABOUT FIN UNIQ -->
+  <div class="settings-panel" style="min-width:0;margin:0;padding:12px 10px;display:flex;flex-direction:column;">
+   <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+    <span style="font-size:17px;flex:0 0 auto;">💎</span>
+    <b style="color:#f1d18a;font-size:12px;line-height:1.2;overflow-wrap:anywhere;">About Fin UniQ</b>
+   </div>
+   <div style="color:#a9bfd7;font-size:10px;line-height:1.5;margin-top:7px;overflow-wrap:anywhere;">
+    Version 1.2<br>Smart Offline Finance Manager
+   </div>
+   <button type="button" class="settings-btn secondary" style="width:100%;margin-top:auto;padding:9px 5px;font-size:10px;" onclick="showPage('howToUse',null,false)">
+    HOW TO USE
+   </button>
   </div>
-  <div style="color:#a9bfd7;font-size:11px;line-height:1.5;margin-top:7px;">
-   Version 1.2<br>Smart Offline Finance Manager
-  </div>
-  <button type="button" class="settings-btn secondary" style="width:100%;margin-top:10px;" onclick="showPage('howToUse',null,false)">
-   HOW TO USE
-  </button>
- </div>
 
- <!-- RESET DATA -->
- <div class="settings-panel" style="min-width:0;">
-  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-   <span style="font-size:19px;">⚠️</span>
-   <b style="color:#ff9eaa;font-size:13px;line-height:1.2;">Reset Data</b>
+  <!-- RESET DATA -->
+  <div class="settings-panel" style="min-width:0;margin:0;padding:12px 10px;display:flex;flex-direction:column;">
+   <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+    <span style="font-size:17px;flex:0 0 auto;">⚠️</span>
+    <b style="color:#ff9eaa;font-size:12px;line-height:1.2;overflow-wrap:anywhere;">Reset Data</b>
+   </div>
+   <div style="color:#a9bfd7;font-size:10px;line-height:1.5;margin-top:7px;overflow-wrap:anywhere;">
+    Clear current version data. Export a backup first.
+   </div>
+   <button type="button" class="settings-btn danger" style="width:100%;margin-top:auto;padding:9px 5px;font-size:10px;" onclick="resetData()">
+    RESET DATA
+   </button>
   </div>
-  <div style="color:#a9bfd7;font-size:11px;line-height:1.5;margin-top:7px;">
-   Clear current version data. Export a backup first.
-  </div>
-  <button type="button" class="settings-btn danger" style="width:100%;margin-top:10px;" onclick="resetData()">
-   RESET DATA
-  </button>
  </div>
 
  <p style="text-align:center;color:#7892b2;

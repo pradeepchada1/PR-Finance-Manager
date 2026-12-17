@@ -3866,18 +3866,18 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    <input class="settings-input" id="settingName" type="text" placeholder="Enter your name" autocomplete="name" style="margin:0;flex:1;min-width:0;">
   </div>
 
-  <label class="settings-label" for="settingIncome" style="margin-top:8px;">Monthly Income (₹)</label>
-  <div class="settings-row">
-   <input class="settings-input" id="settingIncome" type="number" inputmode="decimal" min="0" placeholder="Enter monthly income" style="margin:0;flex:1;min-width:0;">
+  <div class="settings-profile-fields" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;align-items:start;">
+   <div style="min-width:0;">
+    <label class="settings-label" for="settingIncome" style="display:block;margin:0 0 6px;">Monthly Income (₹)</label>
+    <input class="settings-input" id="settingIncome" type="number" inputmode="decimal" min="0" placeholder="Enter monthly income" style="display:block;width:100%;box-sizing:border-box;margin:0;min-width:0;">
+    <p class="settings-muted" style="font-size:10px;line-height:1.4;margin:6px 0 0;">Set your monthly income target. This does not create a duplicate income transaction.</p>
+   </div>
+   <div style="min-width:0;">
+    <label class="settings-label" for="settingDateOfBirth" style="display:block;margin:0 0 6px;">Date of Birth</label>
+    <input class="settings-input" id="settingDateOfBirth" type="date" style="display:block;width:100%;box-sizing:border-box;margin:0;min-width:0;">
+    <button class="settings-btn" style="width:100%;margin-top:8px;padding-left:5px;padding-right:5px;font-size:10px;" onclick="saveProfile()">SAVE PROFILE</button>
+   </div>
   </div>
-  <p class="settings-muted">Set your monthly income target. This does not create a duplicate income transaction.</p>
-
-  <label class="settings-label" for="settingDateOfBirth" style="margin-top:8px;">Date of Birth</label>
-  <div class="settings-row">
-   <input class="settings-input" id="settingDateOfBirth" type="date" style="margin:0;flex:1;min-width:0;">
-   <button class="settings-btn" onclick="saveProfile()">SAVE PROFILE</button>
-  </div>
-  <p class="settings-muted">Save your birthday to receive a personal reminder at 12:00 AM on your birthday. The reminder is scheduled on this device.</p>
  </div>
 
  <!-- DATA VAULT -->

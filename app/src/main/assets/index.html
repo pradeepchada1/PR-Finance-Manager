@@ -2865,7 +2865,53 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 #assistant .fuq-assistant-brand-icon svg{display:block!important}
 #dashboard .fuq-action-finai-icon{background:#071A38!important;color:#FFFFFF!important;box-shadow:0 3px 9px rgba(7,26,56,.16)!important}
 #dashboard .fuq-action-icon svg{max-width:100%;max-height:100%}
-</style></head>
+</style><style id="fuq-monthly-overview-light-fix">
+/* Keep Monthly Overview bright lavender instead of the dark/black glass treatment. */
+#dashboard .fuq-overview-card{
+ background:linear-gradient(145deg,#FFFFFF 0%,#F5F0FF 58%,#EEE7FC 100%)!important;
+ border:1px solid #DCCFF3!important;
+ box-shadow:0 8px 22px rgba(91,67,139,.12)!important;
+ color:#282442!important;
+}
+#dashboard .fuq-overview-card:before{background:linear-gradient(90deg,transparent,#CBB8EE,transparent)!important}
+#dashboard .fuq-overview-card .fuq-section-heading h3{color:#30264F!important;text-shadow:none!important}
+#dashboard .fuq-overview-card .fuq-section-heading p{color:#817797!important}
+#dashboard .fuq-overview-card .fuq-month-pill{color:#6746A8!important;background:#EDE5FB!important;border:1px solid #DCCEF4!important;box-shadow:none!important}
+#dashboard .fuq-total-income{background:linear-gradient(110deg,#E7F7EF,#DDF2E8)!important;border:1px solid #C8E8D6!important;box-shadow:none!important}
+#dashboard .fuq-total-income small{color:#527B66!important}
+#dashboard .fuq-total-income strong{color:#168354!important;text-shadow:none!important}
+#dashboard .fuq-chart-container{filter:drop-shadow(0 4px 8px rgba(72,54,108,.12))!important}
+#dashboard .fuq-chart-center strong{color:#30264F!important;text-shadow:none!important}
+#dashboard .fuq-chart-center small{color:#817797!important}
+#dashboard .fuq-chart-legend span{color:#716985!important}
+#dashboard .fuq-chart-legend strong{color:#30264F!important}
+#dashboard .fuq-overview-footer small{color:#817797!important}
+#dashboard .fuq-overview-footer strong{color:#30264F!important}
+
+/* Monthly Overview readability: remove bloom/glare and keep every value crisp. */
+#dashboard .fuq-overview-card:before{display:none!important}
+#dashboard .fuq-total-income,
+#dashboard .fuq-chart-center,
+#dashboard .fuq-chart-legend,
+#dashboard .fuq-overview-footer{filter:none!important}
+#dashboard .fuq-chart-container{filter:none!important}
+#dashboard .fuq-chart-center strong,
+#dashboard .fuq-chart-center small,
+#dashboard .fuq-total-income strong,
+#dashboard .fuq-chart-legend span,
+#dashboard .fuq-chart-legend strong,
+#dashboard .fuq-overview-footer small,
+#dashboard .fuq-overview-footer strong,
+#dashboard #overviewIncomeLegend,
+#dashboard #overviewExpenses,
+#dashboard #overviewInvestments,
+#dashboard #overviewRemaining{
+ text-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard .fuq-dot{box-shadow:none!important;filter:none!important}
+#dashboard .fuq-chart-container canvas{filter:none!important;opacity:1!important}
+</style>
+</head>
 <body>
 
 <header>
@@ -16432,52 +16478,7 @@ render();
 </style>
 
 
-<style id="fuq-monthly-overview-light-fix">
-/* Keep Monthly Overview bright lavender instead of the dark/black glass treatment. */
-#dashboard .fuq-overview-card{
- background:linear-gradient(145deg,#FFFFFF 0%,#F5F0FF 58%,#EEE7FC 100%)!important;
- border:1px solid #DCCFF3!important;
- box-shadow:0 8px 22px rgba(91,67,139,.12)!important;
- color:#282442!important;
-}
-#dashboard .fuq-overview-card:before{background:linear-gradient(90deg,transparent,#CBB8EE,transparent)!important}
-#dashboard .fuq-overview-card .fuq-section-heading h3{color:#30264F!important;text-shadow:none!important}
-#dashboard .fuq-overview-card .fuq-section-heading p{color:#817797!important}
-#dashboard .fuq-overview-card .fuq-month-pill{color:#6746A8!important;background:#EDE5FB!important;border:1px solid #DCCEF4!important;box-shadow:none!important}
-#dashboard .fuq-total-income{background:linear-gradient(110deg,#E7F7EF,#DDF2E8)!important;border:1px solid #C8E8D6!important;box-shadow:none!important}
-#dashboard .fuq-total-income small{color:#527B66!important}
-#dashboard .fuq-total-income strong{color:#168354!important;text-shadow:none!important}
-#dashboard .fuq-chart-container{filter:drop-shadow(0 4px 8px rgba(72,54,108,.12))!important}
-#dashboard .fuq-chart-center strong{color:#30264F!important;text-shadow:none!important}
-#dashboard .fuq-chart-center small{color:#817797!important}
-#dashboard .fuq-chart-legend span{color:#716985!important}
-#dashboard .fuq-chart-legend strong{color:#30264F!important}
-#dashboard .fuq-overview-footer small{color:#817797!important}
-#dashboard .fuq-overview-footer strong{color:#30264F!important}
 
-/* Monthly Overview readability: remove bloom/glare and keep every value crisp. */
-#dashboard .fuq-overview-card:before{display:none!important}
-#dashboard .fuq-total-income,
-#dashboard .fuq-chart-center,
-#dashboard .fuq-chart-legend,
-#dashboard .fuq-overview-footer{filter:none!important}
-#dashboard .fuq-chart-container{filter:none!important}
-#dashboard .fuq-chart-center strong,
-#dashboard .fuq-chart-center small,
-#dashboard .fuq-total-income strong,
-#dashboard .fuq-chart-legend span,
-#dashboard .fuq-chart-legend strong,
-#dashboard .fuq-overview-footer small,
-#dashboard .fuq-overview-footer strong,
-#dashboard #overviewIncomeLegend,
-#dashboard #overviewExpenses,
-#dashboard #overviewInvestments,
-#dashboard #overviewRemaining{
- text-shadow:none!important;filter:none!important;opacity:1!important;
-}
-#dashboard .fuq-dot{box-shadow:none!important;filter:none!important}
-#dashboard .fuq-chart-container canvas{filter:none!important;opacity:1!important}
-</style>
 
 <style id="fuq-transaction-sort-icon-style">
 #txSortButton.tx-sort-icon{

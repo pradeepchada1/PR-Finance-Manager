@@ -3,8 +3,11 @@
 if(window.__finUniQBillScannerLoaded)return;
 window.__finUniQBillScannerLoaded=true;
 const KEY="pr_finance_data_v3";
-const cats=["Groceries","Food & Dining","Fuel","Household","Utilities","Medical","Shopping","Travel","Education","Rent","Loan EMI","Insurance","Entertainment","Other"];
-const $=id=>document.getElementById(id);let queue=[],file=null,parsed=null,pending={},seq=0;
+const expenseCats=["Recharge","Bill","Credit Card","Loan EMI","Daily Expenses"];
+const incomeCats=["Salary","Business Income","Rental Income","Pension","Other"];
+const investmentCats=["Mutual Funds","Stocks","ETFs","Fixed Deposits (FD)","Recurring Deposits (RD)","PPF / EPF / VPF","NPS","Gold","Bonds & Debentures","Real Estate","Other"];
+const subcats={"Recharge":["Mobile Recharge","DTH Recharge","Data Pack"],"Bill":["Electricity Bill","Internet Bill","Water Bill","Gas Bill","Insurance Bill","Other Bill"],"Credit Card":["Credit Card Payment","Credit Card Purchase","Credit Card Refund"],"Loan EMI":["Home Loan EMI","Personal Loan EMI","Gold Loan EMI","Other Loan EMI"],"Daily Expenses":["Household","Food","Fuel","Transportation","Utilities","Rent","Insurance","Medical","Shopping","Education","Travel","Entertainment","Personal Care","Other"]};
+const $=id=>document.getElementById(id);let queue=[],file=null,parsed=null,pending={},seq=0,savedCount=0;
 const style=document.createElement("style");
 style.textContent=`
 #fuqBillFab{position:fixed;right:14px;bottom:88px;z-index:9998;border:0;border-radius:999px;padding:13px 17px;background:linear-gradient(135deg,#7654c8,#9878df);color:#fff;font-weight:800;box-shadow:0 7px 22px #50358a40;font-size:13px}
@@ -31,13 +34,16 @@ overlay.innerHTML=`<div id="fuqBillPanel" role="dialog" aria-modal="true"><div c
 <div id="fuqBillReview" style="display:none"><div class="status" id="fuqBillSource"></div><div class="grid">
 <div><label>Merchant / Payee</label><input id="fuqBillMerchant"></div><div><label>Bill date</label><input id="fuqBillDate" type="date"></div>
 <div><label>Total amount (₹)</label><input id="fuqBillAmount" type="number" min="0" step=".01"></div><div><label>Type</label><select id="fuqBillType"><option>Expense</option><option>Income</option><option>Investment</option></select></div>
-<div><label>Category</label><select id="fuqBillCategory">${cats.map(c=>'<option>'+c+'</option>').join("")}</select></div><div><label>Payment method</label><select id="fuqBillPayment"><option>Unknown</option><option>UPI</option><option>Cash</option><option>Debit Card</option><option>Credit Card</option><option>Bank Transfer</option><option>Wallet</option></select></div>
+<div><label>Category</label><select id="fuqBillCategory"></select></div><div><label>Subcategory</label><select id="fuqBillSubcategory"></select></div><div><label>Payment method</label><select id="fuqBillPayment"><option>Unknown</option><option>UPI</option><option>Cash</option><option>Debit Card</option><option>Credit Card</option><option>Bank Transfer</option><option>Wallet</option></select></div>
 <div><label>Tax / GST (₹)</label><input id="fuqBillTax" type="number" min="0" step=".01"></div><div><label>Invoice / reference</label><input id="fuqBillRef"></div>
 <div class="wide"><label>Items / notes</label><textarea id="fuqBillNotes"></textarea></div></div>
 <div class="status" id="fuqBillDuplicate">Review all values. Nothing is saved until you confirm.</div>
 <div class="actions"><button class="action alt" id="fuqBillBack">Back</button><button class="action" id="fuqBillSave">Confirm & add</button></div><p id="fuqBillQueue"></p></div></div>`;
 document.body.appendChild(overlay);
 const fab=document.createElement("button");fab.id="fuqBillFab";fab.textContent="▧  Scan a bill";document.body.appendChild(fab);
+function updateCategories(selected,subselected){const type=$("fuqBillType").value;const list=type==="Income"?incomeCats:type==="Investment"?investmentCats:expenseCats;$("fuqBillCategory").innerHTML=list.map(c=>'<option>'+c+'</option>').join("");if(selected&&list.includes(selected))$("fuqBillCategory").value=selected;updateSubcategories(subselected)}
+function updateSubcategories(selected){const cat=$("fuqBillCategory").value;const list=subcats[cat]||[];$("fuqBillSubcategory").innerHTML=list.length?list.map(c=>'<option>'+c+'</option>').join(""):'<option value="">Not applicable</option>';if(selected&&list.includes(selected))$("fuqBillSubcategory").value=selected}
+$("fuqBillType").onchange=()=>updateCategories();$("fuqBillCategory").onchange=()=>updateSubcategories();
 function open(){overlay.classList.add("open");document.body.style.overflow="hidden";$("fuqBillProgress").textContent="Select one or more files."}
 function close(){overlay.classList.remove("open");document.body.style.overflow="";queue=[];file=null}
 fab.onclick=open;$("fuqBillClose").onclick=close;overlay.onclick=e=>{if(e.target===overlay)close()};
@@ -46,7 +52,7 @@ $("fuqBillBack").onclick=()=>{$("fuqBillReview").style.display="none";$("fuqBill
 $("fuqBillFiles").onchange=e=>{queue=Array.from(e.target.files||[]);processNext();e.target.value=""};
 function readAsDataURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(Error("Could not read file"));r.readAsDataURL(f)})}
 function ocr(f,pdf){return readAsDataURL(f).then(data=>new Promise((resolve,reject)=>{if(!window.FinUniQBillScannerNative){reject(Error("On-device OCR is unavailable. Build the latest Version-Beta APK."));return}const id="bill-"+(++seq);pending[id]={resolve,reject};try{if(pdf)FinUniQBillScannerNative.recognizePdf(data,id);else FinUniQBillScannerNative.recognizeImage(data,id)}catch(e){delete pending[id];reject(e)}}))}
-async function processNext(){if(!queue.length){$("fuqBillProgress").textContent="All selected files reviewed.";file=null;$("fuqBillReview").style.display="none";$("fuqBillUpload").style.display="block";return}
+async function processNext(){if(!queue.length){$("fuqBillProgress").textContent="All selected files reviewed.";file=null;$("fuqBillReview").style.display="none";$("fuqBillUpload").style.display="block";if(savedCount>0){savedCount=0;setTimeout(()=>location.reload(),900)}return}
 file=queue.shift();$("fuqBillUpload").style.display="block";$("fuqBillReview").style.display="none";$("fuqBillProgress").textContent="Reading "+file.name+"…";
 try{const ext=(file.name.split(".").pop()||"").toLowerCase();let text;
 if(file.type.startsWith("image/"))text=await ocr(file,false);else if(ext==="pdf"||file.type==="application/pdf")text=await ocr(file,true);else if(["csv","txt","json","xml","ofx","qif"].includes(ext)||file.type.startsWith("text/")||file.type==="application/json")text=await file.text();else throw Error("Unsupported format. Export Excel as CSV and try again.");
@@ -60,18 +66,25 @@ const money=/\b(?:₹|rs\.?\s*|inr\s*)?([0-9][0-9,]*(?:\.\d{1,2})?)\b/i,total=li
 if(total){const m=total.match(money);if(m)amount=m[1].replace(/,/g,"")}const tl=lines.find(s=>/(gst|cgst|sgst|tax amount)/i.test(s));if(tl){const m=tl.match(money);if(m)tax=m[1].replace(/,/g,"")}
 const rl=lines.find(s=>/(invoice|bill no|receipt no|reference)/i.test(s));if(rl)ref=rl.slice(0,100);
 if(/upi|gpay|google pay|phonepe|paytm/i.test(text))payment="UPI";else if(/cash/i.test(text))payment="Cash";else if(/credit card/i.test(text))payment="Credit Card";else if(/debit card/i.test(text))payment="Debit Card";
-let category="Other",hay=(merchant+" "+text).toLowerCase();if(/grocery|supermarket|vegetable|rice|milk|provision/.test(hay))category="Groceries";else if(/petrol|fuel|diesel/.test(hay))category="Fuel";else if(/restaurant|cafe|food|swiggy|zomato/.test(hay))category="Food & Dining";else if(/electricity|water bill|internet|mobile recharge/.test(hay))category="Utilities";else if(/pharmacy|medical|hospital|clinic/.test(hay))category="Medical";else if(/uber|ola|railway|flight|travel/.test(hay))category="Travel";
-return {merchant,date,amount,tax,ref,payment,category,notes:lines.slice(0,45).join("\n")}}
+let category="Daily Expenses",subcategory="Other",hay=(merchant+" "+text).toLowerCase();
+if(/petrol|fuel|diesel/.test(hay))subcategory="Fuel";
+else if(/grocery|supermarket|vegetable|rice|milk|provision|restaurant|cafe|food|swiggy|zomato/.test(hay))subcategory="Food";
+else if(/electricity|water bill|internet|mobile recharge/.test(hay))subcategory="Utilities";
+else if(/pharmacy|medical|hospital|clinic/.test(hay))subcategory="Medical";
+else if(/uber|ola|railway|flight|travel/.test(hay))subcategory="Travel";
+else if(/rent/.test(hay))subcategory="Rent";
+else if(/insurance/.test(hay))subcategory="Insurance";
+return {merchant,date,amount,tax,ref,payment,category,subcategory,notes:lines.slice(0,45).join("\n")}}
 function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";$("fuqBillSource").textContent="Source: "+file.name+" · local extraction · verify all values";
-$("fuqBillMerchant").value=parsed.merchant;$("fuqBillDate").value=parsed.date;$("fuqBillAmount").value=parsed.amount;$("fuqBillTax").value=parsed.tax;$("fuqBillRef").value=parsed.ref;$("fuqBillNotes").value=parsed.notes;$("fuqBillPayment").value=parsed.payment;$("fuqBillCategory").value=parsed.category;$("fuqBillQueue").textContent=queue.length?queue.length+" more file(s) waiting":"Last file in selection";checkDuplicate();["fuqBillMerchant","fuqBillDate","fuqBillAmount"].forEach(id=>$(id).oninput=checkDuplicate)}
+$("fuqBillMerchant").value=parsed.merchant;$("fuqBillDate").value=parsed.date;$("fuqBillAmount").value=parsed.amount;$("fuqBillTax").value=parsed.tax;$("fuqBillRef").value=parsed.ref;$("fuqBillNotes").value=parsed.notes;$("fuqBillPayment").value=parsed.payment;$("fuqBillType").value="Expense";updateCategories(parsed.category,parsed.subcategory);$("fuqBillQueue").textContent=queue.length?queue.length+" more file(s) waiting":"Last file in selection";checkDuplicate();["fuqBillMerchant","fuqBillDate","fuqBillAmount"].forEach(id=>$(id).oninput=checkDuplicate)}
 function getData(){const raw=localStorage.getItem(KEY);if(!raw)throw Error("Fin UniQ data store not found. No transaction was saved.");const d=JSON.parse(raw);if(!d||!Array.isArray(d.transactions))throw Error("Fin UniQ data structure is not recognized. No data changed.");return d}
 function matchDuplicate(d,m,date,a){return d.transactions.some(t=>String(t.description||t.name||t.merchant||"").trim().toLowerCase()===m.toLowerCase()&&String(t.date||"").slice(0,10)===date&&Math.abs(Number(t.amount)-a)<.01)}
 function checkDuplicate(){try{const d=getData(),m=$("fuqBillMerchant").value.trim(),date=$("fuqBillDate").value,a=Number($("fuqBillAmount").value),dup=matchDuplicate(d,m,date,a);$("fuqBillDuplicate").textContent=dup?"Possible duplicate: same merchant, date and amount. Confirm carefully.":"Review all values. Nothing is saved until you confirm.";$("fuqBillDuplicate").classList.toggle("warn",dup)}catch(e){$("fuqBillDuplicate").textContent=e.message;$("fuqBillDuplicate").classList.add("warn")}}
 function saveCurrent(){const merchant=$("fuqBillMerchant").value.trim(),date=$("fuqBillDate").value,amount=Number($("fuqBillAmount").value);if(!merchant||!date||!Number.isFinite(amount)||amount<=0){alert("Enter a merchant, valid date and amount.");return}
 try{const d=getData(),dup=matchDuplicate(d,merchant,date,amount);if(dup&&!confirm("A similar transaction exists. Add another anyway?"))return;
 const tax=Number($("fuqBillTax").value)||0,ref=$("fuqBillRef").value.trim(),notes=$("fuqBillNotes").value.trim();
-d.transactions.push({id:"bill-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),date,description:merchant,merchant,amount,type:$("fuqBillType").value,category:$("fuqBillCategory").value,paymentMethod:$("fuqBillPayment").value,notes:[notes,tax?"GST/tax: ₹"+tax:"",ref?"Invoice: "+ref:"","Imported from bill: "+(file?file.name:"")].filter(Boolean).join("\n"),source:"bill_scanner",taxAmount:tax,invoiceNumber:ref,createdAt:new Date().toISOString()});
-localStorage.setItem(KEY,JSON.stringify(d));$("fuqBillProgress").textContent="Saved "+merchant+" · ₹"+amount.toLocaleString("en-IN")+" to Transactions.";parsed=null;file=null;processNext()}catch(e){alert(e.message||"Could not save transaction.")}}
+d.transactions.push({id:"bill-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),date,name:merchant,description:merchant,merchant,amount,type:$("fuqBillType").value,category:$("fuqBillCategory").value,subcategory:$("fuqBillSubcategory").value,transactionCategory:$("fuqBillCategory").value,transactionSubcategory:$("fuqBillSubcategory").value,paymentMethod:$("fuqBillPayment").value,notes:[notes,tax?"GST/tax: ₹"+tax:"",ref?"Invoice: "+ref:"","Imported from bill: "+(file?file.name:"")].filter(Boolean).join("\n"),source:"bill_scanner",taxAmount:tax,invoiceNumber:ref,createdAt:new Date().toISOString()});
+localStorage.setItem(KEY,JSON.stringify(d));savedCount++;$("fuqBillProgress").textContent="Saved "+merchant+" · ₹"+amount.toLocaleString("en-IN")+" to Transactions.";parsed=null;file=null;processNext()}catch(e){alert(e.message||"Could not save transaction.")}}
 $("fuqBillSave").onclick=saveCurrent;
 window.FinUniQBillScanner={install:function(){},onNativeText};
 })();

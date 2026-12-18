@@ -65,25 +65,57 @@ function readStructured(text,ext){try{
  if(ext==="csv"){const rows=String(text).split(/\r?\n/).filter(x=>x.trim());if(rows.length<2)return {};const keys=csvSplit(rows[0]).map(x=>x.toLowerCase().replace(/[^a-z0-9]+/g,""));const vals=csvSplit(rows[1]);const obj={};keys.forEach((k,i)=>obj[k]=vals[i]||"");const pick=(...names)=>{for(const n of names){const v=obj[n.replace(/[^a-z0-9]+/gi,"").toLowerCase()];if(v)return v}return ""};return {merchant:pick("merchant","payee","vendor","description","name","particulars"),date:pick("date","transaction date","invoice date"),amount:pick("amount","total","grand total","net amount","value"),tax:pick("tax","gst","tax amount"),ref:pick("invoice number","invoice no","reference","ref"),payment:pick("payment method","payment","mode"),notes:pick("items","notes","narration","description")}}
  if(ext==="json"){let root=JSON.parse(text);let row=Array.isArray(root)?root[0]:root;if(row&&Array.isArray(row.transactions))row=row.transactions[0];if(!row||typeof row!=="object")return {};const obj={};Object.keys(row).forEach(k=>obj[k.toLowerCase().replace(/[^a-z0-9]+/g,"")]=row[k]);const pick=(...names)=>{for(const n of names){const v=obj[n.replace(/[^a-z0-9]+/gi,"").toLowerCase()];if(v!==undefined&&v!==null&&v!=="")return String(v)}return ""};return {merchant:pick("merchant","payee","vendor","description","name"),date:pick("date","transaction date","invoice date"),amount:pick("amount","total","grand total","net amount","value"),tax:pick("tax","gst","tax amount"),ref:pick("invoice number","invoice no","reference","ref"),payment:pick("payment method","payment","mode"),notes:pick("items","notes","narration")}}
 }catch(e){throw Error("Could not parse the structured file: "+e.message)}return {}}
-function parseText(text,name,ext){const structured=readStructured(text,ext);const lines=String(text||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length)throw Error("No readable text found. Try a clearer scan or enter details manually.");
-let merchant=structured.merchant||lines.find(s=>s.length>2&&!/(invoice|receipt|tax|gstin|bill no|date|time|cashier|customer|phone|thank you)/i.test(s))||name.replace(/\.[^.]+$/,""),date=structured.date||"",amount=structured.amount||"",tax=structured.tax||"",ref=structured.ref||"",payment=structured.payment||"Unknown";
-const dm=String(text).match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b|\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/);
-if(!date&&dm)date=dm[1]?dm[1]+"-"+String(dm[2]).padStart(2,"0")+"-"+String(dm[3]).padStart(2,"0"):dm[6]+"-"+String(dm[5]).padStart(2,"0")+"-"+String(dm[4]).padStart(2,"0");
-const money=/\b(?:₹|rs\.?\s*|inr\s*)?([0-9][0-9,]*(?:\.\d{1,2})?)\b/i,total=lines.find(s=>/(grand total|net payable|amount payable|total amount|total due|total)/i.test(s));
-if(!amount&&total){const m=total.match(money);if(m)amount=m[1].replace(/,/g,"")}const tl=lines.find(s=>/(gst|cgst|sgst|tax amount)/i.test(s));if(!tax&&tl){const m=tl.match(money);if(m)tax=m[1].replace(/,/g,"")}
-const rl=lines.find(s=>/(invoice|bill no|receipt no|reference)/i.test(s));if(!ref&&rl)ref=rl.slice(0,100);
-if(/upi|gpay|google pay|phonepe|paytm/i.test(text))payment="UPI";else if(/cash/i.test(text))payment="Cash";else if(/credit card/i.test(text))payment="Credit Card";else if(/debit card/i.test(text))payment="Debit Card";
-let category="Daily Expenses",subcategory="Other",hay=(merchant+" "+text).toLowerCase();
-if(/petrol|fuel|diesel/.test(hay))subcategory="Fuel";
+function parseText(text,name,ext){
+const structured=readStructured(text,ext);
+const lines=String(text||"").replace(/\u00a0/g," ").split(/\r?\n/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean);
+if(!lines.length)throw Error("No readable text found. Try a clearer scan or enter details manually.");
+const all=lines.join("\n"), lower=all.toLowerCase();
+const cleanAmount=v=>String(v||"").replace(/[₹,\s]/g,"").replace(/^(?:rs\.?|inr)/i,"").replace(/[^0-9.]/g,"");
+function normalizeDate(raw){
+const s=String(raw||"").trim();let m;
+if((m=s.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/)))return m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");
+if((m=s.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/)))return m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");
+if((m=s.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{2})\b/)))return "20"+m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");
+if((m=s.match(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[,]?\s+(20\d{2})\b/i))){const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];return m[3]+"-"+String(months.indexOf(m[2].slice(0,3).toLowerCase())+1).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0")}
+return "";
+}
+let date=normalizeDate(structured.date);
+if(!date){for(const line of lines){date=normalizeDate(line);if(date)break}}
+const moneyRe=/(?:₹|rs\.?\s*|inr\s*)?([0-9][0-9,]*(?:\.\d{1,2})?)/ig;
+function amountFrom(line){const hits=[...String(line||"").matchAll(moneyRe)];return hits.length?cleanAmount(hits[hits.length-1][1]):""}
+let amount=cleanAmount(structured.amount);
+if(!amount){const priority=lines.filter(s=>/(grand\s*total|net\s*(?:payable|amount)|amount\s*(?:payable|paid|due)|total\s*(?:amount|payable|due|paid)|balance\s*due|paid\s*amount)/i.test(s));for(let i=0;i<priority.length&&!amount;i++){amount=amountFrom(priority[i]);if(!amount){const at=lines.indexOf(priority[i]);amount=amountFrom(lines[at+1]||"")}}}
+if(!amount){const currencyLine=lines.find(s=>/(₹|rs\.?\s|inr\s)/i.test(s)&&!/(gstin|phone|mobile|invoice\s*(?:no|number))/i.test(s));if(currencyLine)amount=amountFrom(currencyLine)}
+if(!amount){const candidates=[];for(let i=0;i<lines.length;i++){if(/(?:subtotal|tax|gst|cgst|sgst|discount|invoice\s*(?:no|number)|phone|mobile|pin\s*code|date|time)/i.test(lines[i]))continue;const v=amountFrom(lines[i]);if(v&&Number(v)>0)candidates.push({v,score:/total|payable|paid|amount|due/i.test(lines[i])?3:1})}candidates.sort((a,b)=>b.score-a.score);if(candidates.length)amount=candidates[0].v}
+let tax=cleanAmount(structured.tax);if(!tax){const tl=lines.find(s=>/(gst|cgst|sgst|tax amount)/i.test(s));if(tl)tax=amountFrom(tl)}
+let ref=structured.ref||"";if(!ref){const rl=lines.find(s=>/(invoice|bill\s*no|receipt\s*no|reference)/i.test(s));if(rl)ref=rl.slice(0,100)}
+let merchant=structured.merchant||"";const reject=/^(invoice|receipt|tax invoice|cash memo|bill|date|time|gstin|gst no|phone|mobile|customer|address|www\.|thank you|original|duplicate|description|qty|quantity|rate|amount|total|subtotal)\b/i;
+if(!merchant){merchant=lines.find(s=>s.length>2&&s.length<90&&!reject.test(s)&&!/\b(?:20\d{2}|₹|rs\.?|inr)\b/i.test(s)&&!/\d{5,}/.test(s))||""}
+if(!merchant)merchant=name.replace(/\.[^.]+$/,"");
+let payment=structured.payment||"Unknown";
+if(/upi|gpay|google pay|phonepe|paytm|bhim|upi ref/i.test(lower))payment="UPI";
+else if(/\bcash\b/i.test(lower))payment="Cash";
+else if(/credit\s*card|visa|mastercard|rupay/i.test(lower))payment="Credit Card";
+else if(/debit\s*card|atm card/i.test(lower))payment="Debit Card";
+else if(/neft|rtgs|imps|bank transfer/i.test(lower))payment="Bank Transfer";
+let type="Expense",category="Daily Expenses",subcategory="Other";const hay=(merchant+" "+all).toLowerCase();
+if(/salary|payroll|salary credited|income credited/.test(hay)){type="Income";category="Salary"}
+else if(/rental income|rent received/.test(hay)){type="Income";category="Rental Income"}
+else if(/business income|sales receipt|payment received/.test(hay)){type="Income";category="Business Income"}
+else if(/mutual fund|sip contribution/.test(hay)){type="Investment";category="Mutual Funds"}
+else if(/\bstock\b|share purchase/.test(hay)){type="Investment";category="Stocks"}
+else if(/petrol|fuel|diesel/.test(hay))subcategory="Fuel";
 else if(/grocery|supermarket|vegetable|rice|milk|provision|restaurant|cafe|food|swiggy|zomato/.test(hay))subcategory="Food";
-else if(/electricity|water bill|internet|mobile recharge/.test(hay))subcategory="Utilities";
+else if(/electricity|water bill|internet bill|mobile recharge|dth recharge/.test(hay)){category=/recharge|mobile recharge|dth recharge/.test(hay)?"Recharge":"Bill";subcategory=category==="Recharge"?"Mobile Recharge":"Other Bill"}
 else if(/pharmacy|medical|hospital|clinic/.test(hay))subcategory="Medical";
 else if(/uber|ola|railway|flight|travel/.test(hay))subcategory="Travel";
-else if(/rent/.test(hay))subcategory="Rent";
+else if(/\brent\b/.test(hay))subcategory="Rent";
 else if(/insurance/.test(hay))subcategory="Insurance";
-return {merchant,date,amount:String(amount).replace(/[^0-9.]/g,""),tax:String(tax).replace(/[^0-9.]/g,""),ref,payment,category,subcategory,notes:structured.notes||lines.slice(0,45).join("\n")}}
+const noteLines=lines.filter(s=>/^(?:item|items|description|qty|quantity|product|service)\b/i.test(s)||/\b(?:qty|quantity)\s*[:x]/i.test(s)).slice(0,12);
+return {merchant,date,amount,tax,ref,payment,type,category,subcategory,notes:structured.notes||noteLines.join("\n")};
+}
 function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";$("fuqBillSource").textContent="Source: "+file.name+" · local extraction · verify all values";
-$("fuqBillMerchant").value=parsed.merchant;$("fuqBillDate").value=parsed.date;$("fuqBillAmount").value=parsed.amount;$("fuqBillTax").value=parsed.tax;$("fuqBillRef").value=parsed.ref;$("fuqBillNotes").value=parsed.notes;$("fuqBillPayment").value=parsed.payment;$("fuqBillType").value="Expense";updateCategories(parsed.category,parsed.subcategory);$("fuqBillQueue").textContent=queue.length?queue.length+" more file(s) waiting":"Last file in selection";checkDuplicate();["fuqBillMerchant","fuqBillDate","fuqBillAmount"].forEach(id=>$(id).oninput=checkDuplicate)}
+$("fuqBillMerchant").value=parsed.merchant;$("fuqBillDate").value=parsed.date;$("fuqBillAmount").value=parsed.amount;$("fuqBillTax").value=parsed.tax;$("fuqBillRef").value=parsed.ref;$("fuqBillNotes").value=parsed.notes;$("fuqBillPayment").value=parsed.payment;$("fuqBillType").value=parsed.type||"Expense";updateCategories(parsed.category,parsed.subcategory);$("fuqBillQueue").textContent=queue.length?queue.length+" more file(s) waiting":"Last file in selection";checkDuplicate();["fuqBillMerchant","fuqBillDate","fuqBillAmount"].forEach(id=>$(id).oninput=checkDuplicate)}
 function getData(){const raw=localStorage.getItem(KEY);if(!raw)throw Error("Fin UniQ data store not found. No transaction was saved.");const d=JSON.parse(raw);if(!d||!Array.isArray(d.transactions))throw Error("Fin UniQ data structure is not recognized. No data changed.");return d}
 function matchDuplicate(d,m,date,a){return d.transactions.some(t=>String(t.description||t.name||t.merchant||"").trim().toLowerCase()===m.toLowerCase()&&String(t.date||"").slice(0,10)===date&&Math.abs(Number(t.amount)-a)<.01)}
 function checkDuplicate(){try{const d=getData(),m=$("fuqBillMerchant").value.trim(),date=$("fuqBillDate").value,a=Number($("fuqBillAmount").value),dup=matchDuplicate(d,m,date,a);$("fuqBillDuplicate").textContent=dup?"Possible duplicate: same merchant, date and amount. Confirm carefully.":"Review all values. Nothing is saved until you confirm.";$("fuqBillDuplicate").classList.toggle("warn",dup)}catch(e){$("fuqBillDuplicate").textContent=e.message;$("fuqBillDuplicate").classList.add("warn")}}

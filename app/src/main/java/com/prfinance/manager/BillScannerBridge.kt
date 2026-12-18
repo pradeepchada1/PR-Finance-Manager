@@ -3,7 +3,11 @@ package com.prfinance.manager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Matrix
+import android.graphics.Paint
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.util.Base64
@@ -47,9 +51,7 @@ class BillScannerBridge(context: Context, webView: WebView) {
                     bitmap?.recycle()
                     bitmap = oriented
                 }
-                val text = Tasks.await(
-                    recognizer.process(InputImage.fromBitmap(bitmap!!, 0))
-                ).text
+                val text = recognizeBest(bitmap!!)
                 if (text.isBlank()) {
                     throw IllegalArgumentException("No text was detected. Retake the photo in good light and keep the full receipt in focus.")
                 }
@@ -62,6 +64,75 @@ class BillScannerBridge(context: Context, webView: WebView) {
                 bitmap?.recycle()
             }
         }
+    }
+
+    /** Try the untouched image first, then contrast-enhanced and rotated variants when OCR is weak. */
+    private fun recognizeBest(source: Bitmap): String {
+        var bestText = Tasks.await(recognizer.process(InputImage.fromBitmap(source, 0))).text
+        var bestScore = scoreOcrText(bestText)
+        if (bestScore >= 90 && bestText.length >= 45) return bestText
+
+        var enhanced: Bitmap? = null
+        try {
+            enhanced = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(enhanced)
+            val matrix = ColorMatrix().apply { setSaturation(0f) }
+            val contrast = 1.28f
+            val translate = -0.5f * 255f * (contrast - 1f)
+            val contrastMatrix = ColorMatrix(floatArrayOf(
+                contrast, 0f, 0f, 0f, translate,
+                0f, contrast, 0f, 0f, translate,
+                0f, 0f, contrast, 0f, translate,
+                0f, 0f, 0f, 1f, 0f
+            ))
+            matrix.postConcat(contrastMatrix)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                colorFilter = ColorMatrixColorFilter(matrix)
+            }
+            canvas.drawBitmap(source, 0f, 0f, paint)
+            val enhancedText = Tasks.await(recognizer.process(InputImage.fromBitmap(enhanced, 0))).text
+            val enhancedScore = scoreOcrText(enhancedText)
+            if (enhancedScore > bestScore) {
+                bestText = enhancedText
+                bestScore = enhancedScore
+            }
+        } finally {
+            enhanced?.recycle()
+        }
+
+        // Rotation fallback is intentionally limited to weak reads to keep normal scans fast.
+        if (bestScore < 65) {
+            for (degrees in listOf(90f, 270f, 180f)) {
+                var rotated: Bitmap? = null
+                try {
+                    val rotation = Matrix().apply { postRotate(degrees) }
+                    rotated = Bitmap.createBitmap(source, 0, 0, source.width, source.height, rotation, true)
+                    val rotatedText = Tasks.await(recognizer.process(InputImage.fromBitmap(rotated, 0))).text
+                    val rotatedScore = scoreOcrText(rotatedText)
+                    if (rotatedScore > bestScore) {
+                        bestText = rotatedText
+                        bestScore = rotatedScore
+                    }
+                    if (bestScore >= 90 && bestText.length >= 45) break
+                } finally {
+                    rotated?.recycle()
+                }
+            }
+        }
+        return bestText
+    }
+
+    private fun scoreOcrText(value: String): Int {
+        if (value.isBlank()) return 0
+        val useful = value.count { it.isLetterOrDigit() }
+        val lower = value.lowercase()
+        val terms = listOf(
+            "total", "amount", "invoice", "receipt", "paid", "payment",
+            "date", "gst", "upi", "card", "transaction", "merchant"
+        )
+        val termScore = terms.count { lower.contains(it) } * 8
+        val numericScore = if (Regex("\\d{2,}").containsMatchIn(value)) 10 else 0
+        return useful.coerceAtMost(120) + termScore + numericScore
     }
 
     private fun applyExifOrientation(bytes: ByteArray, source: Bitmap): Bitmap {
@@ -121,7 +192,7 @@ class BillScannerBridge(context: Context, webView: WebView) {
                                 try {
                                     val matrix = Matrix().apply { postScale(scale, scale) }
                                     page.render(bitmap, null, matrix, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                                    val pageText = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0))).text
+                                    val pageText = recognizeBest(bitmap)
                                     if (pageText.isNotBlank()) {
                                         pageTexts.add(index + 1 to pageText)
                                     }

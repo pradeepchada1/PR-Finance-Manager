@@ -3268,10 +3268,11 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   <h2 style="margin:0;font-size:clamp(16px,4.5vw,20px);">Advanced Loan Manager</h2>
  </div>
  <div class="card" id="loanFormCard">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;min-width:0;">
-   <h3 style="margin:0;flex:1;min-width:0;">Add or Update Loan</h3>
-   <button class="btn secondary" type="button" style="padding:7px 10px;white-space:nowrap;flex:0 0 auto;font-size:11px;" onclick="showPage('loanCalculators',null)">
-    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg> Loan Calculator
+  <div class="fuq-loan-form-heading">
+   <h3>Add or Update Loan</h3>
+   <button class="btn secondary fuq-loan-calculator-button" type="button" onclick="showPage('loanCalculators',null)">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg>
+    <span>Loan Calculator</span>
    </button>
   </div>
   <label>Loan Name</label><input id="loanName" placeholder="Home loan">
@@ -16653,6 +16654,31 @@ render();
  #investments .fuq-mf-shortcut-icon{width:35px!important;height:35px!important;flex-basis:35px!important}
  #investments .fuq-mf-shortcut-icon svg{width:34px!important;height:34px!important}
  #investments .fuq-mf-shortcut-copy strong{font-size:9px!important}
+}
+</style>
+
+<style id="fuq-loan-calculator-button-alignment">
+/* Keep the Loan Calculator icon and label on one perfectly aligned row. */
+#loans #loanFormCard .fuq-loan-form-heading{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;margin:0 0 10px!important;min-width:0!important;
+}
+#loans #loanFormCard .fuq-loan-form-heading h3{
+ margin:0!important;flex:1 1 auto!important;min-width:0!important;
+ line-height:1.25!important;align-self:center!important;
+}
+#loans #loanFormCard .fuq-loan-calculator-button{
+ display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+ justify-content:center!important;vertical-align:middle!important;gap:6px!important;
+ white-space:nowrap!important;line-height:1!important;padding:7px 10px!important;
+ margin:0!important;font-size:11px!important;
+}
+#loans #loanFormCard .fuq-loan-calculator-button svg{
+ display:block!important;flex:0 0 21px!important;width:21px!important;height:21px!important;
+ margin:0!important;vertical-align:middle!important;
+}
+#loans #loanFormCard .fuq-loan-calculator-button span{
+ display:block!important;line-height:1.15!important;margin:0!important;padding:0!important;
 }
 </style>
 

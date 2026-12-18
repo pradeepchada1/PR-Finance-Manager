@@ -120,7 +120,9 @@ function parseText(text,name,ext){
  if(!merchant){const ix=lines.findIndex(x=>/supplier details/i.test(x));if(ix>=0){const area=lines.slice(ix,ix+6),legal=area.find(x=>/legal name\s*:/i.test(x));if(legal)merchant=(legal.match(/legal name\s*:\s*(.+?)(?:\s+legal name\s*:|$)/i)||[])[1]||"";if(!merchant){const dealer=area.find(x=>/dealer name\s*:/i.test(x));if(dealer)merchant=(dealer.match(/dealer name\s*:\s*(.+?)(?:\s+name\s*:|$)/i)||[])[1]||"";}}}
  if(!merchant)merchant=lines.slice(0,8).find(x=>x.length>3&&x.length<100&&!/^(scan\s*&\s*pay|paytm|phonepe|google pay|gpay|bhim|tax invoice|invoice|receipt|payment successful|order number|ticket|date|time|document type|customer copy|original copy)\b/i.test(x)&&!/(?:\b20\d{2}\b|₹|rs\.?\s|inr\s|gstin|phone|mobile|www\.|@)/i.test(x)&&!/\d{5,}/.test(x))||"";
  if(!merchant)merchant=name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim();
- merchant=merchant.replace(/^(?:legal name|dealer name|merchant|payee|supplier)\s*:\s*/i,"").split(/\s{2,}(?:ship to|name|address)\s*:/i)[0].trim();\n if(/ride automobiles private limited/i.test(merchant))merchant="RIDE AUTOMOBILES PRIVATE LIMITED";\n merchant=merchant.slice(0,90);
+ merchant=merchant.replace(/^(?:legal name|dealer name|merchant|payee|supplier)\s*:\s*/i,"").split(/\s{2,}(?:ship to|name|address)\s*:/i)[0].trim();
+ if(/ride automobiles private limited/i.test(merchant))merchant="RIDE AUTOMOBILES PRIVATE LIMITED";
+ merchant=merchant.slice(0,90);
  let type="Expense",category="Daily Expenses",subcategory="Other";const hay=(merchant+" "+all).toLowerCase();
  if(/\b(salary credited|salary payment|payroll credited|income received)\b/.test(hay)){type="Income";category="Salary";subcategory="";}
  else if(/\brent received\b|\brental income\b/.test(hay)){type="Income";category="Rental Income";subcategory="";}

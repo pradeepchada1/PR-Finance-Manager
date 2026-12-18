@@ -6,7 +6,7 @@ const KEY="pr_finance_data_v3";
 const expenseCats=["Recharge","Bill","Credit Card","Loan EMI","Daily Expenses"];
 const incomeCats=["Salary","Business Income","Rental Income","Pension","Other"];
 const investmentCats=["Mutual Funds","Stocks","ETFs","Fixed Deposits (FD)","Recurring Deposits (RD)","PPF / EPF / VPF","NPS","Gold","Bonds & Debentures","Real Estate","Other"];
-const subcats={"Recharge":["Mobile Recharge","DTH Recharge","Data Pack"],"Bill":["Electricity Bill","Internet Bill","Water Bill","Gas Bill","Insurance Bill","Other Bill"],"Credit Card":["Credit Card Payment","Credit Card Purchase","Credit Card Refund"],"Loan EMI":["Home Loan EMI","Personal Loan EMI","Gold Loan EMI","Other Loan EMI"],"Daily Expenses":["Household","Food","Fuel","Transportation","Utilities","Rent","Insurance","Medical","Shopping","Education","Travel","Entertainment","Personal Care","Other"]};
+const subcats={"Recharge":["Mobile Recharge","DTH Recharge","Data Pack"],"Bill":["Electricity Bill","Internet Bill","Water Bill","Gas Bill","Insurance Bill","Other Bill"],"Credit Card":["Credit Card Payment","Credit Card Purchase","Credit Card Refund"],"Loan EMI":["Home Loan EMI","Personal Loan EMI","Gold Loan EMI","Other Loan EMI"],"Daily Expenses":["Household","Food","Fuel","Transportation","Vehicle Maintenance","Utilities","Rent","Insurance","Medical","Shopping","Education","Travel","Entertainment","Personal Care","Other"]};
 const $=id=>document.getElementById(id);let queue=[],file=null,parsed=null,pending={},seq=0,savedCount=0;
 const style=document.createElement("style");
 style.textContent=`
@@ -106,7 +106,7 @@ function parseText(text,name,ext){
  if(!date){for(const x of lines.filter(x=>/(payment date|paid at|paid on|invoice date|booking date|transaction date|date\s*time)/i.test(x))){date=dt(x);if(date)break;}}
  if(!date){for(const x of lines){if(/darshan date|service date|next service|due date|delivery date|valid till|expiry/i.test(x))continue;date=dt(x);if(date)break;}}
  let amount=norm(structured.amount);
- if(!amount){const labels=[/\binvoice amount\b/i,/\btotal invoice value\b/i,/\bgrand total\b/i,/\btotal amount\b/i,/\bnet payable\b/i,/\bamount payable\b/i,/\btotal invoice amount\b/i,/\btotal paid\b/i,/\bpaid amount\b/i,/\btotal\b/i];for(const re of labels){const line=lines.find(x=>re.test(x)&&!/(taxable amount|total tax|total discount|total labour|total parts|total persons)/i.test(x));if(!line)continue;const hits=amounts(line);if(hits.length){amount=hits[hits.length-1];break;}const next=amounts(lines[lines.indexOf(line)+1]||"");if(next.length){amount=next[next.length-1];break;}}}
+ if(!amount){const labels=[/\\bgrand total\\b/i,/\\bnet payable\\b/i,/\\bamount payable\\b/i,/\\btotal payable\\b/i,/\\binvoice amount\\b/i,/\\btotal invoice value\\b/i,/\\btotal invoice amount\\b/i,/\\btotal amount\\b/i,/\\bamount received\\b/i,/\\bpaid amount\\b/i,/\\btotal paid\\b/i,/\\binvoice value\\b/i,/\\bamount\\b/i,/\\btotal\\b/i];for(const re of labels){const idx=lines.findIndex(x=>re.test(x)&&!/(taxable amount|total tax|total discount|total labour|total parts|total persons|amount in words)/i.test(x));if(idx<0)continue;const same=amounts(lines[idx]);if(same.length){amount=same[same.length-1];break;}for(let step=1;step<=2;step++){const next=amounts(lines[idx+step]||"");if(next.length){amount=next[next.length-1];break;}}if(amount)break;}}
  if(!amount){const candidates=lines.filter(x=>/(₹|rs\.?\s|inr\s)/i.test(x)&&!/(gstin|phone|mobile|invoice\s*(?:no|number)|taxable|discount|hsn|sac)/i.test(x)).flatMap(amounts);if(candidates.length===1)amount=candidates[0];}
  if(!amount){const pos=lines.filter(x=>/^\s*\+\s*\d[\d,.]*\s*$/.test(x));if(pos.length===1)amount=norm(pos[0]);}
  if(!amount){const pos=lines.filter(x=>/payment successful/i.test(x)).flatMap(x=>[...x.matchAll(/\+\s*([0-9][0-9,.]*)/g)].map(m=>norm(m[1]))).filter(Boolean);if(pos.length===1)amount=pos[0];}
@@ -133,7 +133,7 @@ function parseText(text,name,ext){
  else if(/grocery|supermarket|vegetable|rice|milk|provision|restaurant|cafe|food|swiggy|zomato/.test(hay))subcategory="Food";
  else if(/pharmacy|medical|hospital|clinic/.test(hay))subcategory="Medical";
  else if(/temple|darshan|pooja|ticket|hotel|flight|railway|bus booking|travel/.test(hay))subcategory="Travel";
- else if(/automobile|vehicle service|service center|service centre|motorcycle|scooter|activa|bike service|car service/.test(hay))subcategory="Transportation";
+ else if(/bike\\s*(?:servicing|service|repair)|motorcycle\\s*(?:servicing|service|repair)|scooter\\s*(?:servicing|service|repair)|vehicle\\s*(?:servicing|service|repair)|car\\s*(?:servicing|service|repair)|service center|service centre|workshop|labour charges|spare parts|two wheeler|two-wheeler/.test(hay))subcategory="Vehicle Maintenance";\n else if(/automobile|vehicle|motorcycle|scooter|activa|bike|car/.test(hay))subcategory="Transportation";
  else if(/electricity|water|internet|utility/.test(hay))subcategory="Utilities";
  else if(/\brent\b/.test(hay))subcategory="Rent";
  else if(/insurance/.test(hay))subcategory="Insurance";

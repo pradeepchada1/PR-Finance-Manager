@@ -3068,24 +3068,6 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
       <strong id="networth">₹0</strong>
     </div>
 
-    <div class="fuq-summary fuq-income">
-      <div class="fuq-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17 10 11l4 4 7-8"/><path d="M14 7h7v7"/></svg></div>
-      <small>↗ Monthly Income</small>
-      <strong id="income">₹0</strong>
-    </div>
-
-    <div class="fuq-summary fuq-expenses">
-      <div class="fuq-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
-      <small>↘ Monthly Expenses</small>
-      <strong id="expenses">₹0</strong>
-    </div>
-
-    <div class="fuq-summary fuq-balance">
-      <div class="fuq-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 9h16M8 5c5 0 7 2 7 5s-2 5-7 5l8 6"/></svg></div>
-      <small>● Monthly Balance</small>
-      <strong id="balance">₹0</strong>
-    </div>
-
   </div>
 
   <!-- Monthly Overview -->
@@ -16595,6 +16577,26 @@ render();
 }
 #dashboard .fuq-chart-legend > div:nth-child(4):has(#overviewRemaining.fuq-negative-balance) .fuq-dot {
   background:#171717!important;color:#171717!important;
+}
+</style>
+
+
+<style id="fuq-monthly-overview-legend-readable">
+/* Keep all four Monthly Overview legend labels and values equally readable on every screen size. */
+#dashboard .fuq-chart-legend span{
+  font-size:12px!important;
+  line-height:1.25!important;
+  font-weight:650!important;
+}
+#dashboard .fuq-chart-legend strong{
+  font-size:13px!important;
+  line-height:1.25!important;
+  font-weight:800!important;
+}
+/* Enlarge only the Total Monthly Income label; preserve its amount size. */
+#dashboard .fuq-total-income small{
+  font-size:11px!important;
+  line-height:1.25!important;
 }
 </style>
 

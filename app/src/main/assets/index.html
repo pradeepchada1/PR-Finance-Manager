@@ -4720,9 +4720,9 @@ const exp=regularExpenses+loanTotals.emis+partPayments;
  el("assets").textContent=money(assets());
  el("liabilities").textContent=money(debt);
  el("networth").textContent=money(net);
- el("income").textContent=money(monthlyIncome);
- el("expenses").textContent=money(exp);
- el("balance").textContent=money(monthlyIncome-exp-inv);
+ if (el("income")) el("income").textContent=money(monthlyIncome);
+ if (el("expenses")) el("expenses").textContent=money(exp);
+ if (el("balance")) el("balance").textContent=money(monthlyIncome-exp-inv);
  el("monthLabel").textContent=new Date().toLocaleString("en-IN",{month:"short",year:"numeric"});
  el("overviewIncome").textContent=money(monthlyIncome);
  el("overviewIncomeLegend").textContent=money(monthlyIncome);
@@ -16600,9 +16600,8 @@ render();
 }
 </style>
 
-</body>
-</html>
 
+<style id="fuq-loan-manager-readability-refinement">
 /* Fin UniQ Loan Manager readability and compact controls refinement */
 #loans .fuq-loan-overview-main small,
 #loans .fuq-loan-overview-stats small{color:#FFFFFF!important}
@@ -16617,3 +16616,6 @@ render();
  #loans #loanFormCard>div:first-child button{padding:7px 8px!important;font-size:10px!important}
  #loans #loanFormCard>div:first-child h3{font-size:14px!important}
 }
+</style>
+</body>
+</html>

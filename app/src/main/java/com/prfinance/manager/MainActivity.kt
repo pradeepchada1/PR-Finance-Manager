@@ -43,6 +43,7 @@ class MainActivity : FragmentActivity() {
     private var needsReauthentication = false
     private var backgroundTimeMillis = 0L
     private var notificationPermissionRequested = false
+    private var billScannerBridge: BillScannerBridge? = null
 
     companion object {
         private const val FILE_PICKER_REQUEST = 1001
@@ -209,6 +210,7 @@ class MainActivity : FragmentActivity() {
         webView.settings.domStorageEnabled = true
         // Local assets need file access; prevent local files from reaching other origins.
         webView.settings.allowFileAccess = true
+        webView.settings.allowContentAccess = true
         webView.settings.allowFileAccessFromFileURLs = false
         webView.settings.allowUniversalAccessFromFileURLs = false
         webView.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
@@ -269,6 +271,7 @@ class MainActivity : FragmentActivity() {
         super.onPageFinished(view, url)
         webView.visibility = View.VISIBLE
         requestNotificationPermissionIfNeeded()
+        injectBillScanner()
     }
         }
 
@@ -284,11 +287,11 @@ class MainActivity : FragmentActivity() {
                 fileCallback = callback
                 isPickingFile = true
 
-                val intent = Intent(
+                val intent = params?.createIntent() ?: Intent(
                     Intent.ACTION_OPEN_DOCUMENT
                 ).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "application/json"
+                    type = "*/*"
                 }
 
                 try {
@@ -343,6 +346,12 @@ class MainActivity : FragmentActivity() {
             "FinUniQNotifications"
         )
 
+        billScannerBridge = BillScannerBridge(this, webView)
+        webView.addJavascriptInterface(
+            billScannerBridge!!,
+            "FinUniQBillScannerNative"
+        )
+
         PaymentNotificationReceiver.createChannel(this)
 
         setContentView(webView)
@@ -350,6 +359,19 @@ class MainActivity : FragmentActivity() {
         webView.loadUrl(
             "file:///android_asset/index.html"
         )
+    }
+
+    private fun injectBillScanner() {
+        try {
+            val script = assets.open("bill-scanner.js").bufferedReader().use { it.readText() }
+            webView.evaluateJavascript(script, null)
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "Bill scanner could not be loaded: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -635,22 +657,17 @@ override fun onActivityResult(
 
     if (requestCode == FILE_PICKER_REQUEST) {
 
-        val selectedUri =
-            if (resultCode == Activity.RESULT_OK) {
-                data?.data
+        val selectedUris = if (resultCode == Activity.RESULT_OK) {
+            val clip = data?.clipData
+            if (clip != null) {
+                Array(clip.itemCount) { index -> clip.getItemAt(index).uri }
             } else {
-                null
+                data?.data?.let { arrayOf(it) }
             }
+        } else null
 
         isPickingFile = false
-
-        fileCallback?.onReceiveValue(
-            if (selectedUri != null) {
-                arrayOf(selectedUri)
-            } else {
-                null
-            }
-        )
+        fileCallback?.onReceiveValue(selectedUris)
 
         fileCallback = null
     }
@@ -772,6 +789,9 @@ private fun handleAppBackPress() {
         if (::webView.isInitialized) {
             webView.removeJavascriptInterface("Android")
             webView.removeJavascriptInterface("FinUniQNotifications")
+            webView.removeJavascriptInterface("FinUniQBillScannerNative")
+            billScannerBridge?.shutdown()
+            billScannerBridge = null
             webView.stopLoading()
             webView.webChromeClient = null
             webView.webViewClient = WebViewClient()

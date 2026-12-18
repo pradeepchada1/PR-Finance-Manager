@@ -4752,6 +4752,7 @@ if (el("overviewIncomeSmall")) el("overviewIncomeSmall").textContent=money(month
  const remainingBalance=monthlyIncome-exp-inv;
  el("overviewRemaining").textContent=money(remainingBalance);
  el("overviewRemaining").classList.toggle("fuq-negative-balance",remainingBalance<0);
+ el("overviewCenter").classList.toggle("fuq-negative-balance",remainingBalance<0);
  el("overviewCenter").textContent=money(remainingBalance);
  el("overviewCenterLabel").textContent=remainingBalance<0?"Deficit":"Remaining Balance";
 const monthlyHealthMetrics=calculateFinUniQMonthlyHealthScore(
@@ -16525,5 +16526,33 @@ render();
  opacity:1!important;
 }
 </style>
+
+<style id="fuq-monthly-overview-final-colors">
+/* Final approved Monthly Overview amount colours: crisp, flat text only. */
+#dashboard .fuq-total-income strong,
+#dashboard #overviewIncomeLegend{
+ color:#19865C!important;
+ -webkit-text-fill-color:#19865C!important;
+ text-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard #overviewExpenses{
+ color:#D95370!important;
+ -webkit-text-fill-color:#D95370!important;
+ text-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard #overviewRemaining,
+#dashboard .fuq-chart-center #overviewCenter{
+ color:#2874D0!important;
+ -webkit-text-fill-color:#2874D0!important;
+ text-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard #overviewRemaining.fuq-negative-balance,
+#dashboard .fuq-chart-center #overviewCenter.fuq-negative-balance{
+ color:#171717!important;
+ -webkit-text-fill-color:#171717!important;
+ text-shadow:none!important;filter:none!important;opacity:1!important;
+}
+</style>
+
 </body>
 </html>

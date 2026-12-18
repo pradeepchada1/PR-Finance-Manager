@@ -17380,5 +17380,121 @@ header .header-actions button.is-active[aria-label="Fin UniQ AI"] .header-ai-lab
 
 
 
+<style id="fuq-dashboard-ui-audit-fix">
+/* Final dashboard layout pass: target the actual dashboard markup and remove
+   conflicting legacy selector assumptions without changing financial logic. */
+#dashboard{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;display:block!important;
+}
+#dashboard .fuq-welcome{
+ display:grid!important;grid-template-columns:minmax(0,1fr) 142px!important;
+ align-items:center!important;gap:12px!important;width:100%!important;
+ margin:3px 0 12px!important;min-width:0!important;
+}
+#dashboard .fuq-welcome-copy{min-width:0!important;width:100%!important}
+#dashboard .fuq-welcome-copy h2{font-size:clamp(18px,2.4vw,23px)!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+#dashboard .fuq-welcome-copy p{font-size:11px!important;line-height:1.4!important;margin:4px 0 5px!important}
+#dashboard .fuq-live-datetime{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px!important;font-size:10px!important;line-height:1.3!important;color:#7B8295!important}
+#dashboard .fuq-health{
+ width:142px!important;max-width:142px!important;min-width:0!important;
+ padding:9px!important;margin:0!important;display:block!important;
+ border-radius:14px!important;box-sizing:border-box!important;
+}
+#dashboard .fuq-health-heading{
+ display:block!important;text-align:center!important;margin:0 0 6px!important;
+ font-size:9px!important;line-height:1.25!important;font-weight:800!important;
+}
+#dashboard .fuq-health-content{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:center!important;gap:8px!important;width:100%!important;min-width:0!important;
+}
+#dashboard .fuq-health-ring{
+ flex:0 0 43px!important;width:43px!important;height:43px!important;
+ min-width:43px!important;min-height:43px!important;max-width:43px!important;max-height:43px!important;
+}
+#dashboard .fuq-health-rating-block{min-width:0!important;display:flex!important;flex-direction:column!important;gap:3px!important}
+#dashboard #health{font-size:18px!important;line-height:1!important}
+#dashboard #healthRatingText{font-size:12px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#dashboard .fuq-health-rating-block small{font-size:8px!important;white-space:nowrap!important}
+#dashboard .fuq-summary-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:9px!important;width:100%!important;margin:0 0 12px!important;
+}
+#dashboard .fuq-summary{
+ min-width:0!important;min-height:82px!important;padding:10px!important;
+ box-sizing:border-box!important;overflow:hidden!important;
+}
+#dashboard .fuq-summary small{font-size:10px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+#dashboard .fuq-summary strong{display:block!important;min-width:0!important;font-size:clamp(11px,1.5vw,16px)!important;line-height:1.2!important;overflow-wrap:anywhere!important;word-break:normal!important}
+#dashboard .fuq-overview-card,#dashboard .fuq-quick-card{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ box-sizing:border-box!important;margin:0 0 12px!important;
+}
+#dashboard .fuq-chart-layout{
+ display:grid!important;grid-template-columns:minmax(120px,40%) minmax(0,1fr)!important;
+ align-items:center!important;gap:14px!important;width:100%!important;min-width:0!important;
+}
+#dashboard .fuq-chart-container{width:100%!important;max-width:190px!important;aspect-ratio:1/1!important;height:auto!important;min-width:0!important}
+#dashboard .fuq-chart-container canvas{display:block!important;width:100%!important;height:100%!important}
+#dashboard .fuq-chart-legend{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;min-width:0!important}
+#dashboard .fuq-chart-legend>div{display:grid!important;grid-template-columns:10px minmax(0,1fr) auto!important;align-items:center!important;gap:7px!important;min-width:0!important}
+#dashboard .fuq-chart-legend>div span{min-width:0!important;overflow-wrap:anywhere!important}
+#dashboard .fuq-chart-legend>div strong{min-width:0!important;text-align:right!important;overflow-wrap:anywhere!important}
+#dashboard .fuq-action-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;width:100%!important}
+#dashboard .fuq-action{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+#dashboard .fuq-action strong,#dashboard .fuq-action small{min-width:0!important;overflow-wrap:anywhere!important}
+#dashboard button:focus-visible{outline:2px solid #8063BD!important;outline-offset:2px!important}
+@media(max-width:599px){
+ #dashboard .fuq-welcome{grid-template-columns:minmax(0,1fr) 126px!important;gap:8px!important;margin:2px 0 9px!important}
+ #dashboard .fuq-welcome-copy h2{font-size:clamp(16px,4.8vw,20px)!important}
+ #dashboard .fuq-health{width:126px!important;max-width:126px!important;padding:7px!important}
+ #dashboard .fuq-health-ring{flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important}
+ #dashboard #health{font-size:17px!important}
+ #dashboard .fuq-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-bottom:9px!important}
+ #dashboard .fuq-summary{min-height:67px!important;padding:8px 7px!important;border-radius:13px!important}
+ #dashboard .fuq-summary small{font-size:9px!important}
+ #dashboard .fuq-summary strong{font-size:clamp(10px,3.2vw,14px)!important;letter-spacing:-.15px!important}
+ #dashboard .fuq-overview-card,#dashboard .fuq-quick-card{padding:10px!important;margin-bottom:9px!important}
+ #dashboard .fuq-chart-layout{grid-template-columns:minmax(108px,38%) minmax(0,1fr)!important;gap:9px!important}
+ #dashboard .fuq-chart-container{max-width:145px!important}
+ #dashboard .fuq-chart-legend{gap:8px!important}
+ #dashboard .fuq-chart-legend>div{grid-template-columns:8px minmax(0,1fr) auto!important;gap:5px!important}
+ #dashboard .fuq-chart-legend>div span{font-size:10px!important}
+ #dashboard .fuq-chart-legend>div strong{font-size:10px!important}
+ #dashboard .fuq-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ #dashboard .fuq-action{height:auto!important;min-height:58px!important;padding:8px!important;grid-template-columns:29px minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:3px 7px!important;border-radius:11px!important}
+ #dashboard .fuq-action-icon{grid-column:1!important;grid-row:1 / span 2!important;width:27px!important;height:27px!important}
+ #dashboard .fuq-action strong{grid-column:2!important;grid-row:1!important;font-size:11px!important;line-height:1.2!important}
+ #dashboard .fuq-action small{grid-column:2!important;grid-row:2!important;display:block!important;font-size:9px!important;line-height:1.2!important}
+}
+@media(max-width:360px){
+ main{padding-left:8px!important;padding-right:8px!important}
+ #dashboard .fuq-welcome{grid-template-columns:minmax(0,1fr) 112px!important;gap:6px!important}
+ #dashboard .fuq-welcome-copy h2{font-size:16px!important}
+ #dashboard .fuq-welcome-copy p{font-size:10px!important}
+ #dashboard .fuq-live-datetime{font-size:9px!important}
+ #dashboard .fuq-health{width:112px!important;max-width:112px!important;padding:6px!important}
+ #dashboard .fuq-health-heading{font-size:8px!important}
+ #dashboard .fuq-health-content{gap:5px!important}
+ #dashboard .fuq-health-ring{flex-basis:36px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important}
+ #dashboard #health{font-size:15px!important}
+ #dashboard #healthRatingText{font-size:10px!important}
+ #dashboard .fuq-summary-grid{gap:5px!important}
+ #dashboard .fuq-summary{padding:7px 5px!important;min-height:62px!important}
+ #dashboard .fuq-summary small{font-size:8px!important}
+ #dashboard .fuq-summary strong{font-size:10px!important}
+ #dashboard .fuq-chart-layout{grid-template-columns:100px minmax(0,1fr)!important;gap:7px!important}
+ #dashboard .fuq-chart-container{max-width:100px!important}
+ #dashboard .fuq-chart-legend>div span,#dashboard .fuq-chart-legend>div strong{font-size:9px!important}
+ #dashboard .fuq-action{min-height:52px!important;padding:6px!important}
+ #dashboard .fuq-action small{font-size:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #dashboard *,#dashboard *:before,#dashboard *:after{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+
 </body>
 </html>

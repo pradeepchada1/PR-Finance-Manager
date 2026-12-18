@@ -4591,6 +4591,9 @@ function showPage(id, button, fromBack = false) {
     // Open only the requested page.
     targetPage.classList.add("active");
 
+    // Keep the matching top-bar action highlighted for the active page.
+    syncFinUniQHeaderActiveState(id);
+
     if (id === "transactions" && !editingTransactionId) {
         updateTransactionCategories();
     }
@@ -16858,9 +16861,38 @@ header{position:fixed!important;top:0!important;left:0!important;right:0!importa
 .fuq-drawer-links button:active,.fuq-drawer-links button:focus-visible{background:#F0EBFC;outline:none}
 body.fuq-drawer-open{overflow:hidden}
 @media(min-width:600px){.fuq-navigation-drawer{width:300px}}
+/* Top-bar active state follows the currently opened page, matching bottom navigation. */
+header .fuq-hamburger-button.is-active svg{stroke:#9876D5!important}
+header .header-actions button.is-active[aria-label="Notifications"] svg,
+header .header-actions button.is-active[aria-label="Notifications"] svg path{fill:#9876D5!important}
+header .header-actions button.is-active[aria-label="Search Fin UniQ"] svg{stroke:#9876D5!important}
+header .header-actions button.is-active[aria-label="Fin UniQ AI"] .header-ai-label{color:#9876D5!important}
+header .header-actions button.is-active[aria-label="Fin UniQ AI"] svg>path,
+header .header-actions button.is-active[aria-label="Fin UniQ AI"] svg>rect{fill:#9876D5!important}
+header .header-actions button.is-active[aria-label="Fin UniQ AI"] svg>rect:nth-of-type(2){fill:#10294D!important}
+header .header-actions button.is-active[aria-label="Fin UniQ AI"] svg>path:nth-of-type(n+2){fill:#4DDDE8!important}
 </style>
 
 <script id="fuq-navigation-drawer-actions">
+function syncFinUniQHeaderActiveState(pageId){
+ const activeMap={
+  assistant:'[aria-label="Fin UniQ AI"]',
+  reminders:'[aria-label="Notifications"]',
+  globalSearch:'[aria-label="Search Fin UniQ"]'
+ };
+ document.querySelectorAll('header .header-actions button').forEach(button=>{
+  button.classList.remove('is-active');
+  button.setAttribute('aria-pressed','false');
+ });
+ const selector=activeMap[String(pageId||'')];
+ if(selector){
+  const activeButton=document.querySelector('header .header-actions '+selector);
+  if(activeButton){
+   activeButton.classList.add('is-active');
+   activeButton.setAttribute('aria-pressed','true');
+  }
+ }
+}
 function toggleFinUniQDrawer(open){
  const drawer=document.getElementById('fuq-navigation-drawer');
  const backdrop=document.getElementById('fuq-navigation-backdrop');
@@ -16871,7 +16903,10 @@ function toggleFinUniQDrawer(open){
  backdrop.classList.toggle('is-open',shouldOpen);
  drawer.setAttribute('aria-hidden',String(!shouldOpen));
  backdrop.setAttribute('aria-hidden',String(!shouldOpen));
- if(trigger)trigger.setAttribute('aria-expanded',String(shouldOpen));
+ if(trigger){
+  trigger.setAttribute('aria-expanded',String(shouldOpen));
+  trigger.classList.toggle('is-active',shouldOpen);
+ }
  document.body.classList.toggle('fuq-drawer-open',shouldOpen);
 }
 function navigateFinUniQDrawer(pageId){

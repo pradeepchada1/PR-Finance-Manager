@@ -82,15 +82,22 @@ class BillScannerBridge(context: Context, webView: WebView) {
                         }
                     }
                 }
-                val rankedPages = pageTexts
-                    .sortedByDescending { (_, text) ->
-                        val lower = text.lowercase()
-                        listOf("grand total", "amount payable", "net payable", "total amount", "invoice", "receipt", "bill no", "gstin", "date", "paid")
-                            .sumOf { keyword -> if (lower.contains(keyword)) 3 else 0 } +
-                            if (lower.contains("₹") || lower.contains("inr") || lower.contains("rs.")) 2 else 0
+                val rankedPages: List<Pair<Int, String>> = pageTexts
+                    .sortedByDescending { entry: Pair<Int, String> ->
+                        val lower: String = entry.second.lowercase()
+                        val keywords: List<String> = listOf(
+                            "grand total", "amount payable", "net payable", "total amount",
+                            "invoice", "receipt", "bill no", "gstin", "date", "paid"
+                        )
+                        val keywordScore: Int = keywords.fold(0) { score: Int, keyword: String ->
+                            score + if (lower.contains(keyword)) 3 else 0
+                        }
+                        keywordScore + if (
+                            lower.contains("₹") || lower.contains("inr") || lower.contains("rs.")
+                        ) 2 else 0
                     }
                     .take(8)
-                    .sortedBy { it.first }
+                    .sortedBy { entry: Pair<Int, String> -> entry.first }
                 rankedPages.forEach { (pageNumber, pageText) ->
                     output.append("\n--- Page ").append(pageNumber).append(" ---\n")
                         .append(pageText.take(18_000)).append('\n')

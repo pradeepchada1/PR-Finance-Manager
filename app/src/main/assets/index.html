@@ -3024,19 +3024,34 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 
 <div id="fuq-navigation-backdrop" class="fuq-navigation-backdrop" aria-hidden="true" onclick="toggleFinUniQDrawer(false)"></div>
 <aside id="fuq-navigation-drawer" class="fuq-navigation-drawer" aria-label="Main navigation" aria-hidden="true">
- <div class="fuq-drawer-heading"><div><strong>Fin UniQ</strong><small>Smart Offline Personal Finance Manager</small></div><button type="button" aria-label="Close navigation menu" onclick="toggleFinUniQDrawer(false)">×</button></div>
- <div class="fuq-drawer-section-label">NAVIGATION</div>
- <nav class="fuq-drawer-links" aria-label="App sections">
-  <button type="button" onclick="navigateFinUniQDrawer('transactions')"><span>⇄</span>Transactions</button>
-  <button type="button" onclick="navigateFinUniQDrawer('transactions')"><span>▤</span>Income &amp; Expenses</button>
-  <button type="button" onclick="navigateFinUniQDrawer('investments')"><span>◈</span>Investments</button>
-  <button type="button" onclick="navigateFinUniQDrawer('loans')"><span>▣</span>Loans</button>
-  <button type="button" onclick="navigateFinUniQDrawer('cards')"><span>▧</span>Cards</button>
-  <button type="button" onclick="navigateFinUniQDrawer('bills')"><span>◷</span>Bills &amp; Reminders</button>
-  <button type="button" onclick="navigateFinUniQDrawer('reports')"><span>▥</span>Reports</button>
-  <button type="button" onclick="navigateFinUniQDrawer('assistant')"><span>✦</span>AI Assistant</button>
-  <button type="button" onclick="navigateFinUniQDrawer('settings')"><span>⚙</span>Settings</button>
+ <div class="fuq-drawer-top">
+  <div class="fuq-drawer-brand"><span class="fuq-drawer-brand-mark">F</span><strong>Fin UniQ</strong></div>
+  <button class="fuq-drawer-close" type="button" aria-label="Close navigation menu" onclick="toggleFinUniQDrawer(false)">×</button>
+ </div>
+ <button class="fuq-drawer-search" type="button" onclick="navigateFinUniQDrawer('globalSearch')" aria-label="Search anything"><span>⌕</span><span>Search anything</span><kbd>⌘ K</kbd></button>
+ <nav class="fuq-drawer-links" aria-label="Main menu">
+  <button type="button" data-page="dashboard" onclick="navigateFinUniQDrawer('dashboard')"><span class="fuq-drawer-icon">⌂</span>Home</button>
+  <button type="button" data-page="transactions" onclick="navigateFinUniQDrawer('transactions')"><span class="fuq-drawer-icon">⇄</span>Transactions</button>
+  <button type="button" data-page="investments" onclick="navigateFinUniQDrawer('investments')"><span class="fuq-drawer-icon">◈</span>Investments</button>
+  <button type="button" data-page="loans" onclick="navigateFinUniQDrawer('loans')"><span class="fuq-drawer-icon">▣</span>Loans</button>
+  <button type="button" data-page="cards" onclick="navigateFinUniQDrawer('cards')"><span class="fuq-drawer-icon">▧</span>Cards</button>
+  <button type="button" data-page="bills" onclick="navigateFinUniQDrawer('bills')"><span class="fuq-drawer-icon">◷</span>Bills &amp; Reminders</button>
+  <button type="button" data-page="reports" onclick="navigateFinUniQDrawer('reports')"><span class="fuq-drawer-icon">▥</span>Reports</button>
  </nav>
+ <div class="fuq-drawer-divider"></div>
+ <div class="fuq-drawer-section-heading">SPACES</div>
+ <nav class="fuq-drawer-links fuq-drawer-spaces" aria-label="Spaces">
+  <button type="button" onclick="navigateFinUniQDrawer('transactions')"><span class="fuq-drawer-space-dot">●</span>Finance</button>
+  <button type="button" onclick="navigateFinUniQDrawer('goals')"><span class="fuq-drawer-space-dot">●</span>Planning</button>
+  <button type="button" onclick="navigateFinUniQDrawer('investments')"><span class="fuq-drawer-space-dot">●</span>Investments</button>
+ </nav>
+ <div class="fuq-drawer-add-space"><span>＋</span>Add space</div>
+ <div class="fuq-drawer-bottom">
+  <button type="button" onclick="navigateFinUniQDrawer('reminders')"><span class="fuq-drawer-icon">♧</span>Notifications</button>
+  <button type="button" onclick="navigateFinUniQDrawer('settings')"><span class="fuq-drawer-icon">ⓘ</span>Help &amp; Support</button>
+  <button type="button" onclick="navigateFinUniQDrawer('settings')"><span class="fuq-drawer-icon">⚙</span>Settings</button>
+  <div class="fuq-drawer-profile"><span class="fuq-drawer-avatar">F</span><span><strong>Fin UniQ User</strong><small>Personal Finance</small></span><span class="fuq-drawer-profile-more">⌄</span></div>
+ </div>
 </aside>
 
 
@@ -17061,6 +17076,41 @@ header .header-actions button.is-active[aria-label="Fin UniQ AI"] .header-ai-lab
 }
 
 </style>
+<style id="fuq-workspace-style-navigation">
+/* Workspace-inspired Fin UniQ navigation drawer. */
+.fuq-navigation-drawer{
+ width:min(84vw,320px)!important;max-width:320px!important;
+ padding:14px 13px calc(14px + env(safe-area-inset-bottom))!important;
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ background:#F7F5FB!important;color:#393344!important;
+}
+.fuq-drawer-top{display:flex;align-items:center;justify-content:space-between;padding:2px 3px 14px}
+.fuq-drawer-brand{display:flex;align-items:center;gap:9px;color:#302A3D;font-size:18px}
+.fuq-drawer-brand-mark{display:inline-flex;width:29px;height:29px;align-items:center;justify-content:center;border-radius:9px;background:#8063BD;color:#fff;font-size:15px;font-weight:800}
+.fuq-drawer-close{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#75668F;font-size:22px}
+.fuq-drawer-search{display:flex!important;align-items:center!important;gap:9px!important;width:100%!important;min-height:42px!important;padding:0 11px!important;margin:0 0 12px!important;border:1px solid #EAE5F1!important;border-radius:10px!important;background:#fff!important;color:#81788F!important;text-align:left!important;font-size:12px!important;font-weight:400!important}
+.fuq-drawer-search>span:first-child{font-size:19px;color:#8B83A0}
+.fuq-drawer-search kbd{margin-left:auto;color:#9A92A7;font:10px Arial,sans-serif}
+.fuq-navigation-drawer nav.fuq-drawer-links{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important;width:100%!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.fuq-navigation-drawer .fuq-drawer-links button,.fuq-drawer-bottom>button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;width:100%!important;min-height:39px!important;height:auto!important;padding:8px 10px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#393344!important;text-align:left!important;font-size:12px!important;font-weight:500!important}
+.fuq-navigation-drawer .fuq-drawer-links button:active,.fuq-navigation-drawer .fuq-drawer-links button:focus-visible,.fuq-drawer-bottom>button:active{background:#EAE3F6!important;color:#67489F!important;outline:none!important}
+.fuq-drawer-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:18px!important;flex:0 0 18px!important;color:#71668B!important;font-size:17px!important;font-weight:500!important}
+.fuq-drawer-divider{height:1px;background:#E6E0ED;margin:12px 1px}
+.fuq-drawer-section-heading{padding:2px 9px 7px;color:#827990;font-size:9px;font-weight:800;letter-spacing:.8px}
+.fuq-drawer-spaces button{min-height:36px!important}
+.fuq-drawer-space-dot{width:18px;flex:0 0 18px;text-align:center;color:#8A70C3;font-size:12px}
+.fuq-drawer-add-space{display:flex;align-items:center;gap:12px;min-height:34px;padding:5px 10px;color:#827990;font-size:11px}
+.fuq-drawer-add-space span{width:18px;text-align:center;font-size:17px}
+.fuq-drawer-bottom{margin-top:auto;padding-top:12px;border-top:1px solid #E6E0ED}
+.fuq-drawer-profile{display:flex;align-items:center;gap:9px;margin-top:10px;padding:11px 4px 2px;border-top:1px solid #E6E0ED;color:#393344}
+.fuq-drawer-avatar{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#E7DDF5;color:#7054A4;font-size:13px;font-weight:800}
+.fuq-drawer-profile>span:nth-child(2){display:flex;flex-direction:column;gap:3px;min-width:0}
+.fuq-drawer-profile strong{font-size:11px;font-weight:700}
+.fuq-drawer-profile small{font-size:9px;color:#827990}
+.fuq-drawer-profile-more{margin-left:auto;color:#827990}
+@media(min-width:600px){.fuq-navigation-drawer{width:300px!important}}
+</style>
+
 
 </body>
 </html>

@@ -1518,9 +1518,16 @@ header{
 }
 #loans #loanList .btn{font-size:11px!important}
 
-/* Category Summary: rotate the same chevron 90 degrees when expanded */
-#categoryReport .report-category-item .report-category-chevron svg{transform:rotate(0deg);transform-origin:50% 50%;transition:transform .22s ease;}
-#categoryReport .report-category-item.is-expanded .report-category-chevron svg{transform:rotate(90deg);}
+/* Category Summary accordion: down when closed, up when expanded. */
+#categoryReport .report-category-item .report-category-chevron svg{
+ transform:rotate(90deg)!important;transform-origin:50% 50%;transition:transform .22s ease;
+}
+#categoryReport .report-category-item.is-expanded .report-category-chevron svg{
+ transform:rotate(270deg)!important;
+}
+#categoryReport .report-category-item:focus-visible{
+ outline:2px solid #8060B0;outline-offset:2px;
+}
 
 /* Reports chart and category summary use the same light interface */
 #categoryReport #combinedCategoryChart,
@@ -13198,7 +13205,7 @@ let chartHTML=`
        <span style="display:block;font-size:13px;font-weight:800;color:#172443;">${money(item.value)}</span>
        <span style="display:block;font-size:11px;color:${color};margin-top:3px;">${percentage}%</span>
       </span>
-      <span class="report-category-chevron" aria-hidden="true" style="width:24px;height:24px;display:grid;place-items:center;color:#8060B0;flex:0 0 24px;"><svg viewBox="0 0 24 24" width="20" height="20" style="display:block;transition:transform .22s ease;transform:rotate(0deg);"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="report-category-chevron" aria-hidden="true" style="width:24px;height:24px;display:grid;place-items:center;color:#8060B0;flex:0 0 24px;"><svg viewBox="0 0 24 24" width="20" height="20" style="display:block;"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
      </button>
      <div class="report-category-details" id="report-category-details-${index}" role="region" aria-labelledby="report-category-toggle-${index}" hidden style="display:none;margin-top:7px;padding:13px;border:1px solid #E4DCEE;border-radius:12px;background:#FFFFFF;color:#172443;"></div>
      </div>

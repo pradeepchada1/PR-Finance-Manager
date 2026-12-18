@@ -144,6 +144,7 @@ function parseText(text,name,ext){
   const x=String(value||"");let m;
   if((m=x.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/)))return m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");
   if((m=x.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/)))return m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");
+  if((m=x.match(/\b(\d{1,2})[-\s](Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[,]?[-\s]+(20\d{2})\b/i))){const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];return m[3]+"-"+String(months.indexOf(m[2].slice(0,3).toLowerCase())+1).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");}
   if((m=x.match(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[,]?\s+(20\d{2})\b/i))){const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];return m[3]+"-"+String(months.indexOf(m[2].slice(0,3).toLowerCase())+1).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");}
   return "";
  };
@@ -198,7 +199,7 @@ function parseText(text,name,ext){
  }
  let merchant=String(structured.merchant||"").trim();
  if(!merchant&&/\b(?:debited|credited|paid|spent|received|transferred)\b/i.test(all)){
-  const smsPayee=all.match(/\b(?:at|to)\s+([A-Z][A-Z0-9 &.'_-]{2,70}?)(?=\s+(?:on|via|using|from|for|ref|rrn|upi|txn|transaction|a\/c|account)\b|[.,;]|$)/i);
+  const smsPayee=all.match(/\b(?:at|to)\s+(?!your\s+account\b|the\s+account\b|account\b)([A-Z][A-Z0-9 &.'_-]{2,70}?)(?=\s+(?:on|via|using|from|for|ref|rrn|upi|txn|transaction|a\/c|account)\b|[.,;]|$)/i);
   const smsSender=all.match(/\bfrom\s+(?!a\/?c\b|account\b)([A-Z][A-Z0-9 &.'_-]{2,70}?)(?=\s+(?:on|via|using|ref|rrn|upi|txn|transaction|a\/c|account)\b|[.,;]|$)/i);
   const match=smsPayee||smsSender;
   if(match){merchant=match[1].trim();confidence.merchant="medium";}

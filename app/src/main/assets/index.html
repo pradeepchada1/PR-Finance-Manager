@@ -16554,5 +16554,49 @@ render();
 }
 </style>
 
+
+<style id="fuq-monthly-overview-demo-approved-colors">
+/* Approved white-background Monthly Overview palette: solid text and matching dots. */
+#dashboard .fuq-chart-legend #overviewIncomeLegend {
+  color:#16834B!important;-webkit-text-fill-color:#16834B!important;
+  text-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard .fuq-chart-legend #overviewExpenses {
+  color:#D93645!important;-webkit-text-fill-color:#D93645!important;
+  text-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard .fuq-chart-legend #overviewInvestments {
+  color:#B8860B!important;-webkit-text-fill-color:#B8860B!important;
+  text-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard .fuq-chart-legend #overviewRemaining {
+  color:#2874D0!important;-webkit-text-fill-color:#2874D0!important;
+  text-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard .fuq-chart-legend #overviewRemaining.fuq-negative-balance {
+  color:#171717!important;-webkit-text-fill-color:#171717!important;
+  text-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard .fuq-chart-legend > div:nth-child(1) .fuq-dot {
+  background:#16834B!important;color:#16834B!important;
+  box-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard .fuq-chart-legend > div:nth-child(2) .fuq-dot {
+  background:#D93645!important;color:#D93645!important;
+  box-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard .fuq-chart-legend > div:nth-child(3) .fuq-dot {
+  background:#B8860B!important;color:#B8860B!important;
+  box-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard .fuq-chart-legend > div:nth-child(4) .fuq-dot {
+  background:#2874D0!important;color:#2874D0!important;
+  box-shadow:none!important;filter:none!important;opacity:1!important;
+}
+#dashboard .fuq-chart-legend > div:nth-child(4):has(#overviewRemaining.fuq-negative-balance) .fuq-dot {
+  background:#171717!important;color:#171717!important;
+}
+</style>
+
 </body>
 </html>

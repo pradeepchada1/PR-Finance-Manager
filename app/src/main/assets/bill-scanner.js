@@ -29,7 +29,7 @@ document.head.appendChild(style);
 const overlay=document.createElement("div");overlay.id="fuqBillOverlay";
 overlay.innerHTML=`<div id="fuqBillPanel" role="dialog" aria-modal="true"><div class="top"><div><small style="color:#856cb3;font-weight:800;letter-spacing:1px">FIN UNIQ · SMART SCAN</small><h2>Bill to Transaction</h2></div><button class="close" id="fuqBillClose">×</button></div>
 <div id="fuqBillUpload"><p>Scan a paper receipt with your camera or choose images, PDFs and supported data files. Processing stays on this phone.</p>
-<div class="drop"><div style="font-size:28px">📷　🧾</div><b>Choose bills or take a photo</b><p>JPG · PNG · WEBP · PDF · CSV · TXT · JSON · XML · OFX · QIF</p><input id="fuqBillFiles" type="file" accept="image/*,application/pdf,.pdf,text/csv,.csv,text/plain,.txt,application/json,.json,.xml,.ofx,.qif" multiple><button class="action" id="fuqBillBrowse">Select files</button></div>
+<div class="drop"><div style="font-size:28px">📷　🧾</div><b>Choose bills or take a photo</b><p>JPG · PNG · WEBP · PDF · CSV · TXT · JSON · XML · OFX · QIF</p><input id="fuqBillFiles" type="file" accept="image/*,application/pdf,.pdf,text/csv,.csv,text/plain,.txt,application/json,.json,.xml,.ofx,.qif" multiple><button class="action" id="fuqBillBrowse">Select files</button><button class="action alt" id="fuqBillCamera">Take photo</button><input id="fuqBillCameraInput" type="file" accept="image/*" capture="environment" style="display:none"></div>
 <div class="status">Images use on-device OCR. PDFs: first 8 pages. CSV, TXT, JSON, XML, OFX and QIF are read locally. Excel workbooks must be exported as CSV first.</div><div class="status" id="fuqBillProgress">No file selected.</div></div>
 <div id="fuqBillReview" style="display:none"><div class="status" id="fuqBillSource"></div><div class="grid">
 <div><label>Merchant / Payee</label><input id="fuqBillMerchant"></div><div><label>Bill date</label><input id="fuqBillDate" type="date"></div>
@@ -48,6 +48,8 @@ function open(){overlay.classList.add("open");document.body.style.overflow="hidd
 function close(){overlay.classList.remove("open");document.body.style.overflow="";queue=[];file=null}
 fab.onclick=open;$("fuqBillClose").onclick=close;overlay.onclick=e=>{if(e.target===overlay)close()};
 $("fuqBillBrowse").onclick=()=>$("fuqBillFiles").click();
+$("fuqBillCamera").onclick=()=>$("fuqBillCameraInput").click();
+$("fuqBillCameraInput").onchange=e=>{queue=Array.from(e.target.files||[]);processNext();e.target.value=""};
 $("fuqBillBack").onclick=()=>{$("fuqBillReview").style.display="none";$("fuqBillUpload").style.display="block"};
 $("fuqBillFiles").onchange=e=>{queue=Array.from(e.target.files||[]);processNext();e.target.value=""};
 function readAsDataURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(Error("Could not read file"));r.readAsDataURL(f)})}
@@ -56,15 +58,20 @@ async function processNext(){if(!queue.length){$("fuqBillProgress").textContent=
 file=queue.shift();$("fuqBillUpload").style.display="block";$("fuqBillReview").style.display="none";$("fuqBillProgress").textContent="Reading "+file.name+"…";
 try{const ext=(file.name.split(".").pop()||"").toLowerCase();let text;
 if(file.type.startsWith("image/"))text=await ocr(file,false);else if(ext==="pdf"||file.type==="application/pdf")text=await ocr(file,true);else if(["csv","txt","json","xml","ofx","qif"].includes(ext)||file.type.startsWith("text/")||file.type==="application/json")text=await file.text();else throw Error("Unsupported format. Export Excel as CSV and try again.");
-parsed=parseText(text,file.name);showReview()}catch(e){$("fuqBillProgress").textContent=file.name+": "+(e.message||"Could not read file");$("fuqBillProgress").classList.add("warn");file=null}}
+parsed=parseText(text,file.name,ext);showReview()}catch(e){$("fuqBillProgress").textContent=file.name+": "+(e.message||"Could not read file");$("fuqBillProgress").classList.add("warn");file=null}}
 function onNativeText(id,text,error){const p=pending[id];if(!p)return;delete pending[id];error?p.reject(Error(error)):p.resolve(text||"")}
-function parseText(text,name){const lines=String(text||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length)throw Error("No readable text found. Try a clearer scan or enter details manually.");
-let merchant=lines.find(s=>s.length>2&&!/(invoice|receipt|tax|gstin|bill no|date|time|cashier|customer|phone|thank you)/i.test(s))||name.replace(/\.[^.]+$/,""),date="",amount="",tax="",ref="",payment="Unknown";
+function csvSplit(line){const out=[];let value="",quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){value+='"';i++}else quoted=!quoted}else if(c===","&&!quoted){out.push(value.trim());value=""}else value+=c}out.push(value.trim());return out}
+function readStructured(text,ext){try{
+ if(ext==="csv"){const rows=String(text).split(/\r?\n/).filter(x=>x.trim());if(rows.length<2)return {};const keys=csvSplit(rows[0]).map(x=>x.toLowerCase().replace(/[^a-z0-9]+/g,""));const vals=csvSplit(rows[1]);const obj={};keys.forEach((k,i)=>obj[k]=vals[i]||"");const pick=(...names)=>{for(const n of names){const v=obj[n.replace(/[^a-z0-9]+/gi,"").toLowerCase()];if(v)return v}return ""};return {merchant:pick("merchant","payee","vendor","description","name","particulars"),date:pick("date","transaction date","invoice date"),amount:pick("amount","total","grand total","net amount","value"),tax:pick("tax","gst","tax amount"),ref:pick("invoice number","invoice no","reference","ref"),payment:pick("payment method","payment","mode"),notes:pick("items","notes","narration","description")}}
+ if(ext==="json"){let root=JSON.parse(text);let row=Array.isArray(root)?root[0]:root;if(row&&Array.isArray(row.transactions))row=row.transactions[0];if(!row||typeof row!=="object")return {};const obj={};Object.keys(row).forEach(k=>obj[k.toLowerCase().replace(/[^a-z0-9]+/g,"")]=row[k]);const pick=(...names)=>{for(const n of names){const v=obj[n.replace(/[^a-z0-9]+/gi,"").toLowerCase()];if(v!==undefined&&v!==null&&v!=="")return String(v)}return ""};return {merchant:pick("merchant","payee","vendor","description","name"),date:pick("date","transaction date","invoice date"),amount:pick("amount","total","grand total","net amount","value"),tax:pick("tax","gst","tax amount"),ref:pick("invoice number","invoice no","reference","ref"),payment:pick("payment method","payment","mode"),notes:pick("items","notes","narration")}}
+}catch(e){throw Error("Could not parse the structured file: "+e.message)}return {}}
+function parseText(text,name,ext){const structured=readStructured(text,ext);const lines=String(text||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length)throw Error("No readable text found. Try a clearer scan or enter details manually.");
+let merchant=structured.merchant||lines.find(s=>s.length>2&&!/(invoice|receipt|tax|gstin|bill no|date|time|cashier|customer|phone|thank you)/i.test(s))||name.replace(/\.[^.]+$/,""),date=structured.date||"",amount=structured.amount||"",tax=structured.tax||"",ref=structured.ref||"",payment=structured.payment||"Unknown";
 const dm=String(text).match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b|\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/);
-if(dm)date=dm[1]?dm[1]+"-"+String(dm[2]).padStart(2,"0")+"-"+String(dm[3]).padStart(2,"0"):dm[6]+"-"+String(dm[5]).padStart(2,"0")+"-"+String(dm[4]).padStart(2,"0");
+if(!date&&dm)date=dm[1]?dm[1]+"-"+String(dm[2]).padStart(2,"0")+"-"+String(dm[3]).padStart(2,"0"):dm[6]+"-"+String(dm[5]).padStart(2,"0")+"-"+String(dm[4]).padStart(2,"0");
 const money=/\b(?:₹|rs\.?\s*|inr\s*)?([0-9][0-9,]*(?:\.\d{1,2})?)\b/i,total=lines.find(s=>/(grand total|net payable|amount payable|total amount|total due|total)/i.test(s));
-if(total){const m=total.match(money);if(m)amount=m[1].replace(/,/g,"")}const tl=lines.find(s=>/(gst|cgst|sgst|tax amount)/i.test(s));if(tl){const m=tl.match(money);if(m)tax=m[1].replace(/,/g,"")}
-const rl=lines.find(s=>/(invoice|bill no|receipt no|reference)/i.test(s));if(rl)ref=rl.slice(0,100);
+if(!amount&&total){const m=total.match(money);if(m)amount=m[1].replace(/,/g,"")}const tl=lines.find(s=>/(gst|cgst|sgst|tax amount)/i.test(s));if(!tax&&tl){const m=tl.match(money);if(m)tax=m[1].replace(/,/g,"")}
+const rl=lines.find(s=>/(invoice|bill no|receipt no|reference)/i.test(s));if(!ref&&rl)ref=rl.slice(0,100);
 if(/upi|gpay|google pay|phonepe|paytm/i.test(text))payment="UPI";else if(/cash/i.test(text))payment="Cash";else if(/credit card/i.test(text))payment="Credit Card";else if(/debit card/i.test(text))payment="Debit Card";
 let category="Daily Expenses",subcategory="Other",hay=(merchant+" "+text).toLowerCase();
 if(/petrol|fuel|diesel/.test(hay))subcategory="Fuel";
@@ -74,7 +81,7 @@ else if(/pharmacy|medical|hospital|clinic/.test(hay))subcategory="Medical";
 else if(/uber|ola|railway|flight|travel/.test(hay))subcategory="Travel";
 else if(/rent/.test(hay))subcategory="Rent";
 else if(/insurance/.test(hay))subcategory="Insurance";
-return {merchant,date,amount,tax,ref,payment,category,subcategory,notes:lines.slice(0,45).join("\n")}}
+return {merchant,date,amount:String(amount).replace(/[^0-9.]/g,""),tax:String(tax).replace(/[^0-9.]/g,""),ref,payment,category,subcategory,notes:structured.notes||lines.slice(0,45).join("\n")}}
 function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";$("fuqBillSource").textContent="Source: "+file.name+" · local extraction · verify all values";
 $("fuqBillMerchant").value=parsed.merchant;$("fuqBillDate").value=parsed.date;$("fuqBillAmount").value=parsed.amount;$("fuqBillTax").value=parsed.tax;$("fuqBillRef").value=parsed.ref;$("fuqBillNotes").value=parsed.notes;$("fuqBillPayment").value=parsed.payment;$("fuqBillType").value="Expense";updateCategories(parsed.category,parsed.subcategory);$("fuqBillQueue").textContent=queue.length?queue.length+" more file(s) waiting":"Last file in selection";checkDuplicate();["fuqBillMerchant","fuqBillDate","fuqBillAmount"].forEach(id=>$(id).oninput=checkDuplicate)}
 function getData(){const raw=localStorage.getItem(KEY);if(!raw)throw Error("Fin UniQ data store not found. No transaction was saved.");const d=JSON.parse(raw);if(!d||!Array.isArray(d.transactions))throw Error("Fin UniQ data structure is not recognized. No data changed.");return d}

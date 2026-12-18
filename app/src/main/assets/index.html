@@ -3083,6 +3083,44 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 }
 </style>
 
+
+<style id="fuq-financial-health-and-category-final-fix">
+/* Final dashboard health-score layout: keep it beside the welcome copy. */
+#dashboard .fuq-welcome{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(116px,138px)!important;
+ align-items:center!important;justify-content:stretch!important;gap:7px!important;
+ width:100%!important;min-width:0!important;margin:3px 0 9px!important;
+}
+#dashboard .fuq-welcome-copy{grid-column:1!important;grid-row:1!important;display:block!important;min-width:0!important;width:100%!important;}
+#dashboard .fuq-health{
+ grid-column:2!important;grid-row:1!important;display:flex!important;visibility:visible!important;opacity:1!important;
+ flex-direction:column!important;align-items:stretch!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;max-width:138px!important;min-height:76px!important;
+ margin:0!important;padding:7px 6px!important;overflow:visible!important;
+ background:linear-gradient(145deg,#FFFFFF,#F2EEFC)!important;border:1px solid #E4DCF5!important;
+ border-radius:12px!important;box-shadow:0 4px 13px rgba(92,68,151,.07)!important;
+}
+#dashboard .fuq-health-heading{display:block!important;visibility:visible!important;opacity:1!important;text-align:center!important;width:100%!important;margin:0 0 5px!important;font-size:9px!important;font-weight:800!important;color:#635B79!important;}
+#dashboard .fuq-health-content{display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:100%!important;min-width:0!important;}
+#dashboard .fuq-health-ring{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 39px!important;width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;}
+#dashboard .fuq-health-ring-center,#dashboard .fuq-health-rating-block{display:flex!important;visibility:visible!important;opacity:1!important;}
+#dashboard .fuq-health-rating-block{min-width:0!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;}
+#dashboard .fuq-health-ring-center strong,#dashboard #health{display:block!important;visibility:visible!important;opacity:1!important;font-size:16px!important;line-height:1!important;font-weight:900!important;margin:0!important;}
+#dashboard #healthRatingText{display:block!important;visibility:visible!important;opacity:1!important;font-size:10px!important;line-height:1.1!important;font-weight:800!important;}
+#dashboard .fuq-health-rating-block small{display:block!important;visibility:visible!important;color:#85849A!important;font-size:8px!important;line-height:1.1!important;white-space:nowrap!important;}
+#reports .reports-premium-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start!important;}
+#reports #healthReport{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;min-width:0!important;}
+#reports #healthReport>div:first-child{display:grid!important;grid-template-columns:1fr!important;gap:9px!important;}
+#reports #healthReport>div:first-child>div{width:100%!important;box-sizing:border-box!important;}
+#reports #healthReport .health-tier-scale{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+@media(max-width:380px){
+ #dashboard .fuq-welcome{grid-template-columns:minmax(0,1fr) 112px!important;gap:5px!important;}
+ #dashboard .fuq-health{max-width:112px!important;min-height:70px!important;padding:6px 4px!important;}
+ #dashboard .fuq-health-ring{flex-basis:35px!important;width:35px!important;height:35px!important;min-width:35px!important;min-height:35px!important;}
+ #dashboard .fuq-health-ring-center strong,#dashboard #health{font-size:14px!important;}
+ #reports .reports-premium-grid{grid-template-columns:1fr!important;}
+}
+</style>
 </head>
 <body>
 
@@ -13100,10 +13138,22 @@ let chartHTML=`
       // Daily Expenses is a form-group label; reports display its
       // selected subcategory (for example Shopping or Food) instead.
       if(type==="expense"&&isSpendingExpense(t)){
-       const sub=String(t.transactionSubcategory||t.subcategory||"Other").trim()||"Other";
-       const isDailyGroup=category.toLowerCase()==="daily expenses";
-       if(isDailyGroup&&sub.toLowerCase()===categoryName.toLowerCase())return true;
-       return !category.toLowerCase().includes("loan")&&category.toLowerCase()===categoryName.toLowerCase();
+       // Match both the saved main category and every supported legacy
+       // subcategory field. This keeps Shopping (and other Daily Expenses
+       // subcategories) linked to the exact transactions used in the chart.
+       const norm=value=>String(value||"").trim().toLowerCase().replace(/\\s+/g," ");
+       const selected=norm(categoryName);
+       const main=norm(category);
+       const subcategoryValues=[
+        t.transactionSubcategory,t.subcategory,t.subCategory,
+        t.transactionSubCategory,t.expenseSubcategory,t.expenseCategory
+       ].map(norm).filter(Boolean);
+       if(main===selected)return true;
+       if(main==="daily expenses"&&subcategoryValues.includes(selected))return true;
+       // Older records may store the chosen expense subcategory directly
+       // in one of the subcategory fields even when the main group differs.
+       if(subcategoryValues.includes(selected)&&!main.includes("loan"))return true;
+       return false;
       }
       return false;
      });

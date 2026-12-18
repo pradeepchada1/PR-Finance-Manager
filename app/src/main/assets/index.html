@@ -3158,6 +3158,25 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 }
 </style>
 
+
+<style id="fuq-dashboard-assets-to-monthly-overview-spacing">
+/* Keep a clear, compact and consistent transition from the three net-worth
+   summary cards into Monthly Overview on phones and larger screens. */
+#dashboard > .fuq-summary-grid{
+  margin-top:0!important;
+  margin-bottom:10px!important;
+}
+#dashboard > .fuq-summary-grid + .fuq-overview-card{
+  margin-top:0!important;
+}
+@media(max-width:599px){
+  #dashboard > .fuq-summary-grid{margin-bottom:9px!important}
+}
+@media(max-width:360px){
+  #dashboard > .fuq-summary-grid{margin-bottom:8px!important}
+}
+</style>
+
 </head>
 <body>
 

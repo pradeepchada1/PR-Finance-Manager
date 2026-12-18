@@ -3,7 +3,7 @@ name: Build Fin UniQ Release APK and AAB
 on:
   workflow_dispatch:
   push:
-    branches: [ Version-1.1, Version-1.2, Version-1.3 ]
+    branches: [ Version-1.1, Version-1.2, Version-1.3, Version-Beta ]
 
 permissions:
   contents: read
@@ -67,5 +67,5 @@ jobs:
         if: always()
         run: rm -f app/finuniq-upload.jks
 
-# Pushes to Version-1.1, Version-1.2 and Version-1.3 build the matching branch. Manual runs use the selected branch.
+# Pushes to Version-1.1, Version-1.2, Version-1.3 and Version-Beta build the matching branch. Manual runs use the selected branch.
 # Build trigger refresh: include latest Fin UniQ header icon styling fix.

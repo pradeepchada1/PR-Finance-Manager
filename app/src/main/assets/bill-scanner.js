@@ -77,10 +77,21 @@ function readStructured(text,ext){try{
  if(ext==="csv"){const rows=String(text).split(/\r?\n/).filter(x=>x.trim());if(rows.length<2)return {};const keys=csvSplit(rows[0]).map(x=>x.toLowerCase().replace(/[^a-z0-9]+/g,""));const vals=csvSplit(rows[1]);const obj={};keys.forEach((k,i)=>obj[k]=vals[i]||"");const pick=(...names)=>{for(const n of names){const v=obj[n.replace(/[^a-z0-9]+/gi,"").toLowerCase()];if(v)return v}return ""};return {merchant:pick("merchant","payee","vendor","description","name","particulars"),date:pick("date","transaction date","invoice date"),amount:pick("amount","total","grand total","net amount","value"),tax:pick("tax","gst","tax amount"),ref:pick("invoice number","invoice no","reference","ref"),payment:pick("payment method","payment","mode"),notes:pick("items","notes","narration","description")}}
  if(ext==="json"){let root=JSON.parse(text);let row=Array.isArray(root)?root[0]:root;if(row&&Array.isArray(row.transactions))row=row.transactions[0];if(!row||typeof row!=="object")return {};const obj={};Object.keys(row).forEach(k=>obj[k.toLowerCase().replace(/[^a-z0-9]+/g,"")]=row[k]);const pick=(...names)=>{for(const n of names){const v=obj[n.replace(/[^a-z0-9]+/gi,"").toLowerCase()];if(v!==undefined&&v!==null&&v!=="")return String(v)}return ""};return {merchant:pick("merchant","payee","vendor","description","name"),date:pick("date","transaction date","invoice date"),amount:pick("amount","total","grand total","net amount","value"),tax:pick("tax","gst","tax amount"),ref:pick("invoice number","invoice no","reference","ref"),payment:pick("payment method","payment","mode"),notes:pick("items","notes","narration")}}
 }catch(e){throw Error("Could not parse the structured file: "+e.message)}return {}}
+function selectRelevantPages(raw){
+ const pages=raw.split(/(?=--- Page \\d+ ---)/i);
+ if(pages.length<=1)return raw;
+ const ranked=pages.map((value,index)=>{const s=value.toLowerCase();let score=0;
+  ["grand total","net payable","amount payable","total amount","invoice","receipt","bill no","gstin","date","paid amount","payment method"].forEach(k=>{if(s.includes(k))score+=3});
+  if(/[₹]|\\binr\\b|\\brs\\.?\\s/i.test(s))score+=2;
+  return {value,index,score};
+ }).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,8).sort((a,b)=>a.index-b.index);
+ return ranked.map(p=>p.value).join("\\n");
+}
 function parseText(text,name,ext){
 const structured=readStructured(text,ext);
-const lines=String(text||"").replace(/\u00a0/g," ").split(/\r?\n/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean);
-if(!lines.length)throw Error("No readable text found. Try a clearer scan or enter details manually.");
+const sourceText=selectRelevantPages(String(text||""));
+const lines=sourceText.replace(/\u00a0/g," ").split(/\r?\n/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean);
+if(!lines.length)throw Error("No relevant readable text found. Try a clearer scan or a smaller document.");
 const all=lines.join("\n"), lower=all.toLowerCase();
 const cleanAmount=v=>String(v||"").replace(/[₹,\s]/g,"").replace(/^(?:rs\.?|inr)/i,"").replace(/[^0-9.]/g,"");
 function normalizeDate(raw){
@@ -98,7 +109,7 @@ function amountFrom(line){const hits=[...String(line||"").matchAll(moneyRe)];ret
 let amount=cleanAmount(structured.amount);
 if(!amount){const priority=lines.filter(s=>/(grand\s*total|net\s*(?:payable|amount)|amount\s*(?:payable|paid|due)|total\s*(?:amount|payable|due|paid)|balance\s*due|paid\s*amount)/i.test(s));for(let i=0;i<priority.length&&!amount;i++){amount=amountFrom(priority[i]);if(!amount){const at=lines.indexOf(priority[i]);amount=amountFrom(lines[at+1]||"")}}}
 if(!amount){const currencyLine=lines.find(s=>/(₹|rs\.?\s|inr\s)/i.test(s)&&!/(gstin|phone|mobile|invoice\s*(?:no|number))/i.test(s));if(currencyLine)amount=amountFrom(currencyLine)}
-if(!amount){const candidates=[];for(let i=0;i<lines.length;i++){if(/(?:subtotal|tax|gst|cgst|sgst|discount|invoice\s*(?:no|number)|phone|mobile|pin\s*code|date|time)/i.test(lines[i]))continue;const v=amountFrom(lines[i]);if(v&&Number(v)>0)candidates.push({v,score:/total|payable|paid|amount|due/i.test(lines[i])?3:1})}candidates.sort((a,b)=>b.score-a.score);if(candidates.length)amount=candidates[0].v}
+if(!amount){const candidates=lines.filter(s=>/(?:₹|rs\.?\s|inr\s)/i.test(s)&&!/(?:subtotal|tax|gst|cgst|sgst|discount|phone|mobile|pin\s*code)/i.test(s)).map(s=>({line:s,hits:[...s.matchAll(moneyRe)]})).filter(x=>x.hits.length===1);if(candidates.length===1)amount=cleanAmount(candidates[0].hits[0][1])}
 let tax=cleanAmount(structured.tax);if(!tax){const tl=lines.find(s=>/(gst|cgst|sgst|tax amount)/i.test(s));if(tl)tax=amountFrom(tl)}
 let ref=structured.ref||"";if(!ref){const rl=lines.find(s=>/(invoice|bill\s*no|receipt\s*no|reference)/i.test(s));if(rl)ref=rl.slice(0,100)}
 let merchant=structured.merchant||"";const reject=/^(invoice|receipt|tax invoice|cash memo|bill|date|time|gstin|gst no|phone|mobile|customer|address|www\.|thank you|original|duplicate|description|qty|quantity|rate|amount|total|subtotal)\b/i;
@@ -126,7 +137,7 @@ else if(/insurance/.test(hay))subcategory="Insurance";
 const noteLines=lines.filter(s=>/^(?:item|items|description|qty|quantity|product|service)\b/i.test(s)||/\b(?:qty|quantity)\s*[:x]/i.test(s)).slice(0,12);
 return {merchant,date,amount,tax,ref,payment,type,category,subcategory,notes:structured.notes||noteLines.join("\n")};
 }
-function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";$("fuqBillSource").textContent="Source: "+file.name+" · local extraction · verify all values";
+function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";$("fuqBillSource").textContent="Source: "+file.name+" · relevant pages only · verify extracted values; unclear fields are left blank.";
 $("fuqBillMerchant").value=parsed.merchant;$("fuqBillDate").value=parsed.date;$("fuqBillAmount").value=parsed.amount;$("fuqBillTax").value=parsed.tax;$("fuqBillRef").value=parsed.ref;$("fuqBillNotes").value=parsed.notes;$("fuqBillPayment").value=parsed.payment;$("fuqBillType").value=parsed.type||"Expense";updateCategories(parsed.category,parsed.subcategory);$("fuqBillQueue").textContent=queue.length?queue.length+" more file(s) waiting":"Last file in selection";checkDuplicate();["fuqBillMerchant","fuqBillDate","fuqBillAmount"].forEach(id=>$(id).oninput=checkDuplicate)}
 function getData(){const raw=localStorage.getItem(KEY);if(!raw)throw Error("Fin UniQ data store not found. No transaction was saved.");const d=JSON.parse(raw);if(!d||!Array.isArray(d.transactions))throw Error("Fin UniQ data structure is not recognized. No data changed.");return d}
 function matchDuplicate(d,m,date,a){return d.transactions.some(t=>String(t.description||t.name||t.merchant||"").trim().toLowerCase()===m.toLowerCase()&&String(t.date||"").slice(0,10)===date&&Math.abs(Number(t.amount)-a)<.01)}

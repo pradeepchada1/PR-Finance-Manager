@@ -17677,3 +17677,15 @@ main{
 
 </body>
 </html>
+
+<style id="fuq-dashboard-header-clearance-final-guard">
+/* Reserve real layout space below the sticky app bar before dashboard content starts. */
+main:has(#dashboard.active){padding-top:26px!important;}
+#dashboard.active{position:relative!important;margin-top:0!important;padding-top:12px!important;}
+#dashboard .fuq-welcome{position:relative!important;margin-top:4px!important;scroll-margin-top:110px!important;}
+@media(max-width:599px){
+ main:has(#dashboard.active){padding-top:28px!important;}
+ #dashboard.active{padding-top:14px!important;}
+ #dashboard .fuq-welcome{margin-top:5px!important;}
+}
+</style>

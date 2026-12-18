@@ -36,10 +36,40 @@ jobs:
         run: |
           node --check app/src/main/assets/bill-scanner.js
           python3 - <<'PY'
+          from html.parser import HTMLParser
           import pathlib
-          import re
           import subprocess
           import tempfile
+
+          class InlineScriptParser(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=False)
+                  self.in_script = False
+                  self.skip_script = False
+                  self.current = []
+                  self.scripts = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script" and not self.in_script:
+                      self.in_script = True
+                      attributes = dict(attrs)
+                      script_type = (attributes.get("type") or "").lower()
+                      self.skip_script = bool(attributes.get("src")) or script_type in (
+                          "application/json", "application/ld+json"
+                      )
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.in_script and not self.skip_script:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.in_script:
+                      if not self.skip_script:
+                          self.scripts.append("".join(self.current))
+                      self.in_script = False
+                      self.skip_script = False
+                      self.current = []
 
           html_files = [
               pathlib.Path("app/src/main/assets/index.html"),
@@ -50,12 +80,11 @@ jobs:
           for html_path in html_files:
               if not html_path.exists():
                   continue
-              source = html_path.read_text(encoding="utf-8")
-              scripts = re.findall(r"<script\b([^>]*)>(.*?)</script\s*>", source, flags=re.I | re.S)
-              for index, (attributes, body) in enumerate(scripts):
-                  if not body.strip() or re.search(r"\bsrc\s*=", attributes, flags=re.I):
-                      continue
-                  if re.search(r"""\btype\s*=\s*["']application/(?:ld\+)?json""", attributes, flags=re.I):
+              parser = InlineScriptParser()
+              parser.feed(html_path.read_text(encoding="utf-8"))
+              parser.close()
+              for index, body in enumerate(parser.scripts):
+                  if not body.strip():
                       continue
                   script_path = pathlib.Path(tempfile.gettempdir()) / f"finuniq-{html_path.stem}-{index}.js"
                   script_path.write_text(body, encoding="utf-8")

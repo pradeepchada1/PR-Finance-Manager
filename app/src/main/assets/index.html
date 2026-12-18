@@ -3044,7 +3044,8 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
           <span id="healthBarFill" aria-hidden="true"></span>
           <div class="fuq-health-ring-center">
             <strong id="health">--</strong>
-            <small>/ 100</small>
+            <span class="fuq-health-fraction-line" aria-hidden="true"></span>
+            <small class="fuq-health-denominator">100</small>
           </div>
         </div>
         <small id="healthRatingText" class="fuq-health-rating">--</small>
@@ -4774,7 +4775,7 @@ window.FinUniQMonthlyHealthScore=monthlyHealthMetrics;
    return '<div class="fuq-health-factor"><div><span>'+item.label+'</span><b>'+item.score+'/'+item.max+'</b></div><div class="fuq-health-factor-track"><i style="width:'+pct.toFixed(1)+'%"></i></div></div>';
   }).join("")+'<p>Based on your saved income, expenses, loan EMIs, investments and loan balances. This is an educational indicator, not a credit score.</p>';
  }
- el("health").textContent=score+"/100";
+ el("health").textContent=String(score);
  const healthTier=getFinUniQHealthTier(score);
  const healthRatingText=healthTier.label;
  const healthRatingNode=el("healthRatingText");
@@ -16710,7 +16711,10 @@ render();
 #dashboard .fuq-health-ring-center strong{
  display:block!important;margin:0!important;font-size:14px!important;line-height:1!important;font-weight:900!important;
 }
-#dashboard .fuq-health-ring-center small{display:block!important;margin:1px 0 0!important;color:#7A718B!important;font-size:7px!important;line-height:1!important;font-weight:750!important}
+#dashboard .fuq-health-ring-center .fuq-health-fraction-line{display:block!important;flex:0 0 2px!important;width:24px!important;height:2px!important;min-height:2px!important;margin:1px 0!important;padding:0!important;background:#172B4D!important;border:0!important;border-radius:2px!important}
+#dashboard .fuq-health-ring-center .fuq-health-denominator{display:block!important;margin:0!important;padding:0!important;color:#000000!important;font-size:10px!important;line-height:1!important;font-weight:850!important}
+#dashboard .fuq-health-ring-center strong{font-size:10px!important;line-height:1!important;font-weight:900!important}
+#dashboard .fuq-health-ring-center small{display:block!important;margin:0!important;color:#000000!important;font-size:10px!important;line-height:1!important;font-weight:850!important}
 #dashboard #healthRatingText{
  display:block!important;max-width:100%!important;margin:0!important;padding:0!important;
  font-size:8px!important;line-height:1!important;font-weight:850!important;text-align:center!important;white-space:nowrap!important;

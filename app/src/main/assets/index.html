@@ -16998,6 +16998,68 @@ header .header-actions button.is-active[aria-label="Fin UniQ AI"] .header-ai-lab
  #investments .fuq-mf-shortcut-icon svg{width:21px!important;height:21px!important}
  #investments .fuq-mf-shortcut-copy strong{font-size:10px!important}
 }
+
+/* Final dashboard visibility and spacing correction */
+#dashboard .fuq-welcome{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;margin:3px 0 8px!important;width:100%!important;
+}
+#dashboard .fuq-welcome-copy{display:block!important;flex:1 1 auto!important;min-width:0!important}
+#dashboard .fuq-health{
+ display:flex!important;flex:0 0 clamp(116px,36vw,138px)!important;
+ flex-direction:column!important;align-items:stretch!important;justify-content:center!important;
+ width:clamp(116px,36vw,138px)!important;min-width:0!important;max-width:138px!important;
+ min-height:76px!important;height:auto!important;margin:0!important;padding:7px 8px!important;
+ visibility:visible!important;opacity:1!important;overflow:visible!important;
+ background:linear-gradient(145deg,#FFFFFF,#F2EEFC)!important;
+ border:1px solid #E4DCF5!important;border-radius:13px!important;
+ box-shadow:0 4px 13px rgba(92,68,151,.07)!important;
+}
+#dashboard .fuq-health-heading{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ color:#635B79!important;font-size:9px!important;font-weight:800!important;
+ line-height:1.2!important;text-align:center!important;margin:0 0 5px!important;
+}
+#dashboard .fuq-health-content{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;width:100%!important;min-width:0!important;
+}
+#dashboard .fuq-health-ring{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ flex:0 0 43px!important;width:43px!important;height:43px!important;
+ min-width:43px!important;min-height:43px!important;max-width:43px!important;max-height:43px!important;
+ border-radius:50%!important;align-items:center!important;justify-content:center!important;
+}
+#dashboard .fuq-health-ring-center{display:flex!important;visibility:visible!important;opacity:1!important}
+#dashboard .fuq-health-ring-center strong,#dashboard #health{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ color:#7654C8!important;font-size:18px!important;line-height:1!important;font-weight:900!important;
+}
+#dashboard .fuq-health-rating-block{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ flex:0 1 auto!important;min-width:0!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:center!important;gap:3px!important;
+}
+#dashboard #healthRatingText{display:block!important;visibility:visible!important;opacity:1!important;font-size:13px!important;line-height:1.1!important;white-space:nowrap!important}
+#dashboard .fuq-health-rating-block small{display:block!important;font-size:8px!important;line-height:1.1!important;white-space:nowrap!important}
+#dashboard .fuq-summary-grid{
+ margin-top:0!important;margin-bottom:4px!important;
+ row-gap:5px!important;
+}
+#dashboard .fuq-overview-card{margin-top:0!important;margin-bottom:8px!important}
+@media(max-width:380px){
+ #dashboard .fuq-welcome{gap:5px!important;margin-bottom:6px!important}
+ #dashboard .fuq-welcome h2{font-size:15px!important}
+ #dashboard .fuq-health{flex-basis:116px!important;width:116px!important;min-height:70px!important;padding:6px!important}
+ #dashboard .fuq-health-heading{font-size:8px!important}
+ #dashboard .fuq-health-ring{flex-basis:39px!important;width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important;max-width:39px!important;max-height:39px!important}
+ #dashboard .fuq-health-ring-center strong,#dashboard #health{font-size:16px!important}
+ #dashboard #healthRatingText{font-size:11px!important}
+ #dashboard .fuq-summary-grid{margin-bottom:3px!important;row-gap:4px!important}
+}
+
 </style>
 
 </body>

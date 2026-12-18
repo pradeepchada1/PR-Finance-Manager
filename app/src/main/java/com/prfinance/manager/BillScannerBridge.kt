@@ -54,11 +54,12 @@ class BillScannerBridge(context: Context, webView: WebView) {
                 temp.writeBytes(bytes)
                 val output = StringBuilder()
                 var totalPageCount = 0
+                var pageLimit = 0
                 ParcelFileDescriptor.open(temp, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
                     PdfRenderer(pfd).use { renderer ->
                         totalPageCount = renderer.pageCount
                         val pageTexts = mutableListOf<Pair<Int, String>>()
-                        val pageLimit = minOf(renderer.pageCount, 50)
+                        pageLimit = minOf(renderer.pageCount, 50)
                         for (index in 0 until pageLimit) {
                             renderer.openPage(index).use { page ->
                                 val scale = minOf(2.2f, 2200f / page.width.coerceAtLeast(1))

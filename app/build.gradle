@@ -11,8 +11,8 @@ android {
         applicationId 'com.prfinance.manager.v2'
         minSdk 24
         targetSdk 36
-        versionCode 4
-        versionName '1.3'
+        versionCode 5
+        versionName '1.4-beta'
     }
 
     signingConfigs {
@@ -42,6 +42,8 @@ android {
 }
 
 dependencies {
+    // Bundled on-device OCR; no bill data is sent to a server.
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
     implementation 'androidx.biometric:biometric:1.1.0'
     implementation 'androidx.core:core-ktx:1.15.0'
     implementation 'androidx.activity:activity-ktx:1.10.1'

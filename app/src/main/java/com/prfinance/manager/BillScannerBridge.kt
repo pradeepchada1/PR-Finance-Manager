@@ -74,8 +74,9 @@ class BillScannerBridge(context: Context, webView: WebView) {
 
         var enhanced: Bitmap? = null
         try {
-            enhanced = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(enhanced)
+            val enhancedBitmap = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
+            enhanced = enhancedBitmap
+            val canvas = Canvas(enhancedBitmap)
             val matrix = ColorMatrix().apply { setSaturation(0f) }
             val contrast = 1.28f
             val translate = -0.5f * 255f * (contrast - 1f)
@@ -90,7 +91,7 @@ class BillScannerBridge(context: Context, webView: WebView) {
                 colorFilter = ColorMatrixColorFilter(matrix)
             }
             canvas.drawBitmap(source, 0f, 0f, paint)
-            val enhancedText = Tasks.await(recognizer.process(InputImage.fromBitmap(enhanced, 0))).text
+            val enhancedText = Tasks.await(recognizer.process(InputImage.fromBitmap(enhancedBitmap, 0))).text
             val enhancedScore = scoreOcrText(enhancedText)
             if (enhancedScore > bestScore) {
                 bestText = enhancedText

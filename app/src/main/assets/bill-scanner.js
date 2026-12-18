@@ -211,11 +211,11 @@ function parseText(text,name,ext){
  if(classified)confidence.category="medium";
  if(type==="Income"&&confidence.category==="medium")confidence.category="high";
  const warnings=[];
- if(confidence.merchant==="low")warnings.push("merchant");
- if(confidence.date==="low")warnings.push("date");
- if(confidence.amount==="low")warnings.push("amount");
- if(confidence.payment==="low")warnings.push("payment method");
- if(confidence.category==="low")warnings.push("category");
+ if(confidence.merchant!=="high")warnings.push("merchant");
+ if(confidence.date!=="high")warnings.push("date");
+ if(confidence.amount!=="high")warnings.push("amount");
+ if(confidence.payment!=="high")warnings.push("payment method");
+ if(confidence.category!=="high")warnings.push("category");
  return {merchant,date,amount,type,category,subcategory,payment,confidence,warnings};
 }
 function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";const warnings=parsed.warnings||[];$("fuqBillSource").textContent="Source: "+file.name+" · "+(warnings.length?"Please verify: "+warnings.join(", ")+".":"Fields detected; verify before saving.")+" · Nothing is saved automatically.";

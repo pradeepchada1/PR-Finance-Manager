@@ -47,6 +47,7 @@ class MainActivity : FragmentActivity() {
     private var backgroundTimeMillis = 0L
     private var notificationPermissionRequested = false
     private var billScannerBridge: BillScannerBridge? = null
+    private var pendingSharedText: String? = null
 
     companion object {
         private const val FILE_PICKER_REQUEST = 1001
@@ -58,6 +59,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingSharedText = extractSharedText(intent)
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -276,6 +278,7 @@ class MainActivity : FragmentActivity() {
         webView.visibility = View.VISIBLE
         requestNotificationPermissionIfNeeded()
         injectBillScanner()
+        deliverPendingSharedText()
     }
         }
 
@@ -373,6 +376,30 @@ class MainActivity : FragmentActivity() {
         webView.loadUrl(
             "file:///android_asset/index.html"
         )
+    }
+
+    private fun extractSharedText(source: Intent?): String? {
+        if (source?.action != Intent.ACTION_SEND || source.type != "text/plain") return null
+        return source.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim()
+            ?.takeIf { it.isNotEmpty() }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingSharedText = extractSharedText(intent)
+        deliverPendingSharedText()
+    }
+
+    private fun deliverPendingSharedText() {
+        val sharedText = pendingSharedText ?: return
+        if (!::webView.isInitialized || webView.url == null) return
+        val quoted = org.json.JSONObject.quote(sharedText)
+        webView.evaluateJavascript(
+            "if(window.FinUniQReceiveSharedText){window.FinUniQReceiveSharedText($quoted);true}else{false}"
+        ) { result ->
+            if (result == "true") pendingSharedText = null
+        }
     }
 
     private fun injectBillScanner() {

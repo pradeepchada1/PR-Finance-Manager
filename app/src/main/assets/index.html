@@ -13035,6 +13035,7 @@ let chartHTML=`
     return `
      <div class="report-category-wrap" style="min-width:0;border-radius:12px;">
      <button type="button" class="report-category-item"
+      id="report-category-toggle-${index}" aria-expanded="false" aria-controls="report-category-details-${index}"
       data-report-category="${safe(item.name)}" data-report-type="${safe(item.type)}"
       style="width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:11px;border-radius:12px;background:linear-gradient(135deg,#FFFFFF,#F7F5FC);border:1px solid #E7E2F0;color:#172443;cursor:pointer;">
       <span style="width:11px;height:11px;min-width:11px;border-radius:50%;background:${color};"></span>
@@ -13048,7 +13049,7 @@ let chartHTML=`
       </span>
       <span class="report-category-chevron" aria-hidden="true" style="width:24px;height:24px;display:grid;place-items:center;color:#8060B0;flex:0 0 24px;"><svg viewBox="0 0 24 24" width="20" height="20" style="display:block;transition:transform .22s ease;transform:rotate(0deg);"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
      </button>
-     <div class="report-category-details" style="display:none;margin-top:7px;padding:13px;border:1px solid #E4DCEE;border-radius:12px;background:#FFFFFF;color:#172443;"></div>
+     <div class="report-category-details" id="report-category-details-${index}" role="region" aria-labelledby="report-category-toggle-${index}" hidden style="display:none;margin-top:7px;padding:13px;border:1px solid #E4DCEE;border-radius:12px;background:#FFFFFF;color:#172443;"></div>
      </div>
     `;
    }).join("");
@@ -13060,8 +13061,8 @@ let chartHTML=`
      const wrapper=button.closest(".report-category-wrap");
      const details=wrapper?wrapper.querySelector(".report-category-details"):null;
      if(!details)return;
-     legend.querySelectorAll(".report-category-details").forEach(node=>{if(node!==details){node.style.display="none";node.innerHTML="";const otherButton=node.parentElement?node.parentElement.querySelector(".report-category-item"):null;if(otherButton){otherButton.classList.remove("is-expanded");otherButton.setAttribute("aria-expanded","false");}}});
-     if(details.style.display==="block"){details.style.display="none";details.innerHTML="";button.classList.remove("is-expanded");button.setAttribute("aria-expanded","false");return;}
+     legend.querySelectorAll(".report-category-details").forEach(node=>{if(node!==details){node.style.display="none";node.innerHTML="";const otherButton=node.parentElement?node.parentElement.querySelector(".report-category-item"):null;if(otherButton){otherButton.classList.remove("is-expanded");otherButton.setAttribute("aria-expanded","false");}node.hidden=true;}});
+     if(!details.hidden){details.style.display="none";details.hidden=true;details.innerHTML="";button.classList.remove("is-expanded");button.setAttribute("aria-expanded","false");return;}
      const matches=monthly.filter(t=>{
       const type=String(t.type||"").toLowerCase();
       const role=String(t.transactionRole||"").toLowerCase();
@@ -13088,6 +13089,7 @@ let chartHTML=`
        <b style="white-space:nowrap;color:#172443;">${money(safeNumber(t.amount))}</b>
       </div>`).join("");
      if(hasScheduled)rows+=`<div style="padding:10px 0;color:#65409A;font-size:12px;">Scheduled loan EMIs (planned, not yet recorded as paid): <b>${money(scheduledLoanEmis)}</b></div>`;
+     details.hidden=false;
      details.style.display="block";
      button.classList.add("is-expanded");
      button.setAttribute("aria-expanded","true");

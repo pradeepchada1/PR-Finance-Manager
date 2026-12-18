@@ -102,7 +102,11 @@ function parseText(text,name,ext){
  const norm=v=>{let x=String(v||"").replace(/[₹,\s]/g,"").replace(/^(?:rs\.?|inr)/i,"").replace(/[^0-9.]/g,"");if(!x)return "";if(/^\d{1,3}\.\d{3}$/.test(x)){const p=x.split(".");x=p[0]+p[1];}const n=Number(x);return Number.isFinite(n)&&n>0?String(n):"";};
  const amounts=x=>[...String(x||"").matchAll(/(?:₹|rs\.?\s*|inr\s*)?([+]?\d{1,3}(?:[,.]\d{3})+(?:[,.]\d{1,2})?|[+]?\d+(?:[,.]\d{1,2})?)/ig)].map(m=>norm(m[1])).filter(Boolean);
  const dt=x=>{let m;if((m=String(x).match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/)))return m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");if((m=String(x).match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/)))return m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");if((m=String(x).match(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[,]?\s+(20\d{2})\b/i))){const ms=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];return m[3]+"-"+String(ms.indexOf(m[2].slice(0,3).toLowerCase())+1).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");}return "";};
- let payment=String(structured.payment||"").trim();\n if(!payment&&/\\bvisa\\s+credit\\b|\\bmastercard\\s+credit\\b|\\bcard type\\s*[:\\-]?\\s*credit\\b|\\bcredit card\\b/i.test(all))payment="Credit Card";\n else if(!payment&&/\\bvisa\\s+debit\\b|\\bmastercard\\s+debit\\b|\\bcard type\\s*[:\\-]?\\s*debit\\b|\\bdebit card\\b/i.test(all))payment="Debit Card";\n else if(!payment&&/\\bupi\\b/i.test(all))payment="UPI";\n else if(!payment&&/\\bcash\\b/i.test(all))payment="Cash";\n let date=dt(structured.date);
+ let payment=String(structured.payment||"").trim();
+ if(!payment&&/\bvisa\s+credit\b|\bmastercard\s+credit\b|\bcard type\s*[:\-]?\s*credit\b|\bcredit card\b/i.test(all))payment="Credit Card";
+ else if(!payment&&/\bvisa\s+debit\b|\bmastercard\s+debit\b|\bcard type\s*[:\-]?\s*debit\b|\bdebit card\b/i.test(all))payment="Debit Card";
+ else if(!payment&&/\bupi\b/i.test(all))payment="UPI";
+ else if(!payment&&/\bcash\b/i.test(all))payment="Cash"; let date=dt(structured.date);
  if(!date){for(const x of lines.filter(x=>/(payment date|paid at|paid on|invoice date|booking date|transaction date|date\s*time)/i.test(x))){date=dt(x);if(date)break;}}
  if(!date){for(const x of lines){if(/darshan date|service date|next service|due date|delivery date|valid till|expiry/i.test(x))continue;date=dt(x);if(date)break;}}
  let amount=norm(structured.amount);

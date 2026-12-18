@@ -145,7 +145,7 @@ function parseText(text,name,ext){
  let amount=parseAmount(structured.amount);
  if(amount)confidence.amount="high";
  if(!amount){
-  const labels=[/\bgrand\s+total\b/i,/\bnet\s+payable\b/i,/\bamount\s+payable\b/i,/\btotal\s+payable\b/i,/\binvoice\s+amount\b/i,/\btotal\s+invoice\s+(?:value|amount)\b/i,/\bamount\s+received\b/i,/\bpaid\s+amount\b/i,/\btotal\s+paid\b/i,/\binvoice\s+value\b/i,/\btotal\s+amount\b/i,/\bamount\b/i,/\btotal\b/i];
+  const labels=[/\bgrand\s+total\b/i,/\bnet\s+payable\b/i,/\bamount\s+payable\b/i,/\btotal\s+payable\b/i,/\binvoice\s+amount\b/i,/\btotal\s+invoice\s+(?:value|amount)\b/i,/\bamount\s+received\b/i,/\bamount\s+credited\b/i,/\bsalary\s+(?:received|credited)\b/i,/\bcredited\s+amount\b/i,/\bpaid\s+amount\b/i,/\btotal\s+paid\b/i,/\binvoice\s+value\b/i,/\btotal\s+amount\b/i,/\bamount\b/i,/\btotal\b/i];
   for(const label of labels){
    const idx=lines.findIndex(line=>label.test(line)&&!/(taxable amount|total tax|total discount|total labour|total parts|total persons|amount in words|amount saved|balance amount|previous balance)/i.test(line));
    if(idx<0)continue;
@@ -180,6 +180,10 @@ function parseText(text,name,ext){
    if(!merchant){const dealer=area.find(line=>/dealer name\s*:/i.test(line));if(dealer)merchant=(dealer.match(/dealer name\s*:\s*(.+?)(?:\s+name\s*:|$)/i)||[])[1]||"";}
    if(merchant)confidence.merchant="high";
   }
+ }
+ if(!merchant&&/\b(?:salary\s+credited|salary\s+received|payroll\s+credited)\b/i.test(all)){
+  const sender=lines.find(line=>/^\s*from\s+.{3,}/i.test(line));
+  if(sender){merchant=sender.replace(/^\s*from\s+/i,"").trim();confidence.merchant="medium";}
  }
  if(!merchant){
   const candidate=lines.slice(0,12).find(line=>line.length>3&&line.length<100&&!/^(scan\s*&\s*pay|paytm|phonepe|google pay|gpay|bhim|tax invoice|invoice|receipt|payment successful|salary credited|salary received|order number|ticket|date|time|document type|customer copy|original copy|paid to|sent to)\b/i.test(line)&&!/(?:\b20\d{2}\b|₹|rs\.?\s|inr\s|gstin|phone|mobile|www\.|@)/i.test(line)&&!/\d{5,}/.test(line));

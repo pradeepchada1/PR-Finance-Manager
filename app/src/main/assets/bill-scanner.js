@@ -98,54 +98,127 @@ function parseText(text,name,ext){
  const structured=readStructured(text,ext),raw=selectRelevantPages(String(text||""));
  const lines=raw.replace(/\u00a0/g," ").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
  if(!lines.length)throw Error("No readable receipt text found. Try a clearer, well-lit photo with the full receipt visible.");
- const all=lines.join("\n");
- const norm=v=>{let x=String(v||"").replace(/[₹,\s]/g,"").replace(/^(?:rs\.?|inr)/i,"").replace(/[^0-9.]/g,"");if(!x)return "";if(/^\d{1,3}\.\d{3}$/.test(x)){const p=x.split(".");x=p[0]+p[1];}const n=Number(x);return Number.isFinite(n)&&n>0?String(n):"";};
- const amounts=x=>[...String(x||"").matchAll(/(?:₹|rs\.?\s*|inr\s*)?([+]?\d{1,3}(?:[,.]\d{3})+(?:[,.]\d{1,2})?|[+]?\d+(?:[,.]\d{1,2})?)/ig)].map(m=>norm(m[1])).filter(Boolean);
- const dt=x=>{let m;if((m=String(x).match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/)))return m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");if((m=String(x).match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/)))return m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");if((m=String(x).match(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[,]?\s+(20\d{2})\b/i))){const ms=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];return m[3]+"-"+String(ms.indexOf(m[2].slice(0,3).toLowerCase())+1).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");}return "";};
+ const all=lines.join("\n"),lower=all.toLowerCase();
+ const parseAmount=value=>{
+  let x=String(value||"").replace(/[₹\s]/g,"").replace(/^(?:rs\.?|inr)/i,"").replace(/[^0-9,.\-+]/g,"");
+  if(!x)return "";
+  x=x.replace(/^[+]/,"");
+  const comma=x.lastIndexOf(","),dot=x.lastIndexOf(".");
+  if(comma>=0&&dot>=0){
+   const decimalAt=Math.max(comma,dot),digits=x.length-decimalAt-1;
+   if(digits===1||digits===2){const whole=x.slice(0,decimalAt).replace(/[,.]/g,""),fraction=x.slice(decimalAt+1);x=whole+"."+fraction;}
+   else x=x.replace(/[,.]/g,"");
+  }else if(comma>=0||dot>=0){
+   const at=Math.max(comma,dot),digits=x.length-at-1,sep=x[at];
+   if(digits===3)x=x.replace(/[,.]/g,"");
+   else if(digits===1||digits===2)x=x.slice(0,at).replace(/[,.]/g,"")+"."+x.slice(at+1);
+   else x=x.replace(/[,.]/g,"");
+  }
+  const n=Number(x);return Number.isFinite(n)&&n>0?String(n):"";
+ };
+ const amountMatches=value=>[...String(value||"").matchAll(/(?:₹|rs\.?\s*|inr\s*)?([+]?\d[\d,.]*\d|[+]?\d)/ig)].map(m=>parseAmount(m[1])).filter(Boolean);
+ const dt=value=>{
+  const x=String(value||"");let m;
+  if((m=x.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/)))return m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");
+  if((m=x.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/)))return m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");
+  if((m=x.match(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[,]?\s+(20\d{2})\b/i))){const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];return m[3]+"-"+String(months.indexOf(m[2].slice(0,3).toLowerCase())+1).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");}
+  return "";
+ };
+ const confidence={merchant:"low",date:"low",amount:"low",payment:"low",category:"low"};
  let payment=String(structured.payment||"").trim();
- if(!payment&&/\bvisa\s+credit\b|\bmastercard\s+credit\b|\bcard type\s*[:\-]?\s*credit\b|\bcredit card\b/i.test(all))payment="Credit Card";
- else if(!payment&&/\bvisa\s+debit\b|\bmastercard\s+debit\b|\bcard type\s*[:\-]?\s*debit\b|\bdebit card\b/i.test(all))payment="Debit Card";
- else if(!payment&&/\bupi\b/i.test(all))payment="UPI";
- else if(!payment&&/\bcash\b/i.test(all))payment="Cash"; let date=dt(structured.date);
- if(!date){for(const x of lines.filter(x=>/(payment date|paid at|paid on|invoice date|booking date|transaction date|date\s*time)/i.test(x))){date=dt(x);if(date)break;}}
- if(!date){for(const x of lines){if(/darshan date|service date|next service|due date|delivery date|valid till|expiry/i.test(x))continue;date=dt(x);if(date)break;}}
- let amount=norm(structured.amount);
- if(!amount){const labels=[/\bgrand total\b/i,/\bnet payable\b/i,/\bamount payable\b/i,/\btotal payable\b/i,/\binvoice amount\b/i,/\btotal invoice value\b/i,/\btotal invoice amount\b/i,/\btotal amount\b/i,/\bamount received\b/i,/\bpaid amount\b/i,/\btotal paid\b/i,/\binvoice value\b/i,/\bamount\b/i,/\btotal\b/i];for(const re of labels){const idx=lines.findIndex(x=>re.test(x)&&!/(taxable amount|total tax|total discount|total labour|total parts|total persons|amount in words)/i.test(x));if(idx<0)continue;const same=amounts(lines[idx]);if(same.length){amount=same[same.length-1];break;}for(let step=1;step<=2;step++){const next=amounts(lines[idx+step]||"");if(next.length){amount=next[next.length-1];break;}}if(amount)break;}}
- if(!amount){const candidates=lines.filter(x=>/(₹|rs\.?\s|inr\s)/i.test(x)&&!/(gstin|phone|mobile|invoice\s*(?:no|number)|taxable|discount|hsn|sac)/i.test(x)).flatMap(amounts);if(candidates.length===1)amount=candidates[0];}
- if(!amount){const pos=lines.filter(x=>/^\s*\+\s*\d[\d,.]*\s*$/.test(x));if(pos.length===1)amount=norm(pos[0]);}
- if(!amount){const pos=lines.filter(x=>/payment successful/i.test(x)).flatMap(x=>[...x.matchAll(/\+\s*([0-9][0-9,.]*)/g)].map(m=>norm(m[1]))).filter(Boolean);if(pos.length===1)amount=pos[0];}
- if(!amount)amount=""; // Leave uncertain amounts blank so the user can enter the verified figure.
- let merchant=String(structured.merchant||"").trim(),paid=lines.find(x=>/\bpaid at\b/i.test(x));
- if(!merchant&&paid)merchant=paid.replace(/^.*?\bpaid at\b\s*/i,"").replace(/\s+\b(?:from|using)\b.*$/i,"").trim();
- if(!merchant){const ix=lines.findIndex(x=>/supplier details/i.test(x));if(ix>=0){const area=lines.slice(ix,ix+6),legal=area.find(x=>/legal name\s*:/i.test(x));if(legal)merchant=(legal.match(/legal name\s*:\s*(.+?)(?:\s+legal name\s*:|$)/i)||[])[1]||"";if(!merchant){const dealer=area.find(x=>/dealer name\s*:/i.test(x));if(dealer)merchant=(dealer.match(/dealer name\s*:\s*(.+?)(?:\s+name\s*:|$)/i)||[])[1]||"";}}}
- if(!merchant)merchant=lines.slice(0,8).find(x=>x.length>3&&x.length<100&&!/^(scan\s*&\s*pay|paytm|phonepe|google pay|gpay|bhim|tax invoice|invoice|receipt|payment successful|order number|ticket|date|time|document type|customer copy|original copy)\b/i.test(x)&&!/(?:\b20\d{2}\b|₹|rs\.?\s|inr\s|gstin|phone|mobile|www\.|@)/i.test(x)&&!/\d{5,}/.test(x))||"";
- if(!merchant)merchant=name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim();
+ if(payment)confidence.payment="high";
+ if(!payment&&/\b(?:visa|mastercard|rupay)\s+credit\b|\bcard\s*type\s*[:\-]?\s*credit\b|\bcredit\s+card\b/i.test(all)){payment="Credit Card";confidence.payment="high";}
+ else if(!payment&&/\b(?:visa|mastercard|rupay)\s+debit\b|\bcard\s*type\s*[:\-]?\s*debit\b|\bdebit\s+card\b/i.test(all)){payment="Debit Card";confidence.payment="high";}
+ else if(!payment&&/\bupi\b|paytm\s*(?:upi)?|phonepe|google\s*pay|gpay|bhim/i.test(all)){payment="UPI";confidence.payment="medium";}
+ else if(!payment&&/\bcash\s+(?:payment|received|paid)\b|\bpaid\s+in\s+cash\b/i.test(all)){payment="Cash";confidence.payment="medium";}
+ else if(!payment&&/\bNEFT\b|\bRTGS\b|\bIMPS\b|\bbank\s+transfer\b|\baccount\s+transfer\b/i.test(all)){payment="Bank Transfer";confidence.payment="high";}
+ let date=dt(structured.date);
+ if(date)confidence.date="high";
+ if(!date){
+  const preferred=lines.filter(x=>/(payment\s*date|paid\s*(?:at|on)|invoice\s*date|booking\s*date|transaction\s*date|date\s*time|txn\s*date)/i.test(x)&&!/(due|expiry|valid\s*till|service\s*date)/i.test(x));
+  for(const line of preferred){date=dt(line);if(date){confidence.date="high";break;}}
+ }
+ if(!date){
+  for(const line of lines){if(/darshan date|service date|next service|due date|delivery date|valid till|expiry|date of birth/i.test(line))continue;date=dt(line);if(date){confidence.date="medium";break;}}
+ }
+ let amount=parseAmount(structured.amount);
+ if(amount)confidence.amount="high";
+ if(!amount){
+  const labels=[/\bgrand\s+total\b/i,/\bnet\s+payable\b/i,/\bamount\s+payable\b/i,/\btotal\s+payable\b/i,/\binvoice\s+amount\b/i,/\btotal\s+invoice\s+(?:value|amount)\b/i,/\bamount\s+received\b/i,/\bpaid\s+amount\b/i,/\btotal\s+paid\b/i,/\binvoice\s+value\b/i,/\btotal\s+amount\b/i,/\bamount\b/i,/\btotal\b/i];
+  for(const label of labels){
+   const idx=lines.findIndex(line=>label.test(line)&&!/(taxable amount|total tax|total discount|total labour|total parts|total persons|amount in words|amount saved|balance amount|previous balance)/i.test(line));
+   if(idx<0)continue;
+   let found=amountMatches(lines[idx]);
+   if(!found.length){for(let step=1;step<=2&&!found.length;step++){const next=lines[idx+step]||"";if(/^\s*(?:₹|rs\.?|inr)?\s*[+\-]?\d[\d,.]*\s*$/i.test(next))found=amountMatches(next);}}
+   if(found.length){amount=found[found.length-1];confidence.amount="high";break;}
+  }
+ }
+ if(!amount){
+  const currencyLines=lines.filter(line=>/(₹|rs\.?\s|inr\s)/i.test(line)&&!/(gstin|phone|mobile|invoice\s*(?:no|number)|taxable|discount|hsn|sac|account|card\s*no)/i.test(line));
+  const candidates=currencyLines.flatMap(amountMatches);
+  if(candidates.length===1){amount=candidates[0];confidence.amount="medium";}
+ }
+ if(!amount){
+  const positives=lines.flatMap(line=>[...line.matchAll(/(?:^|\s)\+\s*([0-9][0-9,.]*)/g)].map(m=>parseAmount(m[1]))).filter(Boolean);
+  if(positives.length===1){amount=positives[0];confidence.amount="medium";}
+ }
+ let merchant=String(structured.merchant||"").trim();
+ if(merchant)confidence.merchant="high";
+ const paidLine=lines.find(line=>/\bpaid\s+at\b/i.test(line));
+ if(!merchant&&paidLine){merchant=paidLine.replace(/^.*?\bpaid\s+at\b\s*/i,"").replace(/\s+\b(?:from|using|via)\b.*$/i,"").trim();if(merchant)confidence.merchant="high";}
+ if(!merchant){
+  const supplierIndex=lines.findIndex(line=>/supplier details|seller details|merchant details/i.test(line));
+  if(supplierIndex>=0){
+   const area=lines.slice(supplierIndex,supplierIndex+8);
+   const legal=area.find(line=>/legal name\s*:/i.test(line));
+   if(legal)merchant=(legal.match(/legal name\s*:\s*(.+?)(?:\s+legal name\s*:|$)/i)||[])[1]||"";
+   if(!merchant){const dealer=area.find(line=>/dealer name\s*:/i.test(line));if(dealer)merchant=(dealer.match(/dealer name\s*:\s*(.+?)(?:\s+name\s*:|$)/i)||[])[1]||"";}
+   if(merchant)confidence.merchant="high";
+  }
+ }
+ if(!merchant){
+  const candidate=lines.slice(0,12).find(line=>line.length>3&&line.length<100&&!/^(scan\s*&\s*pay|paytm|phonepe|google pay|gpay|bhim|tax invoice|invoice|receipt|payment successful|order number|ticket|date|time|document type|customer copy|original copy)\b/i.test(line)&&!/(?:\b20\d{2}\b|₹|rs\.?\s|inr\s|gstin|phone|mobile|www\.|@)/i.test(line)&&!/\d{5,}/.test(line));
+  if(candidate){merchant=candidate;confidence.merchant="medium";}
+ }
+ if(!merchant)merchant=String(name||"").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim();
  merchant=merchant.replace(/^(?:legal name|dealer name|merchant|payee|supplier)\s*:\s*/i,"").split(/\s{2,}(?:ship to|name|address)\s*:/i)[0].trim();
  if(/ride automobiles private limited/i.test(merchant))merchant="RIDE AUTOMOBILES PRIVATE LIMITED";
  merchant=merchant.slice(0,90);
- let type="Expense",category="Daily Expenses",subcategory="Other";const hay=(merchant+" "+all).toLowerCase();
- if(/\b(salary credited|salary payment|payroll credited|income received)\b/.test(hay)){type="Income";category="Salary";subcategory="";}
- else if(/\brent received\b|\brental income\b/.test(hay)){type="Income";category="Rental Income";subcategory="";}
- else if(/\b(refund received|cashback received)\b/.test(hay)){type="Income";category="Other";subcategory="";}
- else if(/mobile recharge|dth recharge|data pack/.test(hay)){category="Recharge";subcategory=/dth/.test(hay)?"DTH Recharge":/data pack/.test(hay)?"Data Pack":"Mobile Recharge";}
- else if(/electricity bill|power bill/.test(hay)){category="Bill";subcategory="Electricity Bill";}
- else if(/internet bill|broadband bill/.test(hay)){category="Bill";subcategory="Internet Bill";}
- else if(/water bill/.test(hay)){category="Bill";subcategory="Water Bill";}
- else if(/gas bill/.test(hay)){category="Bill";subcategory="Gas Bill";}
- else if(/insurance premium|insurance bill/.test(hay)){category="Bill";subcategory="Insurance Bill";}
- else if(/loan emi|home loan installment|personal loan installment/.test(hay)){category="Loan EMI";subcategory=/home loan/.test(hay)?"Home Loan EMI":/personal loan/.test(hay)?"Personal Loan EMI":"Other Loan EMI";}
- else if(/credit card bill payment|credit card payment/.test(hay)){category="Credit Card";subcategory="Credit Card Payment";}
- else if(/petrol|fuel|diesel/.test(hay))subcategory="Fuel";
- else if(/grocery|supermarket|vegetable|rice|milk|provision|restaurant|cafe|food|swiggy|zomato/.test(hay))subcategory="Food";
- else if(/pharmacy|medical|hospital|clinic/.test(hay))subcategory="Medical";
- else if(/temple|darshan|pooja|ticket|hotel|flight|railway|bus booking|travel/.test(hay))subcategory="Travel";
- else if(/bike\s*(?:servicing|service|repair)|motorcycle\s*(?:servicing|service|repair)|scooter\s*(?:servicing|service|repair)|vehicle\s*(?:servicing|service|repair)|car\s*(?:servicing|service|repair)|service center|service centre|workshop|labour charges|spare parts|two wheeler|two-wheeler/.test(hay))subcategory="Vehicle Maintenance";\n else if(/automobile|vehicle|motorcycle|scooter|activa|bike|car/.test(hay))subcategory="Transportation";
- else if(/electricity|water|internet|utility/.test(hay))subcategory="Utilities";
- else if(/\brent\b/.test(hay))subcategory="Rent";
- else if(/insurance/.test(hay))subcategory="Insurance";
- return {merchant,date,amount,type,category,subcategory,payment};
+ let type="Expense",category="Daily Expenses",subcategory="Other",classified=false;
+ const hay=(merchant+" "+all).toLowerCase();
+ if(/\b(salary credited|salary payment|payroll credited|salary received)\b/.test(hay)){type="Income";category="Salary";subcategory="";classified=true;}
+ else if(/\b(rent received|rental income credited|rental income received)\b/.test(hay)){type="Income";category="Rental Income";subcategory="";classified=true;}
+ else if(/\b(refund received|cashback received|amount refunded|refund processed)\b/.test(hay)){type="Income";category="Other";subcategory="";classified=true;}
+ else if(/\b(payment received|credited to your account|credited to account|money received|received from)\b/.test(hay)&&!/\b(payment successful|paid at)\b/.test(hay)){type="Income";category="Other";subcategory="";classified=true;}
+ else if(/mobile recharge|dth recharge|data pack/.test(hay)){category="Recharge";subcategory=/dth/.test(hay)?"DTH Recharge":/data pack/.test(hay)?"Data Pack":"Mobile Recharge";classified=true;}
+ else if(/electricity bill|power bill/.test(hay)){category="Bill";subcategory="Electricity Bill";classified=true;}
+ else if(/internet bill|broadband bill/.test(hay)){category="Bill";subcategory="Internet Bill";classified=true;}
+ else if(/water bill/.test(hay)){category="Bill";subcategory="Water Bill";classified=true;}
+ else if(/gas bill/.test(hay)){category="Bill";subcategory="Gas Bill";classified=true;}
+ else if(/insurance premium|insurance bill/.test(hay)){category="Bill";subcategory="Insurance Bill";classified=true;}
+ else if(/loan emi|home loan installment|personal loan installment/.test(hay)){category="Loan EMI";subcategory=/home loan/.test(hay)?"Home Loan EMI":/personal loan/.test(hay)?"Personal Loan EMI":/gold loan/.test(hay)?"Gold Loan EMI":"Other Loan EMI";classified=true;}
+ else if(/credit card bill payment|credit card payment/.test(hay)){category="Credit Card";subcategory="Credit Card Payment";classified=true;}
+ else if(/bike\s*(?:servicing|service|repair)|motorcycle\s*(?:servicing|service|repair)|scooter\s*(?:servicing|service|repair)|vehicle\s*(?:servicing|service|repair)|car\s*(?:servicing|service|repair)|service center|service centre|workshop|labour charges|spare parts|two wheeler|two-wheeler|ride automobiles/.test(hay)){subcategory="Vehicle Maintenance";classified=true;}
+ else if(/petrol|fuel station|diesel|fuel purchase/.test(hay)){subcategory="Fuel";classified=true;}
+ else if(/grocery|supermarket|vegetable|rice|milk|provision|restaurant|cafe|food|swiggy|zomato/.test(hay)){subcategory="Food";classified=true;}
+ else if(/pharmacy|medical|hospital|clinic/.test(hay)){subcategory="Medical";classified=true;}
+ else if(/temple|darshan|pooja|ticket|hotel|flight|railway|bus booking|travel/.test(hay)){subcategory="Travel";classified=true;}
+ else if(/automobile|vehicle|motorcycle|scooter|activa|bike|car/.test(hay)){subcategory="Transportation";classified=true;}
+ else if(/electricity|water|internet|utility/.test(hay)){subcategory="Utilities";classified=true;}
+ else if(/\brent\b/.test(hay)){subcategory="Rent";classified=true;}
+ else if(/insurance/.test(hay)){subcategory="Insurance";classified=true;}
+ else if(/shopping|retail|fashion|apparel|store|mart/.test(hay)){subcategory="Shopping";classified=true;}
+ if(classified)confidence.category="medium";
+ if(type==="Income"&&confidence.category==="medium")confidence.category="high";
+ const warnings=[];
+ if(confidence.merchant==="low")warnings.push("merchant");
+ if(confidence.date==="low")warnings.push("date");
+ if(confidence.amount==="low")warnings.push("amount");
+ if(confidence.payment==="low")warnings.push("payment method");
+ if(confidence.category==="low")warnings.push("category");
+ return {merchant,date,amount,type,category,subcategory,payment,confidence,warnings};
 }
-function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";$("fuqBillSource").textContent="Source: "+file.name+" · essential fields only · verify before saving.";
+function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";const warnings=parsed.warnings||[];$("fuqBillSource").textContent="Source: "+file.name+" · "+(warnings.length?"Please verify: "+warnings.join(", ")+".":"Fields detected; verify before saving.")+" · Nothing is saved automatically.";
 $("fuqBillMerchant").value=parsed.merchant||"";$("fuqBillDate").value=parsed.date||"";$("fuqBillAmount").value=parsed.amount||"";$("fuqBillPayment").value=parsed.payment||"";$("fuqBillType").value=parsed.type||"Expense";updateCategories(parsed.category,parsed.subcategory);$("fuqBillQueue").textContent=queue.length?queue.length+" more file(s) waiting":"One transaction will be created for this receipt.";checkDuplicate();["fuqBillMerchant","fuqBillDate","fuqBillAmount"].forEach(id=>$(id).oninput=checkDuplicate)}
 function getData(){const raw=localStorage.getItem(KEY);if(!raw)throw Error("Fin UniQ data store not found. No transaction was saved.");const d=JSON.parse(raw);if(!d||!Array.isArray(d.transactions))throw Error("Fin UniQ data structure is not recognized. No data changed.");return d}
 function matchDuplicate(d,m,date,a){return d.transactions.some(t=>String(t.description||t.name||t.merchant||"").trim().toLowerCase()===m.toLowerCase()&&String(t.date||"").slice(0,10)===date&&Math.abs(Number(t.amount)-a)<.01)}

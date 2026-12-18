@@ -53,8 +53,10 @@ class BillScannerBridge(context: Context, webView: WebView) {
                 temp = File.createTempFile("finuniq-bill-", ".pdf", appContext.cacheDir)
                 temp.writeBytes(bytes)
                 val output = StringBuilder()
+                var totalPageCount = 0
                 ParcelFileDescriptor.open(temp, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
                     PdfRenderer(pfd).use { renderer ->
+                        totalPageCount = renderer.pageCount
                         val pageTexts = mutableListOf<Pair<Int, String>>()
                         val pageLimit = minOf(renderer.pageCount, 50)
                         for (index in 0 until pageLimit) {
@@ -93,7 +95,7 @@ class BillScannerBridge(context: Context, webView: WebView) {
                         .append(pageText.take(18_000)).append('\n')
                 }
                 if (output.isEmpty()) throw IllegalArgumentException("No readable text found in the first $pageLimit PDF pages")
-                val note = if (renderer.pageCount > pageLimit) "\n[Only the first $pageLimit pages were scanned. Split the PDF to scan later pages.]" else ""
+                val note = if (totalPageCount > pageLimit) "\n[Only the first $pageLimit pages were scanned. Split the PDF to scan later pages.]" else ""
                 deliver(requestId, output.toString() + note, null)
             } catch (e: Exception) {
                 deliver(requestId, "", e.message ?: "PDF scan failed")

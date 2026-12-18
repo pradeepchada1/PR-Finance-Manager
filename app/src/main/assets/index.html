@@ -4803,12 +4803,18 @@ function showPage(id, button, fromBack = false) {
         page.classList.remove("active");
         page.hidden = true;
         page.setAttribute("aria-hidden", "true");
+        // Inline !important prevents legacy page CSS from showing the dashboard
+        // underneath another screen in Android System WebView.
+        page.style.setProperty("display", "none", "important");
     });
 
-    // Open only the requested page.
+    // Open only the requested page. Explicit inline display is the final
+    // visibility authority; CSS classes and the hidden attribute remain
+    // as accessibility and fallback guards.
     targetPage.hidden = false;
     targetPage.removeAttribute("aria-hidden");
     targetPage.classList.add("active");
+    targetPage.style.setProperty("display", "block", "important");
 
     // Keep the matching top-bar action highlighted for the active page.
     syncFinUniQHeaderActiveState(id);

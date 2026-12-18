@@ -2926,6 +2926,55 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 #transactions .tx-entry-actions{margin-top:7px!important}
 </style>
 
+<style id="fuq-investment-page-refinement">
+#investments .fuq-investment-form-heading{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;margin:0 0 12px;min-width:0;
+}
+#investments .fuq-investment-form-heading #investmentFormTitle{
+ flex:1;min-width:0;font-size:15px;line-height:1.25;
+}
+#investments .fuq-mf-shortcut{
+ flex:0 0 auto;width:154px;min-height:48px;margin:0;padding:6px 8px;
+ display:flex;align-items:center;gap:7px;text-align:left;
+ border:1px solid rgba(233,185,79,.58);border-radius:11px;
+ background:linear-gradient(110deg,#24466b 0%,#142f50 60%,#0a1c34 100%);
+ color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.16);
+}
+#investments .fuq-mf-shortcut-icon{
+ width:29px;height:29px;flex:0 0 29px;display:flex;
+ align-items:center;justify-content:center;border-radius:8px;
+ background:linear-gradient(145deg,#51472f,#302d25);
+ border:1px solid rgba(233,185,79,.48);font-size:16px;
+}
+#investments .fuq-mf-shortcut-copy{display:block;min-width:0}
+#investments .fuq-mf-shortcut-copy strong{
+ display:block;color:#fff;font-size:10px;line-height:1.2;
+}
+#investments .fuq-mf-shortcut-copy small{
+ display:block;color:#e9c66e;font-size:8px;line-height:1.2;
+ margin-top:3px;white-space:nowrap;
+}
+#investments #sipFields>label{
+ gap:7px!important;margin:9px 0!important;
+}
+#investments #invSipEnabled{
+ width:15px!important;height:15px!important;
+}
+#investments .fuq-sip-reminder-text{font-size:12px!important;line-height:1.3}
+#investments #investmentSaveBtn{
+ padding:8px 13px!important;font-size:12px!important;
+ line-height:1.25;min-height:34px;border-radius:9px;
+}
+@media(max-width:380px){
+ #investments .fuq-investment-form-heading{gap:7px}
+ #investments .fuq-investment-form-heading #investmentFormTitle{font-size:14px}
+ #investments .fuq-mf-shortcut{width:139px;padding:6px;gap:5px}
+ #investments .fuq-mf-shortcut-icon{width:26px;height:26px;flex-basis:26px;font-size:14px}
+ #investments .fuq-mf-shortcut-copy strong{font-size:9px}
+ #investments .fuq-mf-shortcut-copy small{font-size:7px}
+}
+</style>
 </head>
 <body>
 
@@ -3331,97 +3380,23 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 
 <section id="investments" class="page">
 
-    <h2 style="margin:8px 0 12px;">Investment Portfolio</h2>
-
-    <!-- 1. Investment Portfolio Summary -->
-    <div class="grid" style="gap:8px;margin-bottom:10px;">
-
-        <div class="stat" style="padding:12px 8px;">
-            <small>Total Invested</small>
-            <strong id="invTotal" class="investment-total-value">₹0</strong>
-        </div>
-
-        <div class="stat" style="padding:12px 8px;">
-            <small>Current Value</small>
-            <strong id="invValue" class="investment-current-value">₹0</strong>
-        </div>
-
-        <div class="stat" style="padding:12px 8px;">
-            <small>Profit / Loss</small>
-            <strong id="invProfit">₹0</strong>
-        </div>
-
-    </div>
-
-<!-- Premium Mutual Fund Calculator Bar -->
-<div class="card mf-calculator-promo"
-     style="
-       background:linear-gradient(110deg,#24466b 0%,#142f50 60%,#0a1c34 100%);
-       border:1px solid rgba(233,185,79,.65);
-       border-radius:12px;
-       padding:11px 13px;
-       margin:10px 0;
-       box-shadow:0 3px 12px rgba(0,0,0,.20);
-       cursor:pointer;
-     "
-     onclick="showPage('mfCalculator',null); showMFCalculator('SIP')">
-
-    <div style="display:flex;align-items:center;gap:11px;">
-
-        <div style="
-             width:38px;
-             height:38px;
-             min-width:38px;
-             display:flex;
-             align-items:center;
-             justify-content:center;
-             border-radius:10px;
-             background:linear-gradient(145deg,#51472f,#302d25);
-             border:1px solid rgba(233,185,79,.55);
-             font-size:20px;
-             box-shadow:inset 0 1px 5px rgba(255,255,255,.08);
-        ">🧮</div>
-
-        <div style="flex:1;min-width:0;">
-            <div style="
-                 color:#fff;
-                 font-size:14px;
-                 font-weight:700;
-                 letter-spacing:.15px;
-            ">Mutual Fund Calculator</div>
-
-            <div style="
-                 color:#e9c66e;
-                 font-size:11px;
-                 font-weight:600;
-                 margin-top:3px;
-                 letter-spacing:.35px;
-            ">SIP · Lumpsum · SWP</div>
-        </div>
-
-        <div style="
-             width:30px;
-             height:30px;
-             min-width:30px;
-             display:flex;
-             align-items:center;
-             justify-content:center;
-             border-radius:50%;
-             background:rgba(233,185,79,.13);
-             color:#f3d486;
-             font-size:21px;
-             font-weight:600;
-        ">›</div>
-
-    </div>
-</div>
-
     <!-- 3. Add Investment Form -->
     <div class="card" style="padding:14px;margin:10px 0;">
 
-        <h3 id="investmentFormTitle" style="margin:0 0 10px;">
-            Add Investment
-        </h3>
+        <div class="fuq-investment-form-heading">
+            <h3 id="investmentFormTitle" style="margin:0;">
+                Add Investment
+            </h3>
+            <button type="button" class="mf-calculator-promo fuq-mf-shortcut"
+                onclick="showPage('mfCalculator',null); showMFCalculator('SIP')"
+                aria-label="Open Mutual Fund Calculator">
+                <span class="fuq-mf-shortcut-icon" aria-hidden="true">🧮</span>
+                <span class="fuq-mf-shortcut-copy">
+                    <strong>Mutual Fund Calculator</strong>
+                    <small>SIP · Lumpsum · SWP</small>
+                </span>
+            </button>
+        </div>
 
         <label>Investment Name</label>
         <input id="invName" placeholder="e.g. Mutual Fund Name">
@@ -3474,7 +3449,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
                            margin:0;"
                     onchange="toggleSipInputs()">
 
-                <span style="font-size:14px;">
+                <span class="fuq-sip-reminder-text">
                     Enable Monthly SIP Reminders
                 </span>
 
@@ -3493,7 +3468,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 
         </div>
 
-        <button class="btn" id="investmentSaveBtn"
+        <button class="btn fuq-investment-save-compact" id="investmentSaveBtn"
             onclick="addInvestment()">
             Save Investment
         </button>
@@ -3503,6 +3478,92 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
             Cancel
         </button>
 
+    </div>
+
+    <!-- Investment Portfolio Summary (shown after the entry form) -->
+        <h2 style="margin:8px 0 12px;">Investment Portfolio</h2>
+    
+        <!-- 1. Investment Portfolio Summary -->
+        <div class="grid" style="gap:8px;margin-bottom:10px;">
+    
+            <div class="stat" style="padding:12px 8px;">
+                <small>Total Invested</small>
+                <strong id="invTotal" class="investment-total-value">₹0</strong>
+            </div>
+    
+            <div class="stat" style="padding:12px 8px;">
+                <small>Current Value</small>
+                <strong id="invValue" class="investment-current-value">₹0</strong>
+            </div>
+    
+            <div class="stat" style="padding:12px 8px;">
+                <small>Profit / Loss</small>
+                <strong id="invProfit">₹0</strong>
+            </div>
+    
+        </div>
+    
+    <!-- Premium Mutual Fund Calculator Bar -->
+    <div class="card mf-calculator-promo"
+         style="
+           background:linear-gradient(110deg,#24466b 0%,#142f50 60%,#0a1c34 100%);
+           border:1px solid rgba(233,185,79,.65);
+           border-radius:12px;
+           padding:11px 13px;
+           margin:10px 0;
+           box-shadow:0 3px 12px rgba(0,0,0,.20);
+           cursor:pointer;
+         "
+         onclick="showPage('mfCalculator',null); showMFCalculator('SIP')">
+    
+        <div style="display:flex;align-items:center;gap:11px;">
+    
+            <div style="
+                 width:38px;
+                 height:38px;
+                 min-width:38px;
+                 display:flex;
+                 align-items:center;
+                 justify-content:center;
+                 border-radius:10px;
+                 background:linear-gradient(145deg,#51472f,#302d25);
+                 border:1px solid rgba(233,185,79,.55);
+                 font-size:20px;
+                 box-shadow:inset 0 1px 5px rgba(255,255,255,.08);
+            ">🧮</div>
+    
+            <div style="flex:1;min-width:0;">
+                <div style="
+                     color:#fff;
+                     font-size:14px;
+                     font-weight:700;
+                     letter-spacing:.15px;
+                ">Mutual Fund Calculator</div>
+    
+                <div style="
+                     color:#e9c66e;
+                     font-size:11px;
+                     font-weight:600;
+                     margin-top:3px;
+                     letter-spacing:.35px;
+                ">SIP · Lumpsum · SWP</div>
+            </div>
+    
+            <div style="
+                 width:30px;
+                 height:30px;
+                 min-width:30px;
+                 display:flex;
+                 align-items:center;
+                 justify-content:center;
+                 border-radius:50%;
+                 background:rgba(233,185,79,.13);
+                 color:#f3d486;
+                 font-size:21px;
+                 font-weight:600;
+            ">›</div>
+    
+        </div>
     </div>
 
     <!-- Version 1.3 portfolio allocation and performance -->

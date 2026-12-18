@@ -31,6 +31,40 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - name: Validate JavaScript syntax
+        shell: bash
+        run: |
+          node --check app/src/main/assets/bill-scanner.js
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import subprocess
+          import tempfile
+
+          html_files = [
+              pathlib.Path("app/src/main/assets/index.html"),
+              pathlib.Path("index.html"),
+              pathlib.Path("pwa/index.html"),
+          ]
+          checked = 0
+          for html_path in html_files:
+              if not html_path.exists():
+                  continue
+              source = html_path.read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\\b([^>]*)>(.*?)</script\\s*>", source, flags=re.I | re.S)
+              for index, (attributes, body) in enumerate(scripts):
+                  if not body.strip() or re.search(r"\\bsrc\\s*=", attributes, flags=re.I):
+                      continue
+                  if re.search(r"""\\btype\\s*=\\s*["']application/(?:ld\\+)?json""", attributes, flags=re.I):
+                      continue
+                  script_path = pathlib.Path(tempfile.gettempdir()) / f"finuniq-{html_path.stem}-{index}.js"
+                  script_path.write_text(body, encoding="utf-8")
+                  subprocess.run(["node", "--check", str(script_path)], check=True)
+                  checked += 1
+          if checked == 0:
+              raise SystemExit("No inline JavaScript blocks were checked.")
+          print(f"JavaScript syntax validation passed for {checked} inline script block(s).")
+          PY
 
       - name: Decode signing key
         env:

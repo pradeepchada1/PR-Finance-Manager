@@ -3374,10 +3374,19 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
             <button type="button" class="mf-calculator-promo fuq-mf-shortcut"
                 onclick="showPage('mfCalculator',null); showMFCalculator('SIP')"
                 aria-label="Open Mutual Fund Calculator">
-                <span class="fuq-mf-shortcut-icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m6 14 5-5 4 3 6-7"/><path d="M16 5h5v5"/></svg></span>
+                <span class="fuq-mf-shortcut-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="40" height="40" fill="none">
+                        <g fill="currentColor">
+                            <rect x="5" y="39" width="9" height="19" rx="1"/>
+                            <rect x="18" y="29" width="9" height="29" rx="1"/>
+                            <rect x="31" y="34" width="9" height="24" rx="1"/>
+                            <rect x="44" y="23" width="9" height="35" rx="1"/>
+                        </g>
+                        <path d="M5 34 21 17 33 25 57 4M44 4h13v13" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
                 <span class="fuq-mf-shortcut-copy">
                     <strong>Mutual Fund Calculator</strong>
-                    <small>SIP · Lumpsum · SWP</small>
                 </span>
             </button>
         </div>
@@ -16617,5 +16626,35 @@ render();
  #loans #loanFormCard>div:first-child h3{font-size:14px!important}
 }
 </style>
+
+<style id="fuq-mf-shortcut-reference-logo">
+/* Approved lavender Mutual Fund Calculator shortcut with the selected filled-bar graph symbol. */
+#investments .fuq-mf-shortcut{
+ width:164px!important;min-height:50px!important;padding:6px 8px!important;
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ gap:8px!important;border:1px solid #D8C8F0!important;border-radius:12px!important;
+ background:linear-gradient(110deg,#F2EAFF 0%,#E5D8FA 100%)!important;
+ color:#6841A5!important;box-shadow:0 3px 9px rgba(95,65,150,.12)!important;
+}
+#investments .fuq-mf-shortcut-icon{
+ width:40px!important;height:40px!important;flex:0 0 40px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:0!important;border:0!important;border-radius:9px!important;
+ background:linear-gradient(145deg,#E9DCFF,#D7C2FA)!important;color:#7135C3!important;
+}
+#investments .fuq-mf-shortcut-icon svg{display:block!important;width:38px!important;height:38px!important}
+#investments .fuq-mf-shortcut-copy{display:block!important;min-width:0!important;flex:1!important}
+#investments .fuq-mf-shortcut-copy strong{
+ display:block!important;color:#542A91!important;font-size:10px!important;
+ font-weight:800!important;line-height:1.25!important;white-space:normal!important;
+}
+@media(max-width:380px){
+ #investments .fuq-mf-shortcut{width:145px!important;gap:6px!important;padding:5px 6px!important}
+ #investments .fuq-mf-shortcut-icon{width:35px!important;height:35px!important;flex-basis:35px!important}
+ #investments .fuq-mf-shortcut-icon svg{width:34px!important;height:34px!important}
+ #investments .fuq-mf-shortcut-copy strong{font-size:9px!important}
+}
+</style>
+
 </body>
 </html>

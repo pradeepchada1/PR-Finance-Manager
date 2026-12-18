@@ -78,14 +78,14 @@ function readStructured(text,ext){try{
  if(ext==="json"){let root=JSON.parse(text);let row=Array.isArray(root)?root[0]:root;if(row&&Array.isArray(row.transactions))row=row.transactions[0];if(!row||typeof row!=="object")return {};const obj={};Object.keys(row).forEach(k=>obj[k.toLowerCase().replace(/[^a-z0-9]+/g,"")]=row[k]);const pick=(...names)=>{for(const n of names){const v=obj[n.replace(/[^a-z0-9]+/gi,"").toLowerCase()];if(v!==undefined&&v!==null&&v!=="")return String(v)}return ""};return {merchant:pick("merchant","payee","vendor","description","name"),date:pick("date","transaction date","invoice date"),amount:pick("amount","total","grand total","net amount","value"),tax:pick("tax","gst","tax amount"),ref:pick("invoice number","invoice no","reference","ref"),payment:pick("payment method","payment","mode"),notes:pick("items","notes","narration")}}
 }catch(e){throw Error("Could not parse the structured file: "+e.message)}return {}}
 function selectRelevantPages(raw){
- const pages=raw.split(/(?=--- Page \\d+ ---)/i);
+ const pages=raw.split(/(?=--- Page \d+ ---)/i);
  if(pages.length<=1)return raw;
  const ranked=pages.map((value,index)=>{const s=value.toLowerCase();let score=0;
   ["grand total","net payable","amount payable","total amount","invoice","receipt","bill no","gstin","date","paid amount","payment method"].forEach(k=>{if(s.includes(k))score+=3});
-  if(/[₹]|\\binr\\b|\\brs\\.?\\s/i.test(s))score+=2;
+  if(/[₹]|\binr\b|\brs\.?\s/i.test(s))score+=2;
   return {value,index,score};
  }).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,8).sort((a,b)=>a.index-b.index);
- return ranked.map(p=>p.value).join("\\n");
+ return ranked.map(p=>p.value).join("\n");
 }
 function parseText(text,name,ext){
 const structured=readStructured(text,ext);

@@ -58,7 +58,7 @@ addHeaderScannerActions();
 function updateCategories(selected,subselected){const type=$("fuqBillType").value;const list=type==="Income"?incomeCats:expenseCats;$("fuqBillCategory").innerHTML=list.map(c=>'<option>'+c+'</option>').join("");if(selected&&list.includes(selected))$("fuqBillCategory").value=selected;updateSubcategories(subselected)}
 function updateSubcategories(selected){const cat=$("fuqBillCategory").value;const list=subcats[cat]||[];$("fuqBillSubcategory").innerHTML=list.length?list.map(c=>'<option>'+c+'</option>').join(""):'<option value="">Not applicable</option>';if(selected&&list.includes(selected))$("fuqBillSubcategory").value=selected}
 $("fuqBillType").onchange=()=>updateCategories();$("fuqBillCategory").onchange=()=>updateSubcategories();
-function open(){overlay.classList.add("open");document.body.style.overflow="hidden";$("fuqBillProgress").textContent="Select one or more files."}
+function open(){overlay.classList.add("open");document.body.style.overflow="hidden";$("fuqBillProgress").textContent="Choose a clear bill photo, PDF, or supported file. Processing stays on this phone.";$("fuqBillProgress").classList.remove("warn")}
 function close(){overlay.classList.remove("open");document.body.style.overflow="";queue=[];file=null}
 fab.onclick=open;$("fuqBillClose").onclick=close;overlay.onclick=e=>{if(e.target===overlay)close()};
 $("fuqBillBrowse").onclick=()=>$("fuqBillFiles").click();
@@ -71,7 +71,12 @@ function ocr(f,pdf){return readAsDataURL(f).then(data=>new Promise((resolve,reje
 async function processNext(){if(!queue.length){$("fuqBillProgress").textContent="All selected files reviewed.";file=null;$("fuqBillReview").style.display="none";$("fuqBillUpload").style.display="block";if(savedCount>0){savedCount=0;setTimeout(()=>location.reload(),900)}return}
 file=queue.shift();$("fuqBillUpload").style.display="block";$("fuqBillReview").style.display="none";$("fuqBillProgress").textContent="Reading "+file.name+"…";
 try{const ext=(file.name.split(".").pop()||"").toLowerCase();let text;
-if(file.type.startsWith("image/"))text=await ocr(file,false);else if(ext==="pdf"||file.type==="application/pdf")text=await ocr(file,true);else if(["csv","txt","json","xml","ofx","qif"].includes(ext)||file.type.startsWith("text/")||file.type==="application/json"){if(file.size>25*1024*1024)throw Error("Text file is larger than 25 MB. Split it into smaller files and scan the relevant bill.");text=await file.text();}else throw Error("Unsupported format. Export Excel as CSV and try again.");
+const imageFile=file.type.startsWith("image/")||["jpg","jpeg","png","webp","heic","heif"].includes(ext);
+const pdfFile=ext==="pdf"||file.type==="application/pdf";
+if(imageFile&&file.size>18*1024*1024)throw Error("This image is larger than 18 MB. Choose a smaller image or take a new photo.");
+if(pdfFile&&file.size>60*1024*1024)throw Error("This PDF is larger than 60 MB. Split it into smaller files and try again.");
+if(!imageFile&&!pdfFile&&file.size>25*1024*1024)throw Error("This file is larger than 25 MB. Choose a smaller file.");
+if(imageFile)text=await ocr(file,false);else if(pdfFile)text=await ocr(file,true);else if(["csv","txt","json","xml","ofx","qif"].includes(ext)||file.type.startsWith("text/")||file.type==="application/json"){if(file.size>25*1024*1024)throw Error("Text file is larger than 25 MB. Split it into smaller files and scan the relevant bill.");text=await file.text();}else throw Error("Unsupported format. Export Excel as CSV and try again.");
 parsed=parseText(text,file.name,ext);showReview()}catch(e){$("fuqBillProgress").textContent=file.name+": "+(e.message||"Could not read file");$("fuqBillProgress").classList.add("warn");file=null}}
 function onNativeText(id,text,error){const p=pending[id];if(!p)return;delete pending[id];error?p.reject(Error(error)):p.resolve(text||"")}
 function csvSplit(line){const out=[];let value="",quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){value+='"';i++}else quoted=!quoted}else if(c===","&&!quoted){out.push(value.trim());value=""}else value+=c}out.push(value.trim());return out}
@@ -92,7 +97,7 @@ function selectRelevantPages(raw){
 function parseText(text,name,ext){
  const structured=readStructured(text,ext),raw=selectRelevantPages(String(text||""));
  const lines=raw.replace(/\u00a0/g," ").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
- if(!lines.length)throw Error("No readable receipt text found. Try a clearer photo.");
+ if(!lines.length)throw Error("No readable receipt text found. Try a clearer, well-lit photo with the full receipt visible.");
  const all=lines.join("\n");
  const norm=v=>{let x=String(v||"").replace(/[₹,\s]/g,"").replace(/^(?:rs\.?|inr)/i,"").replace(/[^0-9.]/g,"");if(!x)return "";if(/^\d{1,3}\.\d{3}$/.test(x)){const p=x.split(".");x=p[0]+p[1];}const n=Number(x);return Number.isFinite(n)&&n>0?String(n):"";};
  const amounts=x=>[...String(x||"").matchAll(/(?:₹|rs\.?\s*|inr\s*)?([+]?\d[\d,]*(?:\.\d{1,2})?)/ig)].map(m=>norm(m[1])).filter(Boolean);

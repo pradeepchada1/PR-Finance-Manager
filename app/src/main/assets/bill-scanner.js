@@ -236,7 +236,7 @@ function parseText(text,name,ext){
  merchant=merchant.slice(0,90);
  let type="Expense",category="Daily Expenses",subcategory="Other",classified=false;
  const hay=(merchant+" "+all).toLowerCase();
- if(/\b(salary credited|salary payment|payroll credited|salary received)\b/.test(hay)){type="Income";category="Salary";subcategory="";classified=true;}
+ if(/\b(salary credited|salary payment|payroll credited|salary received)\b/.test(hay)||(/\bsalary\b/.test(hay)&&/\b(credited|received)\b/.test(hay))){type="Income";category="Salary";subcategory="";classified=true;}
  else if(/\b(rent received|rental income credited|rental income received)\b/.test(hay)){type="Income";category="Rental Income";subcategory="";classified=true;}
  else if(/\b(refund received|cashback received|amount refunded|refund processed)\b/.test(hay)){type="Income";category="Other";subcategory="";classified=true;}
  else if(/\b(payment received|credited to your account|credited to account|money received|received from)\b/.test(hay)&&!/\b(payment successful|paid at)\b/.test(hay)){type="Income";category="Other";subcategory="";classified=true;}

@@ -2982,7 +2982,6 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 <header>
  <button type="button" id="fuq-hamburger-button" class="fuq-hamburger-button" aria-label="Open navigation menu" aria-controls="fuq-navigation-drawer" aria-expanded="false" onclick="toggleFinUniQDrawer(true)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
  <div class="header-brand">
-  <img src="file:///android_asset/finuniq_logo.png" alt="Fin UniQ logo">
   <h2>Fin UniQ</h2>
  </div>
 
@@ -2991,10 +2990,10 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   <!-- Fin UniQ AI Robot -->
   <button type="button" onclick="openHeaderPage('assistant')" aria-label="Fin UniQ AI">
     <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M25 8 Q32 2 39 8 L42 15 H22 Z" fill="#FFFFFF"/>
-      <rect x="2" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/>
-      <rect x="50" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/>
-      <rect x="7" y="13" width="50" height="43" rx="14" fill="#FFFFFF"/>
+      <path class="fuq-ai-robot-shell" d="M25 8 Q32 2 39 8 L42 15 H22 Z" fill="#FFFFFF"/>
+      <rect class="fuq-ai-robot-shell" x="2" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/>
+      <rect class="fuq-ai-robot-shell" x="50" y="27" width="12" height="24" rx="6" fill="#FFFFFF"/>
+      <rect class="fuq-ai-robot-shell" x="7" y="13" width="50" height="43" rx="14" fill="#FFFFFF"/>
       <rect x="11" y="19" width="42" height="34" rx="11" fill="#10294D"/>
       <path d="M18 33 Q18 25 24 25 Q30 25 30 33 Q30 36 27 36 H21 Q18 36 18 33Z" fill="#4DDDE8"/>
       <path d="M34 33 Q34 25 40 25 Q46 25 46 33 Q46 36 43 36 H37 Q34 36 34 33Z" fill="#4DDDE8"/>
@@ -3028,7 +3027,6 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
  <div class="fuq-drawer-heading"><div><strong>Fin UniQ</strong><small>Smart Offline Personal Finance Manager</small></div><button type="button" aria-label="Close navigation menu" onclick="toggleFinUniQDrawer(false)">×</button></div>
  <div class="fuq-drawer-section-label">NAVIGATION</div>
  <nav class="fuq-drawer-links" aria-label="App sections">
-  <button type="button" onclick="navigateFinUniQDrawer('dashboard')"><span>⌂</span>Dashboard</button>
   <button type="button" onclick="navigateFinUniQDrawer('transactions')"><span>⇄</span>Transactions</button>
   <button type="button" onclick="navigateFinUniQDrawer('transactions')"><span>▤</span>Income &amp; Expenses</button>
   <button type="button" onclick="navigateFinUniQDrawer('investments')"><span>◈</span>Investments</button>
@@ -3401,7 +3399,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
             </h3>
             <button type="button" class="mf-calculator-promo fuq-mf-shortcut"
                 onclick="showPage('mfCalculator',null); showMFCalculator('SIP')"
-                aria-label="Open Mutual Fund Calculator">
+                aria-label="Open MF Calculator">
                 <span class="fuq-mf-shortcut-icon" aria-hidden="true">
                     <svg viewBox="0 0 64 64" width="21" height="21" fill="none" aria-hidden="true">
                         <g fill="#8060CB">
@@ -3414,7 +3412,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
                     </svg>
                 </span>
                 <span class="fuq-mf-shortcut-copy">
-                    <strong>Mutual Fund Calculator</strong>
+                    <strong>MF Calculator</strong>
                 </span>
             </button>
         </div>
@@ -16915,5 +16913,90 @@ function navigateFinUniQDrawer(pageId){
 }
 document.addEventListener('keydown',function(event){if(event.key==='Escape')toggleFinUniQDrawer(false)});
 </script>
+
+<style id="fuq-approved-ui-corrections-1-3">
+/* Approved corrections: header, drawer, dashboard score, active icons and MF shortcut. */
+header .header-brand img{display:none!important}
+header .header-brand{gap:0!important}
+.fuq-navigation-drawer nav.fuq-drawer-links{
+ position:static!important;inset:auto!important;z-index:auto!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;width:100%!important;height:auto!important;
+ padding:0!important;margin:0!important;gap:3px!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ backdrop-filter:none!important;
+}
+.fuq-navigation-drawer nav.fuq-drawer-links button{
+ display:flex!important;position:static!important;flex:0 0 auto!important;
+ width:100%!important;min-height:44px!important;height:auto!important;
+ justify-content:flex-start!important;align-items:center!important;
+ text-align:left!important;white-space:normal!important;
+}
+header .header-actions button.is-active[aria-label="Search Fin UniQ"] svg,
+header .header-actions button.is-active[aria-label="Search Fin UniQ"] svg circle,
+header .header-actions button.is-active[aria-label="Search Fin UniQ"] svg path{
+ stroke:#9876D5!important;fill:none!important;
+}
+header .header-actions button[aria-label="Search Fin UniQ"] svg{fill:none!important}
+header .header-actions button.is-active[aria-label="Fin UniQ AI"] .fuq-ai-robot-shell{
+ fill:#9876D5!important;
+}
+header .header-actions button[aria-label="Fin UniQ AI"] .fuq-ai-robot-shell{
+ stroke:none!important;
+}
+header .header-actions button.is-active[aria-label="Fin UniQ AI"] .header-ai-label{
+ color:#9876D5!important;
+}
+/* Keep the Financial Health card horizontally beside the welcome copy. */
+#dashboard .fuq-welcome{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;width:100%!important;min-width:0!important;
+}
+#dashboard .fuq-welcome-copy{
+ flex:1 1 auto!important;min-width:0!important;width:auto!important;
+}
+#dashboard .fuq-health{
+ flex:0 0 138px!important;width:138px!important;min-width:112px!important;
+ max-width:138px!important;align-self:center!important;
+}
+#dashboard .fuq-health-heading{font-size:9px!important;line-height:1.15!important}
+#dashboard .fuq-health-rating-block small{white-space:nowrap!important}
+@media(max-width:380px){
+ #dashboard .fuq-welcome{gap:5px!important}
+ #dashboard .fuq-welcome-copy{flex-basis:0!important}
+ #dashboard .fuq-welcome h2{font-size:16px!important}
+ #dashboard .fuq-health{flex:0 0 112px!important;width:112px!important;max-width:112px!important;padding:5px 6px!important}
+ #dashboard .fuq-health-heading{font-size:8px!important}
+}
+/* Match the MF Calculator shortcut dimensions and typography to Loan Calculator. */
+#investments .fuq-investment-form-heading .fuq-mf-shortcut{
+ display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+ justify-content:center!important;vertical-align:middle!important;gap:6px!important;
+ width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;
+ white-space:nowrap!important;line-height:1!important;padding:7px 10px!important;
+ margin:0!important;font-size:11px!important;border-radius:9px!important;
+}
+#investments .fuq-mf-shortcut-icon{
+ width:21px!important;height:21px!important;flex:0 0 21px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+}
+#investments .fuq-mf-shortcut-icon svg{
+ display:block!important;width:21px!important;height:21px!important;
+}
+#investments .fuq-mf-shortcut-copy{display:block!important;min-width:0!important;flex:0 0 auto!important}
+#investments .fuq-mf-shortcut-copy strong{
+ display:block!important;font-size:11px!important;font-weight:700!important;
+ line-height:1.15!important;white-space:nowrap!important;
+}
+@media(max-width:380px){
+ #investments .fuq-mf-shortcut{width:auto!important;min-height:0!important;padding:7px 8px!important;gap:5px!important}
+ #investments .fuq-mf-shortcut-icon{width:21px!important;height:21px!important;flex-basis:21px!important}
+ #investments .fuq-mf-shortcut-icon svg{width:21px!important;height:21px!important}
+ #investments .fuq-mf-shortcut-copy strong{font-size:10px!important}
+}
+</style>
+
 </body>
 </html>

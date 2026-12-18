@@ -17656,5 +17656,24 @@ main{
 
 </style>
 
+
+<style id="fuq-reports-stack-layout-fix">
+/* Stack Cash Flow Summary and Financial Health Score Rating vertically. */
+#reports .reports-premium-grid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ width:100%!important;
+ min-width:0!important;
+ gap:12px!important;
+ align-items:stretch!important;
+}
+#reports .reports-premium-grid>.reports-premium-card{
+ grid-column:1/-1!important;
+ width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+</style>
+
 </body>
 </html>

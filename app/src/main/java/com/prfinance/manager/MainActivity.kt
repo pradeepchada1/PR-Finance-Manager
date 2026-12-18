@@ -6,10 +6,12 @@ import android.app.Activity
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
+import android.provider.MediaStore
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -35,6 +37,7 @@ class MainActivity : FragmentActivity() {
     private lateinit var promptInfo: BiometricPrompt.PromptInfo
 
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var cameraOutputUri: Uri? = null
     private var lastDashboardBackPressTime = 0L
     private var isPickingFile = false
 
@@ -47,6 +50,7 @@ class MainActivity : FragmentActivity() {
 
     companion object {
         private const val FILE_PICKER_REQUEST = 1001
+        private const val CAMERA_CAPTURE_REQUEST = 1003
         private const val NOTIFICATION_PERMISSION_REQUEST = 2001
         private const val BACKUP_CREATE_REQUEST = 1002
         private var pendingBackupContent: String? = null
@@ -287,20 +291,30 @@ class MainActivity : FragmentActivity() {
                 fileCallback = callback
                 isPickingFile = true
 
-                val intent = params?.createIntent() ?: Intent(
-                    Intent.ACTION_OPEN_DOCUMENT
-                ).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "*/*"
-                }
-
                 try {
-
-                    startActivityForResult(
-                        intent,
-                        FILE_PICKER_REQUEST
-                    )
-
+                    if (params?.isCaptureEnabled == true) {
+                        val values = ContentValues().apply {
+                            put(MediaStore.Images.Media.DISPLAY_NAME, "FinUniQ-Bill-${System.currentTimeMillis()}.jpg")
+                            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/FinUniQ")
+                            }
+                        }
+                        cameraOutputUri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                            ?: throw IllegalStateException("Could not prepare camera photo")
+                        val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                            putExtra(MediaStore.EXTRA_OUTPUT, cameraOutputUri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                        }
+                        if (cameraIntent.resolveActivity(packageManager) == null) throw IllegalStateException("No camera app is available")
+                        startActivityForResult(cameraIntent, CAMERA_CAPTURE_REQUEST)
+                    } else {
+                        val intent = params?.createIntent() ?: Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "*/*"
+                        }
+                        startActivityForResult(intent, FILE_PICKER_REQUEST)
+                    }
                 } catch (e: Exception) {
 
                     fileCallback?.onReceiveValue(null)
@@ -655,20 +669,23 @@ override fun onActivityResult(
         data
     )
 
-    if (requestCode == FILE_PICKER_REQUEST) {
+    if (requestCode == CAMERA_CAPTURE_REQUEST) {
+        val captured = if (resultCode == Activity.RESULT_OK) cameraOutputUri?.let { arrayOf(it) } else null
+        if (captured == null) cameraOutputUri?.let { runCatching { contentResolver.delete(it, null, null) } }
+        isPickingFile = false
+        fileCallback?.onReceiveValue(captured)
+        fileCallback = null
+        cameraOutputUri = null
+    }
 
+    if (requestCode == FILE_PICKER_REQUEST) {
         val selectedUris = if (resultCode == Activity.RESULT_OK) {
             val clip = data?.clipData
-            if (clip != null) {
-                Array(clip.itemCount) { index -> clip.getItemAt(index).uri }
-            } else {
-                data?.data?.let { arrayOf(it) }
-            }
+            if (clip != null) Array(clip.itemCount) { index -> clip.getItemAt(index).uri }
+            else data?.data?.let { arrayOf(it) }
         } else null
-
         isPickingFile = false
         fileCallback?.onReceiveValue(selectedUris)
-
         fileCallback = null
     }
 

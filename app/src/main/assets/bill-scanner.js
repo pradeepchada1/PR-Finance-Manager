@@ -39,6 +39,27 @@ overlay.innerHTML=`<div id="fuqBillPanel" role="dialog" aria-modal="true"><div c
 <div class="status" id="fuqBillDuplicate">Check the transaction name, date and final amount. Nothing is saved until you confirm.</div>
 <div class="actions"><button class="action alt" id="fuqBillBack">Back</button><button class="action" id="fuqBillSave">Confirm & add</button></div><p id="fuqBillQueue"></p></div>`;
 document.body.appendChild(overlay);
+const smsStyle=document.createElement("style");
+smsStyle.textContent=`
+#fuqSmsOverlay{position:fixed;inset:0;z-index:10002;background:#1c1730a8;display:none;align-items:flex-end;justify-content:center}
+#fuqSmsOverlay.open{display:flex}#fuqSmsPanel{width:100%;max-width:720px;max-height:90vh;overflow:auto;background:#f7f4fc;color:#30294a;border-radius:22px 22px 0 0;padding:17px 15px calc(22px + env(safe-area-inset-bottom));font:14px Arial,sans-serif}
+#fuqSmsPanel h2{font-size:19px;margin:0;color:#30234f}#fuqSmsPanel p{font-size:11px;line-height:1.5;color:#77718a}
+#fuqSmsPanel textarea{width:100%;min-height:145px;padding:12px;border:1px solid #ded6eb;border-radius:11px;background:#fff;color:#30294a;font:13px Arial,sans-serif;resize:vertical}
+#fuqSmsPanel .sms-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#fuqSmsPanel button{border:0;border-radius:10px;padding:11px 14px;background:#7654c8;color:#fff;font-weight:750;font-size:12px}
+#fuqSmsPanel button.alt{background:#eee8f8;color:#604697;border:1px solid #e1d8f1}
+#fuqSmsPanel .sms-actions{display:flex;gap:8px;margin-top:10px}#fuqSmsPanel .sms-actions button{flex:1}
+`;
+document.head.appendChild(smsStyle);
+const smsOverlay=document.createElement("div");smsOverlay.id="fuqSmsOverlay";
+smsOverlay.innerHTML=`<div id="fuqSmsPanel" role="dialog" aria-modal="true"><div class="sms-top"><div><small style="color:#856cb3;font-weight:800;letter-spacing:1px">FIN UNIQ · MESSAGE IMPORT</small><h2>Import SMS / Payment Message</h2></div><button class="alt" id="fuqSmsClose" aria-label="Close">×</button></div><p>Paste a bank, UPI or wallet transaction message, or share one from your messaging app. Extraction happens on this device. Review every field before saving.</p><textarea id="fuqSmsText" placeholder="Paste the complete payment SMS here…"></textarea><div class="sms-actions"><button class="alt" id="fuqSmsClear">Clear</button><button id="fuqSmsExtract">Extract details</button></div><p id="fuqSmsStatus" aria-live="polite"></p></div>`;
+document.body.appendChild(smsOverlay);
+function openSms(text){smsOverlay.classList.add("open");document.body.style.overflow="hidden";if(typeof text==="string"&&text.trim())$("fuqSmsText").value=text.trim();$("fuqSmsStatus").textContent="No SMS is saved automatically. Extract and review the detected details."}
+function closeSms(){smsOverlay.classList.remove("open");document.body.style.overflow="";}
+$("fuqSmsClose").onclick=closeSms;smsOverlay.onclick=e=>{if(e.target===smsOverlay)closeSms()};
+$("fuqSmsClear").onclick=()=>{$("fuqSmsText").value="";$("fuqSmsStatus").textContent="Message cleared."};
+$("fuqSmsExtract").onclick=()=>{const message=$("fuqSmsText").value.trim();if(message.length<12){$("fuqSmsStatus").textContent="Paste a complete transaction message first.";return;}try{parsed=parseText(message,"SMS message","txt");file={name:"SMS message"};queue=[];closeSms();showReview();}catch(e){$("fuqSmsStatus").textContent="Could not extract this message. Check the text and try again."}};
+window.FinUniQReceiveSharedText=function(text){openSms(String(text||""));};
 const fab=document.createElement("button");fab.id="fuqBillFab";fab.textContent="▧  Scan a bill";fab.style.display="none";document.body.appendChild(fab);
 function addHeaderScannerActions(){
  const heading=document.querySelector("#transactions .tx-entry-heading");
@@ -48,11 +69,13 @@ function addHeaderScannerActions(){
  actions.style.cssText="display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 auto;";
  const make=(id,label,svg,bg,color)=>{const b=document.createElement("button");b.id=id;b.type="button";b.setAttribute("aria-label",label);b.setAttribute("title",label);b.innerHTML=svg;b.style.cssText="width:36px;height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #E1D7F0;border-radius:10px;background:"+bg+";color:"+color+";padding:7px;cursor:pointer;";return b};
  const scan=make("fuqHeaderScanButton","Scan a bill",'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><rect x="7" y="7" width="10" height="10" rx="2"/><circle cx="12" cy="12" r="2"/></svg>',"#F0EBFC","#65409A");
+ const sms=make("fuqHeaderSmsButton","Import SMS or payment message",'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.7a2.5 2.5 0 0 1-1-1.8z"/><path d="M8 8h8M8 12h5"/></svg>',"#F3EDFF","#7654C8");
  const upload=make("fuqHeaderUploadButton","Upload bill image or file",'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>',"#EAF2FF","#2864A0");
- actions.append(scan,upload);
+ actions.append(scan,upload,sms);
  heading.appendChild(actions);
  scan.addEventListener("click",()=>{open();setTimeout(()=>$("fuqBillCameraInput").click(),180)});
  upload.addEventListener("click",()=>{open();setTimeout(()=>$("fuqBillBrowse").click(),100)});
+ sms.addEventListener("click",()=>openSms());
 }
 addHeaderScannerActions();
 function updateCategories(selected,subselected){const type=$("fuqBillType").value;const list=type==="Income"?incomeCats:expenseCats;$("fuqBillCategory").innerHTML=list.map(c=>'<option>'+c+'</option>').join("");if(selected&&list.includes(selected))$("fuqBillCategory").value=selected;updateSubcategories(subselected)}

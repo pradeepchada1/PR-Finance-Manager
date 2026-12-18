@@ -41,13 +41,16 @@ overlay.innerHTML=`<div id="fuqBillPanel" role="dialog" aria-modal="true"><div c
 document.body.appendChild(overlay);
 const fab=document.createElement("button");fab.id="fuqBillFab";fab.textContent="▧  Scan a bill";fab.style.display="none";document.body.appendChild(fab);
 function addHeaderScannerActions(){
- const actions=document.querySelector("header .header-actions");
- if(!actions||document.getElementById("fuqHeaderScanButton"))return;
- const make=(id,label,svg)=>{const b=document.createElement("button");b.id=id;b.type="button";b.setAttribute("aria-label",label);b.setAttribute("title",label);b.innerHTML=svg;b.style.cssText="width:36px;height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;background:#F0EBFC;color:#6246A7;padding:7px;cursor:pointer;";return b};
- const scan=make("fuqHeaderScanButton","Scan a bill",'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M7 9h10v7H7z"/><path d="M9 12h6"/></svg>');
- const upload=make("fuqHeaderUploadButton","Upload bill image or file",'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>');
- const search=Array.from(actions.querySelectorAll("button")).find(b=>(b.getAttribute("aria-label")||"").toLowerCase().includes("search"));
- if(search){actions.insertBefore(scan,search);actions.insertBefore(upload,search)}else{actions.append(scan,upload)}
+ const heading=document.querySelector("#transactions .tx-entry-heading");
+ if(!heading||document.getElementById("fuqHeaderScanButton"))return;
+ const actions=document.createElement("div");
+ actions.className="fuq-transaction-scan-actions";
+ actions.style.cssText="display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 auto;";
+ const make=(id,label,svg,bg,color)=>{const b=document.createElement("button");b.id=id;b.type="button";b.setAttribute("aria-label",label);b.setAttribute("title",label);b.innerHTML=svg;b.style.cssText="width:36px;height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #E1D7F0;border-radius:10px;background:"+bg+";color:"+color+";padding:7px;cursor:pointer;";return b};
+ const scan=make("fuqHeaderScanButton","Scan a bill",'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><rect x="7" y="7" width="10" height="10" rx="2"/><circle cx="12" cy="12" r="2"/></svg>',"#F0EBFC","#65409A");
+ const upload=make("fuqHeaderUploadButton","Upload bill image or file",'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>',"#EAF2FF","#2864A0");
+ actions.append(scan,upload);
+ heading.appendChild(actions);
  scan.addEventListener("click",()=>{open();setTimeout(()=>$("fuqBillCameraInput").click(),180)});
  upload.addEventListener("click",()=>{open();setTimeout(()=>$("fuqBillBrowse").click(),100)});
 }

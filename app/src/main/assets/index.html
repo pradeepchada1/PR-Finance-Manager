@@ -5034,6 +5034,26 @@ renderTasks.forEach((task, index) => {
   }
 });
  try { renderFinUniQDashboardV13(monthlyIncome,regularExpenses,loanTotals,inv); } catch(error) { console.error("Fin UniQ Dashboard 2.0 rendering failed:",error); }
+
+ // Re-apply the Financial Health Score after every dashboard widget has
+ // rendered. This prevents a later dashboard refresh from leaving the
+ // visible score placeholders untouched or blank.
+ try {
+  const scoreNode=document.getElementById("health");
+  const ratingNode=document.getElementById("healthRatingText");
+  const ringNode=document.getElementById("healthRing");
+  const scoreValue=Number(window.FinUniQOverallHealthScore?.score);
+  if(Number.isFinite(scoreValue)){
+   const safeScore=Math.max(0,Math.min(100,Math.round(scoreValue)));
+   const tier=getFinUniQHealthTier(safeScore);
+   if(scoreNode){scoreNode.textContent=String(safeScore);scoreNode.style.setProperty("color",tier.color,"important");}
+   if(ratingNode){ratingNode.textContent=tier.label;ratingNode.style.setProperty("color",tier.color,"important");}
+   if(ringNode){ringNode.style.background="conic-gradient("+tier.color+" 0% "+safeScore+"%, #E6E3ED "+safeScore+"% 100%)";ringNode.setAttribute("aria-valuenow",String(safeScore));}
+  }else{
+   console.warn("Fin UniQ Financial Health Score was not calculated; check saved finance data.");
+  }
+ }catch(error){console.error("Fin UniQ Financial Health Score refresh failed:",error);}
+
  if(el("settingIncome"))el("settingIncome").value=data.income;
  if(el("settingName"))el("settingName").value=data.userName||"";
  if(el("settingDateOfBirth"))el("settingDateOfBirth").value=data.dateOfBirth||"";
@@ -12799,6 +12819,19 @@ function renderReports(){
  const detailedExpenseCategories={...expenseCategories};
  delete detailedExpenseCategories["Daily Expenses"];
 
+ // Resolve expense subcategories through one compatibility helper so the
+ // chart aggregation and transaction drilldown always use identical fields.
+ const getFinUniQExpenseSubcategory=t=>{
+  const values=[
+   t?.transactionSubcategory,t?.subcategory,t?.subCategory,
+   t?.transactionSubCategory,t?.expenseSubcategory,t?.expenseSubCategory,
+   t?.expenseCategory,t?.expense_category,t?.subCategoryName,
+   t?.subcategoryName,t?.transaction_subcategory
+  ];
+  const found=values.map(value=>String(value||"").trim()).find(Boolean);
+  return found||"Other";
+ };
+
  monthly.forEach(t=>{
   const type=String(t.type||"").toLowerCase();
   const category=String(t.category||"Other");
@@ -12810,9 +12843,7 @@ function renderReports(){
    category.toLowerCase()==="daily expenses" &&
    amount>0
   ){
-   const mainCategory=String(
-    t.transactionSubcategory||t.subcategory||"Other"
-   ).trim()||"Other";
+   const mainCategory=getFinUniQExpenseSubcategory(t);
    addCategory(detailedExpenseCategories,mainCategory,amount);
   }
  });
@@ -13174,22 +13205,18 @@ let chartHTML=`
       if(categoryName==="Loan Part-Payment")return role==="loan_prepayment";
       // Daily Expenses is a form-group label; reports display its
       // selected subcategory (for example Shopping or Food) instead.
-      if(type==="expense"&&isSpendingExpense(t)){
-       // Match both the saved main category and every supported legacy
-       // subcategory field. This keeps Shopping (and other Daily Expenses
-       // subcategories) linked to the exact transactions used in the chart.
+      if(type==="expense"){
+       // Use the same canonical subcategory resolver as the chart above.
+       // Also match records where the category itself stores the selected
+       // subcategory (including older imported transaction formats).
        const norm=value=>String(value||"").trim().toLowerCase().replace(/\\s+/g," ");
        const selected=norm(categoryName);
        const main=norm(category);
-       const subcategoryValues=[
-        t.transactionSubcategory,t.subcategory,t.subCategory,
-        t.transactionSubCategory,t.expenseSubcategory,t.expenseCategory
-       ].map(norm).filter(Boolean);
-       if(main===selected)return true;
-       if(main==="daily expenses"&&subcategoryValues.includes(selected))return true;
-       // Older records may store the chosen expense subcategory directly
-       // in one of the subcategory fields even when the main group differs.
-       if(subcategoryValues.includes(selected)&&!main.includes("loan"))return true;
+       const sub=norm(getFinUniQExpenseSubcategory(t));
+       const role=String(t.transactionRole||"").toLowerCase();
+       const excluded=["card_settlement","loan_prepayment","refund","card_refund"];
+       if(excluded.includes(role))return false;
+       if(main===selected||sub===selected)return true;
        return false;
       }
       return false;

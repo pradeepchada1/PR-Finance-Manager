@@ -51,11 +51,11 @@ jobs:
               if not html_path.exists():
                   continue
               source = html_path.read_text(encoding="utf-8")
-              scripts = re.findall(r"<script\\b([^>]*)>(.*?)</script\\s*>", source, flags=re.I | re.S)
+              scripts = re.findall(r"<script\b([^>]*)>(.*?)</script\s*>", source, flags=re.I | re.S)
               for index, (attributes, body) in enumerate(scripts):
-                  if not body.strip() or re.search(r"\\bsrc\\s*=", attributes, flags=re.I):
+                  if not body.strip() or re.search(r"\bsrc\s*=", attributes, flags=re.I):
                       continue
-                  if re.search(r"""\\btype\\s*=\\s*["']application/(?:ld\\+)?json""", attributes, flags=re.I):
+                  if re.search(r"""\btype\s*=\s*["']application/(?:ld\+)?json""", attributes, flags=re.I):
                       continue
                   script_path = pathlib.Path(tempfile.gettempdir()) / f"finuniq-{html_path.stem}-{index}.js"
                   script_path.write_text(body, encoding="utf-8")

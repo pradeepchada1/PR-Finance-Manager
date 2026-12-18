@@ -3033,8 +3033,9 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   <button class="fuq-drawer-close" type="button" aria-label="Close navigation menu" onclick="toggleFinUniQDrawer(false)">×</button>
  </div>
  <button class="fuq-drawer-search" type="button" onclick="navigateFinUniQDrawer('globalSearch')" aria-label="Search anything"><span>⌕</span><span>Search anything</span><kbd>⌘ K</kbd></button>
+ <div class="fuq-drawer-section-label">MAIN MENU</div>
  <nav class="fuq-drawer-links" aria-label="Main menu">
-  <button type="button" data-page="dashboard" onclick="navigateFinUniQDrawer('dashboard')"><span class="fuq-drawer-icon">⌂</span>Home</button>
+  <button type="button" class="is-current" data-page="dashboard" onclick="navigateFinUniQDrawer('dashboard')"><span class="fuq-drawer-icon">⌂</span>Home</button>
   <button type="button" data-page="transactions" onclick="navigateFinUniQDrawer('transactions')"><span class="fuq-drawer-icon">⇄</span>Transactions</button>
   <button type="button" data-page="investments" onclick="navigateFinUniQDrawer('investments')"><span class="fuq-drawer-icon">◈</span>Investments</button>
   <button type="button" data-page="loans" onclick="navigateFinUniQDrawer('loans')"><span class="fuq-drawer-icon">▣</span>Loans</button>
@@ -17107,5 +17108,24 @@ header .header-actions button.is-active[aria-label="Fin UniQ AI"] .header-ai-lab
 </style>
 
 
+<style id="fuq-drawer-menu-demo-approved">
+/* Main drawer destinations styled to match the approved compact lavender menu demo. */
+.fuq-navigation-drawer{background:#F5F1FC!important;color:#29233B!important;padding:14px 12px calc(18px + env(safe-area-inset-bottom))!important}
+.fuq-drawer-top{background:#fff!important;margin:-14px -12px 0!important;padding:17px 18px!important;min-height:58px!important;border-bottom:1px solid #E9E2F2!important}
+.fuq-drawer-brand{gap:0!important;font-size:18px!important;color:#29233B!important}
+.fuq-drawer-brand-mark{display:none!important}
+.fuq-drawer-brand strong{font-weight:800!important}
+.fuq-drawer-close{background:transparent!important;color:#7760B5!important;font-size:24px!important}
+.fuq-drawer-search{display:none!important}
+.fuq-drawer-section-label{padding:17px 12px 12px!important;color:#9489A9!important;font-size:10px!important;font-weight:800!important;letter-spacing:1.4px!important}
+.fuq-navigation-drawer nav.fuq-drawer-links{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;width:100%!important;margin:0!important;padding:0!important}
+.fuq-navigation-drawer .fuq-drawer-links button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:15px!important;width:100%!important;min-height:48px!important;height:48px!important;padding:0 14px!important;margin:0!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#514966!important;text-align:left!important;font-size:14px!important;font-weight:650!important;line-height:1.2!important}
+.fuq-navigation-drawer .fuq-drawer-links button .fuq-drawer-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:23px!important;min-width:23px!important;flex:0 0 23px!important;color:#8069B7!important;font-size:21px!important;font-weight:500!important;line-height:1!important}
+.fuq-navigation-drawer .fuq-drawer-links button.is-current,.fuq-navigation-drawer .fuq-drawer-links button:focus-visible{background:#E9E1FA!important;color:#6948B4!important;outline:none!important}
+.fuq-navigation-drawer .fuq-drawer-links button.is-current .fuq-drawer-icon{color:#6948B4!important}
+.fuq-navigation-drawer .fuq-drawer-links button:active{background:#E4DAF7!important}
+.fuq-drawer-bottom{margin-top:auto!important}
+@media(max-width:360px){.fuq-navigation-drawer .fuq-drawer-links button{min-height:46px!important;height:46px!important;font-size:13px!important}}
+</style>
 </body>
 </html>

@@ -3038,17 +3038,18 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
     </div>
 
     <div class="fuq-health">
-      <div class="fuq-health-label"><span>Financial<br>Health<br>Score</span></div>
-      <div class="fuq-health-score-wrap">
+      <div class="fuq-health-heading">Financial Health Score</div>
+      <div class="fuq-health-content">
         <div class="fuq-health-ring" id="healthRing" role="progressbar" aria-label="Financial health score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <span id="healthBarFill" aria-hidden="true"></span>
           <div class="fuq-health-ring-center">
             <strong id="health">--</strong>
-            <span class="fuq-health-fraction-line" aria-hidden="true"></span>
-            <small class="fuq-health-denominator">100</small>
           </div>
         </div>
-        <small id="healthRatingText" class="fuq-health-rating">--</small>
+        <div class="fuq-health-rating-block">
+          <strong id="healthRatingText" class="fuq-health-rating">--</strong>
+          <small>Out of 100</small>
+        </div>
       </div>
     </div>
   </div>
@@ -16726,6 +16727,91 @@ render();
  #dashboard .fuq-health-ring{flex-basis:42px!important;width:42px!important;height:42px!important}
  #dashboard .fuq-health-ring-center strong{font-size:13px!important}
  #dashboard #healthRatingText{font-size:7px!important}
+}
+</style>
+
+
+<style id="fuq-financial-health-approved-side-rating">
+/* Approved dashboard layout: title above, score in circle, rating alongside. */
+#dashboard .fuq-welcome{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:7px!important;
+}
+#dashboard .fuq-welcome-copy{flex:1 1 auto!important;min-width:0!important;width:auto!important}
+#dashboard .fuq-health{
+ flex:0 0 176px!important;width:176px!important;min-width:176px!important;max-width:176px!important;
+ height:88px!important;min-height:88px!important;max-height:88px!important;
+ margin:0!important;padding:5px 7px!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:6px!important;text-align:center!important;overflow:visible!important;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;outline:0!important;
+}
+#dashboard .fuq-health-heading{
+ display:block!important;width:100%!important;margin:0!important;padding:0!important;
+ color:#34415D!important;font-size:10px!important;font-weight:800!important;
+ line-height:1.1!important;text-align:center!important;white-space:nowrap!important;
+}
+#dashboard .fuq-health-content{
+ width:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:9px!important;min-width:0!important;
+}
+#dashboard .fuq-health-ring{
+ position:relative!important;flex:0 0 50px!important;width:50px!important;height:50px!important;
+ min-width:50px!important;min-height:50px!important;max-width:50px!important;max-height:50px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:4px!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:50%!important;
+}
+#dashboard .fuq-health-ring-center{
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ background:#FFFFFF!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:50%!important;
+}
+#dashboard .fuq-health-ring-center strong,
+#dashboard #health{
+ display:block!important;margin:0!important;padding:0!important;
+ font-size:19px!important;line-height:1!important;font-weight:900!important;
+}
+#dashboard .fuq-health-rating-block{
+ flex:0 0 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:center!important;gap:4px!important;text-align:left!important;
+}
+#dashboard #healthRatingText{
+ display:block!important;margin:0!important;padding:0!important;
+ font-size:15px!important;line-height:1.1!important;font-weight:850!important;
+ text-align:left!important;white-space:nowrap!important;
+}
+#dashboard .fuq-health-rating-block small{
+ display:block!important;margin:0!important;padding:0!important;
+ color:#737D91!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;
+}
+#dashboard #healthBarFill{display:none!important}
+@media(max-width:599px){
+ #dashboard .fuq-health{
+  flex:0 0 166px!important;width:166px!important;min-width:166px!important;max-width:166px!important;
+  height:88px!important;min-height:88px!important;max-height:88px!important;padding:5px 3px!important;
+ }
+ #dashboard .fuq-health-heading{font-size:9px!important}
+ #dashboard .fuq-health-content{gap:7px!important}
+ #dashboard .fuq-health-ring{
+  flex-basis:46px!important;width:46px!important;height:46px!important;min-width:46px!important;
+  min-height:46px!important;max-width:46px!important;max-height:46px!important;
+ }
+ #dashboard .fuq-health-ring-center strong,#dashboard #health{font-size:18px!important}
+ #dashboard #healthRatingText{font-size:14px!important}
+ #dashboard .fuq-health-rating-block small{font-size:9px!important}
+}
+@media(max-width:360px){
+ #dashboard .fuq-health{
+  flex-basis:154px!important;width:154px!important;min-width:154px!important;max-width:154px!important;
+ }
+ #dashboard .fuq-health-heading{font-size:8px!important}
+ #dashboard .fuq-health-content{gap:5px!important}
+ #dashboard .fuq-health-ring{
+  flex-basis:42px!important;width:42px!important;height:42px!important;min-width:42px!important;
+  min-height:42px!important;max-width:42px!important;max-height:42px!important;
+ }
+ #dashboard .fuq-health-rating-block small{font-size:8px!important}
 }
 </style>
 

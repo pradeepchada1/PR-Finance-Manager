@@ -2937,15 +2937,16 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 #investments .fuq-mf-shortcut{
  flex:0 0 auto;width:154px;min-height:48px;margin:0;padding:6px 8px;
  display:flex;align-items:center;gap:7px;text-align:left;
- border:1px solid rgba(233,185,79,.58);border-radius:11px;
- background:linear-gradient(110deg,#24466b 0%,#142f50 60%,#0a1c34 100%);
- color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.16);
+ border:1px solid #DED3F5;border-radius:11px;
+ background:#F7F3FF;color:#7654C8;box-shadow:0 2px 8px rgba(65,45,110,.08);
 }
 #investments .fuq-mf-shortcut-icon{
- width:29px;height:29px;flex:0 0 29px;display:flex;
- align-items:center;justify-content:center;border-radius:8px;
- background:linear-gradient(145deg,#51472f,#302d25);
- border:1px solid rgba(233,185,79,.48);font-size:16px;
+ width:21px;height:21px;flex:0 0 21px;display:flex;
+ align-items:center;justify-content:center;border-radius:0;
+ background:transparent;border:0;padding:0;font-size:0;line-height:0;
+}
+#investments .fuq-mf-shortcut-icon svg{
+ display:block;width:21px;height:21px;flex:0 0 21px;
 }
 #investments .fuq-mf-shortcut-copy{display:block;min-width:0}
 #investments .fuq-mf-shortcut-copy strong{
@@ -2970,7 +2971,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
  #investments .fuq-investment-form-heading{gap:7px}
  #investments .fuq-investment-form-heading #investmentFormTitle{font-size:14px}
  #investments .fuq-mf-shortcut{width:139px;padding:6px;gap:5px}
- #investments .fuq-mf-shortcut-icon{width:26px;height:26px;flex-basis:26px;font-size:14px}
+ #investments .fuq-mf-shortcut-icon{width:21px;height:21px;flex-basis:21px}
  #investments .fuq-mf-shortcut-copy strong{font-size:9px}
  #investments .fuq-mf-shortcut-copy small{font-size:7px}
 }
@@ -3376,14 +3377,14 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
                 onclick="showPage('mfCalculator',null); showMFCalculator('SIP')"
                 aria-label="Open Mutual Fund Calculator">
                 <span class="fuq-mf-shortcut-icon" aria-hidden="true">
-                    <svg viewBox="0 0 64 64" width="40" height="40" fill="none">
-                        <g fill="currentColor">
+                    <svg viewBox="0 0 64 64" width="21" height="21" fill="none" aria-hidden="true">
+                        <g fill="#8060CB">
                             <rect x="5" y="39" width="9" height="19" rx="1"/>
                             <rect x="18" y="29" width="9" height="29" rx="1"/>
                             <rect x="31" y="34" width="9" height="24" rx="1"/>
                             <rect x="44" y="23" width="9" height="35" rx="1"/>
                         </g>
-                        <path d="M5 34 21 17 33 25 57 4M44 4h13v13" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M5 34 21 17 33 25 57 4M44 4h13v13" stroke="#8060CB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </span>
                 <span class="fuq-mf-shortcut-copy">

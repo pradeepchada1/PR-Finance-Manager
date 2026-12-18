@@ -28,20 +28,70 @@ class BillScannerBridge(context: Context, webView: WebView) {
     @JavascriptInterface
     fun recognizeImage(base64: String, requestId: String) {
         executor.execute {
+            var bitmap: Bitmap? = null
             try {
                 val bytes = decodePayload(base64, 18_000_000)
-                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                    ?: throw IllegalArgumentException("Image file could not be decoded")
-                try {
-                    val text = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0))).text
-                    deliver(requestId, text, null)
-                } finally {
-                    bitmap.recycle()
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                    throw IllegalArgumentException("Image file could not be decoded")
                 }
+                val maxDimension = maxOf(bounds.outWidth, bounds.outHeight)
+                var sampleSize = 1
+                while (maxDimension / sampleSize > 2600) sampleSize *= 2
+                val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+                bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                    ?: throw IllegalArgumentException("Image file could not be decoded")
+                val oriented = applyExifOrientation(bytes, bitmap!!)
+                if (oriented !== bitmap) {
+                    bitmap?.recycle()
+                    bitmap = oriented
+                }
+                val text = Tasks.await(
+                    recognizer.process(InputImage.fromBitmap(bitmap!!, 0))
+                ).text
+                if (text.isBlank()) {
+                    throw IllegalArgumentException("No text was detected. Retake the photo in good light and keep the full receipt in focus.")
+                }
+                deliver(requestId, text, null)
+            } catch (e: OutOfMemoryError) {
+                deliver(requestId, "", "This image is too large to process. Choose a smaller image or take a new photo.")
             } catch (e: Exception) {
                 deliver(requestId, "", e.message ?: "Image OCR failed")
+            } finally {
+                bitmap?.recycle()
             }
         }
+    }
+
+    private fun applyExifOrientation(bytes: ByteArray, source: Bitmap): Bitmap {
+        val orientation = try {
+            androidx.exifinterface.media.ExifInterface(bytes.inputStream())
+                .getAttributeInt(
+                    androidx.exifinterface.media.ExifInterface.TAG_ORIENTATION,
+                    androidx.exifinterface.media.ExifInterface.ORIENTATION_NORMAL
+                )
+        } catch (_: Exception) {
+            androidx.exifinterface.media.ExifInterface.ORIENTATION_NORMAL
+        }
+        val matrix = Matrix()
+        when (orientation) {
+            androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+            androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+            androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            androidx.exifinterface.media.ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+            androidx.exifinterface.media.ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+            androidx.exifinterface.media.ExifInterface.ORIENTATION_TRANSPOSE -> {
+                matrix.postScale(-1f, 1f)
+                matrix.postRotate(90f)
+            }
+            androidx.exifinterface.media.ExifInterface.ORIENTATION_TRANSVERSE -> {
+                matrix.postScale(-1f, 1f)
+                matrix.postRotate(270f)
+            }
+            else -> return source
+        }
+        return Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
     }
 
     @JavascriptInterface

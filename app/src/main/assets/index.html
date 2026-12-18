@@ -4797,12 +4797,17 @@ function showPage(id, button, fromBack = false) {
         return;
     }
 
-    // Close all pages, including the parent page.
-    document.querySelectorAll(".page").forEach(page => {
+    // Enforce exactly one visible app page. The hidden attribute is a
+    // second guard against legacy CSS accidentally exposing inactive pages.
+    document.querySelectorAll("main > .page").forEach(page => {
         page.classList.remove("active");
+        page.hidden = true;
+        page.setAttribute("aria-hidden", "true");
     });
 
     // Open only the requested page.
+    targetPage.hidden = false;
+    targetPage.removeAttribute("aria-hidden");
     targetPage.classList.add("active");
 
     // Keep the matching top-bar action highlighted for the active page.
@@ -17526,5 +17531,83 @@ body{min-height:100dvh;height:auto!important;overflow-y:auto!important;padding-b
  #dashboard .fuq-summary-grid{gap:4px!important}
 }
 </style>
+
+<style id="fuq-final-app-wide-layout-and-navigation-guard">
+/* Final app-wide layout guard: one active screen, normal document scrolling. */
+main > .page[hidden],
+main > .page:not(.active){display:none!important;visibility:hidden!important}
+main > .page.active:not([hidden]){display:block!important;visibility:visible!important}
+.page[aria-hidden="true"]{display:none!important}
+html,body{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important}
+body{
+ height:auto!important;min-height:100dvh!important;max-height:none!important;
+ overflow-y:auto!important;overscroll-behavior-y:auto!important;
+ padding:60px 0 calc(82px + env(safe-area-inset-bottom))!important;
+}
+main{
+ position:relative!important;inset:auto!important;float:none!important;
+ display:block!important;width:100%!important;max-width:900px!important;min-width:0!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0 auto!important;padding:12px 14px 24px!important;
+ overflow:visible!important;box-sizing:border-box!important;
+}
+main > .page{
+ display:none;position:relative!important;inset:auto!important;float:none!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;box-sizing:border-box!important;
+ overflow:visible!important;overflow-wrap:anywhere!important;
+}
+main > .page.active:not([hidden]){display:block!important}
+#dashboard.active{
+ display:block!important;position:relative!important;inset:auto!important;
+ width:100%!important;height:auto!important;min-height:0!important;
+ max-height:none!important;margin:0!important;padding:0!important;
+ overflow:visible!important;
+}
+.page>*{max-width:100%;min-width:0;box-sizing:border-box}
+.page img,.page svg,.page canvas,.page video{max-width:100%}
+.page table{width:100%;max-width:100%;overflow-x:auto}
+.page input,.page select,.page textarea{max-width:100%;min-width:0;box-sizing:border-box}
+nav{z-index:1100!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
+@media(max-width:599px){
+ body{
+  height:auto!important;min-height:100dvh!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  padding:60px 0 calc(82px + env(safe-area-inset-bottom))!important;
+ }
+ main{
+  position:relative!important;inset:auto!important;float:none!important;
+  width:100%!important;max-width:100%!important;height:auto!important;
+  min-height:0!important;max-height:none!important;margin:0!important;
+  padding:9px 10px 24px!important;overflow:visible!important;
+ }
+ main:has(#dashboard.active){
+  position:relative!important;top:auto!important;right:auto!important;
+  bottom:auto!important;left:auto!important;height:auto!important;
+  min-height:0!important;max-height:none!important;overflow:visible!important;
+ }
+ #dashboard.active{
+  display:block!important;width:100%!important;height:auto!important;
+  min-height:0!important;max-height:none!important;overflow:visible!important;
+  margin:0!important;padding:0!important;
+ }
+ #dashboard .fuq-welcome{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(108px,34%)!important;
+  width:100%!important;min-width:0!important;
+ }
+ #dashboard .fuq-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #dashboard .fuq-chart-layout{grid-template-columns:minmax(0,112px) minmax(0,1fr)!important}
+ #dashboard .fuq-chart-container{max-width:112px!important}
+ #dashboard .fuq-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+ main{padding-left:7px!important;padding-right:7px!important}
+ #dashboard .fuq-welcome{grid-template-columns:minmax(0,1fr) 104px!important;gap:5px!important}
+ #dashboard .fuq-health{max-width:104px!important}
+ #dashboard .fuq-summary-grid{gap:4px!important}
+}
+</style>
+
 </body>
 </html>

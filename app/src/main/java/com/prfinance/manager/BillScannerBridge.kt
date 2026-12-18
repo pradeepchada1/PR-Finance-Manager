@@ -49,15 +49,17 @@ class BillScannerBridge(context: Context, webView: WebView) {
         executor.execute {
             var temp: File? = null
             try {
-                val bytes = decodePayload(base64, 30_000_000)
+                val bytes = decodePayload(base64, 60_000_000)
                 temp = File.createTempFile("finuniq-bill-", ".pdf", appContext.cacheDir)
                 temp.writeBytes(bytes)
                 val output = StringBuilder()
                 ParcelFileDescriptor.open(temp, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
                     PdfRenderer(pfd).use { renderer ->
-                        for (index in 0 until minOf(renderer.pageCount, 8)) {
+                        val pageTexts = mutableListOf<Pair<Int, String>>()
+                        val pageLimit = minOf(renderer.pageCount, 50)
+                        for (index in 0 until pageLimit) {
                             renderer.openPage(index).use { page ->
-                                val scale = minOf(2.0f, 1800f / page.width.coerceAtLeast(1))
+                                val scale = minOf(2.2f, 2200f / page.width.coerceAtLeast(1))
                                 val bitmap = Bitmap.createBitmap(
                                     (page.width * scale).toInt().coerceAtLeast(1),
                                     (page.height * scale).toInt().coerceAtLeast(1),
@@ -68,8 +70,7 @@ class BillScannerBridge(context: Context, webView: WebView) {
                                     page.render(bitmap, null, matrix, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                                     val pageText = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0))).text
                                     if (pageText.isNotBlank()) {
-                                        output.append("\n--- Page ").append(index + 1).append(" ---\n")
-                                            .append(pageText).append('\n')
+                                        pageTexts.add(index + 1 to pageText)
                                     }
                                 } finally {
                                     bitmap.recycle()
@@ -78,8 +79,22 @@ class BillScannerBridge(context: Context, webView: WebView) {
                         }
                     }
                 }
-                if (output.isEmpty()) throw IllegalArgumentException("No readable text found in the first 8 PDF pages")
-                deliver(requestId, output.toString(), null)
+                val rankedPages = pageTexts
+                    .sortedByDescending { (_, text) ->
+                        val lower = text.lowercase()
+                        listOf("grand total", "amount payable", "net payable", "total amount", "invoice", "receipt", "bill no", "gstin", "date", "paid")
+                            .sumOf { keyword -> if (lower.contains(keyword)) 3 else 0 } +
+                            if (lower.contains("₹") || lower.contains("inr") || lower.contains("rs.")) 2 else 0
+                    }
+                    .take(8)
+                    .sortedBy { it.first }
+                rankedPages.forEach { (pageNumber, pageText) ->
+                    output.append("\n--- Page ").append(pageNumber).append(" ---\n")
+                        .append(pageText.take(18_000)).append('\n')
+                }
+                if (output.isEmpty()) throw IllegalArgumentException("No readable text found in the first $pageLimit PDF pages")
+                val note = if (renderer.pageCount > pageLimit) "\n[Only the first $pageLimit pages were scanned. Split the PDF to scan later pages.]" else ""
+                deliver(requestId, output.toString() + note, null)
             } catch (e: Exception) {
                 deliver(requestId, "", e.message ?: "PDF scan failed")
             } finally {

@@ -129,7 +129,8 @@ function parseText(text,name,ext){
  if(payment)confidence.payment="high";
  if(!payment&&/\b(?:visa|mastercard|rupay)\s+credit\b|\bcard\s*type\s*[:\-]?\s*credit\b|\bcredit\s+card\b/i.test(all)){payment="Credit Card";confidence.payment="high";}
  else if(!payment&&/\b(?:visa|mastercard|rupay)\s+debit\b|\bcard\s*type\s*[:\-]?\s*debit\b|\bdebit\s+card\b/i.test(all)){payment="Debit Card";confidence.payment="high";}
- else if(!payment&&/\bupi\b|paytm\s*(?:upi)?|phonepe|google\s*pay|gpay|bhim/i.test(all)){payment="UPI";confidence.payment="medium";}
+ else if(!payment&&/\bupi\b/i.test(all)){payment="UPI";confidence.payment="high";}
+ else if(!payment&&/paytm|phonepe|google\s*pay|gpay|bhim/i.test(all)){payment="UPI";confidence.payment="medium";}
  else if(!payment&&/\bcash\s+(?:payment|received|paid)\b|\bpaid\s+in\s+cash\b/i.test(all)){payment="Cash";confidence.payment="medium";}
  else if(!payment&&/\bNEFT\b|\bRTGS\b|\bIMPS\b|\bbank\s+transfer\b|\baccount\s+transfer\b/i.test(all)){payment="Bank Transfer";confidence.payment="high";}
  let date=dt(structured.date);
@@ -167,6 +168,10 @@ function parseText(text,name,ext){
  const paidLine=lines.find(line=>/\bpaid\s+at\b/i.test(line));
  if(!merchant&&paidLine){merchant=paidLine.replace(/^.*?\bpaid\s+at\b\s*/i,"").replace(/\s+\b(?:from|using|via)\b.*$/i,"").trim();if(merchant)confidence.merchant="high";}
  if(!merchant){
+  const payeeLine=lines.find(line=>/^\s*(?:paid\s+to|sent\s+to|transferred\s+to|merchant|payee|vendor|billed\s+by|sold\s+by)\s*[:\-]?/i.test(line));
+  if(payeeLine){merchant=payeeLine.replace(/^\s*(?:paid\s+to|sent\s+to|transferred\s+to|merchant|payee|vendor|billed\s+by|sold\s+by)\s*[:\-]?\s*/i,"").replace(/\s+\b(?:from|using|via|upi\s*id|transaction\s*id)\b.*$/i,"").trim();if(merchant)confidence.merchant="high";}
+ }
+ if(!merchant){
   const supplierIndex=lines.findIndex(line=>/supplier details|seller details|merchant details/i.test(line));
   if(supplierIndex>=0){
    const area=lines.slice(supplierIndex,supplierIndex+8);
@@ -177,7 +182,7 @@ function parseText(text,name,ext){
   }
  }
  if(!merchant){
-  const candidate=lines.slice(0,12).find(line=>line.length>3&&line.length<100&&!/^(scan\s*&\s*pay|paytm|phonepe|google pay|gpay|bhim|tax invoice|invoice|receipt|payment successful|order number|ticket|date|time|document type|customer copy|original copy)\b/i.test(line)&&!/(?:\b20\d{2}\b|₹|rs\.?\s|inr\s|gstin|phone|mobile|www\.|@)/i.test(line)&&!/\d{5,}/.test(line));
+  const candidate=lines.slice(0,12).find(line=>line.length>3&&line.length<100&&!/^(scan\s*&\s*pay|paytm|phonepe|google pay|gpay|bhim|tax invoice|invoice|receipt|payment successful|salary credited|salary received|order number|ticket|date|time|document type|customer copy|original copy|paid to|sent to)\b/i.test(line)&&!/(?:\b20\d{2}\b|₹|rs\.?\s|inr\s|gstin|phone|mobile|www\.|@)/i.test(line)&&!/\d{5,}/.test(line));
   if(candidate){merchant=candidate;confidence.merchant="medium";}
  }
  if(!merchant)merchant=String(name||"").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim();

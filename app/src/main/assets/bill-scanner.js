@@ -34,7 +34,7 @@ overlay.innerHTML=`<div id="fuqBillPanel" role="dialog" aria-modal="true"><div c
 <div id="fuqBillReview" style="display:none"><div class="status" id="fuqBillSource"></div><div class="grid">
 <div class="wide"><label>Transaction name</label><input id="fuqBillMerchant" autocomplete="off" placeholder="Merchant or payment description"></div>
 <div><label>Transaction date</label><input id="fuqBillDate" type="date"></div><div><label>Final amount (₹)</label><input id="fuqBillAmount" type="number" min="0" step=".01" inputmode="decimal"></div>
-<div><label>Payment method</label><select id="fuqBillPayment"><option value="">Not detected</option><option>Credit Card</option><option>Debit Card</option><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select></div><div><label>Type</label><select id="fuqBillType"><option>Expense</option><option>Income</option></select></div>
+<div><label>Payment method</label><select id="fuqBillPayment"><option value="">Not detected</option><option>Credit Card</option><option>Debit Card</option><option>UPI</option><option>Cash</option><option>Bank Transfer</option><option>Wallet</option><option>Cheque</option></select></div><div><label>Type</label><select id="fuqBillType"><option>Expense</option><option>Income</option></select></div>
 <div><label>Category</label><select id="fuqBillCategory"></select></div><div><label>Subcategory</label><select id="fuqBillSubcategory"></select></div></div>
 <div class="status" id="fuqBillDuplicate">Check the transaction name, date and final amount. Nothing is saved until you confirm.</div>
 <div class="actions"><button class="action alt" id="fuqBillBack">Back</button><button class="action" id="fuqBillSave">Confirm & add</button></div><p id="fuqBillQueue"></p></div>`;
@@ -129,10 +129,12 @@ function parseText(text,name,ext){
  if(payment)confidence.payment="high";
  if(!payment&&/\b(?:visa|mastercard|rupay)\s+credit\b|\bcard\s*type\s*[:\-]?\s*credit\b|\bcredit\s+card\b/i.test(all)){payment="Credit Card";confidence.payment="high";}
  else if(!payment&&/\b(?:visa|mastercard|rupay)\s+debit\b|\bcard\s*type\s*[:\-]?\s*debit\b|\bdebit\s+card\b/i.test(all)){payment="Debit Card";confidence.payment="high";}
+ else if(!payment&&/\bcheque\b|\bcheck\s+payment\b/i.test(all)){payment="Cheque";confidence.payment="high";}
+ else if(!payment&&/\bwallet\b|amazon\s*pay\s*balance|paytm\s*wallet|phonepe\s*wallet/i.test(all)){payment="Wallet";confidence.payment="high";}
  else if(!payment&&/\bupi\b/i.test(all)){payment="UPI";confidence.payment="high";}
  else if(!payment&&/paytm|phonepe|google\s*pay|gpay|bhim/i.test(all)){payment="UPI";confidence.payment="medium";}
  else if(!payment&&/\bcash\s+(?:payment|received|paid)\b|\bpaid\s+in\s+cash\b/i.test(all)){payment="Cash";confidence.payment="medium";}
- else if(!payment&&/\bNEFT\b|\bRTGS\b|\bIMPS\b|\bbank\s+transfer\b|\baccount\s+transfer\b/i.test(all)){payment="Bank Transfer";confidence.payment="high";}
+ else if(!payment&&/\bNEFT\b|\bRTGS\b|\bIMPS\b|\bbank\s+transfer\b|\baccount\s+transfer\b|\bnet\s*banking\b/i.test(all)){payment="Bank Transfer";confidence.payment="high";}
  let date=dt(structured.date);
  if(date)confidence.date="high";
  if(!date){

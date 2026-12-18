@@ -3121,6 +3121,43 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
  #reports .reports-premium-grid{grid-template-columns:1fr!important;}
 }
 </style>
+
+<style id="fuq-drawer-uniform-menu-typography-spacing">
+/* Use identical label size, row height and vertical spacing for every drawer action. */
+#fuq-navigation-drawer nav.fuq-drawer-links{
+ display:flex!important;flex-direction:column!important;gap:4px!important;
+}
+#fuq-navigation-drawer nav.fuq-drawer-links button,
+#fuq-navigation-drawer .fuq-drawer-bottom>button{
+ box-sizing:border-box!important;
+ display:flex!important;flex:0 0 43px!important;
+ align-items:center!important;justify-content:flex-start!important;
+ width:100%!important;height:43px!important;min-height:43px!important;max-height:43px!important;
+ margin:0!important;padding:0 13px!important;
+ gap:13px!important;border-radius:10px!important;
+ font-family:inherit!important;font-size:14px!important;font-weight:600!important;
+ line-height:1.2!important;text-align:left!important;white-space:nowrap!important;
+}
+#fuq-navigation-drawer .fuq-drawer-bottom{
+ display:flex!important;flex-direction:column!important;gap:4px!important;
+ margin-top:11px!important;padding-top:9px!important;
+}
+#fuq-navigation-drawer nav.fuq-drawer-links button .fuq-drawer-icon,
+#fuq-navigation-drawer .fuq-drawer-bottom>button .fuq-drawer-icon{
+ display:inline-flex!important;flex:0 0 23px!important;
+ align-items:center!important;justify-content:center!important;
+ width:23px!important;min-width:23px!important;height:24px!important;
+ margin:0!important;padding:0!important;font-size:20px!important;line-height:1!important;
+}
+@media(max-width:360px){
+ #fuq-navigation-drawer nav.fuq-drawer-links button,
+ #fuq-navigation-drawer .fuq-drawer-bottom>button{
+  flex-basis:43px!important;height:43px!important;min-height:43px!important;max-height:43px!important;
+  font-size:14px!important;
+ }
+}
+</style>
+
 </head>
 <body>
 

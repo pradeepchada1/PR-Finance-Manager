@@ -4195,6 +4195,8 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 </nav>
 
 <script>
+// Expose navigation immediately for inline controls and Android WebView callbacks.
+window.showPage = showPage;
 const KEY="pr_finance_data_v3";
 // Use the device's local date, not UTC.
 const today = () => {

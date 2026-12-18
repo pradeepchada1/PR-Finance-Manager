@@ -277,7 +277,7 @@ function parseText(text,name,ext){
  if(confidence.amount!=="high")warnings.push("amount");
  if(confidence.payment!=="high")warnings.push("payment method");
  if(confidence.category!=="high")warnings.push("category");
- return {merchant,date,amount,type,category,subcategory,payment,confidence,warnings};
+ return {merchant,date,amount,type,category,subcategory,payment,cardReference,confidence,warnings};
 }
 function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";const warnings=parsed.warnings||[];$("fuqBillSource").textContent="Source: "+file.name+" · "+(warnings.length?"Please verify: "+warnings.join(", ")+".":"Fields detected; verify before saving.")+" · Nothing is saved automatically.";
 $("fuqBillMerchant").value=parsed.merchant||"";$("fuqBillDate").value=parsed.date||"";$("fuqBillAmount").value=parsed.amount||"";$("fuqBillPayment").value=parsed.payment||"";$("fuqBillCard").value=parsed.cardReference||"";$("fuqBillType").value=parsed.type||"Expense";updateCategories(parsed.category,parsed.subcategory);$("fuqBillQueue").textContent=queue.length?queue.length+" more file(s) waiting":"One transaction will be created for this receipt.";checkDuplicate();["fuqBillMerchant","fuqBillDate","fuqBillAmount"].forEach(id=>$(id).oninput=checkDuplicate)}

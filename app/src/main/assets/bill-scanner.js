@@ -40,7 +40,19 @@ overlay.innerHTML=`<div id="fuqBillPanel" role="dialog" aria-modal="true"><div c
 <div class="status" id="fuqBillDuplicate">Review all values. Nothing is saved until you confirm.</div>
 <div class="actions"><button class="action alt" id="fuqBillBack">Back</button><button class="action" id="fuqBillSave">Confirm & add</button></div><p id="fuqBillQueue"></p></div></div>`;
 document.body.appendChild(overlay);
-const fab=document.createElement("button");fab.id="fuqBillFab";fab.textContent="▧  Scan a bill";document.body.appendChild(fab);
+const fab=document.createElement("button");fab.id="fuqBillFab";fab.textContent="▧  Scan a bill";fab.style.display="none";document.body.appendChild(fab);
+function addHeaderScannerActions(){
+ const actions=document.querySelector("header .header-actions");
+ if(!actions||document.getElementById("fuqHeaderScanButton"))return;
+ const make=(id,label,svg)=>{const b=document.createElement("button");b.id=id;b.type="button";b.setAttribute("aria-label",label);b.setAttribute("title",label);b.innerHTML=svg;b.style.cssText="width:36px;height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;background:#F0EBFC;color:#6246A7;padding:7px;cursor:pointer;";return b};
+ const scan=make("fuqHeaderScanButton","Scan a bill",'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M7 9h10v7H7z"/><path d="M9 12h6"/></svg>');
+ const upload=make("fuqHeaderUploadButton","Upload bill image or file",'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>');
+ const search=Array.from(actions.querySelectorAll("button")).find(b=>(b.getAttribute("aria-label")||"").toLowerCase().includes("search"));
+ if(search){actions.insertBefore(scan,search);actions.insertBefore(upload,search)}else{actions.append(scan,upload)}
+ scan.addEventListener("click",()=>{open();setTimeout(()=>$("fuqBillCameraInput").click(),180)});
+ upload.addEventListener("click",()=>{open();setTimeout(()=>$("fuqBillBrowse").click(),100)});
+}
+addHeaderScannerActions();
 function updateCategories(selected,subselected){const type=$("fuqBillType").value;const list=type==="Income"?incomeCats:type==="Investment"?investmentCats:expenseCats;$("fuqBillCategory").innerHTML=list.map(c=>'<option>'+c+'</option>').join("");if(selected&&list.includes(selected))$("fuqBillCategory").value=selected;updateSubcategories(subselected)}
 function updateSubcategories(selected){const cat=$("fuqBillCategory").value;const list=subcats[cat]||[];$("fuqBillSubcategory").innerHTML=list.length?list.map(c=>'<option>'+c+'</option>').join(""):'<option value="">Not applicable</option>';if(selected&&list.includes(selected))$("fuqBillSubcategory").value=selected}
 $("fuqBillType").onchange=()=>updateCategories();$("fuqBillCategory").onchange=()=>updateSubcategories();

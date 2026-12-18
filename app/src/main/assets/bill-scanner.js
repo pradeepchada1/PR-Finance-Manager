@@ -102,7 +102,7 @@ function parseText(text,name,ext){
  if(!amount){const candidates=lines.filter(x=>/(₹|rs\.?\s|inr\s)/i.test(x)&&!/(gstin|phone|mobile|invoice\s*(?:no|number)|taxable|discount|hsn|sac)/i.test(x)).flatMap(amounts);if(candidates.length===1)amount=candidates[0];}
  if(!amount){const pos=lines.filter(x=>/^\s*\+\s*\d[\d,.]*\s*$/.test(x));if(pos.length===1)amount=norm(pos[0]);}
  if(!amount){const pos=lines.filter(x=>/payment successful/i.test(x)).flatMap(x=>[...x.matchAll(/\+\s*([0-9][0-9,.]*)/g)].map(m=>norm(m[1]))).filter(Boolean);if(pos.length===1)amount=pos[0];}
- if(!amount)throw Error("Could not identify one reliable final amount. Please check the receipt and enter it manually.");
+ if(!amount)amount=""; // Leave uncertain amounts blank so the user can enter the verified figure.
  let merchant=String(structured.merchant||"").trim(),paid=lines.find(x=>/\bpaid at\b/i.test(x));
  if(!merchant&&paid)merchant=paid.replace(/^.*?\bpaid at\b\s*/i,"").replace(/\s+\b(?:from|using)\b.*$/i,"").trim();
  if(!merchant){const ix=lines.findIndex(x=>/supplier details/i.test(x));if(ix>=0){const area=lines.slice(ix,ix+6),legal=area.find(x=>/legal name\s*:/i.test(x));if(legal)merchant=(legal.match(/legal name\s*:\s*(.+?)(?:\s+legal name\s*:|$)/i)||[])[1]||"";if(!merchant){const dealer=area.find(x=>/dealer name\s*:/i.test(x));if(dealer)merchant=(dealer.match(/dealer name\s*:\s*(.+?)(?:\s+name\s*:|$)/i)||[])[1]||"";}}}

@@ -11538,21 +11538,47 @@ function recordCardPurchase(cardId){
 function recordCardRefund(cardId){
  const card=data.cards.find(c=>String(c.id)===String(cardId));
  if(!card)return alert("Credit card not found.");
- const purchases=(data.transactions||[]).filter(t=>t && t.paymentLinkType==="card_purchase" && String(t.paymentLinkId)===String(card.id));
- if(!purchases.length)return alert("No card purchases are available to refund.");
- const choices=purchases.map((t,i)=>`${i+1}. ${t.name} — ₹${Number(t.amount||0).toLocaleString("en-IN")} (${t.date||""})`).join("\n");
- const selected=prompt("Enter the purchase number to refund:\n"+choices);
- if(selected===null)return;
- const index=Number(selected)-1;
- if(!Number.isInteger(index)||index<0||index>=purchases.length)return alert("Select a valid purchase number.");
- const purchase=purchases[index];
- const alreadyRefunded=(data.transactions||[]).filter(t=>t && t.paymentLinkType==="card_refund" && String(t.refundOf)===String(purchase.id)).reduce((sum,t)=>sum+Number(t.amount||0),0);
- const refundable=Math.max(0,Number(purchase.amount||0)-alreadyRefunded);
- if(refundable<=0)return alert("This purchase has already been fully refunded.");
- const raw=prompt(`Refund amount (maximum ₹${refundable.toLocaleString("en-IN")}):`);
+
+ // Use the same purchase-link compatibility rules as the transaction form.
+ // This includes older purchases linked through cardId/creditCardId or role.
+ const allTransactions=Array.isArray(data.transactions)?data.transactions:[];
+ const purchases=allTransactions.filter(t=>isTransactionForCardPurchase(t,card))
+  .map(purchase=>{
+   const alreadyRefunded=allTransactions
+    .filter(t=>t && t.paymentLinkType==="card_refund" &&
+     String(t.refundOf)===String(purchase.id))
+    .reduce((sum,t)=>sum+Math.max(0,Number(t.amount)||0),0);
+   return {purchase,refundable:Math.max(0,Number(purchase.amount||0)-alreadyRefunded)};
+  })
+  .filter(item=>item.refundable>0);
+
+ if(!purchases.length)return alert("No refundable purchases found for this credit card.");
+
+ let selectedPurchase;
+ if(purchases.length===1){
+  selectedPurchase=purchases[0];
+ }else{
+  const choices=purchases.map((item,index)=>{
+   const purchase=item.purchase;
+   return `${index+1}. ${purchase.name||"Card purchase"} — ₹${item.refundable.toLocaleString("en-IN")} refundable (${purchase.date||"No date"})`;
+  }).join("\n");
+  const selected=prompt("Choose the purchase to refund by entering its number:\n\n"+choices);
+  if(selected===null)return;
+  const choice=String(selected).trim();
+  const numericChoice=Number(choice);
+  if(!choice || !Number.isInteger(numericChoice) || numericChoice<1 || numericChoice>purchases.length){
+   return alert("Enter a purchase number from 1 to "+purchases.length+". The refund amount is entered in the next step.");
+  }
+  selectedPurchase=purchases[numericChoice-1];
+ }
+
+ const purchase=selectedPurchase.purchase;
+ const refundable=selectedPurchase.refundable;
+ const raw=prompt(`Enter refund amount in ₹ (maximum ₹${refundable.toLocaleString("en-IN")}):`);
  if(raw===null)return;
- const amount=Number(raw);
- if(!Number.isFinite(amount)||amount<=0||amount>refundable)return alert("Enter a valid refund amount within the refundable balance.");
+ const amount=Number(String(raw).replace(/[,₹\\s]/g,""));
+ if(!Number.isFinite(amount)||amount<=0||amount>refundable)
+  return alert("Enter a valid refund amount within the refundable balance.");
  const record={id:uid(),name:"Refund: "+String(purchase.name||"Card purchase"),amount,type:"Income",category:"Other",date:today(),transactionRole:"card_refund",paymentLinkType:"card_refund",paymentLinkId:String(card.id),paymentCycleDate:purchase.paymentCycleDate||card.date||today(),refundOf:String(purchase.id)};
  FinUniQSaveTransactionRecord(record, true);
  recalculateCardPayments(card);

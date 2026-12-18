@@ -3282,14 +3282,16 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 </section>
 
 <section id="loans" class="page">
- <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;margin-bottom:12px;width:100%;min-width:0;">
-  <h2 style="margin:0;flex:1 1 auto;min-width:0;font-size:clamp(16px,4.5vw,20px);white-space:nowrap;">Advanced Loan Manager</h2>
-  <button class="btn secondary" style="padding:8px 9px;white-space:nowrap;flex:0 0 auto;font-size:12px;" onclick="showPage('loanCalculators',null)">
-   🧮 Loan Calculator
-  </button>
+ <div style="margin-bottom:12px;width:100%;">
+  <h2 style="margin:0;font-size:clamp(16px,4.5vw,20px);">Advanced Loan Manager</h2>
  </div>
  <div class="card" id="loanFormCard">
-   <h3>Add or Update Loan</h3>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;min-width:0;">
+   <h3 style="margin:0;flex:1;min-width:0;">Add or Update Loan</h3>
+   <button class="btn secondary" type="button" style="padding:7px 10px;white-space:nowrap;flex:0 0 auto;font-size:11px;" onclick="showPage('loanCalculators',null)">
+    🧮 Loan Calculator
+   </button>
+  </div>
   <label>Loan Name</label><input id="loanName" placeholder="Home loan">
   <div class="formgrid">
    <div><label>Calculated Outstanding Balance (₹)</label>
@@ -16598,3 +16600,18 @@ render();
 
 </body>
 </html>
+
+/* Fin UniQ Loan Manager readability and compact controls refinement */
+#loans .fuq-loan-overview-main small,
+#loans .fuq-loan-overview-stats small{color:#FFFFFF!important}
+#loans .fuq-loan-overview-main strong,
+#loans .fuq-loan-overview-stats b{color:#FFFFFF!important}
+#loans #loanFormCard #loanSaveButton{
+ display:inline-flex!important;align-items:center;justify-content:center;
+ width:auto!important;min-width:112px;padding:8px 16px!important;
+ font-size:12px!important;line-height:1.2!important;border-radius:9px!important;
+}
+@media(max-width:360px){
+ #loans #loanFormCard>div:first-child button{padding:7px 8px!important;font-size:10px!important}
+ #loans #loanFormCard>div:first-child h3{font-size:14px!important}
+}

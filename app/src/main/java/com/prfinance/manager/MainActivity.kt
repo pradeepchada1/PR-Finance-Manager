@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -16,6 +17,7 @@ import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebResourceRequest
@@ -199,6 +201,9 @@ class MainActivity : FragmentActivity() {
         }
 
         webView = WebView(this)
+        // Keep the launch transition on the app's lavender surface until local HTML is ready.
+        webView.setBackgroundColor(Color.rgb(243, 239, 251))
+        webView.visibility = View.INVISIBLE
 
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
@@ -262,6 +267,7 @@ class MainActivity : FragmentActivity() {
         url: String?
     ) {
         super.onPageFinished(view, url)
+        webView.visibility = View.VISIBLE
         requestNotificationPermissionIfNeeded()
     }
         }

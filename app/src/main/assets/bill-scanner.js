@@ -185,10 +185,25 @@ function parseText(text,name,ext){
   if(candidates.length===1){amount=candidates[0];confidence.amount="medium";}
  }
  if(!amount){
+  const smsAmountPatterns=[
+   /\\b(?:debited|credited|paid|spent|received|transferred)\\b[^\\n]{0,45}?(?:INR|Rs\\.?|₹)\\s*([0-9][0-9,.]*)/i,
+   /(?:INR|Rs\\.?|₹)\\s*([0-9][0-9,.]*)[^\\n]{0,35}\\b(?:debited|credited|paid|spent|received|transferred)\\b/i,
+   /\\b(?:amount|amt)\\s*[:\\-]?\\s*(?:INR|Rs\\.?|₹)?\\s*([0-9][0-9,.]*)/i
+  ];
+  for(const pattern of smsAmountPatterns){const match=all.match(pattern);if(match){amount=parseAmount(match[1]);if(amount){confidence.amount="medium";break;}}}
+ }
+ if(!amount){
   const positives=lines.flatMap(line=>[...line.matchAll(/(?:^|\s)\+\s*([0-9][0-9,.]*)/g)].map(m=>parseAmount(m[1]))).filter(Boolean);
   if(positives.length===1){amount=positives[0];confidence.amount="medium";}
  }
  let merchant=String(structured.merchant||"").trim();
+ if(!merchant&&/\\b(?:debited|credited|paid|spent|received|transferred)\\b/i.test(all)){
+  const smsPayee=all.match(/\\b(?:at|to)\\s+([A-Z][A-Z0-9 &.'_-]{2,70}?)(?=\\s+(?:on|via|using|from|for|ref|rrn|upi|txn|transaction|a\\/c|account)\\b|[.,;]|$)/i);
+  const smsSender=all.match(/\\bfrom\\s+(?!a\\/?c\\b|account\\b)([A-Z][A-Z0-9 &.'_-]{2,70}?)(?=\\s+(?:on|via|using|ref|rrn|upi|txn|transaction|a\\/c|account)\\b|[.,;]|$)/i);
+  const match=smsPayee||smsSender;
+  if(match){merchant=match[1].trim();confidence.merchant="medium";}
+ }
+
  if(merchant)confidence.merchant="high";
  const paidLine=lines.find(line=>/\bpaid\s+at\b/i.test(line));
  if(!merchant&&paidLine){merchant=paidLine.replace(/^.*?\bpaid\s+at\b\s*/i,"").replace(/\s+\b(?:from|using|via)\b.*$/i,"").trim();if(merchant)confidence.merchant="high";}

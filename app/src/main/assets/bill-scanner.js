@@ -58,7 +58,7 @@ function openSms(text){smsOverlay.classList.add("open");document.body.style.over
 function closeSms(){smsOverlay.classList.remove("open");document.body.style.overflow="";}
 $("fuqSmsClose").onclick=closeSms;smsOverlay.onclick=e=>{if(e.target===smsOverlay)closeSms()};
 $("fuqSmsClear").onclick=()=>{$("fuqSmsText").value="";$("fuqSmsStatus").textContent="Message cleared."};
-$("fuqSmsExtract").onclick=()=>{const message=$("fuqSmsText").value.trim();if(message.length<12){$("fuqSmsStatus").textContent="Paste a complete transaction message first.";return;}try{parsed=parseText(message,"SMS message","txt");file={name:"SMS message"};queue=[];closeSms();showReview();}catch(e){$("fuqSmsStatus").textContent="Could not extract this message. Check the text and try again."}};
+$("fuqSmsExtract").onclick=()=>{const message=$("fuqSmsText").value.trim();if(message.length<12){$("fuqSmsStatus").textContent="Paste a complete transaction message first.";return;}try{parsed=parseText(message,"SMS message","txt");file={name:"SMS message"};queue=[];closeSms();open();showReview();}catch(e){$("fuqSmsStatus").textContent="Could not extract this message. Check the text and try again."}};
 window.FinUniQReceiveSharedText=function(text){openSms(String(text||""));};
 const fab=document.createElement("button");fab.id="fuqBillFab";fab.textContent="▧  Scan a bill";fab.style.display="none";document.body.appendChild(fab);
 function addHeaderScannerActions(){

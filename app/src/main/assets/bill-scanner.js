@@ -34,7 +34,7 @@ overlay.innerHTML=`<div id="fuqBillPanel" role="dialog" aria-modal="true"><div c
 <div id="fuqBillReview" style="display:none"><div class="status" id="fuqBillSource"></div><div class="grid">
 <div class="wide"><label>Transaction name</label><input id="fuqBillMerchant" autocomplete="off" placeholder="Merchant or payment description"></div>
 <div><label>Transaction date</label><input id="fuqBillDate" type="date"></div><div><label>Final amount (₹)</label><input id="fuqBillAmount" type="number" min="0" step=".01" inputmode="decimal"></div>
-<div><label>Type</label><select id="fuqBillType"><option>Expense</option><option>Income</option></select></div>
+<div><label>Payment method</label><select id="fuqBillPayment"><option value="">Not detected</option><option>Credit Card</option><option>Debit Card</option><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select></div><div><label>Type</label><select id="fuqBillType"><option>Expense</option><option>Income</option></select></div>
 <div><label>Category</label><select id="fuqBillCategory"></select></div><div><label>Subcategory</label><select id="fuqBillSubcategory"></select></div></div>
 <div class="status" id="fuqBillDuplicate">Check the transaction name, date and final amount. Nothing is saved until you confirm.</div>
 <div class="actions"><button class="action alt" id="fuqBillBack">Back</button><button class="action" id="fuqBillSave">Confirm & add</button></div><p id="fuqBillQueue"></p></div>`;
@@ -100,9 +100,9 @@ function parseText(text,name,ext){
  if(!lines.length)throw Error("No readable receipt text found. Try a clearer, well-lit photo with the full receipt visible.");
  const all=lines.join("\n");
  const norm=v=>{let x=String(v||"").replace(/[₹,\s]/g,"").replace(/^(?:rs\.?|inr)/i,"").replace(/[^0-9.]/g,"");if(!x)return "";if(/^\d{1,3}\.\d{3}$/.test(x)){const p=x.split(".");x=p[0]+p[1];}const n=Number(x);return Number.isFinite(n)&&n>0?String(n):"";};
- const amounts=x=>[...String(x||"").matchAll(/(?:₹|rs\.?\s*|inr\s*)?([+]?\d[\d,]*(?:\.\d{1,2})?)/ig)].map(m=>norm(m[1])).filter(Boolean);
+ const amounts=x=>[...String(x||"").matchAll(/(?:₹|rs\.?\s*|inr\s*)?([+]?\d{1,3}(?:[,.]\d{3})+(?:[,.]\d{1,2})?|[+]?\d+(?:[,.]\d{1,2})?)/ig)].map(m=>norm(m[1])).filter(Boolean);
  const dt=x=>{let m;if((m=String(x).match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/)))return m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");if((m=String(x).match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/)))return m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");if((m=String(x).match(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[,]?\s+(20\d{2})\b/i))){const ms=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];return m[3]+"-"+String(ms.indexOf(m[2].slice(0,3).toLowerCase())+1).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");}return "";};
- let date=dt(structured.date);
+ let payment=String(structured.payment||"").trim();\n if(!payment&&/\\bvisa\\s+credit\\b|\\bmastercard\\s+credit\\b|\\bcard type\\s*[:\\-]?\\s*credit\\b|\\bcredit card\\b/i.test(all))payment="Credit Card";\n else if(!payment&&/\\bvisa\\s+debit\\b|\\bmastercard\\s+debit\\b|\\bcard type\\s*[:\\-]?\\s*debit\\b|\\bdebit card\\b/i.test(all))payment="Debit Card";\n else if(!payment&&/\\bupi\\b/i.test(all))payment="UPI";\n else if(!payment&&/\\bcash\\b/i.test(all))payment="Cash";\n let date=dt(structured.date);
  if(!date){for(const x of lines.filter(x=>/(payment date|paid at|paid on|invoice date|booking date|transaction date|date\s*time)/i.test(x))){date=dt(x);if(date)break;}}
  if(!date){for(const x of lines){if(/darshan date|service date|next service|due date|delivery date|valid till|expiry/i.test(x))continue;date=dt(x);if(date)break;}}
  let amount=norm(structured.amount);
@@ -137,19 +137,19 @@ function parseText(text,name,ext){
  else if(/electricity|water|internet|utility/.test(hay))subcategory="Utilities";
  else if(/\brent\b/.test(hay))subcategory="Rent";
  else if(/insurance/.test(hay))subcategory="Insurance";
- return {merchant,date,amount,type,category,subcategory};
+ return {merchant,date,amount,type,category,subcategory,payment};
 }
 function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";$("fuqBillSource").textContent="Source: "+file.name+" · essential fields only · verify before saving.";
-$("fuqBillMerchant").value=parsed.merchant||"";$("fuqBillDate").value=parsed.date||"";$("fuqBillAmount").value=parsed.amount||"";$("fuqBillType").value=parsed.type||"Expense";updateCategories(parsed.category,parsed.subcategory);$("fuqBillQueue").textContent=queue.length?queue.length+" more file(s) waiting":"One transaction will be created for this receipt.";checkDuplicate();["fuqBillMerchant","fuqBillDate","fuqBillAmount"].forEach(id=>$(id).oninput=checkDuplicate)}
+$("fuqBillMerchant").value=parsed.merchant||"";$("fuqBillDate").value=parsed.date||"";$("fuqBillAmount").value=parsed.amount||"";$("fuqBillPayment").value=parsed.payment||"";$("fuqBillType").value=parsed.type||"Expense";updateCategories(parsed.category,parsed.subcategory);$("fuqBillQueue").textContent=queue.length?queue.length+" more file(s) waiting":"One transaction will be created for this receipt.";checkDuplicate();["fuqBillMerchant","fuqBillDate","fuqBillAmount"].forEach(id=>$(id).oninput=checkDuplicate)}
 function getData(){const raw=localStorage.getItem(KEY);if(!raw)throw Error("Fin UniQ data store not found. No transaction was saved.");const d=JSON.parse(raw);if(!d||!Array.isArray(d.transactions))throw Error("Fin UniQ data structure is not recognized. No data changed.");return d}
 function matchDuplicate(d,m,date,a){return d.transactions.some(t=>String(t.description||t.name||t.merchant||"").trim().toLowerCase()===m.toLowerCase()&&String(t.date||"").slice(0,10)===date&&Math.abs(Number(t.amount)-a)<.01)}
 function checkDuplicate(){try{const d=getData(),m=$("fuqBillMerchant").value.trim(),date=$("fuqBillDate").value,a=Number($("fuqBillAmount").value),dup=matchDuplicate(d,m,date,a);$("fuqBillDuplicate").textContent=dup?"Possible duplicate: same merchant, date and amount. Confirm carefully.":"Review all values. Nothing is saved until you confirm.";$("fuqBillDuplicate").classList.toggle("warn",dup)}catch(e){$("fuqBillDuplicate").textContent=e.message;$("fuqBillDuplicate").classList.add("warn")}}
-function saveCurrent(){const merchant=$("fuqBillMerchant").value.trim(),date=$("fuqBillDate").value,amount=Number($("fuqBillAmount").value),type=$("fuqBillType").value,category=$("fuqBillCategory").value,subcategory=$("fuqBillSubcategory").value;
+function saveCurrent(){const merchant=$("fuqBillMerchant").value.trim(),date=$("fuqBillDate").value,amount=Number($("fuqBillAmount").value),paymentMethod=$("fuqBillPayment").value,type=$("fuqBillType").value,category=$("fuqBillCategory").value,subcategory=$("fuqBillSubcategory").value;
 if(!merchant||!date||!Number.isFinite(amount)||amount<=0){alert("Enter a transaction name, valid date and final amount.");return;}
 const allowed=type==="Income"?incomeCats:expenseCats;if(!allowed.includes(category)){alert("Select a valid transaction category.");return;}
 if(category==="Daily Expenses"&&!subcategory){alert("Select a subcategory.");return;}
 try{const d=getData(),dup=matchDuplicate(d,merchant,date,amount);if(dup&&!confirm("A similar transaction already exists. Add another anyway?"))return;
-const record={id:"bill-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),date,name:merchant,amount,type,category,transactionCategory:category,transactionSubcategory:subcategory||"",source:"bill_scanner",createdAt:new Date().toISOString()};
+const record={id:"bill-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),date,name:merchant,amount,type,category,transactionCategory:category,transactionSubcategory:subcategory||"",paymentMethod:paymentMethod||"",source:"bill_scanner",createdAt:new Date().toISOString()};
 if(type==="Expense"&&category==="Daily Expenses"){record.category=subcategory||"Other";record.transactionRole="daily_expense";}
 d.transactions.push(record);localStorage.setItem(KEY,JSON.stringify(d));savedCount++;$("fuqBillProgress").textContent="Saved "+merchant+" · ₹"+amount.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+" to Transactions.";parsed=null;file=null;processNext();
 }catch(e){alert(e.message||"Could not save transaction.");}}

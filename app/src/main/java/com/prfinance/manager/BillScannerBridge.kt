@@ -2,6 +2,7 @@ package com.prfinance.manager
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
@@ -29,8 +30,14 @@ class BillScannerBridge(context: Context, webView: WebView) {
         executor.execute {
             try {
                 val bytes = decodePayload(base64, 18_000_000)
-                val image = InputImage.fromByteArray(bytes, 0, bytes.size, 0)
-                deliver(requestId, Tasks.await(recognizer.process(image)).text, null)
+                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    ?: throw IllegalArgumentException("Image file could not be decoded")
+                try {
+                    val text = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0))).text
+                    deliver(requestId, text, null)
+                } finally {
+                    bitmap.recycle()
+                }
             } catch (e: Exception) {
                 deliver(requestId, "", e.message ?: "Image OCR failed")
             }

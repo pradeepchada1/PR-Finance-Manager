@@ -6741,6 +6741,41 @@ function fuqQuickSave(sourceId) {
   const date = document.getElementById("txDate");
   if (date && !date.value) date.value = today();
   const wasEditing = !!editingTransactionId;
+
+  // Warn before saving a likely duplicate Quick Add entry. This is a warning,
+  // not a block: the user can still confirm genuine repeat payments.
+  const normalizeDuplicateText = value => String(value || "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+  const quickSubcategory = sub?.value || parsed?.subcategory || "";
+  const quickRechargeValidity = Number(quickOptions?.querySelector("[data-fuq-recharge-validity]")?.value || parsed?.validity || 0);
+  const quickRechargeMobile = quickOptions?.querySelector("[data-fuq-recharge-mobile]")?.value.trim() || "";
+  const duplicate = !wasEditing && (Array.isArray(data.transactions) ? data.transactions : []).find(t => {
+    if (!t || String(t.date || "") !== quickDate || Number(t.amount) !== amount ||
+        String(t.type || "").toLowerCase() !== String(type).toLowerCase()) return false;
+    if (editingTransactionId && String(t.id) === String(editingTransactionId)) return false;
+    if (parsed?.category === "Recharge") {
+      if (String(t.transactionRole || "") !== "recharge") return false;
+      const oldRecharge = (Array.isArray(data.recharges) ? data.recharges : [])
+        .find(r => String(r.id) === String(t.rechargeId || t.paymentLinkId || ""));
+      if (quickRechargeValidity && Number(oldRecharge?.validity || 0) !== quickRechargeValidity) return false;
+      if (quickRechargeMobile && String(oldRecharge?.mobile || "") && String(oldRecharge.mobile) !== quickRechargeMobile) return false;
+      return true;
+    }
+    const oldName = normalizeDuplicateText(t.name);
+    const newName = normalizeDuplicateText(name);
+    const oldCategory = normalizeDuplicateText(t.transactionCategory || t.category);
+    return oldName === newName && oldCategory === normalizeDuplicateText(category);
+  });
+  if (duplicate) {
+    const duplicateDate = duplicate.date || quickDate;
+    const duplicateNote = parsed?.category === "Recharge"
+      ? "A recharge with the same amount, date and validity is already in your transactions."
+      : "A transaction with the same description, amount, category and date is already recorded.";
+    if (!window.confirm("Possible duplicate detected\\n\\n" + duplicateNote +
+      "\\n\\n" + (duplicate.name || name) + " — " + money(amount) +
+      "\\nDate: " + duplicateDate + "\\n\\nSave this transaction anyway?")) return;
+  }
+
   const rememberCorrection = !!quickOptions?.querySelector("[data-fuq-remember-correction]")?.checked;
   const correctionKeyword = String(parsed?.description || description || "").trim();
   const correctionSubcategory = sub?.value || "";

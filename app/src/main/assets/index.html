@@ -3167,20 +3167,15 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 
 
 <style id="fuq-dashboard-assets-to-monthly-overview-spacing">
-/* Keep a clear, compact and consistent transition from the three net-worth
-   summary cards into Monthly Overview on phones and larger screens. */
+/* Remove the unwanted vertical gap between the financial summary tiles
+   (Total Assets, Total Liabilities, Net Worth) and Monthly Overview. */
 #dashboard > .fuq-summary-grid{
   margin-top:0!important;
-  margin-bottom:10px!important;
+  margin-bottom:0!important;
+  padding-bottom:0!important;
 }
 #dashboard > .fuq-summary-grid + .fuq-overview-card{
   margin-top:0!important;
-}
-@media(max-width:599px){
-  #dashboard > .fuq-summary-grid{margin-bottom:9px!important}
-}
-@media(max-width:360px){
-  #dashboard > .fuq-summary-grid{margin-bottom:8px!important}
 }
 </style>
 

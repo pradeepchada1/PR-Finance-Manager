@@ -2996,6 +2996,8 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 .fuq-compact-add{display:flex;align-items:center;gap:7px;width:100%;min-width:0}
 .fuq-compact-add input{flex:1 1 auto;width:1%;min-width:0;min-height:44px;margin:0!important;padding:10px 12px!important;border:1px solid #D9CFE8!important;border-radius:10px!important;background:#fff!important;color:#172443!important;font-size:14px!important}
 .fuq-compact-add button{flex:0 0 auto;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:linear-gradient(135deg,#7654C8,#9878DF);color:#fff;font-size:13px;font-weight:750}
+.fuq-compact-preview{width:100%;margin-top:8px;padding:10px 11px;border:1px solid #E4DCF2;border-radius:11px;background:#FBF9FF;color:#51476B;font-size:11px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+.fuq-compact-preview strong{color:#65409A}
 .fuq-legacy-controls{display:none!important}
 #transactions .fuq-compact-card{margin-top:10px}
 @media(max-width:380px){.fuq-compact-card{padding:10px;gap:8px}.fuq-compact-add button{padding:0 14px}}
@@ -3106,9 +3108,10 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   <div class="fuq-compact-card" id="fuqDashboardQuickAdd">
    <div><strong>Quick Add</strong><small>Just type what you spent or received.</small></div>
    <div class="fuq-compact-add" id="fuqDashboardQuickEntry-box">
-  <input id="fuqDashboardQuickEntry" type="text" autocomplete="off" aria-label="Describe transaction" placeholder="e.g. Tea 30, Amazon 500, Salary 50000" onkeydown="if(event.key==='Enter'){event.preventDefault();fuqCompactQuickSave('fuqDashboardQuickEntry')}" />
+  <input id="fuqDashboardQuickEntry" type="text" autocomplete="off" aria-label="Describe transaction" placeholder="e.g. Tea 30, Amazon 500, Salary 50000" oninput="fuqCompactQuickPreview('fuqDashboardQuickEntry','fuqDashboardQuickPreview')" onkeydown="if(event.key==='Enter'){event.preventDefault();fuqCompactQuickSave('fuqDashboardQuickEntry')}" />
   <button type="button" onclick="fuqCompactQuickSave('fuqDashboardQuickEntry')">Save</button>
  </div>
+   <div id="fuqDashboardQuickPreview" class="fuq-compact-preview" aria-live="polite" style="display:none;"></div>
   </div>
 
   <!-- Financial Summary -->
@@ -3270,9 +3273,10 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
     <span style="font-size:22px;color:#7654c8;">⚡</span>
    </div>
    <div class="fuq-compact-add" id="fuqTransactionsQuickEntry-box">
-  <input id="fuqTransactionsQuickEntry" type="text" autocomplete="off" aria-label="Describe transaction" placeholder="e.g. Tea 30, Amazon 500, Salary 50000" onkeydown="if(event.key==='Enter'){event.preventDefault();fuqCompactQuickSave('fuqTransactionsQuickEntry')}" />
+  <input id="fuqTransactionsQuickEntry" type="text" autocomplete="off" aria-label="Describe transaction" placeholder="e.g. Tea 30, Amazon 500, Salary 50000" oninput="fuqCompactQuickPreview('fuqTransactionsQuickEntry','fuqTransactionsQuickPreview')" onkeydown="if(event.key==='Enter'){event.preventDefault();fuqCompactQuickSave('fuqTransactionsQuickEntry')}" />
   <button type="button" onclick="fuqCompactQuickSave('fuqTransactionsQuickEntry')">Save</button>
  </div>
+   <div id="fuqTransactionsQuickPreview" class="fuq-compact-preview" aria-live="polite" style="display:none;"></div>
    <div class="fuq-legacy-controls" aria-hidden="true">
    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
     <button type="button" class="btn" id="fuqQuickExpense" onclick="fuqQuickSetType('Expense')" style="padding:9px 5px;background:#7654c8;">− Expense</button>
@@ -6157,6 +6161,20 @@ function fuqSmartPreview() {
     "Date: " + date + "\n" +
     "Category: " + (parsed.type === "Expense" ? (parsed.category === "Bill" ? "Bill" : parsed.subcategory) : parsed.category) +
     (parsed.validity ? "\nValidity: " + parsed.validity + " days" + (expiry ? "\nExpected expiry: " + expiry.toLocaleDateString("en-IN") : "") : "");
+}
+
+function fuqCompactQuickPreview(sourceId, previewId) {
+  const source = document.getElementById(sourceId);
+  const target = document.getElementById("fuqSmartEntry");
+  const output = document.getElementById(previewId);
+  if (!source || !target || !output) return;
+  target.value = String(source.value || "").trim();
+  fuqQuickAppliedText = "";
+  fuqSmartPreview();
+  const legacyPreview = document.getElementById("fuqSmartPreview");
+  const text = String(legacyPreview?.textContent || "").trim();
+  output.textContent = text;
+  output.style.display = text ? "block" : "none";
 }
 
 function fuqCompactQuickSave(sourceId) {

@@ -6466,12 +6466,12 @@ function fuqQuickSave(sourceId) {
     const mobile = quickOptions?.querySelector("[data-fuq-recharge-mobile]")?.value.trim() || "";
     const operator = quickOptions?.querySelector("[data-fuq-recharge-operator]")?.value || "";
     const validity = Number(quickOptions?.querySelector("[data-fuq-recharge-validity]")?.value || parsed.validity || 0);
-    if (!/^\d{10}$/.test(mobile)) return alert("Enter a valid 10-digit mobile number.");
-    if (!operator) return alert("Select the mobile operator.");
-    if (!Number.isInteger(validity) || validity <= 0) return alert("Enter a valid recharge validity.");
+    if (mobile && !/^\d{10}$/.test(mobile)) return alert("If you enter a mobile number, use 10 digits.");
+    if (validity && (!Number.isInteger(validity) || validity <= 0)) return alert("Enter a valid recharge validity.");
+    // Mobile number and operator are optional in Quick Add; validity is retained when detected.
     if (el("txRechargeMobile")) el("txRechargeMobile").value = mobile;
     if (el("txRechargeOperator")) el("txRechargeOperator").value = operator;
-    if (el("txRechargeValidity")) el("txRechargeValidity").value = String(validity);
+    if (el("txRechargeValidity")) el("txRechargeValidity").value = validity ? String(validity) : "";
   }
   document.getElementById("txName").value = name;
   document.getElementById("txAmount").value = String(amount);
@@ -6984,37 +6984,25 @@ else if (typeLower === "expense" && category === "Recharge") {
 
   const isDth = subcategory === "DTH Recharge";
 
-  if (!identifier) {
-    return alert(
-      isDth
-        ? "Enter the DTH customer or account number."
-        : "Enter the mobile number."
-    );
+  // Recharge metadata is optional: Quick Add can save a simple recharge amount.
+  // Validate each detail only when the user supplies it.
+  if (identifier && !isDth && !/^\d{10}$/.test(identifier)) {
+    return alert("If you enter a mobile number, use 10 digits.");
   }
-
-  if (!isDth && !/^\d{10}$/.test(identifier)) {
-    return alert("Enter a valid 10-digit mobile number.");
+  if (identifier && isDth && identifier.length < 4) {
+    return alert("Enter a valid DTH customer or account number.");
   }
-
-  if (!operator) {
-    return alert("Select the operator.");
-  }
-
-  if (!Number.isInteger(validity) || validity <= 0) {
+  if (validity && (!Number.isInteger(validity) || validity <= 0)) {
     return alert("Enter a valid recharge validity.");
   }
 
-  const expiry = calculateRechargeExpiry(date, validity);
-
-  if (!expiry) {
-    return alert("Invalid recharge date or validity.");
-  }
-
-  const expiryDate = [
+  const expiry = validity > 0 ? calculateRechargeExpiry(date, validity) : null;
+  if (validity > 0 && !expiry) return alert("Invalid recharge date or validity.");
+  const expiryDate = expiry ? [
     expiry.getFullYear(),
     String(expiry.getMonth() + 1).padStart(2, "0"),
     String(expiry.getDate()).padStart(2, "0")
-  ].join("-");
+  ].join("-") : "";
 
   const rechargeId =
     existing?.rechargeId ||

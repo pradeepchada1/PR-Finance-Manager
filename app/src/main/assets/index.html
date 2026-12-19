@@ -4460,7 +4460,7 @@ const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const defaults={
  schemaVersion:3,income:0,userName:"",dateOfBirth:"",transactions:[],loans:[],investments:[],
- cards:[],bills:[],recharges:[],budgets:[],goals:[],created:today()
+ cards:[],bills:[],recharges:[],budgets:[],goals:[],quickAddLearning:[],created:today()
 };
 let data;
 
@@ -4508,6 +4508,8 @@ if (!Number.isFinite(Number(data.income)) || Number(data.income) < 0) {
 }
 if (typeof data.userName !== "string") data.userName = "";
 if (typeof data.dateOfBirth !== "string") data.dateOfBirth = "";
+if (!Array.isArray(data.quickAddLearning)) data.quickAddLearning = [];
+if (data.quickAddLearning.length > 100) data.quickAddLearning = data.quickAddLearning.slice(-100);
 if (typeof data.created !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.created)) {
   data.created = today();
 }
@@ -6244,6 +6246,30 @@ function fuqUpdateReminderVisibility() {
   fuqUpdateReminderFields();
 }
 
+
+function fuqNormalizeLearningText(value) {
+  return String(value || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function fuqFindLearnedQuickAdd(normalizedText) {
+  const text = fuqNormalizeLearningText(normalizedText);
+  const rules = Array.isArray(data.quickAddLearning) ? data.quickAddLearning : [];
+  return rules.slice().reverse().find(rule => {
+    const key = fuqNormalizeLearningText(rule && rule.keyword);
+    return key.length >= 3 && text.includes(key) &&
+      ["Expense","Income","Investment"].includes(rule.type) &&
+      typeof rule.category === "string" && rule.category;
+  }) || null;
+}
+function fuqRememberQuickAddCorrection(keyword, type, category, subcategory) {
+  const key = fuqNormalizeLearningText(keyword);
+  if (key.length < 3 || !["Expense","Income","Investment"].includes(type) || !category) return false;
+  if (!Array.isArray(data.quickAddLearning)) data.quickAddLearning = [];
+  data.quickAddLearning = data.quickAddLearning.filter(rule => fuqNormalizeLearningText(rule && rule.keyword) !== key);
+  data.quickAddLearning.push({keyword:key,type,category,subcategory:String(subcategory || ""),updatedAt:Date.now()});
+  if (data.quickAddLearning.length > 100) data.quickAddLearning = data.quickAddLearning.slice(-100);
+  return true;
+}
+
 function fuqParseSmartEntry(raw) {
   const text = String(raw || "").trim().replace(/[,₹]/g, " ");
   if (!text) return null;
@@ -6285,6 +6311,8 @@ function fuqParseSmartEntry(raw) {
   if (isSalary) return {amount,description:"Salary",type:"Income",category:"Salary",date:detectedDate};
   if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other",date:detectedDate};
 
+  const learned = fuqFindLearnedQuickAdd(normalized);
+  if (learned) return {amount,description:description || learned.keyword,type:learned.type,category:learned.category,subcategory:learned.subcategory || "",date:detectedDate,learned:true};
   const label = description.replace(/\b(please|paid|spent|for|on)\b/ig,"").trim() || "Expense";
   const electricity = /\b(electricity|electric|power)\s*(bill|charges?)?\b|\bcurrent bill\b/i.test(normalized);
   const myntra = /\b(myntra|mynta)\b/i.test(normalized);
@@ -6395,6 +6423,10 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
         <input data-fuq-recharge-validity type="number" min="1" step="1" value="${String(previous.validity || parsed.validity || "")}" style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
       </label>
     ` : ""}
+    <label style="grid-column:1/-1;display:flex;align-items:center;gap:7px;font-size:12px;color:#514765;">
+      <input data-fuq-remember-correction type="checkbox" style="width:16px;height:16px;margin:0;">
+      Remember my correction on this device for future entries
+    </label>
     <label style="grid-column:1/-1;display:flex;align-items:center;gap:7px;font-size:12px;color:#514765;">
       <input data-fuq-reminder-enabled type="checkbox" style="width:16px;height:16px;margin:0;" ${previous.reminder ? "checked" : ""}>
       Set an optional reminder for this entry
@@ -6597,7 +6629,10 @@ function fuqQuickSave(sourceId) {
   const date = document.getElementById("txDate");
   if (date && !date.value) date.value = today();
   const wasEditing = !!editingTransactionId;
-  const undoCollections = ["transactions", "bills", "cards", "loans", "investments", "recharges"];
+  const rememberCorrection = !!quickOptions?.querySelector("[data-fuq-remember-correction]")?.checked;
+  const correctionKeyword = String(parsed?.description || description || "").trim();
+  const correctionSubcategory = sub?.value || "";
+  const undoCollections = ["transactions", "bills", "cards", "loans", "investments", "recharges", "quickAddLearning"];
   const undoBefore = {};
   undoCollections.forEach(key => {
     undoBefore[key] = Array.isArray(data[key]) ? JSON.parse(JSON.stringify(data[key])) : [];
@@ -6609,6 +6644,20 @@ function fuqQuickSave(sourceId) {
     ? data.transactions.find(t => t && !beforeIds.has(String(t.id)))
     : null;
   const saved = !!savedTransaction;
+  if (saved && rememberCorrection && parsed && correctionKeyword) {
+    const changed = type !== parsed.type || category !== parsed.category ||
+      correctionSubcategory !== String(parsed.subcategory || "");
+    if (changed && fuqRememberQuickAddCorrection(correctionKeyword, type, category, correctionSubcategory)) {
+      save();
+      const learningNotice = document.getElementById(compactPreviewId);
+      if (learningNotice) {
+        const note = document.createElement("div");
+        note.textContent = "Correction saved on this device for future matching.";
+        note.style.cssText = "margin-top:6px;font-size:11px;color:#66518a;";
+        learningNotice.appendChild(note);
+      }
+    }
+  }
   if (saved) {
     const undoAfter = {};
     undoCollections.forEach(key => {

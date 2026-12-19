@@ -18287,16 +18287,21 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 
 
 <style id="fuq-dashboard-summary-gap-root-cause-fix">
-/* Root-cause fix: legacy dashboard rules distribute unused vertical space
-   with space-between. Force natural document order and natural card heights. */
+/* Final root-cause fix: use normal block flow on the dashboard.
+   This prevents legacy flex/grid rules from stretching the space between
+   the financial summary and Monthly Overview on short mobile screens. */
 @media(max-width:599px){
   #dashboard.active{
-    display:flex!important;
-    flex-direction:column!important;
-    justify-content:flex-start!important;
-    align-content:flex-start!important;
-    align-items:stretch!important;
-    gap:5px!important;
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    justify-content:initial!important;
+    align-content:initial!important;
+    gap:0!important;
+    row-gap:0!important;
   }
   #dashboard.active > .fuq-welcome,
   #dashboard.active > .fuq-compact-card,
@@ -18305,27 +18310,37 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
   #dashboard.active > .fuq-quick-card{
     position:relative!important;
     inset:auto!important;
-    flex-grow:0!important;
-    flex-shrink:0!important;
-    align-self:stretch!important;
+    float:none!important;
+    clear:both!important;
+    flex:none!important;
+    align-self:auto!important;
+    transform:none!important;
   }
   #dashboard.active > .fuq-summary-grid{
-    margin:0!important;
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    margin:0 0 2px!important;
     padding:0!important;
   }
   #dashboard.active > .fuq-summary-grid + .fuq-overview-card{
-    margin:0!important;
-    padding-top:8px!important;
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    margin:0 0 7px!important;
+    padding:8px 9px!important;
   }
   #dashboard.active > .fuq-overview-card{
-    flex:0 0 auto!important;
-    height:auto!important;
+    flex:none!important;
     min-height:0!important;
     max-height:none!important;
   }
   #dashboard.active > .fuq-quick-card{
     margin-top:0!important;
-    flex:0 0 auto!important;
+    flex:none!important;
   }
 }
 </style>

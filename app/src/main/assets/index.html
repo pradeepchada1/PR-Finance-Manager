@@ -6367,14 +6367,14 @@ function fuqCompactQuickSave(sourceId) {
   fuqQuickAppliedText = "";
   fuqSmartPreview();
   if (!fuqQuickParsedMeta) return;
-  fuqQuickSave();
+  fuqQuickSave(sourceId);
   // Clear the compact field only after the transaction was successfully saved.
   const stillHasDraft = String(target.value || "").trim() !== "";
   const preview = document.getElementById("fuqSmartPreview");
   if (!stillHasDraft && source) source.value = "";
 }
  
-function fuqQuickSave() {
+function fuqQuickSave(sourceId) {
   const smartText = el("fuqSmartEntry")?.value || "";
   if (smartText.trim() && smartText !== fuqQuickAppliedText) fuqSmartPreview();
   const parsed = fuqQuickParsedMeta;

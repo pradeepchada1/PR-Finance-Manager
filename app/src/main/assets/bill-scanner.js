@@ -270,7 +270,8 @@ function parseText(text,name,ext){
  else if(/\b(refund received|cashback received|amount refunded|refund processed)\b/.test(hay)){type="Income";category="Other";subcategory="";classified=true;}
  else if(/\b(payment received|credited to your account|credited to account|money received|received from)\b/.test(hay)&&!/\b(payment successful|paid at)\b/.test(hay)){type="Income";category="Other";subcategory="";classified=true;}
  else if(/mobile recharge|dth recharge|data pack/.test(hay)){category="Recharge";subcategory=/dth/.test(hay)?"DTH Recharge":/data pack/.test(hay)?"Data Pack":"Mobile Recharge";classified=true;}
- else if(/electricity bill|power bill/.test(hay)){category="Bill";subcategory="Electricity Bill";classified=true;}\n else if(/act fibernet|broadband|internet bill|internet service/.test(hay)){category="Bill";subcategory="Internet Bill";classified=true;}
+ else if(/electricity bill|power bill/.test(hay)){category="Bill";subcategory="Electricity Bill";classified=true;}
+  else if(/act fibernet|broadband|internet bill|internet service/.test(hay)){category="Bill";subcategory="Internet Bill";classified=true;}
  else if(/internet bill|broadband bill/.test(hay)){category="Bill";subcategory="Internet Bill";classified=true;}
  else if(/water bill/.test(hay)){category="Bill";subcategory="Water Bill";classified=true;}
  else if(/gas bill/.test(hay)){category="Bill";subcategory="Gas Bill";classified=true;}

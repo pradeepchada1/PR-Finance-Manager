@@ -178,6 +178,63 @@ function closeForm(){$("modal").classList.remove("open");document.body.style.ove
 function editRecord(kind,id){openForm(kind,id)}
 function deleteRecord(kind,id){if(!confirm("Delete this record?"))return;data[kind]=data[kind].filter(x=>x.id!==id);save();toast("Record deleted")}
 $("recordForm").addEventListener("submit",e=>{e.preventDefault();let kind=editing?editing.kind:$("modalTitle").textContent.startsWith("Add Transaction")?"transactions":null;let title=$("modalTitle").textContent;let map={"Transaction":"transactions","Loan":"loans","Investment":"investments","Credit card":"cards","Bill / reminder":"bills","Monthly budget":"budgets","Financial goal":"goals"};if(!kind){let key=Object.keys(map).find(k=>title.endsWith(k));kind=map[key]}if(!kind)return;let obj={};new FormData(e.target).forEach((v,k)=>obj[k]=v);["amount","principal","outstanding","rate","emi","dueDay","value","monthly","limit","target","saved"].forEach(k=>{if(k in obj)obj[k]=num(obj[k])});if(kind==="transactions")obj.id=editing?editing.id:uid();else obj.id=editing?editing.id:uid();let idx=data[kind].findIndex(x=>x.id===obj.id);if(idx>=0)data[kind][idx]=Object.assign({},data[kind][idx],obj);else data[kind].push(obj);closeForm();save();toast("Saved successfully")});
+
+function quickAddParse(raw){
+ const text=String(raw||"").trim();if(!text)return null;
+ const match=text.match(/(?:₹\s*)?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)/);
+ if(!match)return null;
+ const amount=Number(match[1].replace(/,/g,""));if(!Number.isFinite(amount)||amount<=0)return null;
+ const normalized=text.toLowerCase();
+ let description=text.replace(match[0]," ").replace(/\b(inr|rupees?|rs\.?|paid|spent|for|please|received|credited|debited)\b/ig," ").replace(/[,:;·|]+/g," ").replace(/\s+/g," ").trim();
+ const salary=/\b(salary|payroll|pension)\b/.test(normalized);
+ const income=/\b(income received|rent received|business income|payment received|refund received)\b/.test(normalized);
+ const investment=/\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fixed deposit|\bfd\b|gold investment|ppf|nps)\b/.test(normalized);
+ if(salary||income)return{description:salary?"Salary":description||"Income",amount,type:"Income",category:salary?"Salary":/rent/.test(normalized)?"Rental Income":/business/.test(normalized)?"Business Income":"Other"};
+ if(investment)return{description:description||"Investment",amount,type:"Investment",category:/mutual fund|sip|lumpsum|lump sum/.test(normalized)?"Mutual Fund SIP":/stock|share/.test(normalized)?"Stocks":"Other"};
+ let category="Other",name=description||"Expense";
+ if(/\b(electricity|electric|power bill|current bill|water bill|internet bill|broadband bill)\b/.test(normalized)){category="Utilities";name=/water/.test(normalized)?"Water Bill":/internet|broadband/.test(normalized)?"Internet Bill":"Electricity Bill"}
+ else if(/\b(tea|coffee|chai|lunch|dinner|breakfast|snack|food|restaurant|meal)\b/.test(normalized))category="Food";
+ else if(/\b(petrol|diesel|fuel)\b/.test(normalized))category="Fuel";
+ else if(/\b(auto|cab|taxi|uber|ola|bus|metro|train|travel)\b/.test(normalized))category="Transportation";
+ else if(/\b(amazon|myntra|mynta|flipkart|shopping|purchase)\b/.test(normalized)){category="Shopping";if(/amazon/.test(normalized))name="Amazon";else if(/myntra|mynta/.test(normalized))name="Myntra"}
+ else if(/\brent\b/.test(normalized))category="Rent";
+ else if(/\b(doctor|medicine|medical|hospital|pharmacy)\b/.test(normalized))category="Healthcare";
+ else if(/\b(school|college|tuition|education|fees)\b/.test(normalized))category="Education";
+ return{description:name.charAt(0).toUpperCase()+name.slice(1),amount,type:"Expense",category};
+}
+function quickAddCategoryList(type){return type==="Income"?["Salary","Business Income","Rental Income","Other"]:type==="Investment"?["Mutual Fund SIP","Stocks","Other"]:["Household","Food","Fuel","Transportation","Utilities","Rent","Loan EMI","Shopping","Healthcare","Education","Other"]}
+function quickAddPreview(inputId,panelId){
+ const raw=$(inputId)?.value.trim()||"",host=$(panelId);if(!host)return;
+ if(!raw){host.innerHTML="";return}
+ const parsed=quickAddParse(raw);
+ if(!parsed){host.innerHTML='<div class="qa-hint">Add an amount to continue, for example <b>Tea 30</b> or <b>Salary 50000</b>.</div>';return}
+ const prefix=panelId==="qaHomeReview"?"qaHome":"qaTx",cats=quickAddCategoryList(parsed.type);
+ host.innerHTML='<div class="qa-detected"><div class="qa-detected-title">Detected transaction · review and edit before saving</div><div class="qa-fields"><div class="wide"><label>Description</label><input id="'+prefix+'Desc" type="text" value="'+esc(parsed.description)+'"></div><div><label>Amount (₹)</label><input id="'+prefix+'Amount" type="number" min="0.01" step="0.01" inputmode="decimal" value="'+parsed.amount+'"></div><div><label>Type</label><select id="'+prefix+'Type" onchange="quickAddRefreshCategory(\''+prefix+'\')">'+["Expense","Income","Investment"].map(t=>'<option '+(parsed.type===t?"selected":"")+'>'+t+'</option>').join("")+'</select></div><div class="wide"><label>Category</label><select id="'+prefix+'Category">'+cats.map(c=>'<option '+(parsed.category===c?"selected":"")+'>'+esc(c)+'</option>').join("")+'</select></div><div class="wide"><label>Transaction date</label><input id="'+prefix+'Date" type="date" value="'+today()+'"></div></div><div class="qa-reminder"><label class="qa-reminder-toggle"><input id="'+prefix+'ReminderOn" type="checkbox" onchange="quickAddToggleReminder(\''+prefix+'\')"> Add a reminder</label><div id="'+prefix+'ReminderFields" class="qa-reminder-fields"><div><label>Reminder date</label><input id="'+prefix+'ReminderDate" type="date" value=""></div><div><label>Time</label><input id="'+prefix+'ReminderTime" type="time" value="09:00"></div></div><div class="qa-note">Optional. Reminder details are saved with this transaction. iPhone PWA background alerts are not guaranteed; open Fin UniQ to review reminders.</div></div><button type="button" class="qa-save" onclick="quickAddSave(\''+prefix+'\',\''+inputId+'\',\''+panelId+'\')">Save transaction</button></div>';
+}
+function quickAddRefreshCategory(prefix){
+ const type=$(prefix+"Type")?.value,select=$(prefix+"Category"),old=select?.value;if(!select)return;
+ select.innerHTML=quickAddCategoryList(type).map(c=>'<option>'+esc(c)+'</option>').join("");
+ if(Array.from(select.options).some(o=>o.value===old))select.value=old;
+}
+function quickAddToggleReminder(prefix){
+ const enabled=!!$(prefix+"ReminderOn")?.checked,fields=$(prefix+"ReminderFields");
+ if(fields)fields.style.display=enabled?"grid":"none";
+ if(enabled&&$(prefix+"ReminderDate")&&!$(prefix+"ReminderDate").value)$(prefix+"ReminderDate").value=today();
+}
+function quickAddSave(prefix,inputId,panelId){
+ const description=$(prefix+"Desc")?.value.trim()||"",amount=Number($(prefix+"Amount")?.value),type=$(prefix+"Type")?.value,category=$(prefix+"Category")?.value,date=$(prefix+"Date")?.value||today();
+ if(!description||!Number.isFinite(amount)||amount<=0)return toast("Enter a description and valid amount.");
+ if(!quickAddCategoryList(type).includes(category))return toast("Choose a valid category.");
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast("Choose a valid transaction date.");
+ let manualReminder=null;
+ if($(prefix+"ReminderOn")?.checked){
+  const rd=$(prefix+"ReminderDate")?.value,rt=$(prefix+"ReminderTime")?.value||"09:00",parts=String(rd||"").split("-").map(Number),times=rt.split(":").map(Number),trigger=new Date(parts[0],parts[1]-1,parts[2],times[0],times[1],0,0);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(rd||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(rt)||trigger.getFullYear()!==parts[0]||trigger.getMonth()!==parts[1]-1||trigger.getDate()!==parts[2]||trigger.getTime()<=Date.now())return toast("Choose a future reminder date and time.");
+  manualReminder={enabled:true,date:rd,time:rt};
+ }
+ data.transactions.push({id:uid(),description,amount,type,category,date,notes:"",...(manualReminder?{manualReminder}:{})});
+ save();$(inputId).value="";$(panelId).innerHTML="";toast("Transaction saved successfully");
+}
 function calcMoney(v){return "₹"+Math.round(v).toLocaleString("en-IN")}
 function calcInput(id){const el=$(id);return el?Number(el.value):NaN}
 function calcValid(values,resultId){const out=$(resultId);if(values.some(v=>!Number.isFinite(v))){out.textContent="Please enter valid numbers in all fields.";return false}return true}

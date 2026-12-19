@@ -6728,6 +6728,7 @@ function fuqQuickSave(sourceId) {
     const d = document.getElementById("fuqQuickDescription");
     const smart = document.getElementById("fuqSmartEntry");
     const preview = document.getElementById("fuqSmartPreview");
+    const compactPreview = document.getElementById(compactPreviewId);
     if (a) a.value = "";
     if (d) d.value = "";
     if (smart) smart.value = "";
@@ -8866,11 +8867,14 @@ function renderTransactions(){
       ? "tx-amount-investment"
       : "tx-amount-expense"
 }" style="
-      display:block;
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:5px;
       font-size:14px;
       white-space:nowrap;
      ">
-      ${
+      <span>${
        isIncomeTransaction(t)
         ? "+"
         : String(t.displayType||"").toLowerCase().includes("scheduled")
@@ -8878,7 +8882,10 @@ function renderTransactions(){
           || String(t.type||"").toLowerCase()==="investment"
           ? "−"
           : ""
-      }${money(t.amount)}
+      }${money(t.amount)}</span>
+      ${!t.scheduled && t.quickReminder && t.quickReminder.enabled
+        ? `<span role="img" aria-label="Reminder enabled" title="Reminder: ${safe(t.quickReminder.date||"Date not set")} at ${safe(t.quickReminder.time||"09:00")}" style="display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1;color:#7654C8;">🔔</span>`
+        : ""}
      </strong>
 
      <small style="

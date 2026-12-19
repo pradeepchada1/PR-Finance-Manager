@@ -3184,6 +3184,58 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 }
 </style>
 
+
+<style id="fuq-viewport-safe-layout">
+/* Keep every page inside the usable area between the top app bar and bottom navigation.
+   The main content becomes its own vertical scroller; fixed navigation never covers it. */
+@media(max-width:599px){
+ html,body{
+  width:100%!important;height:100%!important;min-height:100%!important;
+  max-height:100%!important;overflow:hidden!important;
+ }
+ body{
+  display:flex!important;flex-direction:column!important;
+  padding:0!important;margin:0!important;
+ }
+ header{
+  position:relative!important;top:auto!important;left:auto!important;right:auto!important;
+  z-index:1200!important;flex:0 0 58px!important;
+  height:58px!important;min-height:58px!important;
+ }
+ main{
+  display:block!important;flex:1 1 auto!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:calc(100dvh - 58px - 66px - env(safe-area-inset-bottom))!important;
+  min-height:0!important;max-height:none!important;
+  margin:0 auto!important;padding:8px 10px 24px!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+ }
+ main:has(#dashboard.active){padding-top:6px!important;padding-bottom:24px!important}
+ .page{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+ #dashboard,#dashboard.active{
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;padding-bottom:16px!important;
+ }
+ nav{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  z-index:1300!important;width:100%!important;
+  height:calc(66px + env(safe-area-inset-bottom))!important;
+  min-height:calc(66px + env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:space-around!important;
+  padding:5px 3px calc(5px + env(safe-area-inset-bottom))!important;
+ }
+ /* Prevent bottom actions from being clipped by the scroll viewport. */
+ #dashboard .fuq-quick-card{margin-bottom:8px!important}
+ main:focus{outline:none}
+}
+@media(min-width:600px){
+ main{overflow-y:visible!important;height:auto!important;max-height:none!important}
+}
+</style>
+
 </head>
 <body>
 

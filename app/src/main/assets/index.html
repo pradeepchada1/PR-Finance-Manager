@@ -6742,17 +6742,27 @@ function fuqQuickSave(sourceId) {
   if (date && !date.value) date.value = today();
   const wasEditing = !!editingTransactionId;
 
-  // Warn before saving a likely duplicate Quick Add entry. This is a warning,
-  // not a block: the user can still confirm genuine repeat payments.
+  // Smart duplicate protection: repeat-friendly spending is never warned.
+  // Bills/recharges and identical accidental re-submissions get a soft warning.
   const normalizeDuplicateText = value => String(value || "").toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+    .replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
   const quickSubcategory = sub?.value || parsed?.subcategory || "";
   const quickRechargeValidity = Number(quickOptions?.querySelector("[data-fuq-recharge-validity]")?.value || parsed?.validity || 0);
   const quickRechargeMobile = quickOptions?.querySelector("[data-fuq-recharge-mobile]")?.value.trim() || "";
-  const duplicate = !wasEditing && (Array.isArray(data.transactions) ? data.transactions : []).find(t => {
+  const duplicateNameKey = normalizeDuplicateText(name);
+  const duplicateCategoryKey = normalizeDuplicateText(category);
+  const duplicateSearchText = normalizeDuplicateText(name + " " + category + " " + quickSubcategory);
+  const repeatFriendly = /\b(tea|chai|coffee|snack|food|breakfast|lunch|dinner|restaurant|cafe|café|amazon|flipkart|shopping|grocery|groceries|swiggy|zomato|uber|ola|rapido|petrol|diesel|fuel|bus|metro|train|auto|taxi|cab)\b/.test(duplicateSearchText);
+  const billSensitive = parsed?.category === "Recharge" ||
+    /\b(recharge|electricity|water bill|gas bill|internet bill|broadband|mobile bill|insurance|premium|rent|emi|loan payment)\b/.test(duplicateSearchText) ||
+    /\b(bill|utility)\b/.test(duplicateCategoryKey);
+  const quickFingerprint = [quickDate, type.toLowerCase(), amount, duplicateNameKey, duplicateCategoryKey].join("|");
+  const recentSameEntry = !wasEditing && !repeatFriendly && window.fuqQuickRecentFingerprint === quickFingerprint &&
+    Number(window.fuqQuickRecentSavedAt || 0) > 0 && (Date.now() - Number(window.fuqQuickRecentSavedAt)) < 30000;
+  const duplicate = !wasEditing && !repeatFriendly && (Array.isArray(data.transactions) ? data.transactions : []).find(t => {
     if (!t || String(t.date || "") !== quickDate || Number(t.amount) !== amount ||
         String(t.type || "").toLowerCase() !== String(type).toLowerCase()) return false;
-    if (editingTransactionId && String(t.id) === String(editingTransactionId)) return false;
+    if (String(t.id) === String(editingTransactionId || "")) return false;
     if (parsed?.category === "Recharge") {
       if (String(t.transactionRole || "") !== "recharge") return false;
       const oldRecharge = (Array.isArray(data.recharges) ? data.recharges : [])
@@ -6762,18 +6772,22 @@ function fuqQuickSave(sourceId) {
       return true;
     }
     const oldName = normalizeDuplicateText(t.name);
-    const newName = normalizeDuplicateText(name);
     const oldCategory = normalizeDuplicateText(t.transactionCategory || t.category);
-    return oldName === newName && oldCategory === normalizeDuplicateText(category);
+    if (oldName !== duplicateNameKey || oldCategory !== duplicateCategoryKey) return false;
+    // Generic identical purchases are only warned when they look bill-like.
+    // Other repeatable purchases (including Amazon orders) are allowed.
+    return billSensitive || !repeatFriendly;
   });
-  if (duplicate) {
-    const duplicateDate = duplicate.date || quickDate;
+  if (recentSameEntry || duplicate) {
+    const duplicateDate = duplicate?.date || quickDate;
     const duplicateNote = parsed?.category === "Recharge"
-      ? "A recharge with the same amount, date and validity is already in your transactions."
-      : "A transaction with the same description, amount, category and date is already recorded.";
-    if (!window.confirm("Possible duplicate detected\\n\\n" + duplicateNote +
-      "\\n\\n" + (duplicate.name || name) + " — " + money(amount) +
-      "\\nDate: " + duplicateDate + "\\n\\nSave this transaction anyway?")) return;
+      ? "A recharge with the same amount, date and validity is already recorded."
+      : billSensitive
+        ? "A bill or payment with the same details, amount and date may already be recorded."
+        : "This exact entry was just saved. It may have been submitted twice by mistake.";
+    if (!window.confirm("Possible duplicate detected\n\n" + duplicateNote +
+      "\n\n" + name + " — " + money(amount) +
+      "\nDate: " + duplicateDate + "\n\nSave this transaction anyway?")) return;
   }
 
   const rememberCorrection = !!quickOptions?.querySelector("[data-fuq-remember-correction]")?.checked;

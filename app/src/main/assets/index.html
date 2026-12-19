@@ -3185,6 +3185,58 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 
 
 
+<style id="finuniq-monthly-chart-perfect-circle-final">
+/* Keep the Monthly Overview doughnut perfectly round on every screen. */
+#dashboard .fuq-chart-container{
+  width:136px!important;
+  height:136px!important;
+  min-width:136px!important;
+  min-height:136px!important;
+  max-width:136px!important;
+  max-height:136px!important;
+  aspect-ratio:1 / 1!important;
+  box-sizing:border-box!important;
+  flex:0 0 136px!important;
+  overflow:visible!important;
+}
+#dashboard .fuq-chart-container canvas#chart{
+  display:block!important;
+  width:136px!important;
+  height:136px!important;
+  min-width:136px!important;
+  min-height:136px!important;
+  max-width:136px!important;
+  max-height:136px!important;
+  aspect-ratio:1 / 1!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:599px){
+  #dashboard .fuq-chart-container{
+    width:124px!important;height:124px!important;
+    min-width:124px!important;min-height:124px!important;
+    max-width:124px!important;max-height:124px!important;
+    flex-basis:124px!important;
+  }
+  #dashboard .fuq-chart-container canvas#chart{
+    width:124px!important;height:124px!important;
+    min-width:124px!important;min-height:124px!important;
+    max-width:124px!important;max-height:124px!important;
+  }
+}
+@media(max-width:360px){
+  #dashboard .fuq-chart-container{
+    width:96px!important;height:96px!important;
+    min-width:96px!important;min-height:96px!important;
+    max-width:96px!important;max-height:96px!important;
+    flex-basis:96px!important;
+  }
+  #dashboard .fuq-chart-container canvas#chart{
+    width:96px!important;height:96px!important;
+    min-width:96px!important;min-height:96px!important;
+    max-width:96px!important;max-height:96px!important;
+  }
+}
+</style>
 </head>
 <body>
 

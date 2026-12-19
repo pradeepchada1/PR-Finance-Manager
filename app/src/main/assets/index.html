@@ -2980,6 +2980,13 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
  #investments .fuq-mf-shortcut-copy small{font-size:7px}
 }
 </style>
+
+<style id="fuq-quick-add-style">
+#fuqQuickAdd input:focus,#fuqQuickAdd select:focus{outline:none;border-color:#a88add!important;box-shadow:0 0 0 3px rgba(155,125,210,.13)}
+#fuqMoreTransactionDetails[open]>summary{margin-bottom:12px}
+#fuqMoreTransactionDetails .tx-entry-section:first-of-type{padding-top:0}
+@media(max-width:380px){#fuqQuickAdd{padding:11px!important}#fuqQuickAdd button{font-size:11px!important}}
+</style>
 </head>
 <body>
 
@@ -3236,6 +3243,27 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    <span class="tx-entry-icon">＋</span>
   </div>
 
+  <div id="fuqQuickAdd" class="card" style="margin:10px 0 14px;padding:14px;background:linear-gradient(145deg,#f8f4ff,#fff);border:1px solid #e7def5;color:#30294a;border-radius:16px;">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+    <div><strong style="font-size:16px;">Quick Add</strong><div style="font-size:11px;color:#817995;margin-top:3px;">Record a transaction in a few seconds.</div></div>
+    <span style="font-size:22px;color:#7654c8;">⚡</span>
+   </div>
+   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+    <button type="button" class="btn" id="fuqQuickExpense" onclick="fuqQuickSetType('Expense')" style="padding:9px 5px;background:#7654c8;">− Expense</button>
+    <button type="button" class="btn secondary" id="fuqQuickIncome" onclick="fuqQuickSetType('Income')" style="padding:9px 5px;">＋ Income</button>
+    <button type="button" class="btn secondary" id="fuqQuickInvestment" onclick="fuqQuickSetType('Investment')" style="padding:9px 5px;">↗ Invest</button>
+   </div>
+   <label for="fuqQuickAmount" style="display:block;font-size:11px;color:#706b83;margin:0 0 4px;">Amount (₹) *</label>
+   <input id="fuqQuickAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 250" style="width:100%;min-height:52px;font-size:22px;font-weight:750;border:1px solid #ded5ed;border-radius:12px;padding:10px;color:#292443;background:#fff;margin-bottom:9px;">
+   <label for="fuqQuickDescription" style="display:block;font-size:11px;color:#706b83;margin:0 0 4px;">What was it for?</label>
+   <input id="fuqQuickDescription" type="text" placeholder="e.g. Lunch, petrol, groceries..." style="width:100%;min-height:44px;border:1px solid #ded5ed;border-radius:11px;padding:10px;color:#292443;background:#fff;margin-bottom:9px;">
+   <label for="fuqQuickCategory" style="display:block;font-size:11px;color:#706b83;margin:0 0 4px;">Category</label>
+   <select id="fuqQuickCategory" style="width:100%;min-height:43px;border:1px solid #ded5ed;border-radius:11px;padding:9px;color:#292443;background:#fff;margin-bottom:10px;"></select>
+   <button type="button" class="btn" onclick="fuqQuickSave()" style="width:100%;min-height:45px;background:linear-gradient(135deg,#7654c8,#9878df);border-radius:11px;font-weight:750;">Save Transaction</button>
+   <div style="text-align:center;font-size:10px;color:#89839e;margin-top:7px;">Date defaults to today. You can add more details below if needed.</div>
+  </div>
+  <details id="fuqMoreTransactionDetails" style="margin:0 0 14px;background:#fff;border:1px solid #e9e2f3;border-radius:12px;padding:11px 13px;color:#30294a;">
+   <summary style="font-size:12px;font-weight:700;color:#7654c8;cursor:pointer;">More details · payment method, date, bill links</summary>
   <div class="tx-entry-section">
    <div class="tx-section-title"><span>1</span><div><strong>Basic Details</strong><small>What happened and how much?</small></div></div>
    <label for="txName">Description</label>
@@ -3279,6 +3307,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    </div>
   </div>
 
+  </details>
   <div class="tx-entry-actions">
    <button class="btn tx-save-compact" id="txSaveButton" onclick="addTransaction()">Save Transaction</button>
    <button class="btn danger" id="txCancelButton" onclick="cancelTransactionEdit()" style="display:none">Cancel Edit</button>
@@ -5955,6 +5984,71 @@ function populateTransactionCardPurchases() {
   }
 }
 
+function fuqQuickSetType(type) {
+  const typeMap = { Expense: "expense", Income: "income", Investment: "investment" };
+  const key = typeMap[type] || "expense";
+  const select = document.getElementById("fuqQuickCategory");
+  if (!select) return;
+  const defaults = { expense: "Daily Expenses", income: "Other", investment: "Other" };
+  const categories = transactionCategories[key] || [];
+  select.innerHTML = "";
+  categories.forEach(category => select.add(new Option(category, category)));
+  select.value = defaults[key] && categories.includes(defaults[key]) ? defaults[key] : (categories[0] || "");
+  ["Expense","Income","Investment"].forEach(name => {
+    const button = document.getElementById("fuqQuick" + name);
+    if (!button) return;
+    const active = name === type;
+    button.style.background = active ? "#7654c8" : "#f1edf8";
+    button.style.color = active ? "#fff" : "#625879";
+  });
+  const panel = document.getElementById("fuqQuickAdd");
+  if (panel) panel.dataset.type = type;
+}
+
+function fuqQuickSave() {
+  const amount = Number(document.getElementById("fuqQuickAmount")?.value || 0);
+  const description = String(document.getElementById("fuqQuickDescription")?.value || "").trim();
+  const type = document.getElementById("fuqQuickAdd")?.dataset.type || "Expense";
+  const category = document.getElementById("fuqQuickCategory")?.value || "";
+  if (!Number.isFinite(amount) || amount <= 0) return alert("Please enter a valid amount.");
+  if (!category) return alert("Please choose a category.");
+  const name = description || category;
+  const more = document.getElementById("fuqMoreTransactionDetails");
+  const original = document.getElementById("txType");
+  if (more) more.open = true;
+  if (original) original.value = type;
+  updateTransactionCategories(category);
+  updateTransactionSubcategories();
+  const sub = document.getElementById("txSubcategory");
+  if (sub && sub.options.length) {
+    const words = (name + " " + category).toLowerCase();
+    const choices = Array.from(sub.options).map(o => o.value);
+    const match = choices.find(v => {
+      const k = v.toLowerCase();
+      return (k.includes("food") && /food|lunch|dinner|breakfast|tea|coffee|restaurant|snack/.test(words)) ||
+        (k.includes("fuel") && /petrol|diesel|fuel/.test(words)) ||
+        (k.includes("transport") && /cab|taxi|auto|bus|train|metro|travel/.test(words)) ||
+        (k.includes("shopping") && /shop|purchase|amazon|flipkart/.test(words)) ||
+        (k.includes("household") && /grocery|groceries|household/.test(words));
+    });
+    if (match) sub.value = match;
+  }
+  if (typeof updateTransactionSubcategoryFields === "function") updateTransactionSubcategoryFields();
+  if (typeof updateTransactionSelectionVisibility === "function") updateTransactionSelectionVisibility();
+  document.getElementById("txName").value = name;
+  document.getElementById("txAmount").value = String(amount);
+  const date = document.getElementById("txDate");
+  if (date && !date.value) date.value = today();
+  addTransaction();
+  // Clear the quick-entry fields only after the underlying save handler succeeds.
+  if (!editingTransactionId) {
+    const a = document.getElementById("fuqQuickAmount");
+    const d = document.getElementById("fuqQuickDescription");
+    if (a) a.value = "";
+    if (d) d.value = "";
+  }
+}
+
 function addTransaction() {
   const name = val("txName").trim();
   const amount = num("txAmount");
@@ -7616,6 +7710,8 @@ function cancelTransactionEdit() {
 }
 
 function editTransaction(id) {
+  const quickDetails = document.getElementById("fuqMoreTransactionDetails");
+  if (quickDetails) quickDetails.open = true;
 
   const t = (Array.isArray(data.transactions)
     ? data.transactions

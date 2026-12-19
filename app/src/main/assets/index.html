@@ -6450,6 +6450,61 @@ function fuqCompactQuickSave(sourceId) {
   if (!stillHasDraft && source) source.value = "";
 }
  
+
+function fuqShowQuickUndo(sourceId, transaction) {
+  const previewId = sourceId === "fuqDashboardQuickEntry"
+    ? "fuqDashboardQuickPreview"
+    : "fuqTransactionsQuickPreview";
+  const output = document.getElementById(previewId);
+  if (!output || !transaction) return;
+  output.style.display = "block";
+  output.textContent = "Saved: " + String(transaction.name || "Transaction") +
+    " · ₹" + Number(transaction.amount || 0).toLocaleString("en-IN");
+  const undoButton = document.createElement("button");
+  undoButton.type = "button";
+  undoButton.textContent = "Undo";
+  undoButton.className = "btn";
+  undoButton.style.cssText = "margin-top:7px;padding:6px 14px;font-size:12px;background:#fff;border:1px solid #7654c8;color:#6243a8;border-radius:8px;";
+  undoButton.addEventListener("click", fuqUndoLastQuickAdd);
+  output.appendChild(document.createElement("br"));
+  output.appendChild(undoButton);
+}
+
+function fuqUndoLastQuickAdd() {
+  const undo = window.fuqQuickUndo;
+  if (!undo || !Array.isArray(undo.collections)) {
+    alert("There is no Quick Add transaction available to undo.");
+    return;
+  }
+  // Do not roll back later edits or unrelated financial activity.
+  const unchanged = undo.collections.every(key =>
+    JSON.stringify(Array.isArray(data[key]) ? data[key] : []) ===
+    JSON.stringify(undo.after[key] || [])
+  );
+  if (!unchanged) {
+    window.fuqQuickUndo = null;
+    alert("Undo is no longer available because financial records have changed since this Quick Add.");
+    return;
+  }
+  try {
+    undo.collections.forEach(key => {
+      data[key] = JSON.parse(JSON.stringify(undo.before[key] || []));
+    });
+    save();
+    window.fuqQuickUndo = null;
+    ["fuqDashboardQuickPreview", "fuqTransactionsQuickPreview"].forEach(id => {
+      const output = document.getElementById(id);
+      if (output) {
+        output.textContent = "Last Quick Add was undone.";
+        output.style.display = "block";
+      }
+    });
+  } catch (error) {
+    console.error("Quick Add undo failed:", error);
+    alert("Undo could not be completed. Your current records have not been intentionally cleared.");
+  }
+}
+
 function fuqQuickSave(sourceId) {
   const smartText = el("fuqSmartEntry")?.value || "";
   if (smartText.trim() && smartText !== fuqQuickAppliedText) fuqSmartPreview();
@@ -6536,11 +6591,30 @@ function fuqQuickSave(sourceId) {
   const date = document.getElementById("txDate");
   if (date && !date.value) date.value = today();
   const wasEditing = !!editingTransactionId;
-  const beforeCount = Array.isArray(data.transactions) ? data.transactions.length : 0;
+  const undoCollections = ["transactions", "bills", "cards", "loans", "investments", "recharges"];
+  const undoBefore = {};
+  undoCollections.forEach(key => {
+    undoBefore[key] = Array.isArray(data[key]) ? JSON.parse(JSON.stringify(data[key])) : [];
+  });
+  const beforeIds = new Set((undoBefore.transactions || []).map(t => String(t.id)));
   addTransaction();
-  // Clear only when the existing transaction handler completed successfully.
-  const saved = wasEditing ? !editingTransactionId : (Array.isArray(data.transactions) && data.transactions.length > beforeCount);
+  // Quick Add Undo is available only for a newly-created transaction.
+  const savedTransaction = !wasEditing && Array.isArray(data.transactions)
+    ? data.transactions.find(t => t && !beforeIds.has(String(t.id)))
+    : null;
+  const saved = !!savedTransaction;
   if (saved) {
+    const undoAfter = {};
+    undoCollections.forEach(key => {
+      undoAfter[key] = Array.isArray(data[key]) ? JSON.parse(JSON.stringify(data[key])) : [];
+    });
+    window.fuqQuickUndo = {
+      transactionId: String(savedTransaction.id),
+      before: undoBefore,
+      after: undoAfter,
+      collections: undoCollections
+    };
+  }
     const a = document.getElementById("fuqQuickAmount");
     const d = document.getElementById("fuqQuickDescription");
     const smart = document.getElementById("fuqSmartEntry");
@@ -6558,6 +6632,7 @@ function fuqQuickSave(sourceId) {
     fuqQuickParsedMeta = null;
     fuqQuickAppliedText = "";
     fuqUpdateReminderVisibility();
+    fuqShowQuickUndo(sourceId, savedTransaction);
   }
 }
 

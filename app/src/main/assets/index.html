@@ -6484,6 +6484,8 @@ function fuqQuickSave(sourceId) {
   if (parsed && parsed.loanPaymentType === "partial_prepayment") {
     const selectedLoanId = quickOptions?.querySelector("[data-fuq-loan-id]")?.value || "";
     if (!selectedLoanId) return alert("Select the loan for this part-payment.");
+    // The standard transaction handler owns loan ledger validation and recalculation.
+    if (typeof populateTransactionLinkedRecords === "function") populateTransactionLinkedRecords();
     if (el("txLoanRecord")) el("txLoanRecord").value = selectedLoanId;
     if (el("txLoanPaymentType")) el("txLoanPaymentType").value = "partial_prepayment";
   }

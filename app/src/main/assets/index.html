@@ -3261,7 +3261,17 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    <label for="fuqQuickDescription" style="display:block;font-size:11px;color:#706b83;margin:0 0 4px;">What was it for?</label>
    <input id="fuqQuickDescription" type="text" placeholder="e.g. Lunch, petrol, groceries..." style="width:100%;min-height:44px;border:1px solid #ded5ed;border-radius:11px;padding:10px;color:#292443;background:#fff;margin-bottom:9px;">
    <label for="fuqQuickCategory" style="display:block;font-size:11px;color:#706b83;margin:0 0 4px;">Category</label>
-   <select id="fuqQuickCategory" style="width:100%;min-height:43px;border:1px solid #ded5ed;border-radius:11px;padding:9px;color:#292443;background:#fff;margin-bottom:10px;"></select>
+   <select id="fuqQuickCategory" onchange="fuqUpdateReminderVisibility()" style="width:100%;min-height:43px;border:1px solid #ded5ed;border-radius:11px;padding:9px;color:#292443;background:#fff;margin-bottom:10px;"></select>
+   <label for="fuqQuickDate" style="display:block;font-size:11px;color:#706b83;margin:0 0 4px;">Transaction date</label>
+   <input id="fuqQuickDate" type="date" style="width:100%;min-height:43px;border:1px solid #ded5ed;border-radius:11px;padding:9px;color:#292443;background:#fff;margin-bottom:10px;">
+   <div id="fuqReminderBox" style="padding:10px;border:1px solid #e5dcf3;border-radius:11px;background:#fbf9ff;margin-bottom:10px;">
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#51476b;"><input id="fuqReminderEnabled" type="checkbox" onchange="fuqUpdateReminderFields()" style="width:17px;height:17px;accent-color:#7654c8;">Remind me about this transaction</label>
+    <div id="fuqReminderFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;">
+     <div><label for="fuqReminderDate" style="display:block;font-size:10px;color:#706b83;margin-bottom:4px;">Reminder date</label><input id="fuqReminderDate" type="date" style="width:100%;min-height:39px;border:1px solid #ded5ed;border-radius:9px;padding:7px;background:#fff;color:#292443;"></div>
+     <div><label for="fuqReminderTime" style="display:block;font-size:10px;color:#706b83;margin-bottom:4px;">Time</label><input id="fuqReminderTime" type="time" value="09:00" style="width:100%;min-height:39px;border:1px solid #ded5ed;border-radius:9px;padding:7px;background:#fff;color:#292443;"></div>
+    </div>
+    <div style="font-size:10px;color:#89839e;margin-top:5px;">Optional. You can change or cancel it later.</div>
+   </div>
    <button type="button" class="btn" onclick="fuqQuickSave()" style="width:100%;min-height:45px;background:linear-gradient(135deg,#7654c8,#9878df);border-radius:11px;font-weight:750;">Save Transaction</button>
    <div style="text-align:center;font-size:10px;color:#89839e;margin-top:7px;">Date defaults to today. You can add more details below if needed.</div>
   </div>
@@ -4500,7 +4510,29 @@ function FinUniQDeleteCentralRecord(collection, id) {
  return data[collection].length < before;
   }
 
- const ReminderCoordinator = {
+ function transactionReminderNotificationId(id) {
+ let hash=0; const key="transaction-reminder-"+String(id||"");
+ for(let i=0;i<key.length;i++) hash=((hash<<5)-hash+key.charCodeAt(i))|0;
+ return (hash&0x3fffffff)||1;
+}
+function cancelTransactionReminder(transaction) {
+ if(window.FinUniQNotifications && transaction?.id) FinUniQNotifications.cancelNotification(transactionReminderNotificationId(transaction.id));
+}
+function scheduleTransactionReminder(transaction) {
+ if(!window.FinUniQNotifications || !transaction?.id) return;
+ const id=transactionReminderNotificationId(transaction.id);
+ FinUniQNotifications.cancelNotification(id);
+ const r=transaction.manualReminder;
+ if(!r?.enabled || !r.date || !r.time) return;
+ if(fuqIsDedicatedReminderCategory(transaction.type,transaction.transactionCategory||transaction.category) || transaction.paymentLinkType || transaction.billReminderId || transaction.loanId || transaction.rechargeId) return;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date)) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(r.time))) return;
+ const p=r.date.split("-").map(Number), tm=r.time.split(":").map(Number);
+ const trigger=new Date(p[0],p[1]-1,p[2],tm[0],tm[1],0,0);
+ if(trigger.getFullYear()!==p[0] || trigger.getMonth()!==p[1]-1 || trigger.getDate()!==p[2] || trigger.getTime()<=Date.now()) return;
+ FinUniQNotifications.scheduleNotification(id,"Fin UniQ Transaction Reminder",String(transaction.name||"Transaction")+" · ₹"+Number(transaction.amount||0).toLocaleString("en-IN"),trigger.getTime());
+}
+
+const ReminderCoordinator = {
  syncAll() {
   if (!window.FinUniQNotifications) return;
   try {
@@ -4548,6 +4580,13 @@ function FinUniQDeleteCentralRecord(collection, id) {
    } catch (error) {
     console.error("SIP reminder sync failed:", error);
    }
+  });
+
+  // Optional one-time transaction reminders.
+  (Array.isArray(data.transactions) ? data.transactions : []).forEach(transaction => {
+   if (!transaction || typeof transaction !== "object") return;
+   try { scheduleTransactionReminder(transaction); }
+   catch (error) { console.error("Transaction reminder sync failed:",error); }
   });
 
   // Mobile Recharge expiry reminders.
@@ -6009,6 +6048,23 @@ function fuqQuickSetType(type) {
 }
 
 let fuqQuickParsedMeta = null;
+let fuqQuickAppliedText = "";
+
+function fuqIsDedicatedReminderCategory(type, category) {
+  return String(type || "").toLowerCase() === "expense" &&
+    ["Bill","Bills","Credit Card","Credit Card Payment","Loan EMI","Recharge"].includes(String(category || ""));
+}
+function fuqUpdateReminderFields() {
+  const enabled = !!el("fuqReminderEnabled")?.checked;
+  const fields = el("fuqReminderFields");
+  if (fields) fields.style.display = enabled ? "grid" : "none";
+}
+function fuqUpdateReminderVisibility() {
+  const managed = fuqIsDedicatedReminderCategory(el("fuqQuickAdd")?.dataset.type || "Expense", val("fuqQuickCategory"));
+  if (el("fuqReminderBox")) el("fuqReminderBox").style.display = managed ? "none" : "block";
+  if (managed && el("fuqReminderEnabled")) el("fuqReminderEnabled").checked = false;
+  fuqUpdateReminderFields();
+}
 
 function fuqParseSmartEntry(raw) {
   const text = String(raw || "").trim().replace(/[,₹]/g, " ");
@@ -6042,21 +6098,31 @@ function fuqParseSmartEntry(raw) {
 }
 
 function fuqSmartPreview() {
-  const raw = document.getElementById("fuqSmartEntry")?.value || "";
+  const raw = el("fuqSmartEntry")?.value || "";
   const parsed = fuqParseSmartEntry(raw);
-  const preview = document.getElementById("fuqSmartPreview");
+  const preview = el("fuqSmartPreview");
   if (!preview) return;
-  fuqQuickParsedMeta = parsed;
+  if (raw !== fuqQuickAppliedText) {
+    fuqQuickParsedMeta = parsed;
+    if (parsed) {
+      fuqQuickSetType(parsed.type);
+      if (el("fuqQuickCategory")) el("fuqQuickCategory").value = parsed.category;
+      if (el("fuqQuickAmount")) el("fuqQuickAmount").value = String(parsed.amount);
+      if (el("fuqQuickDescription")) el("fuqQuickDescription").value = parsed.description;
+      fuqUpdateReminderVisibility();
+    }
+    fuqQuickAppliedText = raw;
+  }
   if (!parsed) {
     preview.style.display = raw.trim() ? "block" : "none";
     preview.textContent = raw.trim() ? "Add an amount, for example: tea 30." : "";
     return;
   }
   preview.style.display = "block";
-  const date = today();
+  const date = el("fuqQuickDate")?.value || today();
   const expiry = parsed.validity ? calculateRechargeExpiry(date, parsed.validity) : null;
   preview.style.whiteSpace = "pre-line";
-  preview.textContent = "Detected transaction\n" +
+  preview.textContent = "Detected transaction\nReview and edit any field below before saving.\n" +
     "Description: " + parsed.description + "\n" +
     "Amount: ₹" + parsed.amount.toLocaleString("en-IN") + "\n" +
     "Type: " + parsed.type + "\n" +
@@ -6066,17 +6132,10 @@ function fuqSmartPreview() {
 }
 
 function fuqQuickSave() {
-  const smartText = document.getElementById("fuqSmartEntry")?.value || "";
-  const parsed = fuqParseSmartEntry(smartText);
+  const smartText = el("fuqSmartEntry")?.value || "";
+  if (smartText.trim() && smartText !== fuqQuickAppliedText) fuqSmartPreview();
+  const parsed = fuqQuickParsedMeta;
   if (smartText.trim() && !parsed) return alert("I couldn't understand that entry. Try: tea 30, salary 50000, or recharge 300 84 days validity.");
-  if (parsed) {
-    fuqQuickParsedMeta = parsed;
-    fuqQuickSetType(parsed.type);
-    const cat = document.getElementById("fuqQuickCategory");
-    if (cat) cat.value = parsed.category;
-    document.getElementById("fuqQuickAmount").value = String(parsed.amount);
-    document.getElementById("fuqQuickDescription").value = parsed.description;
-  }
   const amount = Number(document.getElementById("fuqQuickAmount")?.value || 0);
   const description = String(document.getElementById("fuqQuickDescription")?.value || "").trim();
   const type = document.getElementById("fuqQuickAdd")?.dataset.type || "Expense";
@@ -6084,6 +6143,9 @@ function fuqQuickSave() {
   if (!Number.isFinite(amount) || amount <= 0) return alert("Please enter a valid amount.");
   if (!category) return alert("Please choose a category.");
   const name = description || category;
+  const quickDate = val("fuqQuickDate") || today();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(quickDate)) return alert("Please choose a valid transaction date.");
+  if (el("txDate")) el("txDate").value = quickDate;
   const more = document.getElementById("fuqMoreTransactionDetails");
   const original = document.getElementById("txType");
   if (more) more.open = true;
@@ -6127,7 +6189,13 @@ function fuqQuickSave() {
     if (d) d.value = "";
     if (smart) smart.value = "";
     if (preview) { preview.style.display = "none"; preview.textContent = ""; }
+    if (el("fuqQuickDate")) el("fuqQuickDate").value = today();
+    if (el("fuqReminderEnabled")) el("fuqReminderEnabled").checked = false;
+    if (el("fuqReminderDate")) el("fuqReminderDate").value = "";
+    if (el("fuqReminderTime")) el("fuqReminderTime").value = "09:00";
     fuqQuickParsedMeta = null;
+    fuqQuickAppliedText = "";
+    fuqUpdateReminderVisibility();
   }
 }
 
@@ -6210,6 +6278,16 @@ if (
   transactionCategory: category,
   transactionSubcategory: subcategory
 };
+
+if (el("fuqReminderEnabled")?.checked) {
+  if (fuqIsDedicatedReminderCategory(type, category)) return alert("This category already has its own reminder manager. Please use that reminder instead.");
+  const reminderDate = val("fuqReminderDate"), reminderTime = val("fuqReminderTime") || "09:00";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(reminderDate) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderTime)) return alert("Please choose a valid reminder date and time.");
+  const p = reminderDate.split("-").map(Number), tm = reminderTime.split(":").map(Number);
+  const trigger = new Date(p[0],p[1]-1,p[2],tm[0],tm[1],0,0);
+  if (trigger.getFullYear()!==p[0] || trigger.getMonth()!==p[1]-1 || trigger.getDate()!==p[2] || trigger.getTime()<=Date.now()) return alert("Please choose a future reminder date and time.");
+  record.manualReminder = {enabled:true,date:reminderDate,time:reminderTime};
+}
 
 let rechargeRecord = null;
  let investmentRecord = null;
@@ -7718,6 +7796,16 @@ function cancelTransactionEdit() {
   el("txAmount").value = "";
   el("txDate").value = today();
   el("txType").value = "Expense";
+  if (el("fuqSmartEntry")) el("fuqSmartEntry").value = "";
+  if (el("fuqQuickAmount")) el("fuqQuickAmount").value = "";
+  if (el("fuqQuickDescription")) el("fuqQuickDescription").value = "";
+  if (el("fuqQuickDate")) el("fuqQuickDate").value = today();
+  if (el("fuqReminderEnabled")) el("fuqReminderEnabled").checked = false;
+  if (el("fuqReminderDate")) el("fuqReminderDate").value = "";
+  if (el("fuqReminderTime")) el("fuqReminderTime").value = "09:00";
+  if (el("fuqSmartPreview")) { el("fuqSmartPreview").style.display="none"; el("fuqSmartPreview").textContent=""; }
+  fuqQuickParsedMeta = null;
+  fuqQuickAppliedText = "";
 
   // Reset categories and dynamic subcategory fields.
   updateTransactionCategories();
@@ -7975,6 +8063,17 @@ function editTransaction(id) {
     savedCategory,
     savedSubcategory
   );
+  const quickType = type.charAt(0).toUpperCase() + type.slice(1);
+  fuqQuickSetType(quickType);
+  if (el("fuqQuickCategory")) el("fuqQuickCategory").value = savedCategory;
+  if (el("fuqQuickAmount")) el("fuqQuickAmount").value = String(t.amount || "");
+  if (el("fuqQuickDescription")) el("fuqQuickDescription").value = t.name || "";
+  if (el("fuqQuickDate")) el("fuqQuickDate").value = t.date || today();
+  const savedReminder = t.manualReminder || {};
+  if (el("fuqReminderEnabled")) el("fuqReminderEnabled").checked = !!savedReminder.enabled;
+  if (el("fuqReminderDate")) el("fuqReminderDate").value = savedReminder.date || "";
+  if (el("fuqReminderTime")) el("fuqReminderTime").value = savedReminder.time || "09:00";
+  fuqUpdateReminderVisibility();
 
   // RESTORE LINKED RECORD DROPDOWNS
   populateTransactionLinkedRecords();
@@ -14137,6 +14236,7 @@ function deleteItem(group, id) {
   }
 
   // Delete the selected record.
+  if (group === "transactions" && linkedPayment) cancelTransactionReminder(linkedPayment);
   FinUniQDeleteCentralRecord(group, id);
 
   // Rebuild loan ledger after deleting a manual payment.

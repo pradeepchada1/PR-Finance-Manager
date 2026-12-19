@@ -6039,15 +6039,20 @@ function fuqQuickSave() {
   document.getElementById("txAmount").value = String(amount);
   const date = document.getElementById("txDate");
   if (date && !date.value) date.value = today();
+  const wasEditing = !!editingTransactionId;
+  const beforeCount = Array.isArray(data.transactions) ? data.transactions.length : 0;
   addTransaction();
-  // Clear the quick-entry fields only after the underlying save handler succeeds.
-  if (!editingTransactionId) {
+  // Clear only when the existing transaction handler completed successfully.
+  const saved = wasEditing ? !editingTransactionId : (Array.isArray(data.transactions) && data.transactions.length > beforeCount);
+  if (saved) {
     const a = document.getElementById("fuqQuickAmount");
     const d = document.getElementById("fuqQuickDescription");
     if (a) a.value = "";
     if (d) d.value = "";
   }
 }
+
+fuqQuickSetType("Expense");
 
 function addTransaction() {
   const name = val("txName").trim();

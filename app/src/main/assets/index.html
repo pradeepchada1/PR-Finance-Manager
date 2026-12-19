@@ -17979,6 +17979,51 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 }
 </style>
 
+
+<style id="fuq-dashboard-summary-gap-root-cause-fix">
+/* Root-cause fix: legacy dashboard rules distribute unused vertical space
+   with space-between. Force natural document order and natural card heights. */
+@media(max-width:599px){
+  #dashboard.active{
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-content:flex-start!important;
+    align-items:stretch!important;
+    gap:5px!important;
+  }
+  #dashboard.active > .fuq-welcome,
+  #dashboard.active > .fuq-compact-card,
+  #dashboard.active > .fuq-summary-grid,
+  #dashboard.active > .fuq-overview-card,
+  #dashboard.active > .fuq-quick-card{
+    position:relative!important;
+    inset:auto!important;
+    flex-grow:0!important;
+    flex-shrink:0!important;
+    align-self:stretch!important;
+  }
+  #dashboard.active > .fuq-summary-grid{
+    margin:0!important;
+    padding:0!important;
+  }
+  #dashboard.active > .fuq-summary-grid + .fuq-overview-card{
+    margin:0!important;
+    padding-top:8px!important;
+  }
+  #dashboard.active > .fuq-overview-card{
+    flex:0 0 auto!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+  }
+  #dashboard.active > .fuq-quick-card{
+    margin-top:0!important;
+    flex:0 0 auto!important;
+  }
+}
+</style>
+
 </body>
 </html>
 

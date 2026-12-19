@@ -6805,6 +6805,10 @@ function fuqQuickSave(sourceId) {
     ? data.transactions.find(t => t && !beforeIds.has(String(t.id)))
     : null;
   const saved = !!savedTransaction;
+  if (saved) {
+    window.fuqQuickRecentFingerprint = [quickDate, type.toLowerCase(), amount, duplicateNameKey, duplicateCategoryKey].join("|");
+    window.fuqQuickRecentSavedAt = Date.now();
+  }
   let learnedCorrectionSaved = false;
   if (saved && rememberCorrection && parsed && correctionKeyword) {
     const changed = type !== parsed.type || category !== parsed.category ||

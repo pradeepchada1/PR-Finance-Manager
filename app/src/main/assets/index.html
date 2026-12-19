@@ -18345,6 +18345,48 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 }
 </style>
 
+<style id="fuq-dashboard-summary-and-legend-final-fix">
+/* Three summary cards must occupy one natural row. Earlier compact rules
+   reserved two rows, leaving an empty grid track above Monthly Overview. */
+@media(max-width:599px){
+  #dashboard.active > .fuq-summary-grid{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:auto!important;
+    grid-auto-rows:auto!important;
+    grid-auto-flow:row!important;
+    align-content:start!important;
+    height:auto!important;
+    min-height:0!important;
+    margin:0 0 3px!important;
+    padding:0!important;
+  }
+  #dashboard.active > .fuq-summary-grid > .fuq-summary{
+    grid-row:auto!important;
+    min-height:0!important;
+    height:auto!important;
+  }
+  #dashboard.active > .fuq-summary-grid + .fuq-overview-card{
+    margin-top:0!important;
+    padding-top:7px!important;
+  }
+}
+/* Legend markers are <i> elements; inline elements ignore width and height. */
+#dashboard .fuq-chart-legend .fuq-dot{
+  display:inline-block!important;
+  width:9px!important;height:9px!important;
+  min-width:9px!important;min-height:9px!important;
+  flex:0 0 9px!important;
+  border-radius:50%!important;
+  opacity:1!important;visibility:visible!important;
+  vertical-align:middle!important;margin:0!important;
+  background-color:#4389D5!important;
+}
+#dashboard .fuq-chart-legend .fuq-dot-expenses{background:#D95370!important}
+#dashboard .fuq-chart-legend .fuq-dot-investments{background:#E9B94F!important}
+#dashboard .fuq-chart-legend .fuq-dot-remaining{background:#299B70!important}
+#dashboard .fuq-chart-legend>div{grid-template-columns:10px minmax(0,1fr) auto!important}
+</style>
+
 </body>
 </html>
-

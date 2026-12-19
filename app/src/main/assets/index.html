@@ -3329,7 +3329,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
         <h3>Monthly Overview</h3>
         <p>Your financial activity</p>
       </div>
-      <span class="fuq-month-pill" id="monthLabel"></span>
+      <select class="fuq-month-pill fuq-month-select" id="overviewMonthSelect" aria-label="Select Monthly Overview month" onchange="changeMonthlyOverviewMonth(this.value)"></select>
     </div>
 
     <div class="fuq-total-income">
@@ -5114,6 +5114,7 @@ renderTasks.forEach((task, index) => {
     );
   }
 });
+ try { renderMonthlyOverviewForMonth(window.FinUniQSelectedOverviewMonth || month); } catch(error) { console.error("Monthly Overview month refresh failed:",error); }
  try { renderFinUniQDashboardV13(monthlyIncome,regularExpenses,loanTotals,inv); } catch(error) { console.error("Fin UniQ Dashboard 2.0 rendering failed:",error); }
 
  // Re-apply the Financial Health Score after every dashboard widget has
@@ -5300,6 +5301,61 @@ function drawChart(inc,exp,inv){
    angle+=span;
   });
   ctx.shadowBlur=0;
+}
+
+
+/* Month selector for Monthly Overview only; other dashboard totals stay current-month. */
+function renderMonthlyOverviewForMonth(monthKey){
+ const currentMonth=today().slice(0,7);
+ const rows=(Array.isArray(data.transactions)?data.transactions:[])
+  .filter(t=>t&&typeof t==="object"&&!Array.isArray(t)&&new RegExp("^\\d{4}-\\d{2}-\\d{2}$").test(String(t.date||""))&&String(t.date).slice(0,7)===monthKey);
+ const amountOf=t=>{const n=Number(t&&t.amount);return Number.isFinite(n)&&n>0?n:0;};
+ const incomeRows=rows.filter(isIncomeTransaction);
+ const recordedIncome=incomeRows.reduce((sum,t)=>sum+amountOf(t),0);
+ const income=incomeRows.length?recordedIncome:(monthKey===currentMonth?Math.max(0,Number(data.income)||0):0);
+ const loanTotals=getMonthlyLoanTotals(monthKey,rows);
+ const regularExpenses=rows.filter(t=>isSpendingExpense(t)&&!String(t.category||"").toLowerCase().includes("loan"))
+  .reduce((sum,t)=>sum+amountOf(t),0);
+ const expenses=regularExpenses+loanTotals.emis+loanTotals.partPayments;
+ const investments=rows.filter(t=>String(t.type||"").toLowerCase()==="investment")
+  .reduce((sum,t)=>sum+amountOf(t),0);
+ const remaining=income-expenses-investments;
+ const labelDate=new Date(monthKey+"-01T00:00:00");
+ const label=Number.isNaN(labelDate.getTime())?monthKey:labelDate.toLocaleDateString("en-IN",{month:"short",year:"numeric"});
+ const setText=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value;};
+ setText("monthLabel",label);
+ setText("overviewIncome",money(income));
+ setText("overviewIncomeLegend",money(income));
+ setText("overviewExpenses",money(expenses));
+ setText("overviewInvestments",money(investments));
+ setText("overviewRemaining",money(remaining));
+ setText("overviewCenter",money(remaining));
+ setText("overviewCenterLabel",remaining<0?"Deficit":"Remaining Balance");
+ const remainingNode=document.getElementById("overviewRemaining");
+ const centerNode=document.getElementById("overviewCenter");
+ if(remainingNode)remainingNode.classList.toggle("fuq-negative-balance",remaining<0);
+ if(centerNode)centerNode.classList.toggle("fuq-negative-balance",remaining<0);
+ drawChart(income,expenses,investments);
+ const select=document.getElementById("overviewMonthSelect");
+ if(select){
+  const monthSet=new Set([currentMonth,monthKey]);
+  (Array.isArray(data.transactions)?data.transactions:[]).forEach(t=>{
+   const date=String(t&&t.date||"");
+   if(new RegExp("^\\d{4}-\\d{2}-\\d{2}$").test(date))monthSet.add(date.slice(0,7));
+  });
+  const options=Array.from(monthSet).sort((a,b)=>b.localeCompare(a)).map(key=>{
+   const d=new Date(key+"-01T00:00:00");
+   const textLabel=Number.isNaN(d.getTime())?key:d.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+   return '<option value="'+key+'">'+safe(textLabel)+'</option>';
+  });
+  select.innerHTML=options.join("");
+  select.value=monthKey;
+ }
+}
+function changeMonthlyOverviewMonth(value){
+ if(!new RegExp("^\\d{4}-\\d{2}$").test(String(value||"")))return;
+ window.FinUniQSelectedOverviewMonth=value;
+ renderMonthlyOverviewForMonth(value);
 }
 
 function safe(s){
@@ -18560,5 +18616,21 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 }
 </style>
 
+
+<style id="fuq-monthly-overview-month-dropdown">
+#dashboard .fuq-month-select{
+ appearance:auto!important;-webkit-appearance:auto!important;
+ width:auto!important;min-width:112px!important;max-width:46%!important;
+ min-height:31px!important;height:31px!important;margin:0!important;
+ padding:5px 24px 5px 10px!important;border-radius:20px!important;
+ font-size:10px!important;font-weight:800!important;line-height:1.1!important;
+ white-space:nowrap!important;cursor:pointer!important;
+ color:#FFE6A3!important;background-color:#302A27!important;
+ border:1px solid rgba(244,202,105,.62)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 10px #0003!important;
+}
+#dashboard .fuq-month-select option{color:#172443;background:#FFFFFF;font-weight:600}
+@media(max-width:360px){#dashboard .fuq-month-select{min-width:104px!important;max-width:48%!important;font-size:9px!important;padding-left:8px!important}}
+</style>
 </body>
 </html>

@@ -6567,9 +6567,10 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
     if (reminderFields) reminderFields.style.display = reminderToggle.checked ? "grid" : "none";
   });
   const validityInput = panel.querySelector("[data-fuq-recharge-validity]");
-  validityInput?.addEventListener("input", () => {
-    const days = Number(validityInput.value || 0);
-    const baseDate = document.getElementById("fuqQuickDate")?.value || parsed?.date || today();
+  const quickDateInput = document.getElementById("fuqQuickDate");
+  const refreshAutoRechargeReminderDate = () => {
+    const days = Number(validityInput?.value || 0);
+    const baseDate = quickDateInput?.value || parsed?.date || today();
     const expiry = days > 0 ? calculateRechargeExpiry(baseDate, days) : null;
     const dateInput = panel.querySelector("[data-fuq-reminder-date]");
     const dateLabel = dateInput?.closest("label");
@@ -6585,7 +6586,9 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
       if (dateLabel) dateLabel.firstChild.textContent = "Reminder date";
       if (hint) hint.textContent = "";
     }
-  });
+  };
+  validityInput?.addEventListener("input", refreshAutoRechargeReminderDate);
+  quickDateInput?.addEventListener("change", refreshAutoRechargeReminderDate);
   output.appendChild(panel);
 }
 

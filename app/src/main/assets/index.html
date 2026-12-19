@@ -2986,6 +2986,19 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 #fuqMoreTransactionDetails[open]>summary{margin-bottom:12px}
 #fuqMoreTransactionDetails .tx-entry-section:first-of-type{padding-top:0}
 @media(max-width:380px){#fuqQuickAdd{padding:11px!important}#fuqQuickAdd button{font-size:11px!important}}
+
+/* One-field Quick Add shared by dashboard and Transactions. Keep the existing
+   parser, editable fields, reminder controls and transaction save pipeline intact. */
+.fuq-compact-card{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px;padding:12px 13px;background:#fff;border:1px solid #E7DEF5;border-radius:14px;box-shadow:0 4px 14px rgba(77,55,125,.06)}
+.fuq-compact-card>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fuq-compact-card>div:first-child strong{font-size:14px;color:#30294A}
+.fuq-compact-card>div:first-child small{font-size:10px;color:#817995}
+.fuq-compact-add{display:flex;align-items:center;gap:7px;width:100%;min-width:0}
+.fuq-compact-add input{flex:1 1 auto;width:1%;min-width:0;min-height:44px;margin:0!important;padding:10px 12px!important;border:1px solid #D9CFE8!important;border-radius:10px!important;background:#fff!important;color:#172443!important;font-size:14px!important}
+.fuq-compact-add button{flex:0 0 auto;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:linear-gradient(135deg,#7654C8,#9878DF);color:#fff;font-size:13px;font-weight:750}
+.fuq-legacy-controls{display:none!important}
+#transactions .fuq-compact-card{margin-top:10px}
+@media(max-width:380px){.fuq-compact-card{padding:10px;gap:8px}.fuq-compact-add button{padding:0 14px}}
 </style>
 </head>
 <body>
@@ -3088,6 +3101,14 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="fuq-compact-card" id="fuqDashboardQuickAdd">
+   <div><strong>Quick Add</strong><small>Just type what you spent or received.</small></div>
+   <div class="fuq-compact-add" id="fuqDashboardQuickEntry-box">
+  <input id="fuqDashboardQuickEntry" type="text" autocomplete="off" aria-label="Describe transaction" placeholder="e.g. Tea 30, Amazon 500, Salary 50000" onkeydown="if(event.key==='Enter'){event.preventDefault();fuqCompactQuickSave('fuqDashboardQuickEntry')}" />
+  <button type="button" onclick="fuqCompactQuickSave('fuqDashboardQuickEntry')">Save</button>
+ </div>
   </div>
 
   <!-- Financial Summary -->
@@ -3248,6 +3269,11 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
     <div><strong style="font-size:16px;">Quick Add</strong><div style="font-size:11px;color:#817995;margin-top:3px;">Record a transaction in a few seconds.</div></div>
     <span style="font-size:22px;color:#7654c8;">⚡</span>
    </div>
+   <div class="fuq-compact-add" id="fuqTransactionsQuickEntry-box">
+  <input id="fuqTransactionsQuickEntry" type="text" autocomplete="off" aria-label="Describe transaction" placeholder="e.g. Tea 30, Amazon 500, Salary 50000" onkeydown="if(event.key==='Enter'){event.preventDefault();fuqCompactQuickSave('fuqTransactionsQuickEntry')}" />
+  <button type="button" onclick="fuqCompactQuickSave('fuqTransactionsQuickEntry')">Save</button>
+ </div>
+   <div class="fuq-legacy-controls" aria-hidden="true">
    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
     <button type="button" class="btn" id="fuqQuickExpense" onclick="fuqQuickSetType('Expense')" style="padding:9px 5px;background:#7654c8;">− Expense</button>
     <button type="button" class="btn secondary" id="fuqQuickIncome" onclick="fuqQuickSetType('Income')" style="padding:9px 5px;">＋ Income</button>
@@ -3274,6 +3300,8 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    </div>
    <button type="button" class="btn" onclick="fuqQuickSave()" style="width:100%;min-height:45px;background:linear-gradient(135deg,#7654c8,#9878df);border-radius:11px;font-weight:750;">Save Transaction</button>
    <div style="text-align:center;font-size:10px;color:#89839e;margin-top:7px;">Date defaults to today. You can add more details below if needed.</div>
+  </div>
+   </div>
   </div>
   <details id="fuqMoreTransactionDetails" style="margin:0 0 14px;background:#fff;border:1px solid #e9e2f3;border-radius:12px;padding:11px 13px;color:#30294a;">
    <summary style="font-size:12px;font-weight:700;color:#7654c8;cursor:pointer;">More details · payment method, date, bill links</summary>
@@ -6132,6 +6160,23 @@ function fuqSmartPreview() {
     (parsed.validity ? "\nValidity: " + parsed.validity + " days" + (expiry ? "\nExpected expiry: " + expiry.toLocaleDateString("en-IN") : "") : "");
 }
 
+function fuqCompactQuickSave(sourceId) {
+  const source = document.getElementById(sourceId);
+  const target = document.getElementById("fuqSmartEntry");
+  if (!source || !target) return;
+  const raw = String(source.value || "").trim();
+  if (!raw) return alert("Enter a transaction, for example: tea 30.");
+  target.value = raw;
+  fuqQuickAppliedText = "";
+  fuqSmartPreview();
+  if (!fuqQuickParsedMeta) return;
+  fuqQuickSave();
+  // Clear the compact field only after the transaction was successfully saved.
+  const stillHasDraft = String(target.value || "").trim() !== "";
+  const preview = document.getElementById("fuqSmartPreview");
+  if (!stillHasDraft && source) source.value = "";
+}
+ 
 function fuqQuickSave() {
   const smartText = el("fuqSmartEntry")?.value || "";
   if (smartText.trim() && smartText !== fuqQuickAppliedText) fuqSmartPreview();

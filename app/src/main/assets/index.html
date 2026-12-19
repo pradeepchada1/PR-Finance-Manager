@@ -6255,7 +6255,7 @@ function fuqFindLearnedQuickAdd(normalizedText) {
   const rules = Array.isArray(data.quickAddLearning) ? data.quickAddLearning : [];
   return rules.slice().reverse().find(rule => {
     const key = fuqNormalizeLearningText(rule && rule.keyword);
-    return key.length >= 3 && text.includes(key) &&
+    return key.length >= 3 && (" " + text + " ").includes(" " + key + " ") &&
       ["Expense","Income","Investment"].includes(rule.type) &&
       typeof rule.category === "string" && rule.category;
   }) || null;

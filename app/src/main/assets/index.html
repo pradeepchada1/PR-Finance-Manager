@@ -3288,6 +3288,15 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
     </div>
   </div>
 
+  <div class="fuq-compact-card" id="fuqDashboardQuickAdd">
+   <div><strong>Quick Add</strong><small>Just type what you spent or received.</small></div>
+   <div class="fuq-compact-add" id="fuqDashboardQuickEntry-box">
+  <input id="fuqDashboardQuickEntry" type="text" autocomplete="off" aria-label="Describe transaction" placeholder="e.g. Tea 30, Amazon 500, Salary 50000" oninput="fuqCompactQuickPreview('fuqDashboardQuickEntry','fuqDashboardQuickPreview')" onkeydown="if(event.key==='Enter'){event.preventDefault();fuqCompactQuickSave('fuqDashboardQuickEntry')}" />
+  <button type="button" onclick="fuqCompactQuickSave('fuqDashboardQuickEntry')">Save</button>
+ </div>
+   <div id="fuqDashboardQuickPreview" class="fuq-compact-preview" aria-live="polite" style="display:none;"></div>
+  </div>
+
   <!-- Financial Summary -->
   <div class="fuq-summary-grid">
 
@@ -3441,6 +3450,28 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    <span class="tx-entry-icon">＋</span>
   </div>
 
+  <div id="fuqQuickAdd" class="fuq-quick-panel">
+   <div class="fuq-quick-heading"><div><strong>Quick Add</strong><small>Just type what you spent or received.</small></div><span aria-hidden="true">⚡</span></div>
+   <div class="fuq-compact-add" id="fuqTransactionsQuickEntry-box">
+    <input id="fuqTransactionsQuickEntry" type="text" autocomplete="off" aria-label="Describe transaction" placeholder="e.g. Tea 30, Amazon 500, Salary 50000" oninput="fuqCompactQuickPreview('fuqTransactionsQuickEntry','fuqTransactionsQuickPreview')" onkeydown="if(event.key==='Enter'){event.preventDefault();fuqCompactQuickSave('fuqTransactionsQuickEntry')}" />
+    <button type="button" onclick="fuqCompactQuickSave('fuqTransactionsQuickEntry')">Save</button>
+   </div>
+   <div id="fuqTransactionsQuickPreview" class="fuq-compact-preview" aria-live="polite" style="display:none"></div>
+   <details class="fuq-quick-edit"><summary>Review / edit detected details</summary>
+    <div class="fuq-quick-fields">
+     <label>Type<select id="fuqQuickTypeSelect" onchange="fuqQuickSetType(this.value)"><option>Expense</option><option>Income</option><option>Investment</option></select></label>
+     <label>Description<input id="fuqQuickDescription" type="text" placeholder="Description"></label>
+     <label>Amount (₹)<input id="fuqQuickAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Amount"></label>
+     <label>Category<select id="fuqQuickCategory" onchange="fuqUpdateReminderVisibility()"></select></label>
+     <label>Date<input id="fuqQuickDate" type="date"></label>
+    </div>
+   </details>
+   <div class="fuq-quick-hidden" aria-hidden="true">
+    <input id="fuqSmartEntry" type="text" tabindex="-1">
+    <div id="fuqSmartPreview"></div>
+    <button id="fuqQuickExpense" type="button"></button><button id="fuqQuickIncome" type="button"></button><button id="fuqQuickInvestment" type="button"></button>
+   </div>
+  </div>
   <div class="tx-entry-section">
    <div class="tx-section-title"><span>1</span><div><strong>Basic Details</strong><small>What happened and how much?</small></div></div>
    <label for="txName">Description</label>
@@ -6161,6 +6192,215 @@ function populateTransactionCardPurchases() {
     select.options[1].disabled = true;
   }
 }
+
+function fuqQuickSetType(type) {
+  const typeMap = { Expense: "expense", Income: "income", Investment: "investment" };
+  const key = typeMap[type] || "expense";
+  const select = document.getElementById("fuqQuickCategory");
+  if (!select) return;
+  const defaults = { expense: "Daily Expenses", income: "Other", investment: "Other" };
+  const categories = transactionCategories[key] || [];
+  select.innerHTML = "";
+  categories.forEach(category => select.add(new Option(category, category)));
+  select.value = defaults[key] && categories.includes(defaults[key]) ? defaults[key] : (categories[0] || "");
+  ["Expense","Income","Investment"].forEach(name => {
+    const button = document.getElementById("fuqQuick" + name);
+    if (!button) return;
+    const active = name === type;
+    button.style.background = active ? "#7654c8" : "#f1edf8";
+    button.style.color = active ? "#fff" : "#625879";
+  });
+  const panel = document.getElementById("fuqQuickAdd");
+  if (panel) panel.dataset.type = type;
+  const typeSelect = document.getElementById("fuqQuickTypeSelect");
+  if (typeSelect) typeSelect.value = type;
+  if (typeof fuqUpdateReminderVisibility === "function") fuqUpdateReminderVisibility();
+}
+
+let fuqQuickParsedMeta = null;
+let fuqQuickAppliedText = "";
+
+function fuqIsDedicatedReminderCategory(type, category) {
+  return String(type || "").toLowerCase() === "expense" &&
+    ["Bill","Bills","Credit Card","Credit Card Payment","Loan EMI","Recharge"].includes(String(category || ""));
+}
+function fuqUpdateReminderFields() {
+  const enabled = !!el("fuqReminderEnabled")?.checked;
+  const fields = el("fuqReminderFields");
+  if (fields) fields.style.display = enabled ? "grid" : "none";
+}
+function fuqUpdateReminderVisibility() {
+  const managed = fuqIsDedicatedReminderCategory(el("fuqQuickAdd")?.dataset.type || "Expense", val("fuqQuickCategory"));
+  if (el("fuqReminderBox")) el("fuqReminderBox").style.display = managed ? "none" : "block";
+  if (managed && el("fuqReminderEnabled")) el("fuqReminderEnabled").checked = false;
+  fuqUpdateReminderFields();
+}
+
+function fuqParseSmartEntry(raw) {
+  const text = String(raw || "").trim().replace(/[,₹]/g, " ");
+  if (!text) return null;
+  const amountMatch = text.match(/(?:^|\s)(\d+(?:\.\d{1,2})?)(?=\s|$)/);
+  if (!amountMatch) return null;
+  const amount = Number(amountMatch[1]);
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const normalized = text.toLowerCase();
+  const validityMatch = normalized.match(/(\d+)\s*(?:days?|d)\s*(?:validity|valid)?/i);
+  const validity = validityMatch ? Number(validityMatch[1]) : null;
+  const isRecharge = /\b(recharge|mobile recharge|top ?up|data pack)\b/i.test(normalized);
+  const isSalary = /\b(salary|payroll)\b/i.test(normalized);
+  const isInvestment = /\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\b/i.test(normalized);
+  const description = text.replace(amountMatch[1], "").replace(/\b\d+\s*(?:days?|d)\s*(?:validity|valid)?\b/ig, "").replace(/\b(validity|valid)\b/ig, "").replace(/\s+/g, " ").trim();
+  if (isRecharge) return {amount,description:"Recharge",type:"Expense",category:"Recharge",subcategory:"Mobile Recharge",validity};
+  if (isSalary) return {amount,description:"Salary",type:"Income",category:"Salary"};
+  if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other"};
+  const label = description.replace(/\b(please|paid|spent|for)\b/ig,"").trim() || "Expense";
+  const electricity = /\b(electricity|electric|power)\s*(bill|charges?)?\b|\bcurrent bill\b/i.test(normalized);
+  const myntra = /\b(myntra|mynta)\b/i.test(normalized);
+  const amazon = /\bamazon\b/i.test(normalized);
+  const food = /\b(tea|coffee|chai|lunch|dinner|breakfast|snack|food|restaurant)\b/i.test(normalized);
+  const fuel = /\b(petrol|diesel|fuel)\b/i.test(normalized);
+  const travel = /\b(auto|cab|taxi|bus|metro|train|travel)\b/i.test(normalized);
+  if (electricity) return {amount,description:"Electricity Bill",type:"Expense",category:"Bill",subcategory:"Electricity Bill"};
+  if (myntra) return {amount,description:"Myntra",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true};
+  if (amazon) return {amount,description:"Amazon",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true};
+  const category = "Daily Expenses";
+  return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category,subcategory:food?"Food":fuel?"Fuel":travel?"Transportation":"Other"};
+}
+
+function fuqSmartPreview() {
+  const raw = el("fuqSmartEntry")?.value || "";
+  const parsed = fuqParseSmartEntry(raw);
+  const preview = el("fuqSmartPreview");
+  if (!preview) return;
+  if (raw !== fuqQuickAppliedText) {
+    fuqQuickParsedMeta = parsed;
+    if (parsed) {
+      fuqQuickSetType(parsed.type);
+      if (el("fuqQuickCategory")) el("fuqQuickCategory").value = parsed.category;
+      if (el("fuqQuickAmount")) el("fuqQuickAmount").value = String(parsed.amount);
+      if (el("fuqQuickDescription")) el("fuqQuickDescription").value = parsed.description;
+      fuqUpdateReminderVisibility();
+    }
+    fuqQuickAppliedText = raw;
+  }
+  if (!parsed) {
+    preview.style.display = raw.trim() ? "block" : "none";
+    preview.textContent = raw.trim() ? "Add an amount, for example: tea 30." : "";
+    return;
+  }
+  preview.style.display = "block";
+  const date = el("fuqQuickDate")?.value || today();
+  const expiry = parsed.validity ? calculateRechargeExpiry(date, parsed.validity) : null;
+  preview.style.whiteSpace = "pre-line";
+  preview.textContent = "Detected transaction\nReview and edit any field below before saving.\n" +
+    "Description: " + parsed.description + "\n" +
+    "Amount: ₹" + parsed.amount.toLocaleString("en-IN") + "\n" +
+    "Type: " + parsed.type + "\n" +
+    "Date: " + date + "\n" +
+    "Category: " + (parsed.type === "Expense" ? (parsed.category === "Bill" ? "Bill" : parsed.subcategory) : parsed.category) +
+    (parsed.validity ? "\nValidity: " + parsed.validity + " days" + (expiry ? "\nExpected expiry: " + expiry.toLocaleDateString("en-IN") : "") : "");
+}
+
+function fuqCompactQuickPreview(sourceId, previewId) {
+  const source = document.getElementById(sourceId);
+  const target = document.getElementById("fuqSmartEntry");
+  const output = document.getElementById(previewId);
+  if (!source || !target || !output) return;
+  target.value = String(source.value || "").trim();
+  fuqQuickAppliedText = "";
+  fuqSmartPreview();
+  const legacyPreview = document.getElementById("fuqSmartPreview");
+  const text = String(legacyPreview?.textContent || "").trim();
+  output.textContent = text;
+  output.style.display = text ? "block" : "none";
+}
+
+function fuqCompactQuickSave(sourceId) {
+  const source = document.getElementById(sourceId);
+  const target = document.getElementById("fuqSmartEntry");
+  if (!source || !target) return;
+  const raw = String(source.value || "").trim();
+  if (!raw) return alert("Enter a transaction, for example: tea 30.");
+  target.value = raw;
+  fuqQuickAppliedText = "";
+  fuqSmartPreview();
+  if (!fuqQuickParsedMeta) return;
+  fuqQuickSave();
+  // Clear the compact field only after the transaction was successfully saved.
+  const stillHasDraft = String(target.value || "").trim() !== "";
+  const preview = document.getElementById("fuqSmartPreview");
+  if (!stillHasDraft && source) source.value = "";
+}
+ 
+function fuqQuickSave() {
+  const smartText = el("fuqSmartEntry")?.value || "";
+  if (smartText.trim() && smartText !== fuqQuickAppliedText) fuqSmartPreview();
+  const parsed = fuqQuickParsedMeta;
+  if (smartText.trim() && !parsed) return alert("I couldn't understand that entry. Try: tea 30, salary 50000, or recharge 300 84 days validity.");
+  const amount = Number(document.getElementById("fuqQuickAmount")?.value || 0);
+  const description = String(document.getElementById("fuqQuickDescription")?.value || "").trim();
+  const type = document.getElementById("fuqQuickAdd")?.dataset.type || "Expense";
+  const category = document.getElementById("fuqQuickCategory")?.value || "";
+  if (!Number.isFinite(amount) || amount <= 0) return alert("Please enter a valid amount.");
+  if (!category) return alert("Please choose a category.");
+  const name = description || category;
+  const quickDate = val("fuqQuickDate") || today();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(quickDate)) return alert("Please choose a valid transaction date.");
+  if (el("txDate")) el("txDate").value = quickDate;
+  const more = document.getElementById("fuqMoreTransactionDetails");
+  const original = document.getElementById("txType");
+  if (more) more.open = true;
+  if (original) original.value = type;
+  updateTransactionCategories(category);
+  updateTransactionSubcategories();
+  const sub = document.getElementById("txSubcategory");
+  if (sub && sub.options.length) {
+    const words = (name + " " + category).toLowerCase();
+    const choices = Array.from(sub.options).map(o => o.value);
+    const match = choices.find(v => {
+      const k = v.toLowerCase();
+      return (k.includes("food") && /food|lunch|dinner|breakfast|tea|coffee|restaurant|snack/.test(words)) ||
+        (k.includes("fuel") && /petrol|diesel|fuel/.test(words)) ||
+        (k.includes("transport") && /cab|taxi|auto|bus|train|metro|travel/.test(words)) ||
+        (k.includes("shopping") && /shop|purchase|amazon|flipkart/.test(words)) ||
+        (k.includes("household") && /grocery|groceries|household/.test(words));
+    });
+    if (match) sub.value = match;
+  }
+  if (parsed && parsed.subcategory && sub && Array.from(sub.options).some(o => o.value === parsed.subcategory)) {
+    sub.value = parsed.subcategory;
+  }
+  if (typeof updateTransactionSubcategoryFields === "function") updateTransactionSubcategoryFields();
+  if (typeof updateTransactionSelectionVisibility === "function") updateTransactionSelectionVisibility();
+  document.getElementById("txName").value = name;
+  document.getElementById("txAmount").value = String(amount);
+  const date = document.getElementById("txDate");
+  if (date && !date.value) date.value = today();
+  const wasEditing = !!editingTransactionId;
+  const beforeCount = Array.isArray(data.transactions) ? data.transactions.length : 0;
+  addTransaction();
+  // Clear only when the existing transaction handler completed successfully.
+  const saved = wasEditing ? !editingTransactionId : (Array.isArray(data.transactions) && data.transactions.length > beforeCount);
+  if (saved) {
+    const a = document.getElementById("fuqQuickAmount");
+    const d = document.getElementById("fuqQuickDescription");
+    const smart = document.getElementById("fuqSmartEntry");
+    const preview = document.getElementById("fuqSmartPreview");
+    if (a) a.value = "";
+    if (d) d.value = "";
+    if (smart) smart.value = "";
+    if (preview) { preview.style.display = "none"; preview.textContent = ""; }
+    if (el("fuqQuickDate")) el("fuqQuickDate").value = today();
+    if (el("fuqReminderEnabled")) el("fuqReminderEnabled").checked = false;
+    if (el("fuqReminderDate")) el("fuqReminderDate").value = "";
+    if (el("fuqReminderTime")) el("fuqReminderTime").value = "09:00";
+    fuqQuickParsedMeta = null;
+    fuqQuickAppliedText = "";
+    fuqUpdateReminderVisibility();
+  }
+}
+
+fuqQuickSetType("Expense");
 
 function addTransaction() {
   const name = val("txName").trim();
@@ -17753,6 +17993,29 @@ nav{z-index:1200!important;min-height:58px!important;padding:7px 3px calc(7px + 
  #dashboard .fuq-summary small{font-size:9.5px!important;line-height:1.2!important;}
  #dashboard .fuq-summary strong{font-size:clamp(11px,3.5vw,13px)!important;line-height:1.18!important;}
 }
+</style>
+
+<style id="fuq-quick-add-style">
+.fuq-quick-panel,.fuq-compact-card{margin:10px 0 14px;padding:13px;border:1px solid #E7DEF5;border-radius:15px;background:linear-gradient(135deg,#fff,#faf8ff);box-shadow:0 4px 14px rgba(77,55,125,.06);color:#30294a}
+.fuq-quick-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.fuq-quick-heading>div,.fuq-compact-card>div:first-child{display:flex;flex-direction:column;gap:3px}
+.fuq-quick-heading strong,.fuq-compact-card>div:first-child strong{font-size:14px;color:#30294a}
+.fuq-quick-heading small,.fuq-compact-card>div:first-child small{font-size:10px;color:#817995}
+.fuq-quick-heading>span{font-size:22px;color:#7654c8}
+.fuq-compact-add{display:flex;align-items:center;gap:7px;width:100%;min-width:0}
+.fuq-compact-add input{flex:1 1 auto;width:1%;min-width:0;min-height:44px;margin:0!important;padding:10px 12px!important;border:1px solid #D9CFE8!important;border-radius:10px!important;background:#fff!important;color:#172443!important;font-size:14px!important}
+.fuq-compact-add button{flex:0 0 auto;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:linear-gradient(135deg,#7654c8,#9878df);color:#fff;font-size:13px;font-weight:750}
+.fuq-compact-preview{width:100%;margin-top:8px;padding:10px 11px;border:1px solid #E4DCF2;border-radius:11px;background:#FBF9FF;color:#51476B;font-size:11px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+.fuq-quick-edit{margin-top:9px;border-top:1px solid #eee7f6;padding-top:8px}
+.fuq-quick-edit summary{font-size:11px;font-weight:700;color:#7654c8;cursor:pointer}
+.fuq-quick-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.fuq-quick-fields label{display:flex;flex-direction:column;gap:4px;font-size:10px;color:#706b83}
+.fuq-quick-fields input,.fuq-quick-fields select{width:100%;min-width:0;min-height:40px;border:1px solid #ded5ed;border-radius:9px;padding:8px;background:#fff;color:#292443;font-size:12px}
+.fuq-quick-hidden{display:none!important}
+#fuqQuickAdd input:focus,#fuqQuickAdd select:focus{outline:none;border-color:#a88add!important;box-shadow:0 0 0 3px rgba(155,125,210,.13)}
+#dashboard .fuq-compact-card{display:block;margin:0 0 14px;padding:13px}
+#dashboard .fuq-compact-card>div:first-child{margin-bottom:9px}
+@media(max-width:380px){.fuq-quick-panel,.fuq-compact-card{padding:10px}.fuq-compact-add button{padding:0 14px}.fuq-quick-fields{gap:7px}}
 </style>
 
 </body>

@@ -6013,24 +6013,24 @@ let fuqQuickParsedMeta = null;
 function fuqParseSmartEntry(raw) {
   const text = String(raw || "").trim().replace(/[,₹]/g, " ");
   if (!text) return null;
-  const amountMatch = text.match(/(?:^|\\s)(\\d+(?:\\.\\d{1,2})?)(?=\\s|$)/);
+  const amountMatch = text.match(/(?:^|\s)(\d+(?:\.\d{1,2})?)(?=\s|$)/);
   if (!amountMatch) return null;
   const amount = Number(amountMatch[1]);
   if (!Number.isFinite(amount) || amount <= 0) return null;
   const normalized = text.toLowerCase();
-  const validityMatch = normalized.match(/(\\d+)\\s*(?:days?|d)\\s*(?:validity|valid)?/i);
+  const validityMatch = normalized.match(/(\d+)\s*(?:days?|d)\s*(?:validity|valid)?/i);
   const validity = validityMatch ? Number(validityMatch[1]) : null;
-  const isRecharge = /\\b(recharge|mobile recharge|top ?up|data pack)\\b/i.test(normalized);
-  const isSalary = /\\b(salary|payroll)\\b/i.test(normalized);
-  const isInvestment = /\\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\\b/i.test(normalized);
-  const description = text.replace(amountMatch[1], "").replace(/\\b\\d+\\s*(?:days?|d)\\s*(?:validity|valid)?\\b/ig, "").replace(/\\b(validity|valid)\\b/ig, "").replace(/\\s+/g, " ").trim();
+  const isRecharge = /\b(recharge|mobile recharge|top ?up|data pack)\b/i.test(normalized);
+  const isSalary = /\b(salary|payroll)\b/i.test(normalized);
+  const isInvestment = /\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\b/i.test(normalized);
+  const description = text.replace(amountMatch[1], "").replace(/\b\d+\s*(?:days?|d)\s*(?:validity|valid)?\b/ig, "").replace(/\b(validity|valid)\b/ig, "").replace(/\s+/g, " ").trim();
   if (isRecharge) return {amount,description:"Recharge",type:"Expense",category:"Bill",subcategory:"Other Bill",validity};
   if (isSalary) return {amount,description:"Salary",type:"Income",category:"Salary"};
   if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other"};
-  const label = description.replace(/\\b(please|paid|spent|for)\\b/ig,"").trim() || "Expense";
-  const food = /\\b(tea|coffee|chai|lunch|dinner|breakfast|snack|food|restaurant)\\b/i.test(normalized);
-  const fuel = /\\b(petrol|diesel|fuel)\\b/i.test(normalized);
-  const travel = /\\b(auto|cab|taxi|bus|metro|train|travel)\\b/i.test(normalized);
+  const label = description.replace(/\b(please|paid|spent|for)\b/ig,"").trim() || "Expense";
+  const food = /\b(tea|coffee|chai|lunch|dinner|breakfast|snack|food|restaurant)\b/i.test(normalized);
+  const fuel = /\b(petrol|diesel|fuel)\b/i.test(normalized);
+  const travel = /\b(auto|cab|taxi|bus|metro|train|travel)\b/i.test(normalized);
   const category = food || fuel || travel ? "Daily Expenses" : "Daily Expenses";
   return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category,subcategory:food?"Food":fuel?"Fuel":travel?"Transportation":"Other"};
 }
@@ -6049,13 +6049,14 @@ function fuqSmartPreview() {
   preview.style.display = "block";
   const date = today();
   const expiry = parsed.validity ? calculateRechargeExpiry(date, parsed.validity) : null;
-  preview.innerHTML = "<strong>Detected transaction</strong><br>" +
-    "Description: " + parsed.description + "<br>" +
-    "Amount: ₹" + parsed.amount.toLocaleString("en-IN") + "<br>" +
-    "Type: " + parsed.type + "<br>" +
-    "Date: " + date + "<br>" +
+  preview.style.whiteSpace = "pre-line";
+  preview.textContent = "Detected transaction\n" +
+    "Description: " + parsed.description + "\n" +
+    "Amount: ₹" + parsed.amount.toLocaleString("en-IN") + "\n" +
+    "Type: " + parsed.type + "\n" +
+    "Date: " + date + "\n" +
     "Category: " + (parsed.type === "Expense" ? (parsed.category === "Bill" ? "Bill" : parsed.subcategory) : parsed.category) +
-    (parsed.validity ? "<br>Validity: " + parsed.validity + " days" + (expiry ? "<br>Expected expiry: " + expiry.toLocaleDateString("en-IN") : "") : "");
+    (parsed.validity ? "\nValidity: " + parsed.validity + " days" + (expiry ? "\nExpected expiry: " + expiry.toLocaleDateString("en-IN") : "") : "");
 }
 
 function fuqQuickSave() {

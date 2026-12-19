@@ -6259,29 +6259,59 @@ function fuqParseSmartEntry(raw) {
   const isLoanPrepayment = /\b(prepayment|part[ -]?payment|part[ -]?pay|principal payment)\b/i.test(normalized) && /\b(loan|homeloan|home loan|personal loan|gold loan|car loan|education loan)\b/i.test(normalized);
   const isSalary = /\b(salary|payroll)\b/i.test(normalized);
   const isInvestment = /\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\b/i.test(normalized);
-  const description = text.replace(amountMatch[1], "").replace(/\b\d+\s*(?:days?|d)\s*(?:validity|valid)?\b/ig, "").replace(/\b(validity|valid)\b/ig, "").replace(/\s+/g, " ").trim();
-  if (isRecharge) return {amount,description:"Recharge",type:"Expense",category:"Recharge",subcategory:"Mobile Recharge",validity};
+
+  // Only unambiguous, explicitly stated relative dates are inferred.
+  let detectedDate = null;
+  const relativeDate = /\b(day before yesterday|yesterday|today)\b/i.exec(normalized);
+  if (relativeDate) {
+    const d = new Date();
+    if (/day before yesterday/i.test(relativeDate[0])) d.setDate(d.getDate() - 2);
+    else if (/yesterday/i.test(relativeDate[0])) d.setDate(d.getDate() - 1);
+    detectedDate = [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
+  }
+  const dateWords = /\b(day before yesterday|yesterday|today)\b/ig;
+  const description = text.replace(amountMatch[1], "")
+    .replace(/\b\d+\s*(?:days?|d)\s*(?:validity|valid)?\b/ig, "")
+    .replace(/\b(validity|valid)\b/ig, "")
+    .replace(dateWords, "")
+    .replace(/\s+/g, " ").trim();
+
+  if (isRecharge) return {amount,description:"Recharge",type:"Expense",category:"Recharge",subcategory:"Mobile Recharge",validity,date:detectedDate};
   if (isLoanPrepayment) {
     const loanNameHint = /home\s*loan|homeloan/i.test(normalized) ? "home" : /personal\s*loan/i.test(normalized) ? "personal" : /gold\s*loan/i.test(normalized) ? "gold" : /car\s*loan/i.test(normalized) ? "car" : /education\s*loan/i.test(normalized) ? "education" : "";
-    return {amount,description:(loanNameHint ? loanNameHint.charAt(0).toUpperCase()+loanNameHint.slice(1)+" Loan" : "Loan")+" Part-Payment",type:"Expense",category:"Loan EMI",subcategory:loanNameHint==="home"?"Home Loan EMI":loanNameHint==="personal"?"Personal Loan EMI":loanNameHint==="gold"?"Gold Loan EMI":"Other Loan EMI",loanPaymentType:"partial_prepayment",loanNameHint};
+    return {amount,description:(loanNameHint ? loanNameHint.charAt(0).toUpperCase()+loanNameHint.slice(1)+" Loan" : "Loan")+" Part-Payment",type:"Expense",category:"Loan EMI",subcategory:loanNameHint==="home"?"Home Loan EMI":loanNameHint==="personal"?"Personal Loan EMI":loanNameHint==="gold"?"Gold Loan EMI":"Other Loan EMI",loanPaymentType:"partial_prepayment",loanNameHint,date:detectedDate};
   }
-  if (isRefund) return {amount,description:description.replace(/\b(refund|refunded|money back|returned amount|received)\b/ig,"").trim() || "Refund",type:"Income",category:"Other",transactionRole:"refund"};
-  if (isSalary) return {amount,description:"Salary",type:"Income",category:"Salary"};
-  if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other"};
-  const label = description.replace(/\b(please|paid|spent|for)\b/ig,"").trim() || "Expense";
+  if (isRefund) return {amount,description:description.replace(/\b(refund|refunded|money back|returned amount|received)\b/ig,"").trim() || "Refund",type:"Income",category:"Other",transactionRole:"refund",date:detectedDate};
+  if (isSalary) return {amount,description:"Salary",type:"Income",category:"Salary",date:detectedDate};
+  if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other",date:detectedDate};
+
+  const label = description.replace(/\b(please|paid|spent|for|on)\b/ig,"").trim() || "Expense";
   const electricity = /\b(electricity|electric|power)\s*(bill|charges?)?\b|\bcurrent bill\b/i.test(normalized);
   const myntra = /\b(myntra|mynta)\b/i.test(normalized);
   const amazon = /\bamazon\b/i.test(normalized);
   const food = /\b(tea|coffee|chai|lunch|dinner|breakfast|snack|food|restaurant)\b/i.test(normalized);
   const fuel = /\b(petrol|diesel|fuel)\b/i.test(normalized);
   const travel = /\b(auto|cab|taxi|bus|metro|train|travel)\b/i.test(normalized);
-  if (electricity) return {amount,description:"Electricity Bill",type:"Expense",category:"Bill",subcategory:"Electricity Bill"};
-  if (myntra) return {amount,description:"Myntra",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true};
-  if (amazon) return {amount,description:"Amazon",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true};
-  const category = "Daily Expenses";
-  return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category,subcategory:food?"Food":fuel?"Fuel":travel?"Transportation":"Other"};
-}
+  const internet = /\b(internet|broadband|wifi|wi-fi)\b/i.test(normalized);
+  const water = /\b(water bill|water charges)\b/i.test(normalized);
+  const gas = /\b(gas bill|cylinder|lpg)\b/i.test(normalized);
+  const insurance = /\b(insurance|premium)\b/i.test(normalized);
+  const rent = /\b(rent|house rent)\b/i.test(normalized);
+  const medical = /\b(medical|medicine|pharmacy|doctor|hospital|clinic)\b/i.test(normalized);
+  const education = /\b(school fees|college fees|tuition|school fee|education)\b/i.test(normalized);
+  const shopping = /\b(shopping|clothes|clothing|myntra|amazon|flipkart)\b/i.test(normalized);
+  const utilities = /\b(maintenance|society charges|household supplies)\b/i.test(normalized);
 
+  if (electricity) return {amount,description:"Electricity Bill",type:"Expense",category:"Bill",subcategory:"Electricity Bill",date:detectedDate};
+  if (internet) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Internet Bill",date:detectedDate};
+  if (water) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Water Bill",date:detectedDate};
+  if (gas) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Gas Bill",date:detectedDate};
+  if (insurance && /\b(bill|premium|paid)\b/i.test(normalized)) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Insurance Bill",date:detectedDate};
+  if (myntra) return {amount,description:"Myntra",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,date:detectedDate};
+  if (amazon) return {amount,description:"Amazon",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,date:detectedDate};
+  const subcategory = rent ? "Rent" : insurance ? "Insurance" : medical ? "Medical" : education ? "Education" : shopping ? "Shopping" : food ? "Food" : fuel ? "Fuel" : travel ? "Transportation" : utilities ? "Utilities" : "Other";
+  return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category:"Daily Expenses",subcategory,date:detectedDate};
+}
 function fuqSmartPreview() {
   const raw = el("fuqSmartEntry")?.value || "";
   const parsed = fuqParseSmartEntry(raw);
@@ -6294,6 +6324,7 @@ function fuqSmartPreview() {
       if (el("fuqQuickCategory")) el("fuqQuickCategory").value = parsed.category;
       if (el("fuqQuickAmount")) el("fuqQuickAmount").value = String(parsed.amount);
       if (el("fuqQuickDescription")) el("fuqQuickDescription").value = parsed.description;
+      if (parsed.date && el("fuqQuickDate")) el("fuqQuickDate").value = parsed.date;
       fuqUpdateReminderVisibility();
     }
     fuqQuickAppliedText = raw;

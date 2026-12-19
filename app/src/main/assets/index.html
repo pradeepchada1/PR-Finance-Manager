@@ -6255,10 +6255,12 @@ function fuqParseSmartEntry(raw) {
   const validityMatch = normalized.match(/(\d+)\s*(?:days?|d)\s*(?:validity|valid)?/i);
   const validity = validityMatch ? Number(validityMatch[1]) : null;
   const isRecharge = /\b(recharge|mobile recharge|top ?up|data pack)\b/i.test(normalized);
+  const isRefund = /\b(refund|refunded|money back|returned amount)\b/i.test(normalized);
   const isSalary = /\b(salary|payroll)\b/i.test(normalized);
   const isInvestment = /\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\b/i.test(normalized);
   const description = text.replace(amountMatch[1], "").replace(/\b\d+\s*(?:days?|d)\s*(?:validity|valid)?\b/ig, "").replace(/\b(validity|valid)\b/ig, "").replace(/\s+/g, " ").trim();
   if (isRecharge) return {amount,description:"Recharge",type:"Expense",category:"Recharge",subcategory:"Mobile Recharge",validity};
+  if (isRefund) return {amount,description:description.replace(/\b(refund|refunded|money back|returned amount|received)\b/ig,"").trim() || "Refund",type:"Income",category:"Other",transactionRole:"refund"};
   if (isSalary) return {amount,description:"Salary",type:"Income",category:"Salary"};
   if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other"};
   const label = description.replace(/\b(please|paid|spent|for)\b/ig,"").trim() || "Expense";

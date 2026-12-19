@@ -6503,6 +6503,12 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
     reminderDate: old?.querySelector("[data-fuq-reminder-date]")?.value || (typeof today === "function" ? today() : ""),
     reminderTime: old?.querySelector("[data-fuq-reminder-time]")?.value || "09:00"
   };
+  const rechargeDays = isRecharge ? Number(previous.validity || 0) : 0;
+  const rechargeBaseDate = document.getElementById("fuqQuickDate")?.value || parsed?.date || (typeof today === "function" ? today() : "");
+  const autoRechargeExpiry = rechargeDays > 0 ? calculateRechargeExpiry(rechargeBaseDate, rechargeDays) : null;
+  const autoRechargeDate = autoRechargeExpiry
+    ? [autoRechargeExpiry.getFullYear(),String(autoRechargeExpiry.getMonth()+1).padStart(2,"0"),String(autoRechargeExpiry.getDate()).padStart(2,"0")].join("-")
+    : "";
   if (old) old.remove();
   if (!parsed) return;
 
@@ -6544,12 +6550,13 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
       Set an optional reminder for this entry
     </label>
     <div data-fuq-reminder-fields style="grid-column:1/-1;display:${previous.reminder ? "grid" : "none"};grid-template-columns:1fr 1fr;gap:8px;">
-      <label style="display:grid;gap:4px;font-size:11px;color:#514765;">Reminder date
-        <input data-fuq-reminder-date type="date" value="${String(previous.reminderDate).replace(/"/g,"&quot;")}" style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
+      <label style="display:grid;gap:4px;font-size:11px;color:#514765;">${isRecharge && autoRechargeDate ? "Reminder date · automatic" : "Reminder date"}
+        <input data-fuq-reminder-date type="date" value="${String(isRecharge && autoRechargeDate ? autoRechargeDate : previous.reminderDate).replace(/"/g,"&quot;")}" ${isRecharge && autoRechargeDate ? "readonly" : ""} style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
       </label>
       <label style="display:grid;gap:4px;font-size:11px;color:#514765;">Reminder time
         <input data-fuq-reminder-time type="time" value="${String(previous.reminderTime).replace(/"/g,"&quot;")}" style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
       </label>
+      <small data-fuq-auto-reminder-hint style="grid-column:1/-1;color:#7654C8;font-size:10px;">${isRecharge && autoRechargeDate ? "Automatically set to the recharge expiry date ("+autoRechargeDate+")." : ""}</small>
     </div>
   `;
   const operator = panel.querySelector("[data-fuq-recharge-operator]");
@@ -6558,6 +6565,26 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
   const reminderFields = panel.querySelector("[data-fuq-reminder-fields]");
   reminderToggle?.addEventListener("change", () => {
     if (reminderFields) reminderFields.style.display = reminderToggle.checked ? "grid" : "none";
+  });
+  const validityInput = panel.querySelector("[data-fuq-recharge-validity]");
+  validityInput?.addEventListener("input", () => {
+    const days = Number(validityInput.value || 0);
+    const baseDate = document.getElementById("fuqQuickDate")?.value || parsed?.date || today();
+    const expiry = days > 0 ? calculateRechargeExpiry(baseDate, days) : null;
+    const dateInput = panel.querySelector("[data-fuq-reminder-date]");
+    const dateLabel = dateInput?.closest("label");
+    const hint = panel.querySelector("[data-fuq-auto-reminder-hint]");
+    if (dateInput && expiry) {
+      const iso = [expiry.getFullYear(),String(expiry.getMonth()+1).padStart(2,"0"),String(expiry.getDate()).padStart(2,"0")].join("-");
+      dateInput.value = iso;
+      dateInput.readOnly = true;
+      if (dateLabel) dateLabel.firstChild.textContent = "Reminder date · automatic";
+      if (hint) hint.textContent = "Automatically set to the recharge expiry date ("+iso+").";
+    } else if (dateInput) {
+      dateInput.readOnly = false;
+      if (dateLabel) dateLabel.firstChild.textContent = "Reminder date";
+      if (hint) hint.textContent = "";
+    }
   });
   output.appendChild(panel);
 }
@@ -6703,7 +6730,16 @@ function fuqQuickSave(sourceId) {
     : "fuqTransactionsQuickPreview";
   const quickOptions = document.getElementById(compactPreviewId)?.querySelector(".fuq-quick-options");
   const reminderEnabled = !!quickOptions?.querySelector("[data-fuq-reminder-enabled]")?.checked;
-  const reminderDate = quickOptions?.querySelector("[data-fuq-reminder-date]")?.value || "";
+  const rechargeValidityForReminder = parsed && parsed.category === "Recharge"
+    ? Number(quickOptions?.querySelector("[data-fuq-recharge-validity]")?.value || parsed.validity || 0)
+    : 0;
+  const rechargeExpiryForReminder = rechargeValidityForReminder > 0
+    ? calculateRechargeExpiry(quickDate, rechargeValidityForReminder)
+    : null;
+  const autoRechargeReminderDate = rechargeExpiryForReminder
+    ? [rechargeExpiryForReminder.getFullYear(),String(rechargeExpiryForReminder.getMonth()+1).padStart(2,"0"),String(rechargeExpiryForReminder.getDate()).padStart(2,"0")].join("-")
+    : "";
+  const reminderDate = autoRechargeReminderDate || quickOptions?.querySelector("[data-fuq-reminder-date]")?.value || "";
   const reminderTime = quickOptions?.querySelector("[data-fuq-reminder-time]")?.value || "09:00";
   if (reminderEnabled) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(reminderDate)) return alert("Choose a valid reminder date.");
@@ -8942,7 +8978,12 @@ function renderTransactions(){
     <div style="
      flex:1;
      min-width:0;
+     display:flex;
+     align-items:center;
+     gap:9px;
     ">
+     <span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#F0EBFC;color:#7654C8;font-size:19px;font-weight:800;line-height:1;">${isIncomeTransaction(t) ? "↗" : String(t.type||"").toLowerCase()==="investment" ? "◈" : t.transactionRole==="recharge" || t.rechargeId ? "↻" : "↘"}</span>
+     <div style="flex:1;min-width:0;">
      <strong style="
       display:block;
       font-size:13px;
@@ -8959,6 +9000,7 @@ function renderTransactions(){
      ">
       ${safe(t.category||"Other")} · <span class="tx-date">${safe(t.date||"")}</span>
      </small>
+     </div>
     </div>
 
     <div style="

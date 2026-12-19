@@ -6426,7 +6426,7 @@ function fuqQuickSave(sourceId) {
     const mobile = rechargePanel?.querySelector("[data-fuq-recharge-mobile]")?.value.trim() || "";
     const operator = rechargePanel?.querySelector("[data-fuq-recharge-operator]")?.value || "";
     const validity = Number(rechargePanel?.querySelector("[data-fuq-recharge-validity]")?.value || parsed.validity || 0);
-    if (!/^\\d{10}$/.test(mobile)) return alert("Enter a valid 10-digit mobile number.");
+    if (!/^\d{10}$/.test(mobile)) return alert("Enter a valid 10-digit mobile number.");
     if (!operator) return alert("Select the mobile operator.");
     if (!Number.isInteger(validity) || validity <= 0) return alert("Enter a valid recharge validity.");
     if (el("txRechargeMobile")) el("txRechargeMobile").value = mobile;

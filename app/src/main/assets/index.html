@@ -5265,12 +5265,12 @@ function renderFinUniQDashboardV13(monthlyIncome, regularExpenses, loanTotals, i
 }
 
 
-function drawChart(inc,exp,inv){
+function drawChart(inc,exp,inv,allowIncomeFallback=true){
   const c=el("chart");
   if(!c)return;
   const ctx=c.getContext("2d");
   if(!ctx)return;
-  const income=Math.max(0,Number(inc||0)>0?Number(inc):Number(data.income||0));
+  const income=Math.max(0,Number(inc||0)>0?Number(inc):(allowIncomeFallback?Number(data.income||0):0));
   const expenses=Math.max(0,Number(exp||0));
   const investments=Math.max(0,Number(inv||0));
   const remaining=Math.max(0,income-expenses-investments);
@@ -5335,7 +5335,7 @@ function renderMonthlyOverviewForMonth(monthKey){
  const centerNode=document.getElementById("overviewCenter");
  if(remainingNode)remainingNode.classList.toggle("fuq-negative-balance",remaining<0);
  if(centerNode)centerNode.classList.toggle("fuq-negative-balance",remaining<0);
- drawChart(income,expenses,investments);
+ drawChart(income,expenses,investments,false);
  const select=document.getElementById("overviewMonthSelect");
  if(select){
   const monthSet=new Set([currentMonth,monthKey]);

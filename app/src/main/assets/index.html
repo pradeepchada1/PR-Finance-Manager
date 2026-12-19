@@ -6256,10 +6256,15 @@ function fuqParseSmartEntry(raw) {
   const validity = validityMatch ? Number(validityMatch[1]) : null;
   const isRecharge = /\b(recharge|mobile recharge|top ?up|data pack)\b/i.test(normalized);
   const isRefund = /\b(refund|refunded|money back|returned amount)\b/i.test(normalized);
+  const isLoanPrepayment = /\b(prepayment|part[ -]?payment|part[ -]?pay|principal payment)\b/i.test(normalized) && /\b(loan|homeloan|home loan|personal loan|gold loan|car loan|education loan)\b/i.test(normalized);
   const isSalary = /\b(salary|payroll)\b/i.test(normalized);
   const isInvestment = /\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\b/i.test(normalized);
   const description = text.replace(amountMatch[1], "").replace(/\b\d+\s*(?:days?|d)\s*(?:validity|valid)?\b/ig, "").replace(/\b(validity|valid)\b/ig, "").replace(/\s+/g, " ").trim();
   if (isRecharge) return {amount,description:"Recharge",type:"Expense",category:"Recharge",subcategory:"Mobile Recharge",validity};
+  if (isLoanPrepayment) {
+    const loanNameHint = /home\s*loan|homeloan/i.test(normalized) ? "home" : /personal\s*loan/i.test(normalized) ? "personal" : /gold\s*loan/i.test(normalized) ? "gold" : /car\s*loan/i.test(normalized) ? "car" : /education\s*loan/i.test(normalized) ? "education" : "";
+    return {amount,description:(loanNameHint ? loanNameHint.charAt(0).toUpperCase()+loanNameHint.slice(1)+" Loan" : "Loan")+" Part-Payment",type:"Expense",category:"Loan EMI",subcategory:loanNameHint==="home"?"Home Loan EMI":loanNameHint==="personal"?"Personal Loan EMI":loanNameHint==="gold"?"Gold Loan EMI":"Other Loan EMI",loanPaymentType:"partial_prepayment",loanNameHint};
+  }
   if (isRefund) return {amount,description:description.replace(/\b(refund|refunded|money back|returned amount|received)\b/ig,"").trim() || "Refund",type:"Income",category:"Other",transactionRole:"refund"};
   if (isSalary) return {amount,description:"Salary",type:"Income",category:"Salary"};
   if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other"};
@@ -6316,11 +6321,13 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
   if (!output) return;
   const parsed = fuqQuickParsedMeta;
   const isRecharge = parsed && parsed.type === "Expense" && parsed.category === "Recharge";
+  const isLoanPrepayment = parsed && parsed.loanPaymentType === "partial_prepayment";
   const old = output.querySelector(".fuq-quick-options");
   const previous = {
     mobile: old?.querySelector("[data-fuq-recharge-mobile]")?.value || "",
     operator: old?.querySelector("[data-fuq-recharge-operator]")?.value || "",
     validity: old?.querySelector("[data-fuq-recharge-validity]")?.value || String(parsed?.validity || ""),
+    loanId: old?.querySelector("[data-fuq-loan-id]")?.value || "",
     reminder: old?.querySelector("[data-fuq-reminder-enabled]")?.checked || false,
     reminderDate: old?.querySelector("[data-fuq-reminder-date]")?.value || (typeof today === "function" ? today() : ""),
     reminderTime: old?.querySelector("[data-fuq-reminder-time]")?.value || "09:00"
@@ -6332,6 +6339,16 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
   panel.className = "fuq-quick-options";
   panel.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;padding:10px;border:1px solid #d9cbed;border-radius:10px;background:#faf8ff;text-align:left;";
   panel.innerHTML = `
+    ${isLoanPrepayment ? `
+      <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Loan part-payment</strong>
+      <label style="grid-column:1/-1;display:grid;gap:4px;font-size:11px;color:#514765;">Select loan
+        <select data-fuq-loan-id style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
+          <option value="">Choose a loan</option>
+          ${(Array.isArray(data.loans)?data.loans:[]).map(loan=>`<option value="${String(loan.id).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" ${String(previous.loanId || ((data.loans||[]).length===1 ? data.loans[0].id : ""))===String(loan.id)?"selected":""}>${String(loan.name||"Loan").replace(/&/g,"&amp;").replace(/</g,"&lt;")} — ₹${Number(loan.balance||0).toLocaleString("en-IN")}</option>`).join("")}
+        </select>
+      </label>
+      <p style="grid-column:1/-1;margin:0;font-size:11px;color:#6b607b;">This reduces the selected loan principal, not an ordinary expense. Your repayment ledger will be recalculated.</p>
+    ` : ""}
     ${isRecharge ? `
       <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Recharge details</strong>
       <label style="display:grid;gap:4px;font-size:11px;color:#514765;">Mobile number
@@ -6464,6 +6481,12 @@ function fuqQuickSave(sourceId) {
     ? { enabled:true, date:reminderDate, time:reminderTime }
     : null;
 
+  if (parsed && parsed.loanPaymentType === "partial_prepayment") {
+    const selectedLoanId = quickOptions?.querySelector("[data-fuq-loan-id]")?.value || "";
+    if (!selectedLoanId) return alert("Select the loan for this part-payment.");
+    if (el("txLoanRecord")) el("txLoanRecord").value = selectedLoanId;
+    if (el("txLoanPaymentType")) el("txLoanPaymentType").value = "partial_prepayment";
+  }
   if (parsed && parsed.category === "Recharge") {
     const mobile = quickOptions?.querySelector("[data-fuq-recharge-mobile]")?.value.trim() || "";
     const operator = quickOptions?.querySelector("[data-fuq-recharge-operator]")?.value || "";

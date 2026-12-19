@@ -6465,15 +6465,16 @@ function fuqShowQuickUndo(sourceId, transaction) {
   undoButton.textContent = "Undo";
   undoButton.className = "btn";
   undoButton.style.cssText = "margin-top:7px;padding:6px 14px;font-size:12px;background:#fff;border:1px solid #7654c8;color:#6243a8;border-radius:8px;";
-  undoButton.addEventListener("click", fuqUndoLastQuickAdd);
+  undoButton.addEventListener("click", () => fuqUndoLastQuickAdd(String(transaction.id)));
   output.appendChild(document.createElement("br"));
   output.appendChild(undoButton);
 }
 
-function fuqUndoLastQuickAdd() {
+function fuqUndoLastQuickAdd(expectedTransactionId) {
   const undo = window.fuqQuickUndo;
-  if (!undo || !Array.isArray(undo.collections)) {
-    alert("There is no Quick Add transaction available to undo.");
+  if (!undo || !Array.isArray(undo.collections) ||
+      String(undo.transactionId) !== String(expectedTransactionId)) {
+    alert("This Quick Add entry is no longer the latest entry available to undo.");
     return;
   }
   // Do not roll back later edits or unrelated financial activity.
@@ -6500,8 +6501,13 @@ function fuqUndoLastQuickAdd() {
       }
     });
   } catch (error) {
+    // If persistence failed, put the in-memory collections back to their
+    // pre-undo state so the screen and stored data do not diverge.
+    undo.collections.forEach(key => {
+      data[key] = JSON.parse(JSON.stringify(undo.after[key] || []));
+    });
     console.error("Quick Add undo failed:", error);
-    alert("Undo could not be completed. Your current records have not been intentionally cleared.");
+    alert("Undo could not be saved. Your transaction and linked records have been restored.");
   }
 }
 

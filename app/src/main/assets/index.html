@@ -6644,18 +6644,13 @@ function fuqQuickSave(sourceId) {
     ? data.transactions.find(t => t && !beforeIds.has(String(t.id)))
     : null;
   const saved = !!savedTransaction;
+  let learnedCorrectionSaved = false;
   if (saved && rememberCorrection && parsed && correctionKeyword) {
     const changed = type !== parsed.type || category !== parsed.category ||
       correctionSubcategory !== String(parsed.subcategory || "");
     if (changed && fuqRememberQuickAddCorrection(correctionKeyword, type, category, correctionSubcategory)) {
       save();
-      const learningNotice = document.getElementById(compactPreviewId);
-      if (learningNotice) {
-        const note = document.createElement("div");
-        note.textContent = "Correction saved on this device for future matching.";
-        note.style.cssText = "margin-top:6px;font-size:11px;color:#66518a;";
-        learningNotice.appendChild(note);
-      }
+      learnedCorrectionSaved = true;
     }
   }
   if (saved) {
@@ -6688,6 +6683,15 @@ function fuqQuickSave(sourceId) {
     fuqQuickAppliedText = "";
     fuqUpdateReminderVisibility();
     fuqShowQuickUndo(sourceId, savedTransaction);
+    if (learnedCorrectionSaved) {
+      const learningNotice = document.getElementById(compactPreviewId);
+      if (learningNotice) {
+        const note = document.createElement("div");
+        note.textContent = "Correction saved on this device for future matching.";
+        note.style.cssText = "margin-top:6px;font-size:11px;color:#66518a;";
+        learningNotice.appendChild(note);
+      }
+    }
   }
 }
 

@@ -201,7 +201,7 @@ function parseText(text,name,ext){
  let merchant=String(structured.merchant||"").trim();
  let cardReference="";
  // ICICI savings-account UPI debit SMS: capture only the debit, credited party, date and UPI reference.
- const iciciUpiSms=all.match(/\\bICICI\\s+Bank\\s+Acct\\s+XX(\\d{2,4})\\s+debited\\s+for\\s+Rs\\.?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s+on\\s+(\\d{1,2}-[A-Za-z]{3}-\\d{2,4})\\s*;\\s*(.+?)\\s+credited\\.\\s*UPI\\s*:\\s*(\\d{6,})/i);
+ const iciciUpiSms=all.match(/\bICICI\s+Bank\s+Acct\s+XX(\d{2,4})\s+debited\s+for\s+Rs\.?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s+on\s+(\d{1,2}-[A-Za-z]{3}-\d{2,4})\s*;\s*(.+?)\s+credited\.\s*UPI\s*:\s*(\d{6,})/i);
  if(iciciUpiSms){
   amount=parseAmount(iciciUpiSms[2]);if(amount)confidence.amount="high";
   date=dt(iciciUpiSms[3]);if(date)confidence.date="high";
@@ -210,7 +210,7 @@ function parseText(text,name,ext){
   payment="UPI";confidence.payment="high";
  }
  // Bill reminders are not completed transactions: do not mistake the due date for a payment date.
- const actBillSms=all.match(/\\bYour\\s+bill\\s+for\\s+([A-Z]{3}-\\d{2})\\s+on\\s+A\\/C\\s+(\\d{4,})\\s+is\\s+INR\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\.\\s*Due\\s+date\\s*:\\s*(\\d{1,2}-[A-Za-z]{3}-\\d{2,4})/i);
+ const actBillSms=all.match(/\bYour\s+bill\s+for\s+([A-Z]{3}-\d{2})\s+on\s+A\/C\s+(\d{4,})\s+is\s+INR\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)\.\s*Due\s+date\s*:\s*(\d{1,2}-[A-Za-z]{3}-\d{2,4})/i);
  if(actBillSms){
   amount=parseAmount(actBillSms[3]);if(amount)confidence.amount="high";
   date="";confidence.date="low";

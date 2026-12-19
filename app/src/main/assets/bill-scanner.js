@@ -34,7 +34,7 @@ overlay.innerHTML=`<div id="fuqBillPanel" role="dialog" aria-modal="true"><div c
 <div id="fuqBillReview" style="display:none"><div class="status" id="fuqBillSource"></div><div class="grid">
 <div class="wide"><label>Transaction name</label><input id="fuqBillMerchant" autocomplete="off" placeholder="Merchant or payment description"></div>
 <div><label>Transaction date</label><input id="fuqBillDate" type="date"></div><div><label>Final amount (₹)</label><input id="fuqBillAmount" type="number" min="0" step=".01" inputmode="decimal"></div>
-<div><label>Payment method</label><select id="fuqBillPayment"><option value="">Not detected</option><option>Credit Card</option><option>Debit Card</option><option>UPI</option><option>Cash</option><option>Bank Transfer</option><option>Wallet</option><option>Cheque</option></select></div><div><label>Card reference (optional)</label><input id="fuqBillCard" autocomplete="off" placeholder="Bank / last 4 digits"></div><div><label>Type</label><select id="fuqBillType"><option>Expense</option><option>Income</option></select></div>
+<div><label>Payment method</label><select id="fuqBillPayment"><option value="">Not detected</option><option>Credit Card</option><option>Debit Card</option><option>UPI</option><option>Cash</option><option>Bank Transfer</option><option>Wallet</option><option>Cheque</option></select></div><div><label>Account / transaction reference (optional)</label><input id="fuqBillCard" autocomplete="off" placeholder="Bank account / UPI reference"></div><div><label>Type</label><select id="fuqBillType"><option>Expense</option><option>Income</option></select></div>
 <div><label>Category</label><select id="fuqBillCategory"></select></div><div><label>Subcategory</label><select id="fuqBillSubcategory"></select></div></div>
 <div class="status" id="fuqBillDuplicate">Check the transaction name, date and final amount. Nothing is saved until you confirm.</div>
 <div class="actions"><button class="action alt" id="fuqBillBack">Back</button><button class="action" id="fuqBillSave">Confirm & add</button></div><p id="fuqBillQueue"></p></div>`;
@@ -200,6 +200,24 @@ function parseText(text,name,ext){
  }
  let merchant=String(structured.merchant||"").trim();
  let cardReference="";
+ // ICICI savings-account UPI debit SMS: capture only the debit, credited party, date and UPI reference.
+ const iciciUpiSms=all.match(/\\bICICI\\s+Bank\\s+Acct\\s+XX(\\d{2,4})\\s+debited\\s+for\\s+Rs\\.?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s+on\\s+(\\d{1,2}-[A-Za-z]{3}-\\d{2,4})\\s*;\\s*(.+?)\\s+credited\\.\\s*UPI\\s*:\\s*(\\d{6,})/i);
+ if(iciciUpiSms){
+  amount=parseAmount(iciciUpiSms[2]);if(amount)confidence.amount="high";
+  date=dt(iciciUpiSms[3]);if(date)confidence.date="high";
+  merchant=iciciUpiSms[4].trim().replace(/[.,;]+$/,"");if(merchant)confidence.merchant="high";
+  cardReference="ICICI Bank account ending "+iciciUpiSms[1]+" · UPI ref "+iciciUpiSms[5];
+  payment="UPI";confidence.payment="high";
+ }
+ // Bill reminders are not completed transactions: do not mistake the due date for a payment date.
+ const actBillSms=all.match(/\\bYour\\s+bill\\s+for\\s+([A-Z]{3}-\\d{2})\\s+on\\s+A\\/C\\s+(\\d{4,})\\s+is\\s+INR\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\.\\s*Due\\s+date\\s*:\\s*(\\d{1,2}-[A-Za-z]{3}-\\d{2,4})/i);
+ if(actBillSms){
+  amount=parseAmount(actBillSms[3]);if(amount)confidence.amount="high";
+  date="";confidence.date="low";
+  merchant="ACT Fibernet";confidence.merchant="high";
+  payment="";confidence.payment="low";
+  cardReference="Bill due "+actBillSms[4]+" · Account ending "+actBillSms[2].slice(-4);
+ }
  // Prioritise the card purchase amount; ignore the separate available-limit amount and security footer.
  const iciciCardSms=all.match(/\bINR\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s+spent\s+using\s+ICICI\s+Bank\s+Card\s+XX([0-9]{4})\s+on\s+(\d{1,2}-[A-Za-z]{3}-\d{2,4})\s+on\s+(.+?)(?=\.\s*(?:Avl\s*Limit|Available\s*Limit)\b|$)/i);
  if(iciciCardSms){
@@ -252,7 +270,7 @@ function parseText(text,name,ext){
  else if(/\b(refund received|cashback received|amount refunded|refund processed)\b/.test(hay)){type="Income";category="Other";subcategory="";classified=true;}
  else if(/\b(payment received|credited to your account|credited to account|money received|received from)\b/.test(hay)&&!/\b(payment successful|paid at)\b/.test(hay)){type="Income";category="Other";subcategory="";classified=true;}
  else if(/mobile recharge|dth recharge|data pack/.test(hay)){category="Recharge";subcategory=/dth/.test(hay)?"DTH Recharge":/data pack/.test(hay)?"Data Pack":"Mobile Recharge";classified=true;}
- else if(/electricity bill|power bill/.test(hay)){category="Bill";subcategory="Electricity Bill";classified=true;}
+ else if(/electricity bill|power bill/.test(hay)){category="Bill";subcategory="Electricity Bill";classified=true;}\n else if(/act fibernet|broadband|internet bill|internet service/.test(hay)){category="Bill";subcategory="Internet Bill";classified=true;}
  else if(/internet bill|broadband bill/.test(hay)){category="Bill";subcategory="Internet Bill";classified=true;}
  else if(/water bill/.test(hay)){category="Bill";subcategory="Water Bill";classified=true;}
  else if(/gas bill/.test(hay)){category="Bill";subcategory="Gas Bill";classified=true;}
@@ -278,9 +296,9 @@ function parseText(text,name,ext){
  if(confidence.amount!=="high")warnings.push("amount");
  if(confidence.payment!=="high")warnings.push("payment method");
  if(confidence.category!=="high")warnings.push("category");
- return {merchant,date,amount,type,category,subcategory,payment,cardReference,confidence,warnings};
+ return {merchant,date,amount,type,category,subcategory,payment,cardReference,confidence,warnings,reviewNote:actBillSms?("Bill reminder only — due "+actBillSms[4]+". Enter the actual payment date only if this bill has already been paid."):""};
 }
-function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";const warnings=parsed.warnings||[];$("fuqBillSource").textContent="Source: "+file.name+" · "+(warnings.length?"Please verify: "+warnings.join(", ")+".":"Fields detected; verify before saving.")+" · Nothing is saved automatically.";
+function showReview(){$("fuqBillUpload").style.display="none";$("fuqBillReview").style.display="block";const warnings=parsed.warnings||[];$("fuqBillSource").textContent="Source: "+file.name+" · "+(parsed.reviewNote?parsed.reviewNote:(warnings.length?"Please verify: "+warnings.join(", ")+".":"Fields detected; verify before saving."))+" · Nothing is saved automatically.";
 $("fuqBillMerchant").value=parsed.merchant||"";$("fuqBillDate").value=parsed.date||"";$("fuqBillAmount").value=parsed.amount||"";$("fuqBillPayment").value=parsed.payment||"";$("fuqBillCard").value=parsed.cardReference||"";$("fuqBillType").value=parsed.type||"Expense";updateCategories(parsed.category,parsed.subcategory);$("fuqBillQueue").textContent=queue.length?queue.length+" more file(s) waiting":"One transaction will be created for this receipt.";checkDuplicate();["fuqBillMerchant","fuqBillDate","fuqBillAmount"].forEach(id=>$(id).oninput=checkDuplicate)}
 function getData(){const raw=localStorage.getItem(KEY);if(!raw)throw Error("Fin UniQ data store not found. No transaction was saved.");const d=JSON.parse(raw);if(!d||!Array.isArray(d.transactions))throw Error("Fin UniQ data structure is not recognized. No data changed.");return d}
 function matchDuplicate(d,m,date,a){return d.transactions.some(t=>String(t.description||t.name||t.merchant||"").trim().toLowerCase()===m.toLowerCase()&&String(t.date||"").slice(0,10)===date&&Math.abs(Number(t.amount)-a)<.01)}

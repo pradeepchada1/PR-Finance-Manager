@@ -6112,7 +6112,7 @@ function fuqParseSmartEntry(raw) {
   const isSalary = /\b(salary|payroll)\b/i.test(normalized);
   const isInvestment = /\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\b/i.test(normalized);
   const description = text.replace(amountMatch[1], "").replace(/\b\d+\s*(?:days?|d)\s*(?:validity|valid)?\b/ig, "").replace(/\b(validity|valid)\b/ig, "").replace(/\s+/g, " ").trim();
-  if (isRecharge) return {amount,description:"Recharge",type:"Expense",category:"Bill",subcategory:"Other Bill",validity};
+  if (isRecharge) return {amount,description:"Recharge",type:"Expense",category:"Recharge",subcategory:"Mobile Recharge",validity};
   if (isSalary) return {amount,description:"Salary",type:"Income",category:"Salary"};
   if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other"};
   const label = description.replace(/\b(please|paid|spent|for)\b/ig,"").trim() || "Expense";
@@ -6403,23 +6403,6 @@ let existingLoanTransactionSnapshot = null;
       record.transactionRole = "bill_payment";
     }
 
-    // A one-line recharge entry is stored as a Bill expense while retaining
-    // the recharge expiry record and the existing notification scheduler.
-    if (!billId && fuqQuickParsedMeta?.validity) {
-      const quickRecharge = fuqQuickParsedMeta;
-      const expiry = calculateRechargeExpiry(date, quickRecharge.validity);
-      if (!expiry) return alert("Please check the recharge validity.");
-      const expiryDate = [expiry.getFullYear(),String(expiry.getMonth()+1).padStart(2,"0"),String(expiry.getDate()).padStart(2,"0")].join("-");
-      const rechargeId = existing?.rechargeId || uid();
-      const wantsReminder = confirm("Your recharge is valid for " + quickRecharge.validity + " days (until " + expiry.toLocaleDateString("en-IN") + "). Would you like a reminder before it expires?");
-      rechargeRecord = {id:rechargeId,serviceType:"Mobile Recharge",mobile:"",accountNumber:"",operator:"Mobile recharge",amount,rechargeDate:date,validity:quickRecharge.validity,expiryDate,status:"active",reminderEnabled:wantsReminder};
-      record.rechargeId = rechargeId;
-      record.paymentLinkType = "recharge";
-      record.paymentLinkId = String(rechargeId);
-      record.transactionRole = "recharge";
-      record.rechargeValidity = quickRecharge.validity;
-      record.rechargeExpiryDate = expiryDate;
-    }
   }
 
   // CREDIT CARD
@@ -6764,66 +6747,98 @@ if (paymentType === "regular_emi") {
 
 // RECHARGE
 else if (typeLower === "expense" && category === "Recharge") {
-  const identifier = val("txRechargeMobile").trim();
-  const operator = val("txRechargeOperator");
-  const validity = Number(val("txRechargeValidity"));
+  const quickRecharge = fuqQuickParsedMeta?.validity
+    ? fuqQuickParsedMeta
+    : null;
 
-  const isDth = subcategory === "DTH Recharge";
-
-  if (!identifier) {
-    return alert(
-      isDth
-        ? "Enter the DTH customer or account number."
-        : "Enter the mobile number."
+  if (quickRecharge) {
+    // Quick Add recharge: create the expense and expiry tracker without
+    // forcing users to enter a mobile number/operator they did not provide.
+    const validity = Number(quickRecharge.validity);
+    if (!Number.isInteger(validity) || validity <= 0) {
+      return alert("Enter a valid recharge validity.");
+    }
+    const expiry = calculateRechargeExpiry(date, validity);
+    if (!expiry) return alert("Invalid recharge date or validity.");
+    const expiryDate = [
+      expiry.getFullYear(),
+      String(expiry.getMonth() + 1).padStart(2, "0"),
+      String(expiry.getDate()).padStart(2, "0")
+    ].join("-");
+    const rechargeId = existing?.rechargeId || uid();
+    const wantsReminder = confirm(
+      "Your recharge is valid for " + validity + " days (until " +
+      expiry.toLocaleDateString("en-IN") +
+      "). Would you like a reminder before it expires?"
     );
+    rechargeRecord = {
+      id: rechargeId,
+      serviceType: "Mobile Recharge",
+      mobile: "",
+      accountNumber: "",
+      operator: "Mobile recharge",
+      amount,
+      rechargeDate: date,
+      validity,
+      expiryDate,
+      status: "active",
+      reminderEnabled: wantsReminder
+    };
+    record.category = "Mobile Recharge";
+    record.rechargeId = rechargeId;
+    record.paymentLinkType = "recharge";
+    record.paymentLinkId = String(rechargeId);
+    record.transactionRole = "recharge";
+    record.rechargeValidity = validity;
+    record.rechargeExpiryDate = expiryDate;
+  } else {
+    const identifier = val("txRechargeMobile").trim();
+    const operator = val("txRechargeOperator");
+    const validity = Number(val("txRechargeValidity"));
+    const isDth = subcategory === "DTH Recharge";
+
+    if (!identifier) {
+      return alert(
+        isDth
+          ? "Enter the DTH customer or account number."
+          : "Enter the mobile number."
+      );
+    }
+    if (!isDth && !/^\\d{10}$/.test(identifier)) {
+      return alert("Enter a valid 10-digit mobile number.");
+    }
+    if (!operator) return alert("Select the operator.");
+    if (!Number.isInteger(validity) || validity <= 0) {
+      return alert("Enter a valid recharge validity.");
+    }
+
+    const expiry = calculateRechargeExpiry(date, validity);
+    if (!expiry) return alert("Invalid recharge date or validity.");
+    const expiryDate = [
+      expiry.getFullYear(),
+      String(expiry.getMonth() + 1).padStart(2, "0"),
+      String(expiry.getDate()).padStart(2, "0")
+    ].join("-");
+    const rechargeId = existing?.rechargeId || uid();
+
+    rechargeRecord = {
+      id: rechargeId,
+      serviceType: subcategory,
+      mobile: isDth ? "" : identifier,
+      accountNumber: isDth ? identifier : "",
+      operator,
+      amount,
+      rechargeDate: date,
+      validity,
+      expiryDate,
+      status: "active"
+    };
+    record.category = subcategory;
+    record.rechargeId = rechargeId;
+    record.paymentLinkType = "recharge";
+    record.paymentLinkId = String(rechargeId);
+    record.transactionRole = "recharge";
   }
-
-  if (!isDth && !/^\d{10}$/.test(identifier)) {
-    return alert("Enter a valid 10-digit mobile number.");
-  }
-
-  if (!operator) {
-    return alert("Select the operator.");
-  }
-
-  if (!Number.isInteger(validity) || validity <= 0) {
-    return alert("Enter a valid recharge validity.");
-  }
-
-  const expiry = calculateRechargeExpiry(date, validity);
-
-  if (!expiry) {
-    return alert("Invalid recharge date or validity.");
-  }
-
-  const expiryDate = [
-    expiry.getFullYear(),
-    String(expiry.getMonth() + 1).padStart(2, "0"),
-    String(expiry.getDate()).padStart(2, "0")
-  ].join("-");
-
-  const rechargeId =
-    existing?.rechargeId ||
-    uid();
-
-  rechargeRecord = {
-    id: rechargeId,
-    serviceType: subcategory,
-    mobile: isDth ? "" : identifier,
-    accountNumber: isDth ? identifier : "",
-    operator,
-    amount,
-    rechargeDate: date,
-    validity,
-    expiryDate,
-    status: "active"
-  };
-
-  record.category = subcategory;
-  record.rechargeId = rechargeId;
-  record.paymentLinkType = "recharge";
-  record.paymentLinkId = String(rechargeId);
-  record.transactionRole = "recharge";
 }
 
   // DAILY EXPENSES

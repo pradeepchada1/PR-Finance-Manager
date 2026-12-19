@@ -129,7 +129,19 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("appSearch").clas
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 function rowsMonth(m){return data.transactions.filter(t=>(t.date||"").slice(0,7)===m)}
 function totals(rows){return{income:rows.filter(t=>t.type==="Income").reduce((a,t)=>a+num(t.amount),0),expense:rows.filter(t=>t.type==="Expense").reduce((a,t)=>a+num(t.amount),0),investment:rows.filter(t=>t.type==="Investment").reduce((a,t)=>a+num(t.amount),0)}}
-function render(){let m=monthNow(),r=rowsMonth(m),s=totals(r),out=s.expense+s.investment,net=s.income-out;$("heroBalance").textContent=fmt(net);$("heroBalance").style.color=net<0?"#DF4D55":"#25A66B";$("heroIncome").textContent=fmt(s.income);$("heroOutflow").textContent=fmt(out);$("monthLabel").textContent=new Date().toLocaleDateString("en-IN",{month:"long",year:"numeric"});$("mIncome").textContent=fmt(s.income);$("mExpense").textContent=fmt(s.expense);$("mInvest").textContent=fmt(s.investment);$("mNet").textContent=fmt(net);$("mNet").style.color=net<0?"var(--red)":"var(--green)";let p=s.income?Math.round(out/s.income*100):0;$("flowPct").textContent=p+"%";$("flowBar").style.width=Math.min(100,p)+"%";$("flowText").textContent=r.length?(net<0?"Recorded outflow exceeds income by "+fmt(-net)+". Review your budget.":"You have "+fmt(net)+" remaining after recorded outflows."):"Add transactions to see your cash flow.";renderHome();renderFinancialHealth();renderTx();renderLoans();renderInvestments();renderCards();renderBills();renderBudgets();renderGoals();renderReports();renderAI()}
+function checkManualReminders(){
+ const now=Date.now(),due=(data.transactions||[]).filter(t=>t.manualReminder&&t.manualReminder.enabled&&!t.manualReminder.notifiedAt).filter(t=>{
+  const r=t.manualReminder,p=String(r.date||"").split("-").map(Number),tm=String(r.time||"09:00").split(":").map(Number);
+  if(p.length!==3||tm.length!==2)return false;
+  const when=new Date(p[0],p[1]-1,p[2],tm[0],tm[1],0,0);
+  return when.getFullYear()===p[0]&&when.getMonth()===p[1]-1&&when.getDate()===p[2]&&when.getTime()<=now;
+ });
+ if(!due.length)return;
+ const t=due[0];due.forEach(x=>x.manualReminder.notifiedAt=new Date(now).toISOString());
+ try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+ toast(due.length===1?"Reminder: "+(t.description||"Transaction"):"You have "+due.length+" transaction reminders due.");
+}
+function render(){let m=monthNow(),r=rowsMonth(m),s=totals(r),out=s.expense+s.investment,net=s.income-out;$("heroBalance").textContent=fmt(net);$("heroBalance").style.color=net<0?"#DF4D55":"#25A66B";$("heroIncome").textContent=fmt(s.income);$("heroOutflow").textContent=fmt(out);$("monthLabel").textContent=new Date().toLocaleDateString("en-IN",{month:"long",year:"numeric"});$("mIncome").textContent=fmt(s.income);$("mExpense").textContent=fmt(s.expense);$("mInvest").textContent=fmt(s.investment);$("mNet").textContent=fmt(net);$("mNet").style.color=net<0?"var(--red)":"var(--green)";let p=s.income?Math.round(out/s.income*100):0;$("flowPct").textContent=p+"%";$("flowBar").style.width=Math.min(100,p)+"%";$("flowText").textContent=r.length?(net<0?"Recorded outflow exceeds income by "+fmt(-net)+". Review your budget.":"You have "+fmt(net)+" remaining after recorded outflows."):"Add transactions to see your cash flow.";renderHome();renderFinancialHealth();renderTx();renderLoans();renderInvestments();renderCards();renderBills();renderBudgets();renderGoals();renderReports();renderAI();checkManualReminders()}
 function itemRow(item,kind,amount,sub){return '<div class="listitem"><div class="meta"><b>'+esc(item.name||item.description||kind)+'</b><small>'+esc(sub||kind)+'</small></div><div class="right"><b>'+esc(amount||"")+'</b><div><button class="btn" onclick="editRecord(\''+kind+'\',\''+item.id+'\')">Edit</button> <button class="btn danger" onclick="deleteRecord(\''+kind+'\',\''+item.id+'\')">×</button></div></div></div>'}
 function renderFinancialHealth(){
  const rows=rowsMonth(monthNow());

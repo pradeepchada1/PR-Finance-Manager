@@ -6491,6 +6491,8 @@ function fuqQuickSave(sourceId) {
     if (d) d.value = "";
     if (smart) smart.value = "";
     if (preview) { preview.style.display = "none"; preview.textContent = ""; }
+    if (compactPreview) { compactPreview.style.display = "none"; compactPreview.textContent = ""; }
+    window.fuqQuickReminderDraft = null;
     if (el("fuqQuickDate")) el("fuqQuickDate").value = today();
     if (el("fuqReminderEnabled")) el("fuqReminderEnabled").checked = false;
     if (el("fuqReminderDate")) el("fuqReminderDate").value = "";
@@ -6579,7 +6581,7 @@ if (
   // Preserve the original Add Transaction selections.
   transactionCategory: category,
   transactionSubcategory: subcategory,
-  quickReminder: window.fuqQuickReminderDraft ? {...window.fuqQuickReminderDraft} : (existing?.quickReminder || null)
+  quickReminder: window.fuqQuickReminderDraft ? {...window.fuqQuickReminderDraft} : null
 };
 
 let rechargeRecord = null;

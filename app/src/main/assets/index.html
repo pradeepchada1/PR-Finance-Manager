@@ -6028,10 +6028,16 @@ function fuqParseSmartEntry(raw) {
   if (isSalary) return {amount,description:"Salary",type:"Income",category:"Salary"};
   if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other"};
   const label = description.replace(/\b(please|paid|spent|for)\b/ig,"").trim() || "Expense";
+  const electricity = /\b(electricity|electric|power)\s*(bill|charges?)?\b|\bcurrent bill\b/i.test(normalized);
+  const myntra = /\b(myntra|mynta)\b/i.test(normalized);
+  const amazon = /\bamazon\b/i.test(normalized);
   const food = /\b(tea|coffee|chai|lunch|dinner|breakfast|snack|food|restaurant)\b/i.test(normalized);
   const fuel = /\b(petrol|diesel|fuel)\b/i.test(normalized);
   const travel = /\b(auto|cab|taxi|bus|metro|train|travel)\b/i.test(normalized);
-  const category = food || fuel || travel ? "Daily Expenses" : "Daily Expenses";
+  if (electricity) return {amount,description:"Electricity Bill",type:"Expense",category:"Bill",subcategory:"Electricity Bill"};
+  if (myntra) return {amount,description:"Myntra",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true};
+  if (amazon) return {amount,description:"Amazon",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true};
+  const category = "Daily Expenses";
   return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category,subcategory:food?"Food":fuel?"Fuel":travel?"Transportation":"Other"};
 }
 
@@ -6097,6 +6103,9 @@ function fuqQuickSave() {
         (k.includes("household") && /grocery|groceries|household/.test(words));
     });
     if (match) sub.value = match;
+  }
+  if (parsed && parsed.subcategory && sub && Array.from(sub.options).some(o => o.value === parsed.subcategory)) {
+    sub.value = parsed.subcategory;
   }
   if (typeof updateTransactionSubcategoryFields === "function") updateTransactionSubcategoryFields();
   if (typeof updateTransactionSelectionVisibility === "function") updateTransactionSelectionVisibility();

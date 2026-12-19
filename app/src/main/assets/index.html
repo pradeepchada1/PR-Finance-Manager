@@ -3253,6 +3253,9 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
     <button type="button" class="btn secondary" id="fuqQuickIncome" onclick="fuqQuickSetType('Income')" style="padding:9px 5px;">＋ Income</button>
     <button type="button" class="btn secondary" id="fuqQuickInvestment" onclick="fuqQuickSetType('Investment')" style="padding:9px 5px;">↗ Invest</button>
    </div>
+   <label for="fuqSmartEntry" style="display:block;font-size:11px;color:#706b83;margin:0 0 4px;">Describe it in one line</label>
+   <input id="fuqSmartEntry" type="text" autocomplete="off" placeholder="e.g. tea 30 · salary 50000 · recharge 300 84 days validity" oninput="fuqSmartPreview()" style="width:100%;min-height:48px;border:1px solid #ded5ed;border-radius:11px;padding:11px;color:#292443;background:#fff;margin-bottom:8px;">
+   <div id="fuqSmartPreview" aria-live="polite" style="display:none;padding:10px 11px;margin-bottom:10px;border:1px solid #e5dcf3;border-radius:11px;background:#fff;font-size:12px;line-height:1.65;color:#51476b;"></div>
    <label for="fuqQuickAmount" style="display:block;font-size:11px;color:#706b83;margin:0 0 4px;">Amount (₹) *</label>
    <input id="fuqQuickAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 250" style="width:100%;min-height:52px;font-size:22px;font-weight:750;border:1px solid #ded5ed;border-radius:12px;padding:10px;color:#292443;background:#fff;margin-bottom:9px;">
    <label for="fuqQuickDescription" style="display:block;font-size:11px;color:#706b83;margin:0 0 4px;">What was it for?</label>
@@ -6005,7 +6008,68 @@ function fuqQuickSetType(type) {
   if (panel) panel.dataset.type = type;
 }
 
+let fuqQuickParsedMeta = null;
+
+function fuqParseSmartEntry(raw) {
+  const text = String(raw || "").trim().replace(/[,₹]/g, " ");
+  if (!text) return null;
+  const amountMatch = text.match(/(?:^|\\s)(\\d+(?:\\.\\d{1,2})?)(?=\\s|$)/);
+  if (!amountMatch) return null;
+  const amount = Number(amountMatch[1]);
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const normalized = text.toLowerCase();
+  const validityMatch = normalized.match(/(\\d+)\\s*(?:days?|d)\\s*(?:validity|valid)?/i);
+  const validity = validityMatch ? Number(validityMatch[1]) : null;
+  const isRecharge = /\\b(recharge|mobile recharge|top ?up|data pack)\\b/i.test(normalized);
+  const isSalary = /\\b(salary|payroll)\\b/i.test(normalized);
+  const isInvestment = /\\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\\b/i.test(normalized);
+  const description = text.replace(amountMatch[1], "").replace(/\\b\\d+\\s*(?:days?|d)\\s*(?:validity|valid)?\\b/ig, "").replace(/\\b(validity|valid)\\b/ig, "").replace(/\\s+/g, " ").trim();
+  if (isRecharge) return {amount,description:"Recharge",type:"Expense",category:"Bill",subcategory:"Other Bill",validity};
+  if (isSalary) return {amount,description:"Salary",type:"Income",category:"Salary"};
+  if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other"};
+  const label = description.replace(/\\b(please|paid|spent|for)\\b/ig,"").trim() || "Expense";
+  const food = /\\b(tea|coffee|chai|lunch|dinner|breakfast|snack|food|restaurant)\\b/i.test(normalized);
+  const fuel = /\\b(petrol|diesel|fuel)\\b/i.test(normalized);
+  const travel = /\\b(auto|cab|taxi|bus|metro|train|travel)\\b/i.test(normalized);
+  const category = food || fuel || travel ? "Daily Expenses" : "Daily Expenses";
+  return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category,subcategory:food?"Food":fuel?"Fuel":travel?"Transportation":"Other"};
+}
+
+function fuqSmartPreview() {
+  const raw = document.getElementById("fuqSmartEntry")?.value || "";
+  const parsed = fuqParseSmartEntry(raw);
+  const preview = document.getElementById("fuqSmartPreview");
+  if (!preview) return;
+  fuqQuickParsedMeta = parsed;
+  if (!parsed) {
+    preview.style.display = raw.trim() ? "block" : "none";
+    preview.textContent = raw.trim() ? "Add an amount, for example: tea 30." : "";
+    return;
+  }
+  preview.style.display = "block";
+  const date = today();
+  const expiry = parsed.validity ? calculateRechargeExpiry(date, parsed.validity) : null;
+  preview.innerHTML = "<strong>Detected transaction</strong><br>" +
+    "Description: " + parsed.description + "<br>" +
+    "Amount: ₹" + parsed.amount.toLocaleString("en-IN") + "<br>" +
+    "Type: " + parsed.type + "<br>" +
+    "Date: " + date + "<br>" +
+    "Category: " + (parsed.type === "Expense" ? (parsed.category === "Bill" ? "Bill" : parsed.subcategory) : parsed.category) +
+    (parsed.validity ? "<br>Validity: " + parsed.validity + " days" + (expiry ? "<br>Expected expiry: " + expiry.toLocaleDateString("en-IN") : "") : "");
+}
+
 function fuqQuickSave() {
+  const smartText = document.getElementById("fuqSmartEntry")?.value || "";
+  const parsed = fuqParseSmartEntry(smartText);
+  if (smartText.trim() && !parsed) return alert("I couldn't understand that entry. Try: tea 30, salary 50000, or recharge 300 84 days validity.");
+  if (parsed) {
+    fuqQuickParsedMeta = parsed;
+    fuqQuickSetType(parsed.type);
+    const cat = document.getElementById("fuqQuickCategory");
+    if (cat) cat.value = parsed.category;
+    document.getElementById("fuqQuickAmount").value = String(parsed.amount);
+    document.getElementById("fuqQuickDescription").value = parsed.description;
+  }
   const amount = Number(document.getElementById("fuqQuickAmount")?.value || 0);
   const description = String(document.getElementById("fuqQuickDescription")?.value || "").trim();
   const type = document.getElementById("fuqQuickAdd")?.dataset.type || "Expense";
@@ -6047,8 +6111,13 @@ function fuqQuickSave() {
   if (saved) {
     const a = document.getElementById("fuqQuickAmount");
     const d = document.getElementById("fuqQuickDescription");
+    const smart = document.getElementById("fuqSmartEntry");
+    const preview = document.getElementById("fuqSmartPreview");
     if (a) a.value = "";
     if (d) d.value = "";
+    if (smart) smart.value = "";
+    if (preview) { preview.style.display = "none"; preview.textContent = ""; }
+    fuqQuickParsedMeta = null;
   }
 }
 
@@ -6181,6 +6250,24 @@ let existingLoanTransactionSnapshot = null;
       record.paymentLinkType = "bill";
       record.paymentLinkId = String(bill.id);
       record.transactionRole = "bill_payment";
+    }
+
+    // A one-line recharge entry is stored as a Bill expense while retaining
+    // the recharge expiry record and the existing notification scheduler.
+    if (!billId && fuqQuickParsedMeta?.validity) {
+      const quickRecharge = fuqQuickParsedMeta;
+      const expiry = calculateRechargeExpiry(date, quickRecharge.validity);
+      if (!expiry) return alert("Please check the recharge validity.");
+      const expiryDate = [expiry.getFullYear(),String(expiry.getMonth()+1).padStart(2,"0"),String(expiry.getDate()).padStart(2,"0")].join("-");
+      const rechargeId = existing?.rechargeId || uid();
+      const wantsReminder = confirm("Your recharge is valid for " + quickRecharge.validity + " days (until " + expiry.toLocaleDateString("en-IN") + "). Would you like a reminder before it expires?");
+      rechargeRecord = {id:rechargeId,serviceType:"Mobile Recharge",mobile:"",accountNumber:"",operator:"Mobile recharge",amount,rechargeDate:date,validity:quickRecharge.validity,expiryDate,status:"active",reminderEnabled:wantsReminder};
+      record.rechargeId = rechargeId;
+      record.paymentLinkType = "recharge";
+      record.paymentLinkId = String(rechargeId);
+      record.transactionRole = "recharge";
+      record.rechargeValidity = quickRecharge.validity;
+      record.rechargeExpiryDate = expiryDate;
     }
   }
 
@@ -8652,7 +8739,7 @@ function scheduleRechargeReminder(recharge) {
  FinUniQNotifications.cancelNotification(reminderId);
  FinUniQNotifications.cancelNotification(dueId);
 
- if (recharge.status !== "active" || !recharge.expiryDate) return;
+ if (recharge.status !== "active" || !recharge.expiryDate || recharge.reminderEnabled === false) return;
 
  const expiry = new Date(recharge.expiryDate + "T09:00:00");
  if (Number.isNaN(expiry.getTime())) return;
@@ -8660,7 +8747,7 @@ function scheduleRechargeReminder(recharge) {
  const twoDaysBefore = new Date(expiry);
  twoDaysBefore.setDate(twoDaysBefore.getDate() - 2);
 
- const details = recharge.operator + " recharge for " + recharge.mobile;
+ const details = (recharge.operator || "Mobile") + " recharge" + (recharge.mobile ? " for " + recharge.mobile : "");
 
  if (twoDaysBefore.getTime() > Date.now()) {
   FinUniQNotifications.scheduleNotification(

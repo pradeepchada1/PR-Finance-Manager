@@ -6804,7 +6804,7 @@ else if (typeLower === "expense" && category === "Recharge") {
           : "Enter the mobile number."
       );
     }
-    if (!isDth && !/^\\d{10}$/.test(identifier)) {
+    if (!isDth && !/^\d{10}$/.test(identifier)) {
       return alert("Enter a valid 10-digit mobile number.");
     }
     if (!operator) return alert("Select the operator.");

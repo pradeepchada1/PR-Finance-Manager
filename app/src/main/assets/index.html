@@ -6299,6 +6299,49 @@ function fuqSmartPreview() {
     (parsed.validity ? "\nValidity: " + parsed.validity + " days" + (expiry ? "\nExpected expiry: " + expiry.toLocaleDateString("en-IN") : "") : "");
 }
 
+
+function fuqRenderQuickRechargeFields(sourceId, output) {
+  if (!output) return;
+  const parsed = fuqQuickParsedMeta;
+  const isRecharge = parsed && parsed.type === "Expense" && parsed.category === "Recharge";
+  const old = output.querySelector(".fuq-quick-recharge-details");
+  const previous = {
+    mobile: old?.querySelector("[data-fuq-recharge-mobile]")?.value || "",
+    operator: old?.querySelector("[data-fuq-recharge-operator]")?.value || "",
+    validity: old?.querySelector("[data-fuq-recharge-validity]")?.value || String(parsed?.validity || ""),
+    reminder: old?.querySelector("[data-fuq-recharge-reminder]")?.checked || false
+  };
+  if (!isRecharge) {
+    if (old) old.remove();
+    return;
+  }
+  const panel = document.createElement("div");
+  panel.className = "fuq-quick-recharge-details";
+  panel.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;padding:10px;border:1px solid #d9cbed;border-radius:10px;background:#faf8ff;text-align:left;";
+  panel.innerHTML = `
+    <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Recharge details</strong>
+    <label style="display:grid;gap:4px;font-size:11px;color:#514765;">Mobile number
+      <input data-fuq-recharge-mobile type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" value="${String(previous.mobile).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
+    </label>
+    <label style="display:grid;gap:4px;font-size:11px;color:#514765;">Operator
+      <select data-fuq-recharge-operator style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
+        <option value="">Select operator</option>
+        <option>Jio</option><option>Airtel</option><option>Vi</option><option>BSNL</option><option>Other</option>
+      </select>
+    </label>
+    <label style="display:grid;gap:4px;font-size:11px;color:#514765;">Validity (days)
+      <input data-fuq-recharge-validity type="number" min="1" step="1" value="${String(previous.validity || parsed.validity || "")}" style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
+    </label>
+    <label style="grid-column:1/-1;display:flex;align-items:center;gap:7px;font-size:11px;color:#514765;">
+      <input data-fuq-recharge-reminder type="checkbox" style="width:16px;height:16px;margin:0;" ${previous.reminder ? "checked" : ""}>
+      Set optional reminder before recharge expiry
+    </label>
+  `;
+  const operator = panel.querySelector("[data-fuq-recharge-operator]");
+  if (operator) operator.value = previous.operator;
+  if (old) old.replaceWith(panel); else output.appendChild(panel);
+}
+
 function fuqCompactQuickPreview(sourceId, previewId) {
   const source = document.getElementById(sourceId);
   const target = document.getElementById("fuqSmartEntry");
@@ -6311,6 +6354,7 @@ function fuqCompactQuickPreview(sourceId, previewId) {
   const text = String(legacyPreview?.textContent || "").trim();
   output.textContent = text;
   output.style.display = text ? "block" : "none";
+  fuqRenderQuickRechargeFields(sourceId, output);
 }
 
 function fuqCompactQuickSave(sourceId) {
@@ -6370,6 +6414,28 @@ function fuqQuickSave() {
   }
   if (typeof updateTransactionSubcategoryFields === "function") updateTransactionSubcategoryFields();
   if (typeof updateTransactionSelectionVisibility === "function") updateTransactionSelectionVisibility();
+
+  // Quick Add recharge details are collected in the visible inline panel.
+  // Transfer them into the existing validated transaction/recharge pipeline.
+  if (parsed && parsed.category === "Recharge") {
+    const compactPreviewId = sourceId === "fuqDashboardQuickEntry"
+      ? "fuqDashboardQuickPreview"
+      : "fuqTransactionsQuickPreview";
+    const compactPreview = document.getElementById(compactPreviewId);
+    const rechargePanel = compactPreview?.querySelector(".fuq-quick-recharge-details");
+    const mobile = rechargePanel?.querySelector("[data-fuq-recharge-mobile]")?.value.trim() || "";
+    const operator = rechargePanel?.querySelector("[data-fuq-recharge-operator]")?.value || "";
+    const validity = Number(rechargePanel?.querySelector("[data-fuq-recharge-validity]")?.value || parsed.validity || 0);
+    if (!/^\\d{10}$/.test(mobile)) return alert("Enter a valid 10-digit mobile number.");
+    if (!operator) return alert("Select the mobile operator.");
+    if (!Number.isInteger(validity) || validity <= 0) return alert("Enter a valid recharge validity.");
+    if (el("txRechargeMobile")) el("txRechargeMobile").value = mobile;
+    if (el("txRechargeOperator")) el("txRechargeOperator").value = operator;
+    if (el("txRechargeValidity")) el("txRechargeValidity").value = String(validity);
+    window.fuqQuickRechargeReminderEnabled = !!rechargePanel?.querySelector("[data-fuq-recharge-reminder]")?.checked;
+  } else {
+    window.fuqQuickRechargeReminderEnabled = undefined;
+  }
   document.getElementById("txName").value = name;
   document.getElementById("txAmount").value = String(amount);
   const date = document.getElementById("txDate");
@@ -6924,6 +6990,7 @@ else if (typeLower === "expense" && category === "Recharge") {
     rechargeDate: date,
     validity,
     expiryDate,
+    reminderEnabled: window.fuqQuickRechargeReminderEnabled !== false,
     status: "active"
   };
 
@@ -8996,7 +9063,7 @@ function scheduleRechargeReminder(recharge) {
  FinUniQNotifications.cancelNotification(reminderId);
  FinUniQNotifications.cancelNotification(dueId);
 
- if (recharge.status !== "active" || !recharge.expiryDate) return;
+ if (recharge.status !== "active" || !recharge.expiryDate || recharge.reminderEnabled === false) return;
 
  const expiry = new Date(recharge.expiryDate + "T09:00:00");
  if (Number.isNaN(expiry.getTime())) return;

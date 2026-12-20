@@ -5083,7 +5083,7 @@ const inv=sum("Investment");
 const loanTotals=getMonthlyLoanTotals(month,monthTransactions);
 const regularExpenses=monthTransactions
  .filter(t=>isSpendingExpense(t) && !String(t.category||"").toLowerCase().includes("loan"))
- .reduce((total,t)=>total+Math.max(0,Number(t.amount)||0),0);
+ .reduce((total,t)=>total+getSpendingExpenseAmount(t),0);
 const partPayments=loanTotals.partPayments;
 const exp=regularExpenses+loanTotals.emis+partPayments;
  const debt=totalLoans();
@@ -5256,7 +5256,7 @@ function renderFinUniQDashboardV13(monthlyIncome, regularExpenses, loanTotals, i
    let totalBudget=0,totalSpent=0;
    const rows=budgets.map(b=>{
     const limit=amount(b.amount);
-    const spent=tx.filter(t=>isSpendingExpense(t)&&t.category===b.category&&String(t.date||"").slice(0,7)===month).reduce((a,t)=>a+amount(t.amount),0);
+    const spent=tx.filter(t=>isSpendingExpense(t)&&t.category===b.category&&String(t.date||"").slice(0,7)===month).reduce((a,t)=>a+getSpendingExpenseAmount(t),0);
     totalBudget+=limit;totalSpent+=spent;
     const pct=limit>0?Math.min(100,spent/limit*100):0;
     return '<div class="fuq-dash-budget-row"><div class="fuq-dash-budget-meta"><b>'+safe(b.category||"Other")+'</b><span>'+money(spent)+' / '+money(limit)+'</span></div><div class="fuq-dash-progress"><span style="width:'+pct.toFixed(1)+'%;'+(pct>=100?'background:linear-gradient(90deg,#d95370,#e58b9d)':'')+'"></span></div><div class="fuq-dash-submeta"><span>'+Math.round(pct)+'% used</span><span>'+money(Math.max(0,limit-spent))+' remaining</span></div></div>';
@@ -5314,7 +5314,7 @@ function renderFinUniQDashboardV13(monthlyIncome, regularExpenses, loanTotals, i
  const balance=Number(monthlyIncome||0)-Number(regularExpenses||0)-Number(loanTotals?.emis||0)-Number(loanTotals?.partPayments||0)-Number(investmentOutflow||0);
  const budgetOver=budgets.some(b=>{
   const limit=amount(b.amount);
-  const spent=tx.filter(t=>isSpendingExpense(t)&&t.category===b.category&&String(t.date||"").slice(0,7)===month).reduce((a,t)=>a+amount(t.amount),0);
+  const spent=tx.filter(t=>isSpendingExpense(t)&&t.category===b.category&&String(t.date||"").slice(0,7)===month).reduce((a,t)=>a+getSpendingExpenseAmount(t),0);
   return limit>0&&spent>limit;
  });
  const insight=[];
@@ -5378,7 +5378,7 @@ function renderMonthlyOverviewForMonth(monthKey){
  const income=incomeRows.length?recordedIncome:(monthKey===currentMonth?Math.max(0,Number(data.income)||0):0);
  const loanTotals=getMonthlyLoanTotals(monthKey,rows);
  const regularExpenses=rows.filter(t=>isSpendingExpense(t)&&!String(t.category||"").toLowerCase().includes("loan"))
-  .reduce((sum,t)=>sum+amountOf(t),0);
+  .reduce((sum,t)=>sum+getSpendingExpenseAmount(t),0);
  const expenses=regularExpenses+loanTotals.emis+loanTotals.partPayments;
  const investments=rows.filter(t=>String(t.type||"").toLowerCase()==="investment")
   .reduce((sum,t)=>sum+amountOf(t),0);
@@ -6041,6 +6041,16 @@ function isSpendingExpense(transaction) {
 }
 
 // Refunds are cash credits, but are not salary or other earned income.
+function getSpendingExpenseAmount(transaction) {
+ if (!isSpendingExpense(transaction)) return 0;
+ const gross = Math.max(0, Number(transaction.amount) || 0);
+ if (transaction.paymentLinkType !== "card_purchase" && transaction.transactionRole !== "card_purchase") return gross;
+ const refunded = (Array.isArray(data.transactions) ? data.transactions : [])
+  .filter(item => item && item.paymentLinkType === "card_refund" && String(item.refundOf) === String(transaction.id))
+  .reduce((sum, item) => sum + Math.max(0, Number(item.amount) || 0), 0);
+ return Math.max(0, Number((gross - refunded).toFixed(2)));
+}
+
 function isIncomeTransaction(transaction) {
  return !!transaction &&
   String(transaction.type||"").toLowerCase()==="income" &&
@@ -13636,7 +13646,7 @@ function renderReports(){
  const addCategory=(target,name,amount)=>{if(amount>0)target[name]=(target[name]||0)+amount;};
  monthly.forEach(t=>{
   const type=String(t.type||"").toLowerCase(), category=String(t.category||"Other");
-  const amount=safeNumber(t.amount), role=String(t.transactionRole||"").toLowerCase();
+  const amount=getSpendingExpenseAmount(t), role=String(t.transactionRole||"").toLowerCase();
   if(amount<=0)return;
   if(type==="expense" && isSpendingExpense(t) && !category.toLowerCase().includes("loan"))
    addCategory(expenseCategories,category,amount);

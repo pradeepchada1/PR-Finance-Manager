@@ -19545,5 +19545,59 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 }
 </style>
 
+
+<style id="fuq-dashboard-chart-center-amount-final-fix">
+/* Keep the monthly total strictly inside the actual doughnut hole on all phone sizes. */
+#dashboard .fuq-chart-container{position:relative!important}
+#dashboard .fuq-chart-center{
+  position:absolute!important;
+  inset:23%!important;
+  width:54%!important;
+  height:54%!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+}
+#dashboard .fuq-chart-center strong{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0 1px!important;
+  box-sizing:border-box!important;
+  font-size:clamp(8px,2.2vw,10px)!important;
+  line-height:1.08!important;
+  letter-spacing:-.25px!important;
+  font-weight:800!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:break-word!important;
+}
+#dashboard .fuq-chart-center small{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:2px 0 0!important;
+  font-size:7px!important;
+  line-height:1.08!important;
+  text-align:center!important;
+  white-space:normal!important;
+}
+@media(max-width:380px){
+  #dashboard .fuq-chart-center{inset:23%!important;width:54%!important;height:54%!important}
+  #dashboard .fuq-chart-center strong{font-size:8px!important;line-height:1.05!important}
+  #dashboard .fuq-chart-center small{font-size:6.5px!important}
+}
+</style>
+
 </body>
 </html>

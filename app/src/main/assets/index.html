@@ -19620,5 +19620,33 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 }
 </style>
 
+
+<style id="fuq-dashboard-balanced-section-spacing">
+/* Use the same comfortable vertical rhythm between all dashboard sections. */
+#dashboard #fuqDashboardQuickAdd{
+  margin-bottom:12px!important;
+}
+#dashboard > .fuq-summary-grid{
+  margin-top:0!important;
+  margin-bottom:12px!important;
+  padding-bottom:0!important;
+}
+#dashboard > .fuq-summary-grid + .fuq-overview-card{
+  margin-top:0!important;
+}
+@media(max-width:599px){
+  #dashboard.active > #fuqDashboardQuickAdd{
+    margin-bottom:12px!important;
+  }
+  #dashboard.active > .fuq-summary-grid{
+    margin-top:0!important;
+    margin-bottom:12px!important;
+  }
+  #dashboard.active > .fuq-summary-grid + .fuq-overview-card{
+    margin-top:0!important;
+  }
+}
+</style>
+
 </body>
 </html>

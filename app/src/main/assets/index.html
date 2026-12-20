@@ -19737,5 +19737,105 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 }
 </style>
 
+
+<style id="fuq-monthly-chart-true-center-and-larger-final">
+/* Final chart geometry: size the canvas and overlay from one shared square,
+   then anchor the total at the exact centre of the doughnut. */
+#dashboard .fuq-chart-container{
+  position:relative!important;
+  display:block!important;
+  width:156px!important;
+  height:156px!important;
+  min-width:156px!important;
+  min-height:156px!important;
+  max-width:156px!important;
+  max-height:156px!important;
+  flex:0 0 156px!important;
+  aspect-ratio:1/1!important;
+  box-sizing:border-box!important;
+}
+#dashboard .fuq-chart-container>canvas#chart{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+}
+#dashboard .fuq-chart-container>.fuq-chart-center{
+  position:absolute!important;
+  top:50%!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:58%!important;
+  height:58%!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  transform:translate(-50%,-50%)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  overflow:hidden!important;
+  z-index:2!important;
+  pointer-events:none!important;
+}
+#dashboard .fuq-chart-container>.fuq-chart-center>strong{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0 1px!important;
+  box-sizing:border-box!important;
+  font-size:clamp(8px,2.5vw,11px)!important;
+  line-height:1.08!important;
+  letter-spacing:-.2px!important;
+  font-weight:850!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:break-word!important;
+}
+#dashboard .fuq-chart-container>.fuq-chart-center>small{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:2px 0 0!important;
+  padding:0 1px!important;
+  box-sizing:border-box!important;
+  font-size:7px!important;
+  line-height:1.08!important;
+  text-align:center!important;
+  white-space:normal!important;
+}
+@media(max-width:599px){
+  #dashboard .fuq-chart-container{
+    width:144px!important;height:144px!important;
+    min-width:144px!important;min-height:144px!important;
+    max-width:144px!important;max-height:144px!important;
+    flex-basis:144px!important;
+  }
+}
+@media(max-width:380px){
+  #dashboard .fuq-chart-container{
+    width:120px!important;height:120px!important;
+    min-width:120px!important;min-height:120px!important;
+    max-width:120px!important;max-height:120px!important;
+    flex-basis:120px!important;
+  }
+  #dashboard .fuq-chart-container>.fuq-chart-center{width:58%!important;height:58%!important}
+  #dashboard .fuq-chart-container>.fuq-chart-center>strong{font-size:8px!important}
+  #dashboard .fuq-chart-container>.fuq-chart-center>small{font-size:6.5px!important}
+}
+</style>
+
 </body>
 </html>

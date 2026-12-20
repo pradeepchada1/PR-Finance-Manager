@@ -19068,5 +19068,63 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
   #dashboard .fuq-overview-card .fuq-total-income strong{font-size:18px!important}
 }
 </style>
+
+<style id="fuq-monthly-overview-income-dropdown-refine">
+/* Keep the income label above a calmer, smaller amount. */
+#dashboard .fuq-overview-card .fuq-total-income{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:3px!important;
+  min-height:0!important;
+  padding:10px 13px!important;
+}
+#dashboard .fuq-overview-card .fuq-total-income small{
+  display:block!important;
+  width:100%!important;
+  font-size:11px!important;
+  line-height:1.3!important;
+}
+#dashboard .fuq-overview-card .fuq-total-income strong{
+  display:block!important;
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.3!important;
+  text-align:left!important;
+  white-space:normal!important;
+}
+/* Give the month selector enough room to show the complete month and year. */
+#dashboard .fuq-overview-card .fuq-section-heading{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 154px!important;
+  align-items:center!important;
+  column-gap:8px!important;
+}
+#dashboard .fuq-overview-card .fuq-month-select{
+  display:block!important;
+  width:154px!important;
+  min-width:154px!important;
+  max-width:154px!important;
+  padding:0 24px 0 9px!important;
+  font-size:11px!important;
+  white-space:nowrap!important;
+  text-overflow:clip!important;
+}
+@media(max-width:380px){
+  #dashboard .fuq-overview-card .fuq-section-heading{
+    grid-template-columns:minmax(0,1fr) 146px!important;
+    column-gap:6px!important;
+  }
+  #dashboard .fuq-overview-card .fuq-month-select{
+    width:146px!important;
+    min-width:146px!important;
+    max-width:146px!important;
+    font-size:10px!important;
+    padding-left:7px!important;
+    padding-right:20px!important;
+  }
+}
+</style>
 </body>
 </html>

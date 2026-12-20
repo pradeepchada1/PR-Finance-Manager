@@ -4415,70 +4415,110 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 
 <!-- HOW TO USE GUIDE -->
 <section id="howToUse" class="page">
- <div class="settings-wrap" style="max-width:760px;margin:0 auto;">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">
-   <button type="button" class="settings-btn secondary" onclick="showPage('settings',null,false)" aria-label="Back to Settings" style="min-width:42px;padding:9px;">←</button>
-   <div style="flex:1;">
-    <h2 style="margin:0;color:white;font-size:21px;">How to Use Fin UniQ</h2>
-    <p class="muted" style="font-size:11px;margin:3px 0 0;">A simple guide to managing your finances</p>
+ <div class="fuq-guide-wrap">
+  <header class="fuq-guide-header">
+   <button type="button" class="fuq-guide-back" onclick="showPage('settings',null,false)" aria-label="Back to Settings">←</button>
+   <div class="fuq-guide-heading">
+    <h2>How to Use Fin UniQ</h2>
+    <p>Your simple, step-by-step guide to managing money.</p>
+   </div>
+  </header>
+
+  <div class="fuq-guide-welcome">
+   <div class="fuq-guide-welcome-icon" aria-hidden="true">📘</div>
+   <div>
+    <strong>Welcome to Fin UniQ</strong>
+    <p>Choose a topic below to learn how each feature works. You can open only the instructions you need.</p>
+    <span>🔒 Your financial records are stored locally on this device.</span>
    </div>
   </div>
 
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">🚀</span> GETTING STARTED</div>
-   <p class="settings-muted" style="margin:0;line-height:1.6;">Use the steps below to set up Fin UniQ and explore its features. Your records are stored locally on this device.</p>
+  <div class="fuq-guide-section-label">FEATURES & HOW THEY WORK</div>
+  <div class="fuq-guide-list">
+   <details class="fuq-guide-item" open>
+    <summary><span class="fuq-guide-number">01</span><span class="fuq-guide-title"><strong>Dashboard</strong><small>Your financial picture at a glance</small></span><span class="fuq-guide-chevron">⌄</span></summary>
+    <div class="fuq-guide-content">
+     <p>Use the Dashboard to see a summary of your finances.</p>
+     <ol><li>Check your Financial Health Score.</li><li>Review Total Assets, Total Liabilities and Net Worth.</li><li>Use Monthly Overview to compare income, expenses, investments and remaining balance. Change the month to view earlier activity.</li><li>Use Quick Add or Quick Actions to reach common tasks.</li></ol>
+    </div>
+   </details>
+   <details class="fuq-guide-item">
+    <summary><span class="fuq-guide-number">02</span><span class="fuq-guide-title"><strong>Income</strong><small>Record money you receive</small></span><span class="fuq-guide-chevron">⌄</span></summary>
+    <div class="fuq-guide-content">
+     <p>Record income so your financial summaries and reports reflect money received.</p>
+     <ol><li>Open Transactions and choose Add Transaction.</li><li>Select Income, enter the amount, date and description.</li><li>Choose the appropriate income category and save.</li><li>Review the saved entry in transaction history.</li></ol>
+     <div class="fuq-guide-note">Tip: Record each income receipt once. Avoid entering the same income again as a manual transaction if it has already been recorded.</div>
+    </div>
+   </details>
+   <details class="fuq-guide-item">
+    <summary><span class="fuq-guide-number">03</span><span class="fuq-guide-title"><strong>Expenses & Transactions</strong><small>Track everyday spending and payments</small></span><span class="fuq-guide-chevron">⌄</span></summary>
+    <div class="fuq-guide-content">
+     <p>Keep a clear record of purchases, bills and other payments.</p>
+     <ol><li>Open Quick Add on the Dashboard or Transactions page.</li><li>Type a short description and amount, for example <b>Tea 30</b> or <b>Groceries 850</b>.</li><li>Review the detected transaction type, category, date and amount.</li><li>Save the entry. Use Transaction History to review or edit it later.</li></ol>
+     <div class="fuq-guide-note">Tip: Quick Add can recognise common descriptions. Always review the details before saving.</div>
+    </div>
+   </details>
+   <details class="fuq-guide-item">
+    <summary><span class="fuq-guide-number">04</span><span class="fuq-guide-title"><strong>Loan Manager</strong><small>Manage EMIs and prepayments</small></span><span class="fuq-guide-chevron">⌄</span></summary>
+    <div class="fuq-guide-content">
+     <p>Use Loan Manager to keep loan details and payments organised.</p>
+     <ol><li>Add a loan with its principal or outstanding balance, interest rate, EMI and tenure.</li><li>Record regular EMI payments against the correct loan.</li><li>Record a part-payment or prepayment using the relevant loan payment option.</li><li>Review the loan balance and payment history after saving.</li></ol>
+     <div class="fuq-guide-note">Tip: Check the selected loan and payment type before saving so the correct loan record is updated.</div>
+    </div>
+   </details>
+   <details class="fuq-guide-item">
+    <summary><span class="fuq-guide-number">05</span><span class="fuq-guide-title"><strong>Investments</strong><small>Track contributions and holdings</small></span><span class="fuq-guide-chevron">⌄</span></summary>
+    <div class="fuq-guide-content">
+     <p>Record and review your investment activity.</p>
+     <ol><li>Open Investments and add the investment details.</li><li>Record SIP or lump-sum contributions with the correct amount and date.</li><li>Update investment details when needed.</li><li>Review your investment records and related reports.</li></ol>
+    </div>
+   </details>
+   <details class="fuq-guide-item">
+    <summary><span class="fuq-guide-number">06</span><span class="fuq-guide-title"><strong>Bills & Reminders</strong><small>Keep due dates visible</small></span><span class="fuq-guide-chevron">⌄</span></summary>
+    <div class="fuq-guide-content">
+     <p>Use Bills Manager and reminders to keep track of upcoming payments.</p>
+     <ol><li>Add a bill or payment with its amount and due date.</li><li>Set a reminder when the option is available.</li><li>Allow notification permission on your device if you want scheduled notifications.</li><li>Review upcoming and completed payments regularly.</li></ol>
+     <div class="fuq-guide-note">Tip: A reminder is a notification aid; it does not automatically make a payment.</div>
+    </div>
+   </details>
+   <details class="fuq-guide-item">
+    <summary><span class="fuq-guide-number">07</span><span class="fuq-guide-title"><strong>Reports</strong><small>Understand your financial activity</small></span><span class="fuq-guide-chevron">⌄</span></summary>
+    <div class="fuq-guide-content">
+     <p>Reports help you understand how money moves over time.</p>
+     <ol><li>Open Reports.</li><li>Select the available month or reporting period.</li><li>Review the income, expense and category summaries.</li><li>Where category drill-down is available, select a category to inspect its transactions.</li></ol>
+    </div>
+   </details>
+   <details class="fuq-guide-item">
+    <summary><span class="fuq-guide-number">08</span><span class="fuq-guide-title"><strong>Calculators</strong><small>Explore estimates and planning tools</small></span><span class="fuq-guide-chevron">⌄</span></summary>
+    <div class="fuq-guide-content">
+     <p>Choose a calculator based on the estimate you want to make.</p>
+     <ol><li>Open Calculators and select a tool.</li><li>Enter the requested values, such as amount, rate or duration.</li><li>Review the estimate shown by the calculator.</li><li>Change the inputs to compare different scenarios.</li></ol>
+     <p class="fuq-guide-muted">Available tools may include loan EMI and prepayment, SIP, lump-sum, SWP, standard or scientific calculations and unit conversion.</p>
+    </div>
+   </details>
+   <details class="fuq-guide-item">
+    <summary><span class="fuq-guide-number">09</span><span class="fuq-guide-title"><strong>Fin UniQ AI</strong><small>Ask questions about your saved finances</small></span><span class="fuq-guide-chevron">⌄</span></summary>
+    <div class="fuq-guide-content">
+     <p>Use the in-app assistant to ask questions and explore available insights.</p>
+     <ol><li>Open Fin UniQ AI.</li><li>Ask a clear question in everyday language.</li><li>Review the response and check the underlying records when making decisions.</li></ol>
+     <div class="fuq-guide-note">Tip: The assistant is a helpful guide, not a substitute for checking your financial records.</div>
+    </div>
+   </details>
+   <details class="fuq-guide-item">
+    <summary><span class="fuq-guide-number">10</span><span class="fuq-guide-title"><strong>Backup & Restore</strong><small>Protect your financial records</small></span><span class="fuq-guide-chevron">⌄</span></summary>
+    <div class="fuq-guide-content">
+     <p>Create backups so you have a copy of your records if you change devices or need to restore data.</p>
+     <ol><li>Open Settings and go to Data Vault.</li><li>Create a backup and save the file somewhere safe.</li><li>To recover records, use the Restore option and select the correct backup file.</li><li>Check your records after restoration.</li></ol>
+     <div class="fuq-guide-note">Important: Keep backup files private. Uninstalling the app or clearing its data may remove records stored only on this device.</div>
+    </div>
+   </details>
   </div>
 
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">01</span> DASHBOARD</div>
-   <p class="settings-muted" style="margin:0;line-height:1.6;">Start here to view your available balance, monthly overview, quick actions and Financial Health Score.</p>
+  <div class="fuq-guide-tips">
+   <div class="fuq-guide-tips-title">💡 Helpful habits</div>
+   <ul><li>Enter transactions regularly and check the details before saving.</li><li>Review loan balances after recording payments.</li><li>Check upcoming bills so you can plan ahead.</li><li>Create a backup regularly, especially before changing devices or resetting the app.</li></ul>
   </div>
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">02</span> INCOME</div>
-   <p class="settings-muted" style="margin:0;line-height:1.6;">Set your monthly income in Settings and record income entries using Add Transaction. Choose the correct income category and date.</p>
-  </div>
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">03</span> EXPENSES & TRANSACTIONS</div>
-   <p class="settings-muted" style="margin:0;line-height:1.6;">Use Add Transaction to record expenses. Select a category, enter the amount and date, then save. Review, edit or delete entries in Transactions.</p>
-  </div>
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">04</span> LOAN MANAGER</div>
-   <p class="settings-muted" style="margin:0;line-height:1.6;">Add each loan with its balance, interest rate, EMI and tenure. Record EMI payments and part-payments here and review each loan's payment history.</p>
-  </div>
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">05</span> INVESTMENTS</div>
-   <p class="settings-muted" style="margin:0;line-height:1.6;">Record mutual funds, SIPs, lump-sum investments, stocks and other investment entries. Keep amounts and dates up to date for useful reports.</p>
-  </div>
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">06</span> BILLS & REMINDERS</div>
-   <p class="settings-muted" style="margin:0;line-height:1.6;">Add bills, card dues and recurring payments where supported. Allow notification permissions so scheduled reminders can reach you.</p>
-  </div>
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">07</span> REPORTS</div>
-   <p class="settings-muted" style="margin:0;line-height:1.6;">Choose a report month to review monthly activity. Tap a category in the category summary to view its matching transactions.</p>
-  </div>
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">08</span> CALCULATORS</div>
-   <p class="settings-muted" style="margin:0;line-height:1.6;">Explore the standard and scientific calculators, unit converter, mutual fund SIP/lump-sum/SWP calculators and loan EMI/prepayment calculators.</p>
-  </div>
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">09</span> FIN UNIQ AI</div>
-   <p class="settings-muted" style="margin:0;line-height:1.6;">Open Fin UniQ AI to ask questions about the financial records saved in the app and explore its available offline insights.</p>
-  </div>
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">10</span> BACKUP & RESTORE</div>
-   <p class="settings-muted" style="margin:0;line-height:1.6;">Create a backup regularly from Data Vault. Keep the backup file in a safe place and use Restore when you need to recover your records.</p>
-  </div>
-  <div class="settings-panel">
-   <div class="settings-heading"><span class="settings-icon">💡</span> HELPFUL TIPS</div>
-   <ul class="settings-muted" style="margin:0;padding-left:18px;line-height:1.7;">
-    <li>Enter transactions regularly to keep reports accurate.</li>
-    <li>Check loan balances after recording payments.</li>
-    <li>Back up your data before resetting or changing devices.</li>
-    <li>Fin UniQ stores data on this device; uninstalling the app or clearing its data may remove records that are not backed up.</li>
-   </ul>
-  </div>
-  <button type="button" class="settings-btn secondary" style="width:100%;" onclick="showPage('settings',null,false)">← BACK TO SETTINGS</button>
+  <button type="button" class="fuq-guide-back-settings" onclick="showPage('settings',null,false)">← Back to Settings</button>
  </div>
 </section>
 
@@ -19299,6 +19339,51 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
     padding-top:6px!important;padding-bottom:6px!important;
   }
   #dashboard .fuq-chart-center{inset:18%!important;width:64%!important;height:64%!important}
+}
+</style>
+
+
+<style id="fuq-how-to-use-readable-guide">
+#howToUse .fuq-guide-wrap{width:100%;max-width:760px;margin:0 auto;padding:2px 0 18px;box-sizing:border-box;color:#F5F3FC}
+#howToUse .fuq-guide-header{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+#howToUse .fuq-guide-back{width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(194,177,235,.35);border-radius:13px;background:rgba(255,255,255,.09);color:#F5F0FF;font-size:24px;line-height:1;cursor:pointer}
+#howToUse .fuq-guide-heading{min-width:0}
+#howToUse .fuq-guide-heading h2{margin:0!important;color:#F8F5FF!important;font-size:clamp(20px,5vw,25px)!important;line-height:1.22!important;font-weight:850!important;letter-spacing:-.35px}
+#howToUse .fuq-guide-heading p{margin:5px 0 0!important;color:#C2C4D8!important;font-size:13px!important;line-height:1.45!important}
+#howToUse .fuq-guide-welcome{display:flex;align-items:flex-start;gap:13px;padding:16px;margin:0 0 20px;border-radius:17px;background:linear-gradient(135deg,rgba(121,91,190,.25),rgba(50,67,105,.45));border:1px solid rgba(183,160,235,.35);box-shadow:0 7px 20px rgba(0,0,0,.12)}
+#howToUse .fuq-guide-welcome-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:rgba(208,191,255,.16);font-size:22px}
+#howToUse .fuq-guide-welcome strong{display:block;color:#FFF;font-size:16px;line-height:1.35}
+#howToUse .fuq-guide-welcome p{margin:5px 0 8px;color:#E0E0EF;font-size:13px;line-height:1.6}
+#howToUse .fuq-guide-welcome span{color:#D0C2F2;font-size:11px;line-height:1.5}
+#howToUse .fuq-guide-section-label{margin:0 0 10px;color:#C7B5F2;font-size:11px;font-weight:850;letter-spacing:1px}
+#howToUse .fuq-guide-list{display:grid;gap:10px}
+#howToUse .fuq-guide-item{overflow:hidden;border:1px solid rgba(190,179,221,.24);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.045));box-shadow:0 4px 14px rgba(0,0,0,.09)}
+#howToUse .fuq-guide-item[open]{border-color:rgba(177,148,239,.55);background:linear-gradient(145deg,rgba(126,94,190,.17),rgba(255,255,255,.055))}
+#howToUse .fuq-guide-item summary{display:flex;align-items:center;gap:11px;min-height:67px;padding:12px 14px;list-style:none;cursor:pointer}
+#howToUse .fuq-guide-item summary::-webkit-details-marker{display:none}
+#howToUse .fuq-guide-number{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:rgba(174,145,235,.18);color:#D9C8FF;font-size:12px;font-weight:850}
+#howToUse .fuq-guide-title{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+#howToUse .fuq-guide-title strong{color:#FFF;font-size:14px;line-height:1.35;font-weight:800}
+#howToUse .fuq-guide-title small{color:#C5C6D9;font-size:11px;line-height:1.4}
+#howToUse .fuq-guide-chevron{flex:0 0 auto;color:#C9B5F2;font-size:23px;line-height:1;transition:transform .18s ease}
+#howToUse .fuq-guide-item[open] .fuq-guide-chevron{transform:rotate(180deg)}
+#howToUse .fuq-guide-content{padding:0 16px 16px 61px;border-top:1px solid rgba(190,179,221,.16)}
+#howToUse .fuq-guide-content p{margin:12px 0 8px;color:#E6E5F1;font-size:13px;line-height:1.65}
+#howToUse .fuq-guide-content ol{margin:8px 0 0;padding-left:19px;color:#F0EFF8;font-size:13px;line-height:1.75}
+#howToUse .fuq-guide-content li{padding-left:3px;margin:0 0 5px}
+#howToUse .fuq-guide-content b{color:#E0D1FF;font-weight:800}
+#howToUse .fuq-guide-note{margin-top:12px;padding:10px 11px;border-left:3px solid #A88AE5;border-radius:0 9px 9px 0;background:rgba(168,138,229,.12);color:#E0D6F5;font-size:12px;line-height:1.6}
+#howToUse .fuq-guide-muted{color:#C5C6D9!important;font-size:12px!important}
+#howToUse .fuq-guide-tips{margin:18px 0 14px;padding:15px;border:1px solid rgba(224,193,126,.32);border-radius:15px;background:linear-gradient(135deg,rgba(179,142,66,.13),rgba(255,255,255,.045))}
+#howToUse .fuq-guide-tips-title{color:#F2D99F;font-size:14px;font-weight:850;margin-bottom:8px}
+#howToUse .fuq-guide-tips ul{margin:0;padding-left:19px;color:#E6E4EF;font-size:12px;line-height:1.75}
+#howToUse .fuq-guide-tips li{margin:0 0 4px;padding-left:2px}
+#howToUse .fuq-guide-back-settings{width:100%;min-height:46px;border:1px solid rgba(194,177,235,.38);border-radius:13px;background:rgba(255,255,255,.09);color:#F1EAFE;font-size:13px;font-weight:800;cursor:pointer}
+@media(max-width:420px){
+ #howToUse .fuq-guide-welcome{padding:13px;gap:10px}
+ #howToUse .fuq-guide-item summary{padding:11px 10px;gap:9px}
+ #howToUse .fuq-guide-content{padding:0 12px 14px 55px}
+ #howToUse .fuq-guide-content p,#howToUse .fuq-guide-content ol{font-size:12.5px}
 }
 </style>
 

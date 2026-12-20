@@ -6528,54 +6528,54 @@ function fuqParseSmartEntry(raw) {
   const electricity = /\b(electricity|electric|power)\s*(bill|charges?)?\b|\bcurrent bill\b/i.test(normalized);
   const myntra = /\b(myntra|mynta)\b/i.test(normalized);
   const amazon = /\bamazon\b/i.test(normalized);
-  const food = /\\b(tea|coffee|chai|lunch|dinner|breakfast|snack|food|restaurant|bakery|swiggy|zomato|dominos|pizza hut|mcdonalds|kfc|subway|starbucks)\\b/i.test(normalized);
-  const fuel = /\\b(petrol|diesel|fuel)\\b/i.test(normalized);
-  const travel = /\\b(auto|cab|taxi|bus|metro|train|travel|uber|ola|rapido)\\b/i.test(normalized);
-  const internet = /\\b(internet|broadband|wifi|wi-fi)\\b/i.test(normalized);
-  const water = /\\b(water bill|water charges)\\b/i.test(normalized);
-  const gas = /\\b(gas bill|cylinder|lpg)\\b/i.test(normalized);
-  const insurance = /\\b(insurance|premium)\\b/i.test(normalized);
-  const rent = /\\b(rent|house rent)\\b/i.test(normalized);
-  const medical = /\\b(medical|medicine|pharmacy|doctor|hospital|clinic|apollo pharmacy|medplus|netmeds)\\b/i.test(normalized);
-  const education = /\\b(school fees|college fees|tuition|school fee|education)\\b/i.test(normalized);
-  const shopping = /\\b(shopping|clothes|clothing|myntra|amazon|flipkart)\\b/i.test(normalized);
-  const utilities = /\\b(maintenance|society charges|household supplies)\\b/i.test(normalized);
-  const grocery = /\\b(grocery|groceries|supermarket|bigbasket|jiomart|dmart|d\\s*mart|zepto|blinkit|instamart)\\b/i.test(normalized);
-  const entertainment = /\\b(netflix|spotify|hotstar|disney ?\\+? ?hotstar|prime video|youtube premium|movie ticket|cinema)\\b/i.test(normalized);
+  const food = /\b(tea|coffee|chai|lunch|dinner|breakfast|snack|food|restaurant|bakery|swiggy|zomato|dominos|pizza hut|mcdonalds|kfc|subway|starbucks)\b/i.test(normalized);
+  const fuel = /\b(petrol|diesel|fuel)\b/i.test(normalized);
+  const travel = /\b(auto|cab|taxi|bus|metro|train|travel|uber|ola|rapido)\b/i.test(normalized);
+  const internet = /\b(internet|broadband|wifi|wi-fi)\b/i.test(normalized);
+  const water = /\b(water bill|water charges)\b/i.test(normalized);
+  const gas = /\b(gas bill|cylinder|lpg)\b/i.test(normalized);
+  const insurance = /\b(insurance|premium)\b/i.test(normalized);
+  const rent = /\b(rent|house rent)\b/i.test(normalized);
+  const medical = /\b(medical|medicine|pharmacy|doctor|hospital|clinic|apollo pharmacy|medplus|netmeds)\b/i.test(normalized);
+  const education = /\b(school fees|college fees|tuition|school fee|education)\b/i.test(normalized);
+  const shopping = /\b(shopping|clothes|clothing|myntra|amazon|flipkart)\b/i.test(normalized);
+  const utilities = /\b(maintenance|society charges|household supplies)\b/i.test(normalized);
+  const grocery = /\b(grocery|groceries|supermarket|bigbasket|jiomart|dmart|d\s*mart|zepto|blinkit|instamart)\b/i.test(normalized);
+  const entertainment = /\b(netflix|spotify|hotstar|disney ?\+? ?hotstar|prime video|youtube premium|movie ticket|cinema)\b/i.test(normalized);
 
   if (electricity) return {amount,description:"Electricity Bill",type:"Expense",category:"Bill",subcategory:"Electricity Bill",date:detectedDate};
   if (internet) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Internet Bill",date:detectedDate};
   if (water) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Water Bill",date:detectedDate};
   if (gas) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Gas Bill",date:detectedDate};
-  if (insurance && /\\b(bill|premium|paid)\\b/i.test(normalized)) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Insurance Bill",date:detectedDate};
+  if (insurance && /\b(bill|premium|paid)\b/i.test(normalized)) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Insurance Bill",date:detectedDate};
 
   // Recognise common Indian merchants and assign only existing app categories.
   const merchantRules = [
-    {pattern:/\\b(swiggy)\\b/i,name:"Swiggy",subcategory:"Food"},
-    {pattern:/\\b(zomato)\\b/i,name:"Zomato",subcategory:"Food"},
-    {pattern:/\\b(dominos|domino'?s)\\b/i,name:"Domino's",subcategory:"Food"},
-    {pattern:/\\b(pizza hut)\\b/i,name:"Pizza Hut",subcategory:"Food"},
-    {pattern:/\\b(mcdonald'?s)\\b/i,name:"McDonald's",subcategory:"Food"},
-    {pattern:/\\b(kfc)\\b/i,name:"KFC",subcategory:"Food"},
-    {pattern:/\\b(subway)\\b/i,name:"Subway",subcategory:"Food"},
-    {pattern:/\\b(starbucks)\\b/i,name:"Starbucks",subcategory:"Food"},
-    {pattern:/\\b(zepto)\\b/i,name:"Zepto",subcategory:"Household"},
-    {pattern:/\\b(blinkit)\\b/i,name:"Blinkit",subcategory:"Household"},
-    {pattern:/\\b(instamart)\\b/i,name:"Instamart",subcategory:"Household"},
-    {pattern:/\\b(bigbasket)\\b/i,name:"BigBasket",subcategory:"Household"},
-    {pattern:/\\b(jiomart)\\b/i,name:"JioMart",subcategory:"Household"},
-    {pattern:/\\b(dmart|d\\s*mart)\\b/i,name:"DMart",subcategory:"Household"},
-    {pattern:/\\b(apollo pharmacy)\\b/i,name:"Apollo Pharmacy",subcategory:"Medical"},
-    {pattern:/\\b(medplus)\\b/i,name:"MedPlus",subcategory:"Medical"},
-    {pattern:/\\b(netmeds)\\b/i,name:"Netmeds",subcategory:"Medical"},
-    {pattern:/\\b(uber)\\b/i,name:"Uber",subcategory:"Transportation"},
-    {pattern:/\\b(ola)\\b/i,name:"Ola",subcategory:"Transportation"},
-    {pattern:/\\b(rapido)\\b/i,name:"Rapido",subcategory:"Transportation"},
-    {pattern:/\\b(netflix)\\b/i,name:"Netflix",subcategory:"Entertainment"},
-    {pattern:/\\b(spotify)\\b/i,name:"Spotify",subcategory:"Entertainment"},
-    {pattern:/\\b(hotstar|disney ?\\+? ?hotstar)\\b/i,name:"Disney+ Hotstar",subcategory:"Entertainment"},
-    {pattern:/\\b(prime video)\\b/i,name:"Prime Video",subcategory:"Entertainment"},
-    {pattern:/\\b(youtube premium)\\b/i,name:"YouTube Premium",subcategory:"Entertainment"}
+    {pattern:/\b(swiggy)\b/i,name:"Swiggy",subcategory:"Food"},
+    {pattern:/\b(zomato)\b/i,name:"Zomato",subcategory:"Food"},
+    {pattern:/\b(dominos|domino'?s)\b/i,name:"Domino's",subcategory:"Food"},
+    {pattern:/\b(pizza hut)\b/i,name:"Pizza Hut",subcategory:"Food"},
+    {pattern:/\b(mcdonald'?s)\b/i,name:"McDonald's",subcategory:"Food"},
+    {pattern:/\b(kfc)\b/i,name:"KFC",subcategory:"Food"},
+    {pattern:/\b(subway)\b/i,name:"Subway",subcategory:"Food"},
+    {pattern:/\b(starbucks)\b/i,name:"Starbucks",subcategory:"Food"},
+    {pattern:/\b(zepto)\b/i,name:"Zepto",subcategory:"Household"},
+    {pattern:/\b(blinkit)\b/i,name:"Blinkit",subcategory:"Household"},
+    {pattern:/\b(instamart)\b/i,name:"Instamart",subcategory:"Household"},
+    {pattern:/\b(bigbasket)\b/i,name:"BigBasket",subcategory:"Household"},
+    {pattern:/\b(jiomart)\b/i,name:"JioMart",subcategory:"Household"},
+    {pattern:/\b(dmart|d\s*mart)\b/i,name:"DMart",subcategory:"Household"},
+    {pattern:/\b(apollo pharmacy)\b/i,name:"Apollo Pharmacy",subcategory:"Medical"},
+    {pattern:/\b(medplus)\b/i,name:"MedPlus",subcategory:"Medical"},
+    {pattern:/\b(netmeds)\b/i,name:"Netmeds",subcategory:"Medical"},
+    {pattern:/\b(uber)\b/i,name:"Uber",subcategory:"Transportation"},
+    {pattern:/\b(ola)\b/i,name:"Ola",subcategory:"Transportation"},
+    {pattern:/\b(rapido)\b/i,name:"Rapido",subcategory:"Transportation"},
+    {pattern:/\b(netflix)\b/i,name:"Netflix",subcategory:"Entertainment"},
+    {pattern:/\b(spotify)\b/i,name:"Spotify",subcategory:"Entertainment"},
+    {pattern:/\b(hotstar|disney ?\+? ?hotstar)\b/i,name:"Disney+ Hotstar",subcategory:"Entertainment"},
+    {pattern:/\b(prime video)\b/i,name:"Prime Video",subcategory:"Entertainment"},
+    {pattern:/\b(youtube premium)\b/i,name:"YouTube Premium",subcategory:"Entertainment"}
   ];
   const merchant = merchantRules.find(rule => rule.pattern.test(normalized));
   if (merchant) return {amount,description:merchant.name,type:"Expense",category:"Daily Expenses",subcategory:merchant.subcategory,merchantSuggestion:true,date:detectedDate};

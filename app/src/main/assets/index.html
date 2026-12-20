@@ -19494,6 +19494,11 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 
 <style id="fuq-dashboard-quick-add-skyblue-border-sweep">
 /* One-time opening highlight: a bright sky-blue streak travels around the Quick Add card border. */
+@property --fuqQuickAddAngle{
+  syntax:"<angle>";
+  inherits:false;
+  initial-value:0deg;
+}
 #dashboard #fuqDashboardQuickAdd{
   position:relative!important;
   isolation:isolate!important;
@@ -19509,7 +19514,7 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
   pointer-events:none;
   z-index:5;
   background:conic-gradient(
-    from 0deg,
+    from var(--fuqQuickAddAngle,0deg),
     transparent 0deg 276deg,
     rgba(91,211,255,.38) 298deg,
     #45C8FF 321deg,
@@ -19525,8 +19530,8 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
   animation:fuqQuickAddBorderOrbit 1.25s linear 4,fuqQuickAddBorderFade 5s ease-out forwards;
 }
 @keyframes fuqQuickAddBorderOrbit{
-  from{transform:rotate(0turn)}
-  to{transform:rotate(1turn)}
+  from{--fuqQuickAddAngle:0deg}
+  to{--fuqQuickAddAngle:360deg}
 }
 @keyframes fuqQuickAddBorderFade{
   0%,78%{opacity:1}

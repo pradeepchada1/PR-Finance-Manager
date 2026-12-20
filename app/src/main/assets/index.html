@@ -6442,7 +6442,7 @@ function fuqParseSmartEntry(raw) {
   if (isCardPayment) return {amount,description:"Credit Card Payment",type:"Expense",category:"Credit Card",subcategory:"Credit Card Payment",date:detectedDate,cardEntryType:"payment"};
   if (isCardPurchase) return {amount,description:"Credit Card Purchase",type:"Expense",category:"Credit Card",subcategory:"Credit Card Purchase",date:detectedDate,cardEntryType:"purchase"};
   if (isRecharge) return {amount,description:"Recharge",type:"Expense",category:"Recharge",subcategory:"Mobile Recharge",validity,date:detectedDate};
-  if (isLoanPrepayment {
+  if (isLoanPrepayment) {
     const loanNameHint = /home\s*loan|homeloan/i.test(normalized) ? "home" : /personal\s*loan/i.test(normalized) ? "personal" : /gold\s*loan/i.test(normalized) ? "gold" : /car\s*loan/i.test(normalized) ? "car" : /education\s*loan/i.test(normalized) ? "education" : "";
     return {amount,description:(loanNameHint ? loanNameHint.charAt(0).toUpperCase()+loanNameHint.slice(1)+" Loan" : "Loan")+" Part-Payment",type:"Expense",category:"Loan EMI",subcategory:loanNameHint==="home"?"Home Loan EMI":loanNameHint==="personal"?"Personal Loan EMI":loanNameHint==="gold"?"Gold Loan EMI":"Other Loan EMI",loanPaymentType:"partial_prepayment",loanNameHint,date:detectedDate};
   }

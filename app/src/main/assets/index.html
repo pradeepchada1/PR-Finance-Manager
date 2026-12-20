@@ -6466,7 +6466,11 @@ function fuqParseSmartEntry(raw) {
   const isCardPayment = isCardEntry && /\b(payment|paid|settlement)\b/i.test(normalized) && !isCardRefund;
   const isCardPurchase = isCardEntry && /\b(purchase|spent|bought|shopping)\b/i.test(normalized) && !isCardRefund && !isCardPayment;
   const isLoanPrepayment = /\b(prepayment|part[ -]?payment|part[ -]?pay|principal payment)\b/i.test(normalized) && /\b(loan|homeloan|home loan|personal loan|gold loan|car loan|education loan)\b/i.test(normalized);
-  const isSalary = /\b(salary|payroll)\b/i.test(normalized);
+  const isSalary = /\b(salary|payroll|salary bonus|annual bonus|performance bonus)\b/i.test(normalized);
+  const isRentalIncome = /\b(rental income|rent received|house rent received|tenant paid|tenant rent)\b/i.test(normalized);
+  const isBusinessIncome = /\b(business income|client payment received|client paid|invoice paid|sales income|business payment received)\b/i.test(normalized);
+  const isPensionIncome = /\b(pension|pension received)\b/i.test(normalized);
+  const isOtherIncome = /\b(interest received|bank interest|dividend received|commission received|cashback received|income received|money received|payment received|credited to account|earned)\b/i.test(normalized);
   const isInvestment = /\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\b/i.test(normalized);
 
   // Recognise explicit relative, numeric (DD/MM/YYYY), and named-month dates.
@@ -6519,7 +6523,12 @@ function fuqParseSmartEntry(raw) {
     return {amount,description:(loanNameHint ? loanNameHint.charAt(0).toUpperCase()+loanNameHint.slice(1)+" Loan" : "Loan")+" Part-Payment",type:"Expense",category:"Loan EMI",subcategory:loanNameHint==="home"?"Home Loan EMI":loanNameHint==="personal"?"Personal Loan EMI":loanNameHint==="gold"?"Gold Loan EMI":"Other Loan EMI",loanPaymentType:"partial_prepayment",loanNameHint,date:detectedDate};
   }
   if (isRefund) return {amount,description:description.replace(/\b(refund|refunded|money back|returned amount|received)\b/ig,"").trim() || "Refund",type:"Income",category:"Other",transactionRole:"refund",date:detectedDate};
-  if (isSalary) return {amount,description:"Salary",type:"Income",category:"Salary",date:detectedDate};
+  if (isSalary) return {amount,description:/bonus/i.test(normalized) ? "Salary Bonus" : "Salary",type:"Income",category:"Salary",date:detectedDate};
+  const incomeDescription = description.replace(/\b(received|credited|earned|paid|income|from|to|account)\b/ig,"").replace(/\s+/g," ").trim();
+  if (isRentalIncome) return {amount,description:incomeDescription || "Rental Income",type:"Income",category:"Rental Income",date:detectedDate};
+  if (isBusinessIncome) return {amount,description:incomeDescription || "Business Income",type:"Income",category:"Business Income",date:detectedDate};
+  if (isPensionIncome) return {amount,description:incomeDescription || "Pension",type:"Income",category:"Pension",date:detectedDate};
+  if (isOtherIncome) return {amount,description:incomeDescription || "Other Income",type:"Income",category:"Other",date:detectedDate};
   if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other",date:detectedDate};
 
   const learned = fuqFindLearnedQuickAdd(normalized);

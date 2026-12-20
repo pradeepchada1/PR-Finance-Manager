@@ -8484,6 +8484,10 @@ loan.bankReconciliationHistory =
 function cancelTransactionEdit() {
 
   editingTransactionId = null;
+  // The compact transaction-entry layout normally hides optional fields.
+  // Restore that default after leaving edit mode.
+  const reminderSection = el("txQuickReminderBox")?.closest(".tx-entry-optional");
+  if (reminderSection) reminderSection.style.removeProperty("display");
 
   // Reset basic transaction fields.
   el("txName").value = "";
@@ -8646,6 +8650,11 @@ function editTransaction(id) {
    }
 
   editingTransactionId = String(id);
+
+  // Reveal the optional section: the compact-entry CSS hides it with
+  // !important, so an ordinary inline display style is not sufficient.
+  const reminderSection = el("txQuickReminderBox")?.closest(".tx-entry-optional");
+  if (reminderSection) reminderSection.style.setProperty("display", "block", "important");
 
   el("txName").value = t.name || "";
   el("txAmount").value = t.amount || "";

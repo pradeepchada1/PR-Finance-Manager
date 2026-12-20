@@ -19203,5 +19203,29 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 #dashboard .fuq-quick-card .fuq-shortcut-label{display:none!important}
 </style>
 
+
+
+<style id="fuq-dashboard-summary-card-typography-final">
+/* Make the Assets, Liabilities and Net Worth labels and values easier to read. */
+#dashboard > .fuq-summary-grid > .fuq-summary{
+  min-height:76px!important;padding:10px 9px!important;gap:6px!important;
+}
+#dashboard > .fuq-summary-grid > .fuq-summary small{
+  font-size:12px!important;line-height:1.2!important;min-height:0!important;font-weight:800!important;
+}
+#dashboard > .fuq-summary-grid > .fuq-summary strong{
+  font-size:clamp(14px,3.8vw,17px)!important;line-height:1.2!important;font-weight:900!important;letter-spacing:0!important;
+}
+@media(max-width:599px){
+  #dashboard > .fuq-summary-grid > .fuq-summary{min-height:72px!important;padding:8px 7px!important}
+  #dashboard > .fuq-summary-grid > .fuq-summary small{font-size:11px!important;line-height:1.2!important}
+  #dashboard > .fuq-summary-grid > .fuq-summary strong{font-size:clamp(13px,3.7vw,16px)!important;line-height:1.2!important}
+}
+@media(max-width:360px){
+  #dashboard > .fuq-summary-grid > .fuq-summary small{font-size:10px!important}
+  #dashboard > .fuq-summary-grid > .fuq-summary strong{font-size:13px!important}
+}
+</style>
+
 </body>
 </html>

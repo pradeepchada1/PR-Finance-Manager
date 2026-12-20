@@ -6469,21 +6469,46 @@ function fuqParseSmartEntry(raw) {
   const isSalary = /\b(salary|payroll)\b/i.test(normalized);
   const isInvestment = /\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\b/i.test(normalized);
 
-  // Only unambiguous, explicitly stated relative dates are inferred.
+  // Recognise explicit relative, numeric (DD/MM/YYYY), and named-month dates.
   let detectedDate = null;
-  const relativeDate = /\b(day before yesterday|yesterday|today)\b/i.exec(normalized);
+  let dateToken = "";
+  const relativeDate = /\\b(day before yesterday|yesterday|today)\\b/i.exec(normalized);
+  const isoDate = /\\b(\\d{4})-(\\d{1,2})-(\\d{1,2})\\b/.exec(text);
+  const numericDate = /\\b(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})\\b/.exec(text);
+  const namedDate = /\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:,?\\s+(\\d{4}))?\\b/i.exec(text);
+  const monthNames = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+  const validDate = (year, month, day) => {
+    const d = new Date(year, month - 1, day);
+    if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+    return [year,String(month).padStart(2,"0"),String(day).padStart(2,"0")].join("-");
+  };
   if (relativeDate) {
     const d = new Date();
     if (/day before yesterday/i.test(relativeDate[0])) d.setDate(d.getDate() - 2);
     else if (/yesterday/i.test(relativeDate[0])) d.setDate(d.getDate() - 1);
-    detectedDate = [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
+    detectedDate = [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+    dateToken = relativeDate[0];
+  } else if (isoDate) {
+    detectedDate = validDate(Number(isoDate[1]),Number(isoDate[2]),Number(isoDate[3]));
+    if (detectedDate) dateToken = isoDate[0];
+  } else if (numericDate) {
+    // Slash and hyphen dates without an ISO year-first prefix use Indian DD/MM/YYYY.
+    detectedDate = validDate(Number(numericDate[3]),Number(numericDate[2]),Number(numericDate[1]));
+    if (detectedDate) dateToken = numericDate[0];
+  } else if (namedDate) {
+    const month = monthNames.findIndex(m => namedDate[2].toLowerCase().startsWith(m)) + 1;
+    const year = Number(namedDate[3] || new Date().getFullYear());
+    detectedDate = validDate(year,month,Number(namedDate[1]));
+    if (detectedDate) dateToken = namedDate[0];
   }
-  const dateWords = /\b(day before yesterday|yesterday|today)\b/ig;
+  const dateWords = /\\b(day before yesterday|yesterday|today)\\b/ig;
   const description = text.replace(amountMatch[0], " ")
-    .replace(/\b\d+\s*(?:days?|d)\s*(?:validity|valid)?\b/ig, "")
-    .replace(/\b(validity|valid)\b/ig, "")
+    .replace(/\\b\\d+\\s*(?:days?|d)\\s*(?:validity|valid)?\\b/ig, "")
+    .replace(/\\b(validity|valid)\\b/ig, "")
     .replace(dateWords, "")
-    .replace(/\s+/g, " ").trim();
+    .replace(/\\b\\d{4}-\\d{1,2}-\\d{1,2}\\b|\\b\\d{1,2}[/-]\\d{1,2}[/-]\\d{4}\\b/ig, "")
+    .replace(/\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:,?\\s+\\d{4})?\\b/ig, "")
+    .replace(/\\s+/g, " ").trim();
 
   if (isCardRefund) return {amount,description:"Credit Card Refund",type:"Expense",category:"Credit Card",subcategory:"Credit Card Refund",date:detectedDate,cardEntryType:"refund"};
   if (isCardPayment) return {amount,description:"Credit Card Payment",type:"Expense",category:"Credit Card",subcategory:"Credit Card Payment",date:detectedDate,cardEntryType:"payment"};

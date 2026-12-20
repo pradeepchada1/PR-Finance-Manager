@@ -6602,9 +6602,12 @@ function fuqParseSmartEntry(raw) {
   const merchant = merchantRules.find(rule => rule.pattern.test(normalized));
   if (merchant) return {amount,description:merchant.name,type:"Expense",category:"Daily Expenses",subcategory:merchant.subcategory,merchantSuggestion:true,date:detectedDate,recurrenceFrequency};
   if (myntra) return {amount,description:"Myntra",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,date:detectedDate,recurrenceFrequency};
-  if (amazon) return {amount,description:"Amazon",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,date:detectedDate,recurrenceFrequency};
-  const subcategory = rent ? "Rent" : insurance ? "Insurance" : medical ? "Medical" : education ? "Education" : shopping ? "Shopping" : grocery ? "Household" : entertainment ? "Entertainment" : food ? "Food" : fuel ? "Fuel" : travel ? "Transportation" : utilities ? "Utilities" : "Other";
-  return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category:"Daily Expenses",subcategory,date:detectedDate,recurrenceFrequency};
+  if (amazon) return {amount,description:"Amazon",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,categoryReview:true,categorySuggestions:["Shopping","Household"],date:detectedDate,recurrenceFrequency};
+  const matchedSubcategories = [rent&&"Rent",insurance&&"Insurance",medical&&"Medical",education&&"Education",shopping&&"Shopping",grocery&&"Household",entertainment&&"Entertainment",food&&"Food",fuel&&"Fuel",travel&&"Transportation",utilities&&"Utilities"].filter(Boolean);
+  const subcategory = matchedSubcategories[0] || "Other";
+  const categoryReview = matchedSubcategories.length > 1 || subcategory === "Other";
+  const categorySuggestions = matchedSubcategories.length > 1 ? [...new Set(matchedSubcategories)] : ["Household","Shopping","Food","Transportation","Utilities","Other"];
+  return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category:"Daily Expenses",subcategory,categoryReview,categorySuggestions,date:detectedDate,recurrenceFrequency};
 }
 function fuqSmartPreview() {
   const raw = el("fuqSmartEntry")?.value || "";
@@ -6629,16 +6632,40 @@ function fuqSmartPreview() {
     return;
   }
   preview.style.display = "block";
+  const displayParsed = fuqQuickParsedMeta || parsed;
   const date = el("fuqQuickDate")?.value || today();
-  const expiry = parsed.validity ? calculateRechargeExpiry(date, parsed.validity) : null;
+  const expiry = displayParsed.validity ? calculateRechargeExpiry(date, displayParsed.validity) : null;
   preview.style.whiteSpace = "pre-line";
   preview.textContent = "Detected transaction\nReview and edit any field below before saving.\n" +
-    "Description: " + parsed.description + "\n" +
-    "Amount: ₹" + parsed.amount.toLocaleString("en-IN") + "\n" +
-    "Type: " + parsed.type + "\n" +
+    "Description: " + displayParsed.description + "\n" +
+    "Amount: ₹" + displayParsed.amount.toLocaleString("en-IN") + "\n" +
+    "Type: " + displayParsed.type + "\n" +
     "Date: " + date + "\n" +
-    "Category: " + (parsed.type === "Expense" ? (parsed.category === "Bill" ? "Bill" : parsed.subcategory) : parsed.category) +
-    (parsed.validity ? "\nValidity: " + parsed.validity + " days" + (expiry ? "\nExpected expiry: " + expiry.toLocaleDateString("en-IN") : "") : "");
+    "Category: " + (displayParsed.type === "Expense" ? (displayParsed.category === "Bill" ? "Bill" : displayParsed.subcategory) : displayParsed.category) +
+    (displayParsed.validity ? "\nValidity: " + displayParsed.validity + " days" + (expiry ? "\nExpected expiry: " + expiry.toLocaleDateString("en-IN") : "") : "");
+  if (displayParsed.categoryReview && Array.isArray(displayParsed.categorySuggestions)) {
+    const prompt = document.createElement("div");
+    prompt.style.cssText = "margin-top:9px;padding:9px 10px;border:1px solid #E7B85C;border-radius:10px;background:#FFF8E8;color:#75521A;font-size:12px;line-height:1.45;";
+    prompt.textContent = "Please confirm the category. This description could fit more than one category.";
+    const label = document.createElement("label");
+    label.textContent = "Choose category";
+    label.style.cssText = "display:block;margin-top:7px;color:#75521A;font-weight:700;";
+    const select = document.createElement("select");
+    select.style.cssText = "width:100%;margin:5px 0 0;padding:9px;border:1px solid #D9BD80;border-radius:8px;background:#fff;color:#493719;";
+    displayParsed.categorySuggestions.forEach(name => select.add(new Option(name,name)));
+    select.value = displayParsed.subcategory || displayParsed.categorySuggestions[0];
+    select.onchange = () => fuqSetSmartCategory(select.value);
+    label.appendChild(select);
+    prompt.appendChild(label);
+    preview.appendChild(prompt);
+  }
+}
+
+function fuqSetSmartCategory(category) {
+  if (!fuqQuickParsedMeta || !category) return;
+  fuqQuickParsedMeta.subcategory = String(category);
+  fuqQuickParsedMeta.categoryReview = false;
+  fuqSmartPreview();
 }
 
 

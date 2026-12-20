@@ -6474,6 +6474,8 @@ function fuqParseSmartEntry(raw) {
   const isOtherIncome = /\b(interest received|bank interest|dividend received|commission received|cashback received|income received|money received|payment received|credited to account|earned)\b/i.test(normalized);
   const isInvestment = /\b(mutual fund|sip|systematic investment|lumpsum|lump sum|one[ -]?time investment|stocks?|shares?|etf|fd|fixed deposit|recurring deposit|\brd\b|ppf|epf|vpf|nps|bonds?|debentures?|gold investment|invested in|investment contribution)\b/i.test(normalized);
   const isBillPayment = /\b(electricity bill|power bill|current bill|water bill|gas bill|internet bill|broadband bill|wifi bill|mobile bill|phone bill|telephone bill|rent payment|maintenance bill|school fee|school fees|college fee|college fees|insurance premium|insurance payment|bill payment|paid bill|bill paid)\b/i.test(normalized);
+  const recurrenceMatch = /\b(monthly|every month|each month|weekly|every week|each week|fortnightly|every two weeks|biweekly|quarterly|every three months|yearly|annually|every year)\b/i.exec(normalized);
+  const recurrenceFrequency = recurrenceMatch ? (/quarterly|every three months/i.test(recurrenceMatch[0]) ? "quarterly" : /yearly|annually|every year/i.test(recurrenceMatch[0]) ? "yearly" : /fortnightly|every two weeks|biweekly/i.test(recurrenceMatch[0]) ? "fortnightly" : /weekly|every week|each week/i.test(recurrenceMatch[0]) ? "weekly" : "monthly") : "";
 
   // Recognise explicit relative, numeric (DD/MM/YYYY), and named-month dates.
   let detectedDate = null;
@@ -6509,6 +6511,7 @@ function fuqParseSmartEntry(raw) {
   }
   const dateWords = /\b(day before yesterday|yesterday|today)\b/ig;
   const description = text.replace(amountMatch[0], " ")
+    .replace(/\b(monthly|every month|each month|weekly|every week|each week|fortnightly|every two weeks|biweekly|quarterly|every three months|yearly|annually|every year|recurring)\b/ig, "")
     .replace(/\b\d+\s*(?:days?|d)\s*(?:validity|valid)?\b/ig, "")
     .replace(/\b(validity|valid)\b/ig, "")
     .replace(dateWords, "")
@@ -6528,7 +6531,7 @@ function fuqParseSmartEntry(raw) {
     const loanNameHint = /home\s*loan|homeloan/i.test(normalized) ? "home" : /personal\s*loan/i.test(normalized) ? "personal" : /gold\s*loan/i.test(normalized) ? "gold" : /car\s*loan/i.test(normalized) ? "car" : /education\s*loan/i.test(normalized) ? "education" : "";
     return {amount,description:(loanNameHint ? loanNameHint.charAt(0).toUpperCase()+loanNameHint.slice(1)+" Loan" : "Loan")+" EMI",type:"Expense",category:"Loan EMI",subcategory:loanNameHint==="home"?"Home Loan EMI":loanNameHint==="personal"?"Personal Loan EMI":loanNameHint==="gold"?"Gold Loan EMI":"Other Loan EMI",loanPaymentType:"regular_emi",loanNameHint,date:detectedDate};
   }
-  if (isBillPayment) return {amount,description:description.replace(/\b(bill payment|paid bill|bill paid|paid|payment)\b/ig,"").replace(/\s+/g," ").trim() || "Bill Payment",type:"Expense",category:"Bill",date:detectedDate};
+  if (isBillPayment) return {amount,description:description.replace(/\b(bill payment|paid bill|bill paid|paid|payment)\b/ig,"").replace(/\s+/g," ").trim() || "Bill Payment",type:"Expense",category:"Bill",date:detectedDate,recurrenceFrequency};
   if (isRefund) return {amount,description:description.replace(/\b(refund|refunded|money back|returned amount|received)\b/ig,"").trim() || "Refund",type:"Income",category:"Other",transactionRole:"refund",date:detectedDate};
   if (isSalary) return {amount,description:/bonus/i.test(normalized) ? "Salary Bonus" : "Salary",type:"Income",category:"Salary",date:detectedDate};
   const incomeDescription = description.replace(/\b(received|credited|earned|paid|income|from|to|account)\b/ig,"").replace(/\s+/g," ").trim();
@@ -6597,11 +6600,11 @@ function fuqParseSmartEntry(raw) {
     {pattern:/\b(youtube premium)\b/i,name:"YouTube Premium",subcategory:"Entertainment"}
   ];
   const merchant = merchantRules.find(rule => rule.pattern.test(normalized));
-  if (merchant) return {amount,description:merchant.name,type:"Expense",category:"Daily Expenses",subcategory:merchant.subcategory,merchantSuggestion:true,date:detectedDate};
-  if (myntra) return {amount,description:"Myntra",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,date:detectedDate};
-  if (amazon) return {amount,description:"Amazon",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,date:detectedDate};
+  if (merchant) return {amount,description:merchant.name,type:"Expense",category:"Daily Expenses",subcategory:merchant.subcategory,merchantSuggestion:true,date:detectedDate,recurrenceFrequency};
+  if (myntra) return {amount,description:"Myntra",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,date:detectedDate,recurrenceFrequency};
+  if (amazon) return {amount,description:"Amazon",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,date:detectedDate,recurrenceFrequency};
   const subcategory = rent ? "Rent" : insurance ? "Insurance" : medical ? "Medical" : education ? "Education" : shopping ? "Shopping" : grocery ? "Household" : entertainment ? "Entertainment" : food ? "Food" : fuel ? "Fuel" : travel ? "Transportation" : utilities ? "Utilities" : "Other";
-  return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category:"Daily Expenses",subcategory,date:detectedDate};
+  return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category:"Daily Expenses",subcategory,date:detectedDate,recurrenceFrequency};
 }
 function fuqSmartPreview() {
   const raw = el("fuqSmartEntry")?.value || "";
@@ -6680,9 +6683,13 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
     billId: old?.querySelector("[data-fuq-bill-id]")?.value || "",
     contributionType: old?.querySelector("[data-fuq-investment-contribution]")?.value || parsed?.contributionType || "lumpsum",
     reminder: old?.querySelector("[data-fuq-reminder-enabled]")?.checked || false,
-    reminderDate: old?.querySelector("[data-fuq-reminder-date]")?.value || (typeof today === "function" ? today() : ""),
+    reminderDate: old?.querySelector("[data-fuq-reminder-date]")?.value || "",
     reminderTime: old?.querySelector("[data-fuq-reminder-time]")?.value || "09:00"
   };
+  const recurrenceBase = document.getElementById("fuqQuickDate")?.value || parsed?.date || (typeof today === "function" ? today() : "");
+  const nextRecurringDate = (() => { if (!parsed?.recurrenceFrequency || !recurrenceBase) return ""; const d = new Date(recurrenceBase+"T12:00:00"); if (!Number.isFinite(d.getTime())) return ""; const day = d.getDate(); if (parsed.recurrenceFrequency === "weekly") d.setDate(d.getDate()+7); else if (parsed.recurrenceFrequency === "fortnightly") d.setDate(d.getDate()+14); else if (parsed.recurrenceFrequency === "quarterly") d.setMonth(d.getMonth()+3); else if (parsed.recurrenceFrequency === "yearly") d.setFullYear(d.getFullYear()+1); else { d.setDate(1); d.setMonth(d.getMonth()+1); const last = new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); d.setDate(Math.min(day,last)); } return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); })();
+  const defaultReminderDate = nextRecurringDate || (typeof today === "function" ? today() : "");
+  if (!previous.reminderDate) previous.reminderDate = defaultReminderDate;
   const rechargeDays = isRecharge ? Number(previous.validity || 0) : 0;
   const rechargeBaseDate = document.getElementById("fuqQuickDate")?.value || parsed?.date || (typeof today === "function" ? today() : "");
   const autoRechargeExpiry = rechargeDays > 0 ? calculateRechargeExpiry(rechargeBaseDate, rechargeDays) : null;
@@ -6696,6 +6703,7 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
   panel.className = "fuq-quick-options";
   panel.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;padding:10px;border:1px solid #d9cbed;border-radius:10px;background:#faf8ff;text-align:left;";
   panel.innerHTML = `
+    ${parsed.recurrenceFrequency ? `<strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Recurring payment detected · ${parsed.recurrenceFrequency}</strong><small style="grid-column:1/-1;color:#6b607b;font-size:10px;">This records one payment only; it does not automatically create future transactions.</small>` : ""}
     ${isLoanPayment ? `
       <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">${parsed.loanPaymentType === "partial_prepayment" ? "Loan part-payment" : "Loan EMI payment"}</strong>
       <label style="grid-column:1/-1;display:grid;gap:4px;font-size:11px;color:#514765;">Select loan
@@ -6766,10 +6774,10 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
     </label>
     <label style="grid-column:1/-1;display:flex;align-items:center;gap:7px;font-size:12px;color:#514765;">
       <input data-fuq-reminder-enabled type="checkbox" style="width:16px;height:16px;margin:0;" ${previous.reminder ? "checked" : ""}>
-      Set an optional reminder for this entry
+      ${parsed.recurrenceFrequency ? "Remind me before the next payment (one-time reminder)" : "Set an optional reminder for this entry"}
     </label>
     <div data-fuq-reminder-fields style="grid-column:1/-1;display:${previous.reminder ? "grid" : "none"};grid-template-columns:1fr 1fr;gap:8px;">
-      <label style="display:grid;gap:4px;font-size:11px;color:#514765;">${isRecharge && autoRechargeDate ? "Reminder date · automatic" : "Reminder date"}
+      <label style="display:grid;gap:4px;font-size:11px;color:#514765;">${isRecharge && autoRechargeDate ? "Reminder date · automatic" : "${parsed.recurrenceFrequency ? "Next payment reminder date" : "Reminder date"}"}
         <input data-fuq-reminder-date type="date" value="${String(isRecharge && autoRechargeDate ? autoRechargeDate : previous.reminderDate).replace(/"/g,"&quot;")}" ${isRecharge && autoRechargeDate ? "readonly" : ""} style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
       </label>
       <label style="display:grid;gap:4px;font-size:11px;color:#514765;">Reminder time

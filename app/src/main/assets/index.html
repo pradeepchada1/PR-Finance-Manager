@@ -9664,14 +9664,14 @@ function recordCardStatement(cardId){
  if(!card)return alert("Credit card not found.");
  const raw=prompt("Enter the total amount shown on the latest statement (₹):",String(Number(card.due||0)||""));
  if(raw===null)return;
- const amount=Number(String(raw).replace(/[,₹\\s]/g,""));
+ const amount=Number(String(raw).replace(/[,₹ ]/g,""));
  if(!Number.isFinite(amount)||amount<0)return alert("Enter a valid statement amount.");
  const statementDateRaw=prompt("Enter statement generation date (YYYY-MM-DD):",today());
  if(statementDateRaw===null)return;
  const statementDate=String(statementDateRaw).trim();
  const statementParts=statementDate.split("-").map(Number);
  const parsedStatement=new Date(statementParts[0],statementParts[1]-1,statementParts[2]);
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(statementDate)||statementParts.length!==3||parsedStatement.getFullYear()!==statementParts[0]||parsedStatement.getMonth()!==statementParts[1]-1||parsedStatement.getDate()!==statementParts[2])return alert("Enter a valid statement date.");
+ if(statementDate.length!==10||statementDate[4]!=="-"||statementDate[7]!=="-"||statementParts.length!==3||!statementParts.every(Number.isInteger)||parsedStatement.getFullYear()!==statementParts[0]||parsedStatement.getMonth()!==statementParts[1]-1||parsedStatement.getDate()!==statementParts[2])return alert("Enter a valid statement date.");
  const dueDay=Number(card.dueDay||0);
  if(!dueDay)return alert("Set the payment due day in Edit Credit Card before recording a statement.");
  const dueDate=creditCardDueDateFromCycle(statementDate,dueDay);
@@ -12853,6 +12853,10 @@ function cancelCardEdit(){
  el("ccDue").value="";
  el("ccDate").value="";
  el("ccPoints").value="";
+ el("ccStatementDay").value="";
+ el("ccDueDay").value="";
+ el("ccRemindersEnabled").checked=true;
+ el("ccReminderDays").value="3";
 
  el("ccSaveButton").textContent="Save Credit Card";
  el("ccCancelButton").style.display="none";

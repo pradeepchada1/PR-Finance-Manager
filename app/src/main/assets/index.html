@@ -3933,8 +3933,19 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    <div><label>Outstanding (₹)</label><input id="ccDue" type="number"></div>
   </div>
   <div class="formgrid">
-   <div><label>Bill Due Date</label><input id="ccDate" type="date"></div>
+   <div><label>Current / Next Payment Due Date</label><input id="ccDate" type="date"></div>
    <div><label>Reward Points</label><input id="ccPoints" type="number"></div>
+  </div>
+  <div style="margin:12px 0;padding:12px;border:1px solid #e4d9f2;border-radius:12px;background:#f8f5fc;color:#403553;">
+   <strong style="display:block;font-size:13px;margin-bottom:8px;">Monthly Billing Cycle</strong>
+   <div class="formgrid">
+    <div><label>Statement generation day (1–31)</label><input id="ccStatementDay" type="number" min="1" max="31" placeholder="e.g. 20"></div>
+    <div><label>Payment due day (1–31)</label><input id="ccDueDay" type="number" min="1" max="31" placeholder="e.g. 10"></div>
+   </div>
+   <label style="display:flex;align-items:center;gap:8px;margin:10px 0;"><input id="ccRemindersEnabled" type="checkbox" checked style="width:18px;height:18px;"> Enable statement and payment reminders</label>
+   <label>Reminder before payment due date</label>
+   <select id="ccReminderDays"><option value="1">1 day before</option><option value="2">2 days before</option><option value="3" selected>3 days before</option><option value="5">5 days before</option><option value="7">7 days before</option></select>
+   <small style="display:block;margin-top:7px;color:#716782;line-height:1.45;">On the statement day, Fin UniQ reminds you to enter the actual statement amount. Payment reminders then use that recorded amount.</small>
   </div>
 <button class="btn" id="ccSaveButton" onclick="addCard()">Save Credit Card</button>
 <button class="btn secondary" id="ccCancelButton" onclick="cancelCardEdit()" style="display:none">Cancel</button>
@@ -9572,72 +9583,116 @@ if(due.getTime()>Date.now()){
  }
 }
  
-function cancelCardReminder(card){
- if(!window.FinUniQNotifications || !card || !card.id) return;
-
+function creditCardReminderIds(card){
  let hash=0;
- const cardId=String(card.id);
-
- for(let i=0;i<cardId.length;i++){
-  hash=((hash<<5)-hash+cardId.charCodeAt(i))|0;
- }
-
+ const cardId=String(card?.id||"");
+ for(let i=0;i<cardId.length;i++)hash=((hash<<5)-hash+cardId.charCodeAt(i))|0;
  const baseId=(hash&0x3fffffff)||1;
- const reminderId=baseId*2;
- const dueId=baseId*2+1;
+ return {before:baseId*2,due:baseId*2+1,statement:baseId*2+2};
+}
 
- FinUniQNotifications.cancelNotification(reminderId);
- FinUniQNotifications.cancelNotification(dueId);
+function cancelCardReminder(card){
+ if(!window.FinUniQNotifications || !card || !card.id)return;
+ const ids=creditCardReminderIds(card);
+ FinUniQNotifications.cancelNotification(ids.before);
+ FinUniQNotifications.cancelNotification(ids.due);
+ if(typeof FinUniQNotifications.cancelMonthlyNotification==="function")FinUniQNotifications.cancelMonthlyNotification(ids.statement);
+}
+
+function nextCreditCardStatementTrigger(day){
+ const now=new Date();
+ const currentMonthLast=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+ let candidate=new Date(now.getFullYear(),now.getMonth(),Math.min(Number(day),currentMonthLast),9,0,0,0);
+ if(candidate.getTime()<=now.getTime()){
+  const nextLast=new Date(now.getFullYear(),now.getMonth()+2,0).getDate();
+  candidate=new Date(now.getFullYear(),now.getMonth()+1,Math.min(Number(day),nextLast),9,0,0,0);
+ }
+ return candidate;
 }
 
 function scheduleCardReminder(card){
- if(Number(card.due||0)<=0){
- cancelCardReminder(card);
- return;
+ if(!window.FinUniQNotifications||!card||!card.id)return;
+ const ids=creditCardReminderIds(card);
+ FinUniQNotifications.cancelNotification(ids.before);
+ FinUniQNotifications.cancelNotification(ids.due);
+ if(typeof FinUniQNotifications.cancelMonthlyNotification==="function")FinUniQNotifications.cancelMonthlyNotification(ids.statement);
+
+ if(card.remindersEnabled!==false&&Number(card.statementDay)>=1&&Number(card.statementDay)<=31&&typeof FinUniQNotifications.scheduleMonthlyNotification==="function"){
+  const firstStatement=nextCreditCardStatementTrigger(Number(card.statementDay));
+  FinUniQNotifications.scheduleMonthlyNotification(
+   ids.statement,
+   "Fin UniQ Credit Card Statement",
+   card.name+" statement is expected today. Open Fin UniQ and record the actual statement amount and due date.",
+   firstStatement.getTime(),
+   0,
+   Number(card.statementDay)
+  );
  }
- if(!window.FinUniQNotifications)return;
- if(!card.id)return;
 
- let hash=0;
- for(let i=0;i<card.id.length;i++){
-  hash=((hash<<5)-hash+card.id.charCodeAt(i))|0;
- }
-
- const baseId=(hash&0x3fffffff)||1;
- const reminderId=baseId*2;
- const dueId=baseId*2+1;
-
- FinUniQNotifications.cancelNotification(reminderId);
- FinUniQNotifications.cancelNotification(dueId);
-
- if(!card.date)return;
-
+ if(Number(card.due||0)<=0||!card.date||card.remindersEnabled===false)return;
  const due=new Date(card.date+"T09:00:00");
-
- const twoDaysBefore=new Date(due);
- twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
-
- if(twoDaysBefore.getTime()>Date.now()){
-  FinUniQNotifications.scheduleNotification(
-   reminderId,
-   "Fin UniQ Credit Card Reminder",
-   card.name+" credit card payment of ₹"+
-   Number(card.due).toLocaleString("en-IN")+
-   " is due in 2 days.",
-   twoDaysBefore.getTime()
-  );
+ if(!Number.isFinite(due.getTime()))return;
+ const reminderDays=Math.max(1,Math.min(7,Number(card.reminderDays)||3));
+ const before=new Date(due);
+ before.setDate(before.getDate()-reminderDays);
+ if(before.getTime()>Date.now()){
+  FinUniQNotifications.scheduleNotification(ids.before,"Fin UniQ Credit Card Reminder",
+   card.name+" statement amount ₹"+Number(card.due).toLocaleString("en-IN")+" is due in "+reminderDays+" day(s), on "+due.toLocaleDateString("en-IN")+".",before.getTime());
  }
-
  if(due.getTime()>Date.now()){
-  FinUniQNotifications.scheduleNotification(
-   dueId,
-   "Fin UniQ Credit Card Payment Due Today",
-   card.name+" payment of ₹"+
-   Number(card.due).toLocaleString("en-IN")+
-   " is due today.",
-   due.getTime()
-  );
+  FinUniQNotifications.scheduleNotification(ids.due,"Fin UniQ Credit Card Payment Due Today",
+   card.name+" payment of ₹"+Number(card.due).toLocaleString("en-IN")+" is due today.",due.getTime());
  }
+}
+
+function creditCardDueDateFromCycle(statementDate,dueDay){
+ const parts=String(statementDate||"").split("-").map(Number);
+ if(parts.length!==3||!parts.every(Number.isInteger)||dueDay<1||dueDay>31)return "";
+ const [year,month,day]=parts;
+ const statement=new Date(year,month-1,day,12,0,0,0);
+ if(statement.getFullYear()!==year||statement.getMonth()!==month-1||statement.getDate()!==day)return "";
+ let due=new Date(year,month-1,Math.min(dueDay,new Date(year,month,0).getDate()),9,0,0,0);
+ if(due.getTime()<=statement.getTime()){
+  const nextMonth=new Date(year,month,1,9,0,0,0);
+  due=new Date(nextMonth.getFullYear(),nextMonth.getMonth(),Math.min(dueDay,new Date(nextMonth.getFullYear(),nextMonth.getMonth()+1,0).getDate()),9,0,0,0);
+ }
+ return [due.getFullYear(),String(due.getMonth()+1).padStart(2,"0"),String(due.getDate()).padStart(2,"0")].join("-");
+}
+
+function recordCardStatement(cardId){
+ const card=(data.cards||[]).find(item=>String(item.id)===String(cardId));
+ if(!card)return alert("Credit card not found.");
+ const raw=prompt("Enter the total amount shown on the latest statement (₹):",String(Number(card.due||0)||""));
+ if(raw===null)return;
+ const amount=Number(String(raw).replace(/[,₹\\s]/g,""));
+ if(!Number.isFinite(amount)||amount<0)return alert("Enter a valid statement amount.");
+ const statementDateRaw=prompt("Enter statement generation date (YYYY-MM-DD):",today());
+ if(statementDateRaw===null)return;
+ const statementDate=String(statementDateRaw).trim();
+ const statementParts=statementDate.split("-").map(Number);
+ const parsedStatement=new Date(statementParts[0],statementParts[1]-1,statementParts[2]);
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(statementDate)||statementParts.length!==3||parsedStatement.getFullYear()!==statementParts[0]||parsedStatement.getMonth()!==statementParts[1]-1||parsedStatement.getDate()!==statementParts[2])return alert("Enter a valid statement date.");
+ const dueDay=Number(card.dueDay||0);
+ if(!dueDay)return alert("Set the payment due day in Edit Credit Card before recording a statement.");
+ const dueDate=creditCardDueDateFromCycle(statementDate,dueDay);
+ if(!dueDate)return alert("Unable to calculate the payment due date. Check the billing-cycle settings.");
+ if(!Array.isArray(card.paymentCycles))card.paymentCycles=[];
+ const existing=card.paymentCycles.find(c=>String(c.statementDate||"")===statementDate);
+ const cycle=existing||{dueDate,autoGenerated:false};
+ cycle.dueDate=dueDate;
+ cycle.statementDate=statementDate;
+ cycle.statementAmount=amount;
+ cycle.openingBaseDue=amount;
+ cycle.baseDue=amount;
+ cycle.autoGenerated=false;
+ if(!existing)card.paymentCycles.push(cycle);
+ card.statementDate=statementDate;
+ card.date=dueDate;
+ card.due=amount;
+ recalculateCardPayments(card);
+ scheduleCardReminder(card);
+ save();
+ alert("Statement recorded. Payment due "+dueDate+". Reminders have been updated.");
 }
  let editingLoanId = null;
  let editingRechargeId = null;
@@ -12635,6 +12690,13 @@ function addCard(){
  const outstanding=num("ccDue");
  const points=num("ccPoints");
  const dueDate=val("ccDate");
+ const statementDay=val("ccStatementDay")===""?0:Number(val("ccStatementDay"));
+ const dueDay=val("ccDueDay")===""?0:Number(val("ccDueDay"));
+ const remindersEnabled=!!el("ccRemindersEnabled")?.checked;
+ const reminderDays=Number(val("ccReminderDays")||3);
+ if((statementDay===0)!==(dueDay===0))return alert("Enter both the statement generation day and payment due day, or leave both unset.");
+ if(statementDay && (!Number.isInteger(statementDay)||statementDay<1||statementDay>31||!Number.isInteger(dueDay)||dueDay<1||dueDay>31))return alert("Choose valid statement and due days.");
+ if(![1,2,3,5,7].includes(reminderDays))return alert("Choose a valid reminder interval.");
  if(!Number.isFinite(limit)||limit<0)return alert("Enter a valid non-negative credit limit.");
  if(!Number.isFinite(outstanding)||outstanding<0)return alert("Enter a valid non-negative outstanding amount.");
  if(!Number.isFinite(points)||points<0)return alert("Enter valid non-negative reward points.");
@@ -12651,7 +12713,11 @@ function addCard(){
   limit,
   due:outstanding,
   date:dueDate,
-  points
+  points,
+  statementDay,
+  dueDay,
+  remindersEnabled,
+  reminderDays
  };
 
  if(editingCardId){
@@ -12740,6 +12806,10 @@ function addCard(){
  el("ccDue").value="";
  el("ccDate").value="";
  el("ccPoints").value="";
+ el("ccStatementDay").value="";
+ el("ccDueDay").value="";
+ el("ccRemindersEnabled").checked=true;
+ el("ccReminderDays").value="3";
 
  el("ccSaveButton").textContent="Save Credit Card";
  el("ccCancelButton").style.display="none";
@@ -12762,6 +12832,10 @@ function editCard(id){
  el("ccDue").value=c.due||0;
  el("ccDate").value=c.date||"";
  el("ccPoints").value=c.points||0;
+ el("ccStatementDay").value=c.statementDay||"";
+ el("ccDueDay").value=c.dueDay||"";
+ el("ccRemindersEnabled").checked=c.remindersEnabled!==false;
+ el("ccReminderDays").value=String(c.reminderDays||3);
 
  el("ccSaveButton").textContent="Update Credit Card";
  el("ccCancelButton").style.display="inline-block";
@@ -12964,6 +13038,7 @@ function renderCards() {
           <div style="grid-column:1 / -1;"><small style="color:${getCreditCardTheme(c.name).muted};font-size:10px;">Payment Due Date</small><div style="color:#fff;font-size:11px;">${safe(c.date || "Not entered")}</div></div>
          </div>
          <div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:5px;border-top:1px solid rgba(255,255,255,.18);padding-top:7px;margin-top:7px;">
+          <button class="btn small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();recordCardStatement('${c.id}')">Record Statement</button>
           <button class="btn small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();recordCardPurchase('${c.id}')">Add Purchase</button>
           <button class="btn secondary small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();recordCardRefund('${c.id}')">Refund</button>
           <button class="btn secondary small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();editCard('${c.id}')">Edit</button>

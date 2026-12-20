@@ -3342,7 +3342,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   </div>
 
   <div class="fuq-compact-card" id="fuqDashboardQuickAdd">
-   <div><strong>Quick Add</strong><small>Just type what you spent or received.</small></div>
+   <div class="fuq-dashboard-quick-heading"><span class="fuq-dashboard-quick-icon" aria-hidden="true">⚡</span><div><strong>Quick Add</strong><small>Just type what you spent or received.</small></div></div>
    <div class="fuq-compact-add" id="fuqDashboardQuickEntry-box">
   <input id="fuqDashboardQuickEntry" type="text" autocomplete="off" aria-label="Describe transaction" placeholder="e.g. Tea 30, Amazon 500, Salary 50000" oninput="fuqCompactQuickPreview('fuqDashboardQuickEntry','fuqDashboardQuickPreview')" onkeydown="if(event.key==='Enter'){event.preventDefault();fuqCompactQuickSave('fuqDashboardQuickEntry')}" />
   <button type="button" onclick="fuqCompactQuickSave('fuqDashboardQuickEntry')">Save</button>
@@ -5357,7 +5357,7 @@ function drawChart(inc,exp,inv,allowIncomeFallback=true){
    const start=angle+gap/2,finish=angle+span-gap/2;
    if(finish<=start){angle+=span;return;}
    ctx.beginPath();ctx.arc(160,160,112,start,finish);
-   ctx.strokeStyle=part.color;ctx.lineWidth=34;ctx.lineCap="butt";
+   ctx.strokeStyle=part.color;ctx.lineWidth=27;ctx.lineCap="butt";
    ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.stroke();
    ctx.beginPath();ctx.arc(160,160,94,start,finish);
    ctx.strokeStyle="rgba(255,255,255,.32)";ctx.lineWidth=1.5;ctx.stroke();
@@ -19224,6 +19224,81 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 @media(max-width:360px){
   #dashboard > .fuq-summary-grid > .fuq-summary small{font-size:10px!important}
   #dashboard > .fuq-summary-grid > .fuq-summary strong{font-size:13px!important}
+}
+</style>
+
+
+<style id="fuq-dashboard-quickactions-chart-quickadd-refinement">
+/* Shorter Quick Action tiles; preserve their existing text and icon sizing. */
+#dashboard .fuq-quick-card .fuq-action{
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  padding-top:7px!important;
+  padding-bottom:7px!important;
+}
+#dashboard .fuq-dashboard-quick-heading{
+  display:flex!important;
+  align-items:center!important;
+  gap:9px!important;
+  min-width:0!important;
+}
+#dashboard .fuq-dashboard-quick-heading>div{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:2px!important;
+  min-width:0!important;
+}
+#dashboard .fuq-dashboard-quick-icon{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 30px!important;
+  width:30px!important;
+  height:30px!important;
+  border-radius:10px!important;
+  color:#7654C8!important;
+  background:linear-gradient(145deg,#F2ECFF,#E6DCFF)!important;
+  border:1px solid #DED2FA!important;
+  font-size:17px!important;
+  line-height:1!important;
+  box-shadow:0 3px 8px rgba(118,84,200,.12)!important;
+}
+/* Give the doughnut a wider clear centre so neither centre text line touches a slice. */
+#dashboard .fuq-chart-center{
+  inset:17%!important;
+  width:66%!important;
+  height:66%!important;
+  margin:auto!important;
+  justify-content:center!important;
+  align-items:center!important;
+  text-align:center!important;
+  overflow:visible!important;
+}
+#dashboard .fuq-chart-center strong{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  padding:0 2px!important;
+  line-height:1.08!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+#dashboard .fuq-chart-center small{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-top:3px!important;
+  line-height:1.12!important;
+  text-align:center!important;
+  white-space:normal!important;
+}
+@media(max-width:599px){
+  #dashboard .fuq-quick-card .fuq-action{
+    height:56px!important;min-height:56px!important;max-height:56px!important;
+    padding-top:6px!important;padding-bottom:6px!important;
+  }
+  #dashboard .fuq-chart-center{inset:18%!important;width:64%!important;height:64%!important}
 }
 </style>
 

@@ -19491,5 +19491,54 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 }
 </style>
 
+
+<style id="fuq-dashboard-quick-add-skyblue-border-sweep">
+/* One-time opening highlight: a bright sky-blue streak travels around the Quick Add card border. */
+#dashboard #fuqDashboardQuickAdd{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+}
+#dashboard #fuqDashboardQuickAdd::after{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  box-sizing:border-box;
+  border-radius:inherit;
+  padding:2px;
+  pointer-events:none;
+  z-index:5;
+  background:conic-gradient(
+    from 0deg,
+    transparent 0deg 276deg,
+    rgba(91,211,255,.38) 298deg,
+    #45C8FF 321deg,
+    #FFFFFF 337deg,
+    #159FE8 350deg,
+    transparent 360deg
+  );
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  filter:drop-shadow(0 0 3px rgba(48,183,244,.58));
+  opacity:1;
+  animation:fuqQuickAddBorderOrbit 1.25s linear 4,fuqQuickAddBorderFade 5s ease-out forwards;
+}
+@keyframes fuqQuickAddBorderOrbit{
+  from{transform:rotate(0turn)}
+  to{transform:rotate(1turn)}
+}
+@keyframes fuqQuickAddBorderFade{
+  0%,78%{opacity:1}
+  90%{opacity:.55}
+  100%{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboard #fuqDashboardQuickAdd::after{
+    animation:fuqQuickAddBorderFade 5s ease-out forwards;
+  }
+}
+</style>
+
 </body>
 </html>

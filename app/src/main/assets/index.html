@@ -19837,5 +19837,31 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 }
 </style>
 
+
+<style id="fuq-monthly-overview-compact-legend-and-month-select">
+/* Tighten the vertical rhythm between the four chart breakdown items. */
+#dashboard .fuq-chart-legend{row-gap:4px!important;align-content:center!important}
+#dashboard .fuq-chart-legend>div{row-gap:1px!important}
+/* Fit the selector to the month/year text instead of a fixed 146–154px width. */
+#dashboard .fuq-overview-card .fuq-section-heading{
+  grid-template-columns:minmax(0,1fr) max-content!important;
+  column-gap:8px!important;
+}
+#dashboard .fuq-overview-card .fuq-month-select{
+  display:block!important;flex:0 0 auto!important;
+  width:max-content!important;min-width:0!important;max-width:48%!important;
+  height:32px!important;min-height:32px!important;
+  padding:0 23px 0 9px!important;margin:0!important;
+  box-sizing:border-box!important;font-size:10px!important;
+  line-height:1!important;white-space:nowrap!important;text-overflow:clip!important;
+}
+@media(max-width:380px){
+  #dashboard .fuq-overview-card .fuq-month-select{
+    max-width:48%!important;height:30px!important;min-height:30px!important;
+    padding:0 20px 0 7px!important;font-size:9px!important;
+  }
+}
+</style>
+
 </body>
 </html>

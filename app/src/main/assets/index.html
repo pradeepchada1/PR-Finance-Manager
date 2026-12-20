@@ -3563,6 +3563,16 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    <div id="txTrackBillBox" style="display:none;margin-top:12px">
     <label><input type="checkbox" id="txTrackBill" onchange="toggleTransactionBillFields()"> Track as Bill / Set Reminder</label>
    </div>
+   <div id="txQuickReminderBox" style="display:block;margin-top:12px">
+    <label style="display:flex;align-items:center;gap:8px;padding:10px 11px;background:#f5f0fc;border:1px solid #e9e0f6;border-radius:10px;color:#51476b!important;">
+     <input type="checkbox" id="txQuickReminderEnabled" onchange="toggleTxQuickReminderFields()" style="width:17px;height:17px;margin:0;accent-color:#8d6bd0;">
+     Set an optional transaction reminder
+    </label>
+    <div id="txQuickReminderFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;">
+     <label>Reminder date<input id="txQuickReminderDate" type="date"></label>
+     <label>Reminder time<input id="txQuickReminderTime" type="time" value="09:00"></label>
+    </div>
+   </div>
    <div id="txBillDueDateBox" style="display:none;margin-top:10px">
     <label for="txBillDueDate">Bill Due Date</label><input id="txBillDueDate" type="date">
    </div>
@@ -6908,6 +6918,20 @@ function addTransaction() {
   const category = val("txCategory");
   const subcategory = val("txSubcategory");
   const date = val("txDate") || today();
+  const quickReminderEnabled = !!el("txQuickReminderEnabled")?.checked;
+  const quickReminderDate = val("txQuickReminderDate");
+  const quickReminderTime = val("txQuickReminderTime") || "09:00";
+  let transactionQuickReminder = null;
+  if (quickReminderEnabled) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(quickReminderDate) || !/^\d{2}:\d{2}$/.test(quickReminderTime)) {
+      return alert("Choose a valid transaction reminder date and time.");
+    }
+    const reminderAt = new Date(quickReminderDate + "T" + quickReminderTime + ":00");
+    if (!Number.isFinite(reminderAt.getTime()) || reminderAt.getTime() <= Date.now()) {
+      return alert("Choose a transaction reminder time in the future.");
+    }
+    transactionQuickReminder = {enabled:true,date:quickReminderDate,time:quickReminderTime};
+  }
 
   if (!name || !Number.isFinite(amount) || amount <= 0) {
     return alert("Enter a description and valid amount.");
@@ -6977,7 +7001,9 @@ if (
   // Preserve the original Add Transaction selections.
   transactionCategory: category,
   transactionSubcategory: subcategory,
-  quickReminder: window.fuqQuickReminderDraft ? {...window.fuqQuickReminderDraft} : null
+  quickReminder: window.fuqQuickReminderDraft
+    ? {...window.fuqQuickReminderDraft}
+    : transactionQuickReminder
 };
 
 let rechargeRecord = null;
@@ -8407,6 +8433,12 @@ loan.bankReconciliationHistory =
   };
 }
 
+ function toggleTxQuickReminderFields() {
+  const enabled = !!el("txQuickReminderEnabled")?.checked;
+  const fields = el("txQuickReminderFields");
+  if (fields) fields.style.display = enabled ? "grid" : "none";
+}
+
  function toggleTransactionBillFields() {
   const type = String(val("txType") || "").toLowerCase();
   const category = val("txCategory");
@@ -8509,10 +8541,14 @@ function cancelTransactionEdit() {
     el("txRechargeExpiryPreview").textContent = "";
   }
 
-  // Reset bill tracking.
+  // Reset bill tracking and the independent transaction reminder.
   if (el("txTrackBill")) {
     el("txTrackBill").checked = false;
   }
+  if (el("txQuickReminderEnabled")) el("txQuickReminderEnabled").checked = false;
+  if (el("txQuickReminderDate")) el("txQuickReminderDate").value = "";
+  if (el("txQuickReminderTime")) el("txQuickReminderTime").value = "09:00";
+  toggleTxQuickReminderFields();
 
   if (el("txBillDueDate")) {
     el("txBillDueDate").value = "";
@@ -8627,6 +8663,13 @@ function editTransaction(id) {
 
     el("txBillDueDate").value = linkedBill?.date || "";
   }
+
+  // Restore Quick Add / transaction-level reminder independently of Bill Manager.
+  const savedQuickReminder = t.quickReminder && t.quickReminder.enabled ? t.quickReminder : null;
+  if (el("txQuickReminderEnabled")) el("txQuickReminderEnabled").checked = !!savedQuickReminder;
+  if (el("txQuickReminderDate")) el("txQuickReminderDate").value = savedQuickReminder?.date || "";
+  if (el("txQuickReminderTime")) el("txQuickReminderTime").value = savedQuickReminder?.time || "09:00";
+  toggleTxQuickReminderFields();
 
   if (typeof toggleTransactionBillFields === "function") {
     toggleTransactionBillFields();

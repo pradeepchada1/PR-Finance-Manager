@@ -6699,20 +6699,66 @@ function fuqShowQuickUndo(sourceId, transaction) {
     : "fuqTransactionsQuickPreview";
   const output = document.getElementById(previewId);
   if (!output || !transaction) return;
+
+  if (window.fuqQuickUndoTimer) {
+    clearInterval(window.fuqQuickUndoTimer);
+    window.fuqQuickUndoTimer = null;
+  }
+
   output.style.display = "block";
   output.textContent = "Saved: " + String(transaction.name || "Transaction") +
     " · ₹" + Number(transaction.amount || 0).toLocaleString("en-IN");
+
+  // Keep everyday entries uncluttered: Undo is offered only above ₹500.
+  if (Number(transaction.amount || 0) <= 500) {
+    window.fuqQuickUndo = null;
+    return;
+  }
+
+  let secondsLeft = 5;
   const undoButton = document.createElement("button");
   undoButton.type = "button";
-  undoButton.textContent = "Undo";
   undoButton.className = "btn";
-  undoButton.style.cssText = "margin-top:7px;padding:6px 14px;font-size:12px;background:#fff;border:1px solid #7654c8;color:#6243a8;border-radius:8px;";
-  undoButton.addEventListener("click", () => fuqUndoLastQuickAdd(String(transaction.id)));
+  undoButton.style.cssText = "display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-top:7px;padding:6px 10px 6px 14px;font-size:12px;background:#fff;border:1px solid #7654c8;color:#6243a8;border-radius:999px;";
+  const undoLabel = document.createElement("span");
+  undoLabel.textContent = "Undo";
+  const countdown = document.createElement("span");
+  countdown.textContent = String(secondsLeft);
+  countdown.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:#eee8fb;color:#6243a8;font-size:11px;font-weight:700;line-height:1;";
+  undoButton.appendChild(undoLabel);
+  undoButton.appendChild(countdown);
+  undoButton.addEventListener("click", () => {
+    if (window.fuqQuickUndoTimer) {
+      clearInterval(window.fuqQuickUndoTimer);
+      window.fuqQuickUndoTimer = null;
+    }
+    fuqUndoLastQuickAdd(String(transaction.id));
+  });
   output.appendChild(document.createElement("br"));
   output.appendChild(undoButton);
+
+  window.fuqQuickUndoTimer = setInterval(() => {
+    secondsLeft -= 1;
+    if (secondsLeft > 0) {
+      countdown.textContent = String(secondsLeft);
+      return;
+    }
+    clearInterval(window.fuqQuickUndoTimer);
+    window.fuqQuickUndoTimer = null;
+    if (window.fuqQuickUndo &&
+        String(window.fuqQuickUndo.transactionId) === String(transaction.id)) {
+      window.fuqQuickUndo = null;
+    }
+    output.style.display = "none";
+    output.textContent = "";
+  }, 1000);
 }
 
 function fuqUndoLastQuickAdd(expectedTransactionId) {
+  if (window.fuqQuickUndoTimer) {
+    clearInterval(window.fuqQuickUndoTimer);
+    window.fuqQuickUndoTimer = null;
+  }
   const undo = window.fuqQuickUndo;
   if (!undo || !Array.isArray(undo.collections) ||
       String(undo.transactionId) !== String(expectedTransactionId)) {

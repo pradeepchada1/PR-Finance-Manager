@@ -19126,5 +19126,77 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
   }
 }
 </style>
+
+
+<style id="fuq-dashboard-overview-and-shortcut-size-update">
+/* Monthly Overview: remove the income strip and give the chart + breakdown more room. */
+#dashboard .fuq-overview-card .fuq-total-income{display:none!important}
+#dashboard .fuq-overview-card{gap:14px!important}
+#dashboard .fuq-overview-card .fuq-chart-layout{
+  grid-template-columns:minmax(142px,46%) minmax(0,1fr)!important;
+  gap:13px!important;
+}
+#dashboard .fuq-overview-card .fuq-chart-container{
+  width:100%!important;max-width:160px!important;aspect-ratio:1/1!important;
+}
+#dashboard .fuq-overview-card .fuq-chart-container canvas{
+  width:100%!important;height:100%!important;
+}
+#dashboard .fuq-overview-card .fuq-chart-center strong{
+  font-size:clamp(15px,4.5vw,20px)!important;
+}
+#dashboard .fuq-overview-card .fuq-chart-center small{font-size:11px!important}
+#dashboard .fuq-overview-card .fuq-chart-legend{gap:10px!important}
+#dashboard .fuq-overview-card .fuq-chart-legend>div{
+  min-height:30px!important;padding:5px 6px!important;column-gap:8px!important;
+}
+#dashboard .fuq-overview-card .fuq-chart-legend>div span{
+  font-size:12px!important;line-height:1.25!important;
+}
+#dashboard .fuq-overview-card .fuq-chart-legend>div strong{
+  font-size:13px!important;line-height:1.25!important;
+}
+#dashboard .fuq-overview-card .fuq-section-heading{margin-bottom:0!important}
+#dashboard .fuq-quick-card .fuq-shortcut-label{
+  font-size:11px!important;padding:6px 9px!important;
+}
+#dashboard .fuq-quick-card .fuq-action{
+  min-height:72px!important;padding:10px!important;
+  grid-template-columns:32px minmax(0,1fr)!important;column-gap:9px!important;
+}
+#dashboard .fuq-quick-card .fuq-action-icon{
+  width:31px!important;height:31px!important;font-size:18px!important;
+}
+#dashboard .fuq-quick-card .fuq-action strong{
+  font-size:13px!important;line-height:1.25!important;
+}
+#dashboard .fuq-quick-card .fuq-action small{
+  font-size:10px!important;line-height:1.25!important;
+}
+@media(max-width:420px){
+  #dashboard .fuq-overview-card .fuq-chart-layout{
+    grid-template-columns:minmax(132px,45%) minmax(0,1fr)!important;gap:10px!important;
+  }
+  #dashboard .fuq-overview-card .fuq-chart-container{max-width:150px!important}
+  #dashboard .fuq-overview-card .fuq-chart-legend{gap:8px!important}
+  #dashboard .fuq-overview-card .fuq-chart-legend>div{min-height:29px!important;padding:4px!important}
+  #dashboard .fuq-overview-card .fuq-chart-legend>div span{font-size:11px!important}
+  #dashboard .fuq-overview-card .fuq-chart-legend>div strong{font-size:12px!important}
+  #dashboard .fuq-quick-card .fuq-action{min-height:68px!important;padding:8px!important;grid-template-columns:29px minmax(0,1fr)!important;column-gap:7px!important}
+  #dashboard .fuq-quick-card .fuq-action-icon{width:28px!important;height:28px!important;font-size:17px!important}
+  #dashboard .fuq-quick-card .fuq-action strong{font-size:12px!important}
+  #dashboard .fuq-quick-card .fuq-action small{font-size:9px!important}
+}
+@media(max-width:360px){
+  #dashboard .fuq-overview-card .fuq-chart-layout{
+    grid-template-columns:minmax(116px,42%) minmax(0,1fr)!important;gap:8px!important;
+  }
+  #dashboard .fuq-overview-card .fuq-chart-container{max-width:132px!important}
+  #dashboard .fuq-overview-card .fuq-chart-legend>div span{font-size:10px!important}
+  #dashboard .fuq-overview-card .fuq-chart-legend>div strong{font-size:11px!important}
+  #dashboard .fuq-quick-card .fuq-action strong{font-size:11px!important}
+}
+</style>
+
 </body>
 </html>

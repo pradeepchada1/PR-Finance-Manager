@@ -12952,6 +12952,20 @@ function getCreditCardTheme(cardName){
  return themes.find(t=>t.keys.some(k=>name.includes(k)))||{background:"linear-gradient(135deg,#3e4c63,#64748b 58%,#8998aa)",border:"rgba(220,230,245,.5)",accent:"#fff",muted:"#e8edf4"};
 }
 
+function renderCardStatementHistory(card){
+ const cycles=(Array.isArray(card?.paymentCycles)?card.paymentCycles:[])
+  .filter(c=>c&&c.statementDate&&Number.isFinite(Number(c.statementAmount)))
+  .slice().sort((a,b)=>String(b.statementDate).localeCompare(String(a.statementDate))).slice(0,5);
+ if(!cycles.length)return `<div class="card-linked-history"><div class="card-linked-history-heading">Statement History</div><div class="card-linked-history-empty">No statement amounts recorded yet. Tap Record Statement after your bank generates a bill.</div></div>`;
+ return `<div class="card-linked-history">
+  <div class="card-linked-history-heading"><span>Recent Statements</span><b>${cycles.length}</b></div>
+  ${cycles.map(c=>{
+   const paid=Number(c.paidAmount||0),remaining=Math.max(0,Number(c.remaining??(Number(c.statementAmount||0)-paid)));
+   return `<div class="card-linked-history-row"><div class="card-linked-history-main"><b>${safe(c.statementDate)} · Due ${safe(c.dueDate||"—")}</b><small>Paid ${money(paid)} · Remaining ${money(remaining)}</small></div><strong>${money(c.statementAmount)}</strong></div>`;
+  }).join("")}
+ </div>`;
+}
+
 function renderCardTransactionHistory(card){
  const linked=(Array.isArray(data.transactions)?data.transactions:[])
   .filter(t=>
@@ -12998,6 +13012,8 @@ function selectCreditCard(cardId){
  const selected=cards.find(c=>c&&String(c.id)===selectedCreditCardId);
  const history=el("selectedCardTransactionHistory");
  if(history&&selected)history.innerHTML=renderCardTransactionHistory(selected);
+ const statementHistory=el("selectedCardStatementHistory");
+ if(statementHistory&&selected)statementHistory.innerHTML=renderCardStatementHistory(selected);
  const track=el("creditCardCarouselTrack");
  if(track){
   Array.from(track.children).forEach((slide,i)=>{
@@ -13055,6 +13071,7 @@ function renderCards() {
       <button class="btn secondary small" type="button" onclick="moveCreditCardCarousel(1)" aria-label="Next credit card" style="padding:5px 12px;">›</button>
      </div><div id="creditCardCarouselCount" class="muted" style="text-align:center;font-size:11px;margin-top:5px;">1 / ${cards.length}</div>` : ""}
     </div>
+    <div id="selectedCardStatementHistory">${renderCardStatementHistory(selectedCard)}</div>
     <div id="selectedCardTransactionHistory">${renderCardTransactionHistory(selectedCard)}</div>`
   : "<div class='empty'>No credit cards added</div>";
 

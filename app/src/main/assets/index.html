@@ -19875,5 +19875,38 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 }
 </style>
 
+
+<style id="fuq-month-select-full-month-fix">
+/* Keep enough intrinsic width for labels such as December 2026; avoid percentage clipping. */
+#dashboard .fuq-overview-card .fuq-section-heading{
+  grid-template-columns:minmax(0,1fr) 146px!important;
+  column-gap:6px!important;
+}
+#dashboard .fuq-overview-card .fuq-month-select{
+  display:block!important;
+  width:146px!important;
+  min-width:146px!important;
+  max-width:146px!important;
+  flex:0 0 146px!important;
+  box-sizing:border-box!important;
+  padding-left:8px!important;
+  padding-right:20px!important;
+  font-size:10px!important;
+  white-space:nowrap!important;
+  text-overflow:clip!important;
+}
+@media(max-width:380px){
+  #dashboard .fuq-overview-card .fuq-section-heading{
+    grid-template-columns:minmax(0,1fr) 140px!important;
+    column-gap:5px!important;
+  }
+  #dashboard .fuq-overview-card .fuq-month-select{
+    width:140px!important;min-width:140px!important;max-width:140px!important;
+    flex-basis:140px!important;font-size:10px!important;
+    padding-left:7px!important;padding-right:18px!important;
+  }
+}
+</style>
+
 </body>
 </html>

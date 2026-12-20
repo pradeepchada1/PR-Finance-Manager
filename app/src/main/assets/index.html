@@ -19648,5 +19648,94 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 }
 </style>
 
+
+<style id="fuq-monthly-overview-center-and-stacked-values">
+/* Anchor the centre text to the full chart box, not a smaller percentage inset. */
+#dashboard .fuq-chart-container{
+  position:relative!important;
+}
+#dashboard .fuq-chart-container>.fuq-chart-center{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  overflow:hidden!important;
+  transform:none!important;
+}
+#dashboard .fuq-chart-container>.fuq-chart-center>strong,
+#dashboard .fuq-chart-container>.fuq-chart-center>small{
+  display:block!important;
+  flex:0 1 auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+  text-align:center!important;
+}
+#dashboard .fuq-chart-container>.fuq-chart-center>strong{
+  padding:0 2px!important;
+  font-size:clamp(8px,2.2vw,10px)!important;
+  line-height:1.08!important;
+  overflow-wrap:anywhere!important;
+  word-break:break-word!important;
+}
+#dashboard .fuq-chart-container>.fuq-chart-center>small{
+  margin-top:2px!important;
+  padding:0 3px!important;
+  font-size:7px!important;
+  line-height:1.08!important;
+  white-space:normal!important;
+}
+ 
+/* Put each Monthly Overview value directly below its matching label. */
+#dashboard .fuq-chart-legend>div{
+  display:grid!important;
+  grid-template-columns:10px minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;
+  align-items:start!important;
+  justify-items:start!important;
+  column-gap:6px!important;
+  row-gap:2px!important;
+  min-width:0!important;
+}
+#dashboard .fuq-chart-legend>div>.fuq-dot{
+  grid-column:1!important;
+  grid-row:1!important;
+  align-self:center!important;
+  margin:0!important;
+}
+#dashboard .fuq-chart-legend>div>span{
+  grid-column:2!important;
+  grid-row:1!important;
+  display:block!important;
+  min-width:0!important;
+  margin:0!important;
+  line-height:1.2!important;
+}
+#dashboard .fuq-chart-legend>div>strong{
+  grid-column:2!important;
+  grid-row:2!important;
+  display:block!important;
+  min-width:0!important;
+  margin:0!important;
+  line-height:1.2!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+}
+#dashboard .fuq-chart-legend{
+  row-gap:9px!important;
+}
+</style>
+
 </body>
 </html>

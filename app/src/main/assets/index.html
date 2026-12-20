@@ -6784,6 +6784,12 @@ function fuqQuickSave(sourceId) {
   if (typeof updateTransactionSubcategoryFields === "function") updateTransactionSubcategoryFields();
   if (typeof updateTransactionSelectionVisibility === "function") updateTransactionSelectionVisibility();
 
+  // Quick Add supports one optional reminder for every transaction type.
+  // Recharge-specific fields remain conditional on a recharge entry.
+  const compactPreviewId = sourceId === "fuqDashboardQuickEntry"
+    ? "fuqDashboardQuickPreview"
+    : "fuqTransactionsQuickPreview";
+  const quickOptions = document.getElementById(compactPreviewId)?.querySelector(".fuq-quick-options");
   // Feed selected card details into the existing validated card-ledger workflow.
   if (parsed && parsed.category === "Credit Card") {
     const selectedCardId = quickOptions?.querySelector("[data-fuq-card-id]")?.value || "";
@@ -6797,12 +6803,6 @@ function fuqQuickSave(sourceId) {
     }
   }
 
-  // Quick Add supports one optional reminder for every transaction type.
-  // Recharge-specific fields remain conditional on a recharge entry.
-  const compactPreviewId = sourceId === "fuqDashboardQuickEntry"
-    ? "fuqDashboardQuickPreview"
-    : "fuqTransactionsQuickPreview";
-  const quickOptions = document.getElementById(compactPreviewId)?.querySelector(".fuq-quick-options");
   const reminderEnabled = !!quickOptions?.querySelector("[data-fuq-reminder-enabled]")?.checked;
   const rechargeValidityForReminder = parsed && parsed.category === "Recharge"
     ? Number(quickOptions?.querySelector("[data-fuq-recharge-validity]")?.value || parsed.validity || 0)

@@ -3951,6 +3951,20 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 <button class="btn secondary" id="ccCancelButton" onclick="cancelCardEdit()" style="display:none">Cancel</button>
  </div>
  <div class="card"><h3>Your Cards</h3><div id="cardList"></div></div>
+ <div class="card" id="cardStatementEntry" style="display:none;border:1px solid #ded3ef;background:linear-gradient(145deg,#fff,#f8f5fc);">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+   <h3 style="margin:0;color:#403553;">Record Credit Card Statement</h3>
+   <button class="btn secondary small" type="button" onclick="cancelCardStatementEntry()">Close</button>
+  </div>
+  <p id="cardStatementCardLabel" style="font-size:12px;color:#756987;margin:8px 0 12px;"></p>
+  <label>Statement amount (₹)</label><input id="cardStatementAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter total amount due">
+  <label>Statement generation date</label><input id="cardStatementDate" type="date" onchange="updateCardStatementDuePreview()">
+  <div style="padding:10px 12px;margin:10px 0;border-radius:10px;background:#f1ecfa;color:#4c3b70;">
+   <small style="display:block;font-size:11px;">Calculated payment due date</small>
+   <strong id="cardStatementDuePreview">Choose a statement date</strong>
+  </div>
+  <button class="btn" type="button" onclick="saveCardStatementEntry()">Save Statement & Schedule Reminders</button>
+ </div>
 </section>
 <section id="bills" class="page">
  <h2>Bills Manager</h2>
@@ -9659,16 +9673,43 @@ function creditCardDueDateFromCycle(statementDate,dueDay){
  return [due.getFullYear(),String(due.getMonth()+1).padStart(2,"0"),String(due.getDate()).padStart(2,"0")].join("-");
 }
 
-function recordCardStatement(cardId){
+function openCardStatementEntry(cardId){
  const card=(data.cards||[]).find(item=>String(item.id)===String(cardId));
  if(!card)return alert("Credit card not found.");
- const raw=prompt("Enter the total amount shown on the latest statement (₹):",String(Number(card.due||0)||""));
- if(raw===null)return;
- const amount=Number(String(raw).replace(/[,₹ ]/g,""));
+ if(!Number(card.dueDay))return alert("Set the payment due day in Edit Credit Card before recording a statement.");
+ el("cardStatementCardLabel").textContent=card.name+" · Statement day "+(card.statementDay||"not set")+" · Due day "+card.dueDay;
+ el("cardStatementAmount").value=String(Number(card.due||0)||"");
+ el("cardStatementDate").value=today();
+ el("cardStatementEntry").dataset.cardId=String(card.id);
+ updateCardStatementDuePreview();
+ el("cardStatementEntry").style.display="block";
+ el("cardStatementEntry").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function updateCardStatementDuePreview(){
+ const panel=el("cardStatementEntry");
+ const card=(data.cards||[]).find(item=>String(item.id)===String(panel?.dataset.cardId||""));
+ const date=val("cardStatementDate");
+ const dueDate=card&&date?creditCardDueDateFromCycle(date,Number(card.dueDay||0)):"";
+ const preview=el("cardStatementDuePreview");
+ if(preview)preview.textContent=dueDate?new Date(dueDate+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"Choose a valid statement date";
+}
+
+function cancelCardStatementEntry(){
+ const panel=el("cardStatementEntry");
+ if(panel){panel.style.display="none";delete panel.dataset.cardId;}
+ if(el("cardStatementAmount"))el("cardStatementAmount").value="";
+ if(el("cardStatementDate"))el("cardStatementDate").value="";
+ if(el("cardStatementDuePreview"))el("cardStatementDuePreview").textContent="Choose a statement date";
+}
+
+function saveCardStatementEntry(){
+ const panel=el("cardStatementEntry");
+ const card=(data.cards||[]).find(item=>String(item.id)===String(panel?.dataset.cardId||""));
+ if(!card)return alert("Credit card not found.");
+ const amount=num("cardStatementAmount");
  if(!Number.isFinite(amount)||amount<0)return alert("Enter a valid statement amount.");
- const statementDateRaw=prompt("Enter statement generation date (YYYY-MM-DD):",today());
- if(statementDateRaw===null)return;
- const statementDate=String(statementDateRaw).trim();
+ const statementDate=val("cardStatementDate");
  const statementParts=statementDate.split("-").map(Number);
  const parsedStatement=new Date(statementParts[0],statementParts[1]-1,statementParts[2]);
  if(statementDate.length!==10||statementDate[4]!=="-"||statementDate[7]!=="-"||statementParts.length!==3||!statementParts.every(Number.isInteger)||parsedStatement.getFullYear()!==statementParts[0]||parsedStatement.getMonth()!==statementParts[1]-1||parsedStatement.getDate()!==statementParts[2])return alert("Enter a valid statement date.");
@@ -9692,6 +9733,7 @@ function recordCardStatement(cardId){
  recalculateCardPayments(card);
  scheduleCardReminder(card);
  save();
+ cancelCardStatementEntry();
  alert("Statement recorded. Payment due "+dueDate+". Reminders have been updated.");
 }
  let editingLoanId = null;
@@ -13058,7 +13100,7 @@ function renderCards() {
           <div style="grid-column:1 / -1;"><small style="color:${getCreditCardTheme(c.name).muted};font-size:10px;">Payment Due Date</small><div style="color:#fff;font-size:11px;">${safe(c.date || "Not entered")}</div></div>
          </div>
          <div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:5px;border-top:1px solid rgba(255,255,255,.18);padding-top:7px;margin-top:7px;">
-          <button class="btn small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();recordCardStatement('${c.id}')">Record Statement</button>
+          <button class="btn small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();openCardStatementEntry('${c.id}')">Record Statement</button>
           <button class="btn small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();recordCardPurchase('${c.id}')">Add Purchase</button>
           <button class="btn secondary small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();recordCardRefund('${c.id}')">Refund</button>
           <button class="btn secondary small" style="padding:4px 8px;font-size:10px;" onclick="event.stopPropagation();editCard('${c.id}')">Edit</button>

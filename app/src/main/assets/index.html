@@ -6473,6 +6473,7 @@ function fuqParseSmartEntry(raw) {
   const isPensionIncome = /\b(pension|pension received)\b/i.test(normalized);
   const isOtherIncome = /\b(interest received|bank interest|dividend received|commission received|cashback received|income received|money received|payment received|credited to account|earned)\b/i.test(normalized);
   const isInvestment = /\b(mutual fund|sip|systematic investment|lumpsum|lump sum|one[ -]?time investment|stocks?|shares?|etf|fd|fixed deposit|recurring deposit|\brd\b|ppf|epf|vpf|nps|bonds?|debentures?|gold investment|invested in|investment contribution)\b/i.test(normalized);
+  const isBillPayment = /\b(electricity bill|power bill|current bill|water bill|gas bill|internet bill|broadband bill|wifi bill|mobile bill|phone bill|telephone bill|rent payment|maintenance bill|school fee|school fees|college fee|college fees|insurance premium|insurance payment|bill payment|paid bill|bill paid)\b/i.test(normalized);
 
   // Recognise explicit relative, numeric (DD/MM/YYYY), and named-month dates.
   let detectedDate = null;
@@ -6527,6 +6528,7 @@ function fuqParseSmartEntry(raw) {
     const loanNameHint = /home\s*loan|homeloan/i.test(normalized) ? "home" : /personal\s*loan/i.test(normalized) ? "personal" : /gold\s*loan/i.test(normalized) ? "gold" : /car\s*loan/i.test(normalized) ? "car" : /education\s*loan/i.test(normalized) ? "education" : "";
     return {amount,description:(loanNameHint ? loanNameHint.charAt(0).toUpperCase()+loanNameHint.slice(1)+" Loan" : "Loan")+" EMI",type:"Expense",category:"Loan EMI",subcategory:loanNameHint==="home"?"Home Loan EMI":loanNameHint==="personal"?"Personal Loan EMI":loanNameHint==="gold"?"Gold Loan EMI":"Other Loan EMI",loanPaymentType:"regular_emi",loanNameHint,date:detectedDate};
   }
+  if (isBillPayment) return {amount,description:description.replace(/\b(bill payment|paid bill|bill paid|paid|payment)\b/ig,"").replace(/\s+/g," ").trim() || "Bill Payment",type:"Expense",category:"Bill",date:detectedDate};
   if (isRefund) return {amount,description:description.replace(/\b(refund|refunded|money back|returned amount|received)\b/ig,"").trim() || "Refund",type:"Income",category:"Other",transactionRole:"refund",date:detectedDate};
   if (isSalary) return {amount,description:/bonus/i.test(normalized) ? "Salary Bonus" : "Salary",type:"Income",category:"Salary",date:detectedDate};
   const incomeDescription = description.replace(/\b(received|credited|earned|paid|income|from|to|account)\b/ig,"").replace(/\s+/g," ").trim();
@@ -6665,6 +6667,7 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
   const isLoanPayment = parsed && parsed.category === "Loan EMI" && parsed.loanPaymentType;
   const isCardTransaction = parsed && parsed.type === "Expense" && parsed.category === "Credit Card";
   const isInvestmentContribution = parsed && parsed.type === "Investment";
+  const isBillPayment = parsed && parsed.type === "Expense" && parsed.category === "Bill";
   const old = output.querySelector(".fuq-quick-options");
   const previous = {
     mobile: old?.querySelector("[data-fuq-recharge-mobile]")?.value || "",
@@ -6674,6 +6677,7 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
     cardId: old?.querySelector("[data-fuq-card-id]")?.value || "",
     cardPurchaseId: old?.querySelector("[data-fuq-card-purchase-id]")?.value || "",
     investmentId: old?.querySelector("[data-fuq-investment-id]")?.value || "",
+    billId: old?.querySelector("[data-fuq-bill-id]")?.value || "",
     contributionType: old?.querySelector("[data-fuq-investment-contribution]")?.value || parsed?.contributionType || "lumpsum",
     reminder: old?.querySelector("[data-fuq-reminder-enabled]")?.checked || false,
     reminderDate: old?.querySelector("[data-fuq-reminder-date]")?.value || (typeof today === "function" ? today() : ""),
@@ -6714,6 +6718,16 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
         <select data-fuq-card-purchase-id style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;"><option value="">Select original purchase</option></select>
       </label>` : ""}
       <small style="grid-column:1/-1;color:#6b607b;font-size:10px;">${parsed.subcategory === "Credit Card Payment" ? "Settles card dues; not counted as a second expense." : parsed.subcategory === "Credit Card Refund" ? "Reduces card outstanding; not counted as income." : "Increases card outstanding and is counted as spending."}</small>
+    ` : ""}
+    ${isBillPayment ? `
+      <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Bill payment</strong>
+      <label style="grid-column:1/-1;display:grid;gap:4px;font-size:11px;color:#514765;">Link an existing bill (optional)
+        <select data-fuq-bill-id style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
+          <option value="">No existing bill — record as a new bill expense</option>
+          ${(Array.isArray(data.bills)?data.bills:[]).filter(bill=>Number(bill.amount||0)>Number(bill.paidAmount||0)).map(bill=>{const remaining=Math.max(0,Number(bill.amount||0)-Number(bill.paidAmount||0));return `<option value="${String(bill.id).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" ${String(previous.billId)===String(bill.id)?"selected":""}>${String(bill.name||"Bill").replace(/&/g,"&amp;").replace(/</g,"&lt;")} — Remaining ₹${remaining.toLocaleString("en-IN")}</option>`;}).join("")}
+        </select>
+      </label>
+      <small style="grid-column:1/-1;color:#6b607b;font-size:10px;">Linking an existing bill updates its paid amount and remaining balance. It will not create a second bill record.</small>
     ` : ""}
     ${isInvestmentContribution ? `
       <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Investment contribution</strong>
@@ -7025,6 +7039,12 @@ function fuqQuickSave(sourceId) {
     ? { enabled:true, date:reminderDate, time:reminderTime }
     : null;
 
+  if (parsed && parsed.type === "Expense" && parsed.category === "Bill") {
+    if (typeof populateTransactionLinkedRecords === "function") populateTransactionLinkedRecords();
+    const selectedBillId = quickOptions?.querySelector("[data-fuq-bill-id]")?.value || "";
+    if (selectedBillId && !(data.bills || []).some(bill => String(bill.id) === String(selectedBillId))) return alert("The selected bill could not be found. Please refresh and try again.");
+    if (el("txBillRecord")) el("txBillRecord").value = selectedBillId;
+  }
   if (parsed && parsed.type === "Investment") {
     if (typeof populateTransactionLinkedRecords === "function") populateTransactionLinkedRecords();
     const selectedInvestmentId = quickOptions?.querySelector("[data-fuq-investment-id]")?.value || "";

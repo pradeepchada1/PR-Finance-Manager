@@ -6466,6 +6466,7 @@ function fuqParseSmartEntry(raw) {
   const isCardPayment = isCardEntry && /\b(payment|paid|settlement)\b/i.test(normalized) && !isCardRefund;
   const isCardPurchase = isCardEntry && /\b(purchase|spent|bought|shopping)\b/i.test(normalized) && !isCardRefund && !isCardPayment;
   const isLoanPrepayment = /\b(prepayment|part[ -]?payment|part[ -]?pay|principal payment)\b/i.test(normalized) && /\b(loan|homeloan|home loan|personal loan|gold loan|car loan|education loan)\b/i.test(normalized);
+  const isLoanEmi = !isLoanPrepayment && /\b(emi|equated monthly installment|monthly installment|loan payment)\b/i.test(normalized) && /\b(loan|homeloan|home loan|personal loan|gold loan|car loan|education loan|emi)\b/i.test(normalized);
   const isSalary = /\b(salary|payroll|salary bonus|annual bonus|performance bonus)\b/i.test(normalized);
   const isRentalIncome = /\b(rental income|rent received|house rent received|tenant paid|tenant rent)\b/i.test(normalized);
   const isBusinessIncome = /\b(business income|client payment received|client paid|invoice paid|sales income|business payment received)\b/i.test(normalized);
@@ -6521,6 +6522,10 @@ function fuqParseSmartEntry(raw) {
   if (isLoanPrepayment) {
     const loanNameHint = /home\s*loan|homeloan/i.test(normalized) ? "home" : /personal\s*loan/i.test(normalized) ? "personal" : /gold\s*loan/i.test(normalized) ? "gold" : /car\s*loan/i.test(normalized) ? "car" : /education\s*loan/i.test(normalized) ? "education" : "";
     return {amount,description:(loanNameHint ? loanNameHint.charAt(0).toUpperCase()+loanNameHint.slice(1)+" Loan" : "Loan")+" Part-Payment",type:"Expense",category:"Loan EMI",subcategory:loanNameHint==="home"?"Home Loan EMI":loanNameHint==="personal"?"Personal Loan EMI":loanNameHint==="gold"?"Gold Loan EMI":"Other Loan EMI",loanPaymentType:"partial_prepayment",loanNameHint,date:detectedDate};
+  }
+  if (isLoanEmi) {
+    const loanNameHint = /home\s*loan|homeloan/i.test(normalized) ? "home" : /personal\s*loan/i.test(normalized) ? "personal" : /gold\s*loan/i.test(normalized) ? "gold" : /car\s*loan/i.test(normalized) ? "car" : /education\s*loan/i.test(normalized) ? "education" : "";
+    return {amount,description:(loanNameHint ? loanNameHint.charAt(0).toUpperCase()+loanNameHint.slice(1)+" Loan" : "Loan")+" EMI",type:"Expense",category:"Loan EMI",subcategory:loanNameHint==="home"?"Home Loan EMI":loanNameHint==="personal"?"Personal Loan EMI":loanNameHint==="gold"?"Gold Loan EMI":"Other Loan EMI",loanPaymentType:"regular_emi",loanNameHint,date:detectedDate};
   }
   if (isRefund) return {amount,description:description.replace(/\b(refund|refunded|money back|returned amount|received)\b/ig,"").trim() || "Refund",type:"Income",category:"Other",transactionRole:"refund",date:detectedDate};
   if (isSalary) return {amount,description:/bonus/i.test(normalized) ? "Salary Bonus" : "Salary",type:"Income",category:"Salary",date:detectedDate};
@@ -6654,6 +6659,7 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
   const parsed = fuqQuickParsedMeta;
   const isRecharge = parsed && parsed.type === "Expense" && parsed.category === "Recharge";
   const isLoanPrepayment = parsed && parsed.loanPaymentType === "partial_prepayment";
+  const isLoanPayment = parsed && parsed.category === "Loan EMI" && parsed.loanPaymentType;
   const isCardTransaction = parsed && parsed.type === "Expense" && parsed.category === "Credit Card";
   const old = output.querySelector(".fuq-quick-options");
   const previous = {
@@ -6680,15 +6686,15 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
   panel.className = "fuq-quick-options";
   panel.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;padding:10px;border:1px solid #d9cbed;border-radius:10px;background:#faf8ff;text-align:left;";
   panel.innerHTML = `
-    ${isLoanPrepayment ? `
-      <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Loan part-payment</strong>
+    ${isLoanPayment ? `
+      <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">${parsed.loanPaymentType === "partial_prepayment" ? "Loan part-payment" : "Loan EMI payment"}</strong>
       <label style="grid-column:1/-1;display:grid;gap:4px;font-size:11px;color:#514765;">Select loan
         <select data-fuq-loan-id style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
           <option value="">Choose a loan</option>
           ${(Array.isArray(data.loans)?data.loans:[]).map(loan=>`<option value="${String(loan.id).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" ${String(previous.loanId || ((data.loans||[]).length===1 ? data.loans[0].id : ""))===String(loan.id)?"selected":""}>${String(loan.name||"Loan").replace(/&/g,"&amp;").replace(/</g,"&lt;")} — ₹${Number(loan.balance||0).toLocaleString("en-IN")}</option>`).join("")}
         </select>
       </label>
-      <p style="grid-column:1/-1;margin:0;font-size:11px;color:#6b607b;">This reduces the selected loan principal, not an ordinary expense. Your repayment ledger will be recalculated.</p>
+      <p style="grid-column:1/-1;margin:0;font-size:11px;color:#6b607b;">${parsed.loanPaymentType === "partial_prepayment" ? "This reduces the selected loan principal, not an ordinary expense." : "This records a regular EMI against the selected loan and updates its repayment ledger."}</p>
     ` : ""}
     ${isCardTransaction ? `
       <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Credit card details</strong>
@@ -6997,13 +7003,13 @@ function fuqQuickSave(sourceId) {
     ? { enabled:true, date:reminderDate, time:reminderTime }
     : null;
 
-  if (parsed && parsed.loanPaymentType === "partial_prepayment") {
+  if (parsed && parsed.category === "Loan EMI" && parsed.loanPaymentType) {
     const selectedLoanId = quickOptions?.querySelector("[data-fuq-loan-id]")?.value || "";
-    if (!selectedLoanId) return alert("Select the loan for this part-payment.");
+    if (!selectedLoanId) return alert("Select the loan for this payment.");
     // The standard transaction handler owns loan ledger validation and recalculation.
     if (typeof populateTransactionLinkedRecords === "function") populateTransactionLinkedRecords();
     if (el("txLoanRecord")) el("txLoanRecord").value = selectedLoanId;
-    if (el("txLoanPaymentType")) el("txLoanPaymentType").value = "partial_prepayment";
+    if (el("txLoanPaymentType")) el("txLoanPaymentType").value = parsed.loanPaymentType;
   }
   if (parsed && parsed.category === "Recharge") {
     const mobile = quickOptions?.querySelector("[data-fuq-recharge-mobile]")?.value.trim() || "";

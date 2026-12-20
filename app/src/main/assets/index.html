@@ -6472,10 +6472,10 @@ function fuqParseSmartEntry(raw) {
   // Recognise explicit relative, numeric (DD/MM/YYYY), and named-month dates.
   let detectedDate = null;
   let dateToken = "";
-  const relativeDate = /\\b(day before yesterday|yesterday|today)\\b/i.exec(normalized);
-  const isoDate = /\\b(\\d{4})-(\\d{1,2})-(\\d{1,2})\\b/.exec(text);
-  const numericDate = /\\b(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})\\b/.exec(text);
-  const namedDate = /\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:,?\\s+(\\d{4}))?\\b/i.exec(text);
+  const relativeDate = /\b(day before yesterday|yesterday|today)\b/i.exec(normalized);
+  const isoDate = /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/.exec(text);
+  const numericDate = /\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/.exec(text);
+  const namedDate = /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:,?\s+(\d{4}))?\b/i.exec(text);
   const monthNames = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
   const validDate = (year, month, day) => {
     const d = new Date(year, month - 1, day);
@@ -6501,14 +6501,14 @@ function fuqParseSmartEntry(raw) {
     detectedDate = validDate(year,month,Number(namedDate[1]));
     if (detectedDate) dateToken = namedDate[0];
   }
-  const dateWords = /\\b(day before yesterday|yesterday|today)\\b/ig;
+  const dateWords = /\b(day before yesterday|yesterday|today)\b/ig;
   const description = text.replace(amountMatch[0], " ")
-    .replace(/\\b\\d+\\s*(?:days?|d)\\s*(?:validity|valid)?\\b/ig, "")
-    .replace(/\\b(validity|valid)\\b/ig, "")
+    .replace(/\b\d+\s*(?:days?|d)\s*(?:validity|valid)?\b/ig, "")
+    .replace(/\b(validity|valid)\b/ig, "")
     .replace(dateWords, "")
-    .replace(/\\b\\d{4}-\\d{1,2}-\\d{1,2}\\b|\\b\\d{1,2}[/-]\\d{1,2}[/-]\\d{4}\\b/ig, "")
-    .replace(/\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:,?\\s+\\d{4})?\\b/ig, "")
-    .replace(/\\s+/g, " ").trim();
+    .replace(/\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}[/-]\d{1,2}[/-]\d{4}\b/ig, "")
+    .replace(/\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:,?\s+\d{4})?\b/ig, "")
+    .replace(/\s+/g, " ").trim();
 
   if (isCardRefund) return {amount,description:"Credit Card Refund",type:"Expense",category:"Credit Card",subcategory:"Credit Card Refund",date:detectedDate,cardEntryType:"refund"};
   if (isCardPayment) return {amount,description:"Credit Card Payment",type:"Expense",category:"Credit Card",subcategory:"Credit Card Payment",date:detectedDate,cardEntryType:"payment"};

@@ -6472,7 +6472,7 @@ function fuqParseSmartEntry(raw) {
   const isBusinessIncome = /\b(business income|client payment received|client paid|invoice paid|sales income|business payment received)\b/i.test(normalized);
   const isPensionIncome = /\b(pension|pension received)\b/i.test(normalized);
   const isOtherIncome = /\b(interest received|bank interest|dividend received|commission received|cashback received|income received|money received|payment received|credited to account|earned)\b/i.test(normalized);
-  const isInvestment = /\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\b/i.test(normalized);
+  const isInvestment = /\b(mutual fund|sip|systematic investment|lumpsum|lump sum|one[ -]?time investment|stocks?|shares?|etf|fd|fixed deposit|recurring deposit|\brd\b|ppf|epf|vpf|nps|bonds?|debentures?|gold investment|invested in|investment contribution)\b/i.test(normalized);
 
   // Recognise explicit relative, numeric (DD/MM/YYYY), and named-month dates.
   let detectedDate = null;
@@ -6534,7 +6534,10 @@ function fuqParseSmartEntry(raw) {
   if (isBusinessIncome) return {amount,description:incomeDescription || "Business Income",type:"Income",category:"Business Income",date:detectedDate};
   if (isPensionIncome) return {amount,description:incomeDescription || "Pension",type:"Income",category:"Pension",date:detectedDate};
   if (isOtherIncome) return {amount,description:incomeDescription || "Other Income",type:"Income",category:"Other",date:detectedDate};
-  if (isInvestment) return {amount,description:description || "Investment",type:"Investment",category:/mutual fund|sip/i.test(normalized)?"Mutual Funds":/etf/i.test(normalized)?"ETFs":/stock|share/i.test(normalized)?"Stocks":/gold/i.test(normalized)?"Gold":/fd|fixed deposit/i.test(normalized)?"Fixed Deposits (FD)":"Other",date:detectedDate};
+  if (isInvestment) {
+    const category = /mutual fund|sip|systematic investment/i.test(normalized) ? "Mutual Funds" : /etf/i.test(normalized) ? "ETFs" : /\bstocks?\b|\bshares?\b/i.test(normalized) ? "Stocks" : /\b(fd|fixed deposit)\b/i.test(normalized) ? "Fixed Deposits (FD)" : /\b(rd|recurring deposit)\b/i.test(normalized) ? "Recurring Deposits (RD)" : /\b(ppf|epf|vpf)\b/i.test(normalized) ? "PPF / EPF / VPF" : /\bnps\b/i.test(normalized) ? "NPS" : /\bbonds?|debentures?\b/i.test(normalized) ? "Bonds & Debentures" : /\bgold\b/i.test(normalized) ? "Gold" : /real estate|property investment/i.test(normalized) ? "Real Estate" : "Other";
+    return {amount,description:description.replace(/\b(invested in|investment contribution|monthly sip|sip contribution|lump[ -]?sum contribution|one[ -]?time investment)\b/ig,"").trim() || "Investment Contribution",type:"Investment",category,contributionType:/\bsip\b|systematic investment/i.test(normalized)?"sip":"lumpsum",date:detectedDate};
+  }
 
   const learned = fuqFindLearnedQuickAdd(normalized);
   if (learned) return {amount,description:description || learned.keyword,type:learned.type,category:learned.category,subcategory:learned.subcategory || "",date:detectedDate,learned:true};
@@ -6661,6 +6664,7 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
   const isLoanPrepayment = parsed && parsed.loanPaymentType === "partial_prepayment";
   const isLoanPayment = parsed && parsed.category === "Loan EMI" && parsed.loanPaymentType;
   const isCardTransaction = parsed && parsed.type === "Expense" && parsed.category === "Credit Card";
+  const isInvestmentContribution = parsed && parsed.type === "Investment";
   const old = output.querySelector(".fuq-quick-options");
   const previous = {
     mobile: old?.querySelector("[data-fuq-recharge-mobile]")?.value || "",
@@ -6669,6 +6673,8 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
     loanId: old?.querySelector("[data-fuq-loan-id]")?.value || "",
     cardId: old?.querySelector("[data-fuq-card-id]")?.value || "",
     cardPurchaseId: old?.querySelector("[data-fuq-card-purchase-id]")?.value || "",
+    investmentId: old?.querySelector("[data-fuq-investment-id]")?.value || "",
+    contributionType: old?.querySelector("[data-fuq-investment-contribution]")?.value || parsed?.contributionType || "lumpsum",
     reminder: old?.querySelector("[data-fuq-reminder-enabled]")?.checked || false,
     reminderDate: old?.querySelector("[data-fuq-reminder-date]")?.value || (typeof today === "function" ? today() : ""),
     reminderTime: old?.querySelector("[data-fuq-reminder-time]")?.value || "09:00"
@@ -6708,6 +6714,22 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
         <select data-fuq-card-purchase-id style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;"><option value="">Select original purchase</option></select>
       </label>` : ""}
       <small style="grid-column:1/-1;color:#6b607b;font-size:10px;">${parsed.subcategory === "Credit Card Payment" ? "Settles card dues; not counted as a second expense." : parsed.subcategory === "Credit Card Refund" ? "Reduces card outstanding; not counted as income." : "Increases card outstanding and is counted as spending."}</small>
+    ` : ""}
+    ${isInvestmentContribution ? `
+      <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Investment contribution</strong>
+      <label style="grid-column:1/-1;display:grid;gap:4px;font-size:11px;color:#514765;">Select existing investment
+        <select data-fuq-investment-id style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
+          <option value="">Choose an investment</option>
+          ${(Array.isArray(data.investments)?data.investments:[]).filter(inv => getTransactionInvestmentTypes(parsed.category).includes(String(inv.type || ""))).map(inv=>`<option value="${String(inv.id).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" ${String(previous.investmentId || ((data.investments||[]).filter(item => getTransactionInvestmentTypes(parsed.category).includes(String(item.type || ""))).length===1 ? (data.investments||[]).find(item => getTransactionInvestmentTypes(parsed.category).includes(String(item.type || ""))).id : ""))===String(inv.id)?"selected":""}>${String(inv.name||"Investment").replace(/&/g,"&amp;").replace(/</g,"&lt;")} — ${String(inv.type||"")}</option>`).join("")}
+        </select>
+      </label>
+      <label style="grid-column:1/-1;display:grid;gap:4px;font-size:11px;color:#514765;">Contribution type
+        <select data-fuq-investment-contribution style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
+          <option value="lumpsum" ${previous.contributionType !== "sip" ? "selected" : ""}>Lump-sum contribution</option>
+          <option value="sip" ${previous.contributionType === "sip" ? "selected" : ""}>SIP contribution (eligible mutual funds only)</option>
+        </select>
+      </label>
+      <small style="grid-column:1/-1;color:#6b607b;font-size:10px;">This adds a contribution to the selected investment using Fin UniQ’s existing investment ledger. Review the linked fund before saving.</small>
     ` : ""}
     ${isRecharge ? `
       <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Recharge details</strong>
@@ -7003,6 +7025,20 @@ function fuqQuickSave(sourceId) {
     ? { enabled:true, date:reminderDate, time:reminderTime }
     : null;
 
+  if (parsed && parsed.type === "Investment") {
+    if (typeof populateTransactionLinkedRecords === "function") populateTransactionLinkedRecords();
+    const selectedInvestmentId = quickOptions?.querySelector("[data-fuq-investment-id]")?.value || "";
+    const selectedContribution = quickOptions?.querySelector("[data-fuq-investment-contribution]")?.value || "lumpsum";
+    const selectedInvestment = (data.investments || []).find(inv => String(inv.id) === String(selectedInvestmentId));
+    if (!selectedInvestmentId || !selectedInvestment) return alert("Select an existing investment for this contribution.");
+    if (!getTransactionInvestmentTypes(parsed.category).includes(String(selectedInvestment.type || ""))) return alert("Choose an investment matching the detected category.");
+    if (selectedContribution === "sip" && !(selectedInvestment.type === "Mutual Fund" && selectedInvestment.sipEnabled === true)) return alert("SIP contributions are available only for Mutual Funds with SIP enabled. Choose lump-sum or select an eligible fund.");
+    if (el("txInvestmentRecord")) el("txInvestmentRecord").value = selectedInvestmentId;
+    if (el("txInvestmentContributionType")) {
+      updateTransactionInvestmentContributionOptions(selectedContribution);
+      el("txInvestmentContributionType").value = selectedContribution;
+    }
+  }
   if (parsed && parsed.category === "Loan EMI" && parsed.loanPaymentType) {
     const selectedLoanId = quickOptions?.querySelector("[data-fuq-loan-id]")?.value || "";
     if (!selectedLoanId) return alert("Select the loan for this payment.");

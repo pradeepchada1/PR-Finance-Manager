@@ -6446,11 +6446,15 @@ function fuqRememberQuickAddCorrection(keyword, type, category, subcategory) {
 }
 
 function fuqParseSmartEntry(raw) {
-  const text = String(raw || "").trim().replace(/[,₹]/g, " ");
+  // Accept Indian comma grouping and shorthand amounts such as 1.5k or 2 lakh.
+  const text = String(raw || "").trim();
   if (!text) return null;
-  const amountMatch = text.match(/(?:^|\s)(\d+(?:\.\d{1,2})?)(?=\s|$)/);
+  const amountMatch = text.match(/(?:^|\\s)(₹?\\s*(?:\\d{1,3}(?:,\\d{2,3})+|\\d+)(?:\\.\\d{1,2})?)\\s*(k|thousand|lakh|lakhs|lac|lacs)?(?=\\s|$)/i);
   if (!amountMatch) return null;
-  const amount = Number(amountMatch[1]);
+  let amount = Number(amountMatch[1].replace(/[₹,\\s]/g, ""));
+  const amountUnit = String(amountMatch[2] || "").toLowerCase();
+  if (amountUnit === "k" || amountUnit === "thousand") amount *= 1000;
+  if (["lakh","lakhs","lac","lacs"].includes(amountUnit)) amount *= 100000;
   if (!Number.isFinite(amount) || amount <= 0) return null;
   const normalized = text.toLowerCase();
   const validityMatch = normalized.match(/(\d+)\s*(?:days?|d)\s*(?:validity|valid)?/i);
@@ -6475,7 +6479,7 @@ function fuqParseSmartEntry(raw) {
     detectedDate = [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
   }
   const dateWords = /\b(day before yesterday|yesterday|today)\b/ig;
-  const description = text.replace(amountMatch[1], "")
+  const description = text.replace(amountMatch[0], " ")
     .replace(/\b\d+\s*(?:days?|d)\s*(?:validity|valid)?\b/ig, "")
     .replace(/\b(validity|valid)\b/ig, "")
     .replace(dateWords, "")

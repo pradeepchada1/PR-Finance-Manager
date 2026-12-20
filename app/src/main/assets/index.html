@@ -5130,7 +5130,10 @@ const exp=regularExpenses+loanTotals.emis+partPayments;
  const net=assets()-debt;
  el("assets").textContent=money(assets());
  el("liabilities").textContent=money(debt);
- el("networth").textContent=money(net);
+ const netWorthValueEl=el("networth");
+ netWorthValueEl.textContent=money(net);
+ netWorthValueEl.classList.remove("fuq-net-positive","fuq-net-negative","fuq-net-zero");
+ netWorthValueEl.classList.add(net>0?"fuq-net-positive":net<0?"fuq-net-negative":"fuq-net-zero");
  if (el("income")) el("income").textContent=money(monthlyIncome);
  if (el("expenses")) el("expenses").textContent=money(exp);
  if (el("balance")) el("balance").textContent=money(monthlyIncome-exp-inv);
@@ -19385,6 +19388,36 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
  #howToUse .fuq-guide-content{padding:0 12px 14px 55px}
  #howToUse .fuq-guide-content p,#howToUse .fuq-guide-content ol{font-size:12.5px}
 }
+</style>
+
+
+
+<style id="fuq-dashboard-summary-colors-lavender-amber-dynamic-networth">
+/* Final dashboard summary palette: purple assets, burnt-orange liabilities,
+   and net-worth amount colour based only on its current sign. */
+#dashboard .fuq-assets{
+  background:linear-gradient(145deg,#F0E9FF 0%,#FFFFFF 82%)!important;
+  border:1px solid #D9C8F2!important;
+  box-shadow:0 6px 17px rgba(118,84,200,.11)!important;
+}
+#dashboard .fuq-assets .fuq-summary-icon{
+  background:linear-gradient(145deg,#D9C8FF,#EEE6FF)!important;
+  color:#6845B5!important;
+}
+#dashboard .fuq-assets small,#dashboard .fuq-assets strong{color:#6845B5!important}
+#dashboard .fuq-liabilities{
+  background:linear-gradient(145deg,#FFF0DF 0%,#FFFFFF 82%)!important;
+  border:1px solid #F0D2B2!important;
+  box-shadow:0 6px 17px rgba(184,106,36,.10)!important;
+}
+#dashboard .fuq-liabilities .fuq-summary-icon{
+  background:linear-gradient(145deg,#F6D2AD,#FCE8D5)!important;
+  color:#A95B1D!important;
+}
+#dashboard .fuq-liabilities small,#dashboard .fuq-liabilities strong{color:#A95B1D!important}
+#dashboard .fuq-networth strong.fuq-net-positive{color:#19865C!important}
+#dashboard .fuq-networth strong.fuq-net-negative{color:#D95370!important}
+#dashboard .fuq-networth strong.fuq-net-zero{color:#7A8495!important}
 </style>
 
 </body>

@@ -6404,6 +6404,10 @@ function fuqParseSmartEntry(raw) {
   const validity = validityMatch ? Number(validityMatch[1]) : null;
   const isRecharge = /\b(recharge|mobile recharge|top ?up|data pack)\b/i.test(normalized);
   const isRefund = /\b(refund|refunded|money back|returned amount)\b/i.test(normalized);
+  const isCardEntry = /\b(credit\s*card|creditcard|cc)\b/i.test(normalized);
+  const isCardRefund = isCardEntry && isRefund;
+  const isCardPayment = isCardEntry && /\b(payment|paid|settlement)\b/i.test(normalized) && !isCardRefund;
+  const isCardPurchase = isCardEntry && /\b(purchase|spent|bought|shopping)\b/i.test(normalized) && !isCardRefund && !isCardPayment;
   const isLoanPrepayment = /\b(prepayment|part[ -]?payment|part[ -]?pay|principal payment)\b/i.test(normalized) && /\b(loan|homeloan|home loan|personal loan|gold loan|car loan|education loan)\b/i.test(normalized);
   const isSalary = /\b(salary|payroll)\b/i.test(normalized);
   const isInvestment = /\b(mutual fund|sip|lumpsum|lump sum|stocks?|shares?|etf|fd|fixed deposit|gold investment)\b/i.test(normalized);
@@ -6424,8 +6428,11 @@ function fuqParseSmartEntry(raw) {
     .replace(dateWords, "")
     .replace(/\s+/g, " ").trim();
 
+  if (isCardRefund) return {amount,description:"Credit Card Refund",type:"Expense",category:"Credit Card",subcategory:"Credit Card Refund",date:detectedDate,cardEntryType:"refund"};
+  if (isCardPayment) return {amount,description:"Credit Card Payment",type:"Expense",category:"Credit Card",subcategory:"Credit Card Payment",date:detectedDate,cardEntryType:"payment"};
+  if (isCardPurchase) return {amount,description:"Credit Card Purchase",type:"Expense",category:"Credit Card",subcategory:"Credit Card Purchase",date:detectedDate,cardEntryType:"purchase"};
   if (isRecharge) return {amount,description:"Recharge",type:"Expense",category:"Recharge",subcategory:"Mobile Recharge",validity,date:detectedDate};
-  if (isLoanPrepayment) {
+  if (isLoanPrepayment {
     const loanNameHint = /home\s*loan|homeloan/i.test(normalized) ? "home" : /personal\s*loan/i.test(normalized) ? "personal" : /gold\s*loan/i.test(normalized) ? "gold" : /car\s*loan/i.test(normalized) ? "car" : /education\s*loan/i.test(normalized) ? "education" : "";
     return {amount,description:(loanNameHint ? loanNameHint.charAt(0).toUpperCase()+loanNameHint.slice(1)+" Loan" : "Loan")+" Part-Payment",type:"Expense",category:"Loan EMI",subcategory:loanNameHint==="home"?"Home Loan EMI":loanNameHint==="personal"?"Personal Loan EMI":loanNameHint==="gold"?"Gold Loan EMI":"Other Loan EMI",loanPaymentType:"partial_prepayment",loanNameHint,date:detectedDate};
   }
@@ -6498,17 +6505,40 @@ function fuqSmartPreview() {
 }
 
 
+function fuqPopulateQuickCardPurchases(panel, cardId, selectedPurchaseId) {
+  const select = panel?.querySelector("[data-fuq-card-purchase-id]");
+  if (!select) return;
+  select.innerHTML = "";
+  select.add(new Option("Select original purchase", ""));
+  const card = (data.cards || []).find(item => String(item.id) === String(cardId || ""));
+  if (!card) return;
+  (data.transactions || []).filter(item => isTransactionForCardPurchase(item, card)).forEach(purchase => {
+    const refunded = (data.transactions || []).filter(item => item && item.paymentLinkType === "card_refund" && String(item.refundOf) === String(purchase.id))
+      .reduce((sum, item) => sum + Math.max(0, Number(item.amount || 0)), 0);
+    const refundable = Math.max(0, Number(purchase.amount || 0) - refunded);
+    if (refundable > 0) select.add(new Option((purchase.name || "Card purchase") + " — Refundable ₹" + refundable.toLocaleString("en-IN"), String(purchase.id)));
+  });
+  if (select.options.length === 1) {
+    select.add(new Option("No refundable purchases found", ""));
+    select.options[1].disabled = true;
+  }
+  select.value = String(selectedPurchaseId || "");
+}
+
 function fuqRenderQuickRechargeFields(sourceId, output) {
   if (!output) return;
   const parsed = fuqQuickParsedMeta;
   const isRecharge = parsed && parsed.type === "Expense" && parsed.category === "Recharge";
   const isLoanPrepayment = parsed && parsed.loanPaymentType === "partial_prepayment";
+  const isCardTransaction = parsed && parsed.type === "Expense" && parsed.category === "Credit Card";
   const old = output.querySelector(".fuq-quick-options");
   const previous = {
     mobile: old?.querySelector("[data-fuq-recharge-mobile]")?.value || "",
     operator: old?.querySelector("[data-fuq-recharge-operator]")?.value || "",
     validity: old?.querySelector("[data-fuq-recharge-validity]")?.value || String(parsed?.validity || ""),
     loanId: old?.querySelector("[data-fuq-loan-id]")?.value || "",
+    cardId: old?.querySelector("[data-fuq-card-id]")?.value || "",
+    cardPurchaseId: old?.querySelector("[data-fuq-card-purchase-id]")?.value || "",
     reminder: old?.querySelector("[data-fuq-reminder-enabled]")?.checked || false,
     reminderDate: old?.querySelector("[data-fuq-reminder-date]")?.value || (typeof today === "function" ? today() : ""),
     reminderTime: old?.querySelector("[data-fuq-reminder-time]")?.value || "09:00"
@@ -6535,6 +6565,19 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
         </select>
       </label>
       <p style="grid-column:1/-1;margin:0;font-size:11px;color:#6b607b;">This reduces the selected loan principal, not an ordinary expense. Your repayment ledger will be recalculated.</p>
+    ` : ""}
+    ${isCardTransaction ? `
+      <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Credit card details</strong>
+      <label style="grid-column:1/-1;display:grid;gap:4px;font-size:11px;color:#514765;">Select credit card
+        <select data-fuq-card-id style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
+          <option value="">Choose a credit card</option>
+          ${(Array.isArray(data.cards)?data.cards:[]).map(card=>`<option value="${String(card.id).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" ${String(previous.cardId)===String(card.id)?"selected":""}>${String(card.name||"Credit card").replace(/&/g,"&amp;").replace(/</g,"&lt;")} — Outstanding ₹${Number(card.due||0).toLocaleString("en-IN")}</option>`).join("")}
+        </select>
+      </label>
+      ${parsed.subcategory === "Credit Card Refund" ? `<label style="grid-column:1/-1;display:grid;gap:4px;font-size:11px;color:#514765;">Select original purchase
+        <select data-fuq-card-purchase-id style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;"><option value="">Select original purchase</option></select>
+      </label>` : ""}
+      <small style="grid-column:1/-1;color:#6b607b;font-size:10px;">${parsed.subcategory === "Credit Card Payment" ? "Settles card dues; not counted as a second expense." : parsed.subcategory === "Credit Card Refund" ? "Reduces card outstanding; not counted as income." : "Increases card outstanding and is counted as spending."}</small>
     ` : ""}
     ${isRecharge ? `
       <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Recharge details</strong>
@@ -6569,6 +6612,11 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
       <small data-fuq-auto-reminder-hint style="grid-column:1/-1;color:#7654C8;font-size:10px;">${isRecharge && autoRechargeDate ? "Automatically set to the recharge expiry date ("+autoRechargeDate+")." : ""}</small>
     </div>
   `;
+  const quickCardSelect = panel.querySelector("[data-fuq-card-id]");
+  quickCardSelect?.addEventListener("change", () => fuqPopulateQuickCardPurchases(panel, quickCardSelect.value, ""));
+  if (isCardTransaction && parsed.subcategory === "Credit Card Refund") {
+    fuqPopulateQuickCardPurchases(panel, quickCardSelect?.value || previous.cardId, previous.cardPurchaseId);
+  }
   const operator = panel.querySelector("[data-fuq-recharge-operator]");
   if (operator) operator.value = previous.operator;
   const reminderToggle = panel.querySelector("[data-fuq-reminder-enabled]");
@@ -6735,6 +6783,19 @@ function fuqQuickSave(sourceId) {
   }
   if (typeof updateTransactionSubcategoryFields === "function") updateTransactionSubcategoryFields();
   if (typeof updateTransactionSelectionVisibility === "function") updateTransactionSelectionVisibility();
+
+  // Feed selected card details into the existing validated card-ledger workflow.
+  if (parsed && parsed.category === "Credit Card") {
+    const selectedCardId = quickOptions?.querySelector("[data-fuq-card-id]")?.value || "";
+    if (!selectedCardId) return alert("Select a credit card for this transaction.");
+    if (el("txCardRecord")) el("txCardRecord").value = selectedCardId;
+    if (parsed.subcategory === "Credit Card Refund") {
+      if (typeof populateTransactionCardPurchases === "function") populateTransactionCardPurchases();
+      const selectedPurchaseId = quickOptions?.querySelector("[data-fuq-card-purchase-id]")?.value || "";
+      if (!selectedPurchaseId) return alert("Select the original credit card purchase for this refund.");
+      if (el("txCardOriginalPurchase")) el("txCardOriginalPurchase").value = selectedPurchaseId;
+    }
+  }
 
   // Quick Add supports one optional reminder for every transaction type.
   // Recharge-specific fields remain conditional on a recharge entry.

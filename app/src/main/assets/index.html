@@ -4959,6 +4959,9 @@ function openHeaderPage(id) {
     }
 }
 
+// The Quick Add shine plays once per app launch, on the first Dashboard visit.
+let fuqQuickAddShinePlayedThisLaunch = false;
+
 function showPage(id, button, fromBack = false) {
 
     const targetPage = el(id);
@@ -4986,6 +4989,16 @@ function showPage(id, button, fromBack = false) {
     targetPage.removeAttribute("aria-hidden");
     targetPage.classList.add("active");
     targetPage.style.setProperty("display", "block", "important");
+
+    if (id === "dashboard" && !fuqQuickAddShinePlayedThisLaunch) {
+        const quickAddCard = el("fuqDashboardQuickAdd");
+        if (quickAddCard) {
+            fuqQuickAddShinePlayedThisLaunch = true;
+            quickAddCard.classList.remove("fuq-quick-add-shine-active");
+            void quickAddCard.offsetWidth;
+            quickAddCard.classList.add("fuq-quick-add-shine-active");
+        }
+    }
 
     // Keep the matching top-bar action highlighted for the active page.
     syncFinUniQHeaderActiveState(id);
@@ -19804,21 +19817,24 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
   -webkit-mask-composite:xor;
   mask-composite:exclude;
   filter:drop-shadow(0 0 3px rgba(48,183,244,.58));
-  opacity:1;
-  animation:fuqQuickAddBorderOrbit 1.25s linear 4,fuqQuickAddBorderFade 5s ease-out forwards;
+  opacity:0;
+  animation:none;
 }
 @keyframes fuqQuickAddBorderOrbit{
   from{--fuqQuickAddAngle:0deg}
   to{--fuqQuickAddAngle:360deg}
 }
 @keyframes fuqQuickAddBorderFade{
-  0%,78%{opacity:1}
-  90%{opacity:.55}
+  0%,75%{opacity:1}
   100%{opacity:0}
 }
+#dashboard #fuqDashboardQuickAdd.fuq-quick-add-shine-active::after{
+  opacity:1;
+  animation:fuqQuickAddBorderOrbit 1.5s linear 2,fuqQuickAddBorderFade 3s ease-out forwards;
+}
 @media(prefers-reduced-motion:reduce){
-  #dashboard #fuqDashboardQuickAdd::after{
-    animation:fuqQuickAddBorderFade 5s ease-out forwards;
+  #dashboard #fuqDashboardQuickAdd.fuq-quick-add-shine-active::after{
+    animation:fuqQuickAddBorderFade 3s ease-out forwards;
   }
 }
 </style>

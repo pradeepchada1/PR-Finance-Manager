@@ -7090,6 +7090,35 @@ function fuqCompactQuickPreview(sourceId, previewId) {
   const text = String(legacyPreview?.textContent || "").trim();
   output.textContent = text;
   output.style.display = text ? "block" : "none";
+
+  // Keep ambiguous-category confirmation visible in both compact Quick Add surfaces.
+  const parsed = fuqQuickParsedMeta;
+  if (parsed?.categoryReview && Array.isArray(parsed.categorySuggestions) && parsed.categorySuggestions.length) {
+    const prompt = document.createElement("div");
+    prompt.style.cssText = "margin-top:9px;padding:9px 10px;border:1px solid #E7B85C;border-radius:10px;background:#FFF8E8;color:#75521A;font-size:12px;line-height:1.45;";
+    prompt.textContent = "Please confirm the suggested category before saving.";
+    const label = document.createElement("label");
+    label.textContent = "Choose category";
+    label.style.cssText = "display:block;margin-top:7px;color:#75521A;font-weight:700;";
+    const select = document.createElement("select");
+    select.style.cssText = "width:100%;margin:5px 0 0;padding:9px;border:1px solid #D9BD80;border-radius:8px;background:#fff;color:#493719;";
+    parsed.categorySuggestions.forEach(name => select.add(new Option(name, name)));
+    select.value = parsed.subcategory || parsed.categorySuggestions[0];
+    select.onchange = () => {
+      fuqSetSmartCategory(select.value);
+      const updatedPreview = document.getElementById("fuqSmartPreview");
+      const textNode = Array.from(output.childNodes).find(node => node.nodeType === 3);
+      if (textNode) textNode.textContent = String(updatedPreview?.textContent || "").trim();
+      prompt.remove();
+      const confirmed = document.createElement("div");
+      confirmed.style.cssText = "margin-top:7px;color:#397A5A;font-size:12px;font-weight:600;";
+      confirmed.textContent = "Category confirmed: " + select.value;
+      output.appendChild(confirmed);
+    };
+    label.appendChild(select);
+    prompt.appendChild(label);
+    output.appendChild(prompt);
+  }
   fuqRenderQuickRechargeFields(sourceId, output);
 }
 
@@ -7222,6 +7251,7 @@ function fuqQuickSave(sourceId) {
   if (smartText.trim() && smartText !== fuqQuickAppliedText) fuqSmartPreview();
   const parsed = fuqQuickParsedMeta;
   if (smartText.trim() && !parsed) return alert("I couldn't understand that entry. Try: tea 30, salary 50000, or recharge 300 84 days validity.");
+  if (parsed?.categoryReview) return alert("Please confirm the suggested category before saving.");
   const amount = Number(document.getElementById("fuqQuickAmount")?.value || 0);
   const description = String(document.getElementById("fuqQuickDescription")?.value || "").trim();
   const type = document.getElementById("fuqQuickAdd")?.dataset.type || "Expense";

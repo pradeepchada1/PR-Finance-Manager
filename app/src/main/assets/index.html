@@ -6328,8 +6328,20 @@ function updateTransactionSelectionVisibility() {
     (!!subcategory && subcategoryOptions.includes(subcategory));
   const ready = categorySelected && subcategoryReady;
   const dateBox = el("txDateBox");
-  const isCardEntry = type === "expense" && category === "Credit Card";
-  if (dateBox) dateBox.style.display = (ready || isCardEntry) ? "block" : "none";
+  // Always expose the transaction date for credit-card activity, including
+  // purchase, payment and refund. Normalize labels to avoid case/spacing
+  // differences between dynamically populated category options.
+  const normalizedCategory = String(category || "").trim().toLowerCase();
+  const isCardEntry = type === "expense" &&
+    (normalizedCategory === "credit card" || normalizedCategory.includes("credit card"));
+  if (dateBox) {
+    dateBox.style.display = (ready || isCardEntry) ? "block" : "none";
+    if (isCardEntry) {
+      dateBox.style.setProperty("display", "block", "important");
+      const dateInput = el("txDate");
+      if (dateInput && !dateInput.value) dateInput.value = today();
+    }
+  }
 
   if (typeof toggleTransactionBillFields === "function") {
     toggleTransactionBillFields();

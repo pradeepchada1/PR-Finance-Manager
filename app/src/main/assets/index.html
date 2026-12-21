@@ -5840,6 +5840,7 @@ function updateTransactionSubcategoryFields() {
   }
 
   populateTransactionLinkedRecords();
+  if (subcategory === "Credit Card Payment") populateTransactionCardCycles();
 
   // Restore original purchase choices for refunds.
   if (subcategory === "Credit Card Refund") {
@@ -5926,9 +5927,14 @@ function updateTransactionLinkedRecordDetails() {
   const cardBox = el("txCardRecordDetails");
 
   if (cardBox) {
-    cardBox.textContent = card
-      ? `Card: ${card.name} | Outstanding: ${money(card.due)} | Limit: ${money(card.limit)} | Due date: ${card.date || "Not set"}`
-      : "";
+    if (!card) cardBox.textContent = "";
+    else {
+      const chosenDate = val("txCardPaymentCycle");
+      const chosenCycle = (card.paymentCycles || []).find(c => String(c.dueDate || "") === String(chosenDate));
+      cardBox.textContent = chosenCycle
+        ? `Card: ${card.name} | Statement remaining: ${money(chosenCycle.remaining ?? chosenCycle.baseDue)} | Cycle due: ${chosenCycle.dueDate}`
+        : `Card: ${card.name} | Outstanding: ${money(card.due)} | Limit: ${money(card.limit)} | Due date: ${card.date || "Not set"}`;
+    }
   }
 
   // LOAN DETAILS
@@ -6172,6 +6178,39 @@ function updateTransactionCategories(
 }
 
  
+function populateTransactionCardCycles() {
+  const select = el("txCardPaymentCycle");
+  if (!select) return;
+  const card = (data.cards || []).find(c => String(c.id) === String(val("txCardRecord")));
+  if (!card) { select.innerHTML = '<option value="">Select statement cycle</option>'; return; }
+  const cycles = Array.isArray(card.paymentCycles) ? card.paymentCycles.slice() : [];
+  cycles.sort((a,b) => String(b.dueDate || "").localeCompare(String(a.dueDate || "")));
+  const current = String(select.value || "");
+  select.innerHTML = "";
+  cycles.forEach(cycle => {
+    const dueDate = String(cycle.dueDate || "");
+    const remaining = Number(cycle.remaining ?? cycle.baseDue ?? 0);
+    const labelDate = dueDate ? new Date(dueDate + "T00:00:00").toLocaleDateString("en-IN",{month:"short",year:"numeric"}) : "Unspecified cycle";
+    select.add(new Option(labelDate + " · Remaining " + money(remaining), dueDate));
+  });
+  if (current && cycles.some(c => String(c.dueDate || "") === current)) select.value = current;
+  else if (cycles.length) select.value = String(cycles[0].dueDate || "");
+}
+function toggleCardRechargeFields() {
+  const box = el("txCardRechargeFields");
+  if (box) box.style.display = el("txCardRechargeEnabled")?.checked ? "block" : "none";
+  updateCardRechargeExpiryPreview();
+}
+function updateCardRechargeExpiryPreview() {
+  const date = val("txDate") || today();
+  const validity = Number(val("txCardRechargeValidity") || 0);
+  const expiry = validity > 0 ? calculateRechargeExpiry(date, validity) : null;
+  const preview = el("txCardRechargeExpiryPreview");
+  if (preview) preview.textContent = expiry
+    ? "Expiry reminder: " + expiry.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})
+    : "Enter validity to calculate the expiry reminder.";
+}
+
 function updateTransactionSelectionVisibility() {
   const type = String(val("txType") || "").toLowerCase();
   const category = val("txCategory");
@@ -6185,8 +6224,8 @@ function updateTransactionSelectionVisibility() {
     (!!subcategory && subcategoryOptions.includes(subcategory));
   const ready = categorySelected && subcategoryReady;
   const dateBox = el("txDateBox");
-
-  if (dateBox) dateBox.style.display = ready ? "block" : "none";
+  const isCardEntry = type === "expense" && category === "Credit Card";
+  if (dateBox) dateBox.style.display = (ready || isCardEntry) ? "block" : "none";
 
   if (typeof toggleTransactionBillFields === "function") {
     toggleTransactionBillFields();
@@ -7488,10 +7527,11 @@ let existingLoanTransactionSnapshot = null;
       }];
     }
 
-    const cycle = card.paymentCycles[
-      card.paymentCycles.length - 1
-    ];
-
+    const selectedCycleDate = subcategory === "Credit Card Payment" ? String(val("txCardPaymentCycle") || "") : "";
+    const cycle = selectedCycleDate
+      ? card.paymentCycles.find(item => String(item.dueDate || "") === selectedCycleDate)
+      : card.paymentCycles[card.paymentCycles.length - 1];
+    if (!cycle) return alert("Select a valid credit-card statement cycle.");
     const cycleDate = String(cycle.dueDate || card.date || date);
 
     if (subcategory === "Credit Card Payment") {
@@ -7543,8 +7583,26 @@ let existingLoanTransactionSnapshot = null;
       record.category = "Shopping";
       record.paymentLinkType = "card_purchase";
       record.paymentLinkId = String(card.id);
-      record.paymentCycleDate = cycleDate;
+      const datedCycles = card.paymentCycles.slice().sort((a,b) => String(a.dueDate || "").localeCompare(String(b.dueDate || "")));
+      const purchaseCycle = datedCycles.find(item => String(item.dueDate || "") >= String(date)) || datedCycles[datedCycles.length - 1];
+      record.paymentCycleDate = String(purchaseCycle?.dueDate || cycleDate);
       record.transactionRole = "card_purchase";
+
+      if (el("txCardRechargeEnabled")?.checked) {
+        const validity = Number(val("txCardRechargeValidity"));
+        const serviceType = val("txCardRechargeService") || "Mobile Recharge";
+        const identifier = val("txCardRechargeIdentifier").trim();
+        const operator = val("txCardRechargeOperator");
+        if (!Number.isInteger(validity) || validity <= 0) return alert("Enter valid recharge validity days.");
+        if (identifier && serviceType === "Mobile Recharge" && !/^\\d{10}$/.test(identifier)) return alert("Enter a valid 10-digit mobile number, or leave it blank.");
+        const expiry = calculateRechargeExpiry(date, validity);
+        if (!expiry) return alert("Unable to calculate recharge expiry.");
+        const expiryDate = [expiry.getFullYear(),String(expiry.getMonth()+1).padStart(2,"0"),String(expiry.getDate()).padStart(2,"0")].join("-");
+        const rechargeId = existing?.rechargeId || uid();
+        rechargeRecord = {id:rechargeId,serviceType,mobile:serviceType === "Mobile Recharge" ? identifier : "",accountNumber:serviceType === "DTH Recharge" ? identifier : "",operator,amount,rechargeDate:date,validity,expiryDate,reminderEnabled:true,status:"active",paymentMethod:"Credit Card",cardId:String(card.id)};
+        record.rechargeId = rechargeId;
+        record.cardRecharge = true;
+      }
     }
 
     else if (subcategory !== "Credit Card Refund") {

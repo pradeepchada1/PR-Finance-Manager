@@ -6454,7 +6454,7 @@ function recalculateBillPayments(bill){
    Number(next.paidAmount||0)===0 &&
    Number(next.amount||0)===amount &&
    String(next.name||"")===String(bill.name||"") &&
-   String(next.category||"")===String(bill.category||"") &&
+   String(next.category||"Other")===String(bill.category||"Other") &&
    String(next.provider||"")===String(bill.provider||"") &&
    String(next.notes||"")===String(bill.notes||"") &&
    Number(next.reminderDays||2)===Number(bill.reminderDays||2) &&
@@ -13375,7 +13375,9 @@ function removeUntouchedNextRecurringBillCycle(bill, previous){
  const nextDate=nextRecurringBillDate(previous.date,previous.frequency,previous.anchorDay);
  if(!nextDate)return false;
  const next=(data.bills||[]).find(item=>item&&item.recurrenceCycle===true&&
-  String(item.recurrenceRootId||item.id)===root&&String(item.date)===nextDate);
+  String(item.recurrenceRootId||item.id)===root&&String(item.date)===nextDate&&
+  String(item.recurrenceGeneratedFromBillId||"")===String(bill.id)&&
+  String(item.recurrenceGeneratedFromDueDate||"")===String(previous.date||""));
  if(!next)return false;
  const hasPayments=(data.transactions||[]).some(t=>t&&t.paymentLinkType==="bill"&&String(t.paymentLinkId)===String(next.id));
  const untouched=

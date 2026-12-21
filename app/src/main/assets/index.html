@@ -3558,7 +3558,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   <div class="tx-entry-section tx-entry-optional">
    <div class="tx-section-title"><span>3</span><div><strong>Date & Reminders</strong><small>Additional details appear only when relevant.</small></div></div>
    <div id="txDateBox" style="display:none;margin-top:12px">
-    <label for="txDate">Transaction Date</label><input id="txDate" type="date">
+    <label for="txDate">Transaction Date</label><input id="txDate" type="date" onchange="updateCardRechargeExpiryPreview()">
    </div>
    <div id="txTrackBillBox" style="display:none;margin-top:12px">
     <label><input type="checkbox" id="txTrackBill" onchange="toggleTransactionBillFields()"> Track as Bill / Set Reminder</label>
@@ -5763,7 +5763,7 @@ function updateTransactionSubcategoryFields() {
       <div class="field">
         <label>Select Credit Card</label>
         <select id="txCardRecord"
-          onchange="populateTransactionCardPurchases();updateTransactionLinkedRecordDetails()">
+          onchange="populateTransactionCardPurchases();populateTransactionCardCycles();updateTransactionLinkedRecordDetails()">
           <option value="">Select Credit Card</option>
         </select>
       </div>
@@ -5780,7 +5780,34 @@ function updateTransactionSubcategoryFields() {
           `
           : ""
       }
-
+      ${subcategory === "Credit Card Payment" ? `
+        <div class="field">
+          <label>Apply Payment To Statement Cycle</label>
+          <select id="txCardPaymentCycle" onchange="updateTransactionLinkedRecordDetails()">
+            <option value="">Latest statement cycle</option>
+          </select>
+          <small class="notice">Choose an older statement to record a previous-month payment.</small>
+        </div>
+      ` : ""}
+      ${subcategory === "Credit Card Purchase" ? `
+        <div class="field" style="padding:10px;border:1px solid #E4DCEE;border-radius:10px;background:#FAF8FD">
+          <label style="display:flex;align-items:center;gap:8px;color:#49316F!important">
+            <input id="txCardRechargeEnabled" type="checkbox" style="width:17px;height:17px;margin:0" onchange="toggleCardRechargeFields()">
+            This card purchase is a mobile / DTH recharge
+          </label>
+          <div id="txCardRechargeFields" style="display:none;margin-top:9px">
+            <label for="txCardRechargeService">Recharge type</label>
+            <select id="txCardRechargeService"><option value="Mobile Recharge">Mobile Recharge</option><option value="DTH Recharge">DTH Recharge</option><option value="Data Pack">Data Pack</option></select>
+            <label for="txCardRechargeOperator">Operator</label>
+            <select id="txCardRechargeOperator"><option value="">Select Operator</option><option>Jio</option><option>Airtel</option><option>Vi</option><option>BSNL</option><option>Tata Play</option><option>Other</option></select>
+            <label for="txCardRechargeIdentifier">Mobile / DTH account number (optional)</label>
+            <input id="txCardRechargeIdentifier" type="text" placeholder="Enter mobile or account number">
+            <label for="txCardRechargeValidity">Validity (days)</label>
+            <input id="txCardRechargeValidity" type="number" min="1" step="1" value="84" oninput="updateCardRechargeExpiryPreview()">
+            <p id="txCardRechargeExpiryPreview" class="notice">Expiry reminder date will be calculated from the transaction date.</p>
+          </div>
+        </div>
+      ` : ""}
       <p id="txCardRecordDetails"></p>
     `;
   }

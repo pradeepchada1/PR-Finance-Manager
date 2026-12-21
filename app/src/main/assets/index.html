@@ -13707,61 +13707,75 @@ function renderBills(){
  }
  
 
-function scheduleBillReminder(bill){
-
- // Keep automatic bill recording alarm in sync.
- scheduleBillAutoPayment(bill);
-
- if(
-  Number(bill.paidAmount||0)>=Number(bill.amount||0) &&
-  Number(bill.amount||0)>0
- ){
-  cancelBillReminder(bill);
-  return;
- }
-
- if(!window.FinUniQNotifications||!bill.id)return;
-
+function getBillReminderNotificationIds(bill){
+ if(!bill||!bill.id)return null;
  let hash=0;
  const key="bill-"+bill.id;
-
  for(let i=0;i<key.length;i++){
   hash=((hash<<5)-hash+key.charCodeAt(i))|0;
  }
-
  const baseId=(hash&0x3fffffff)||1;
- const reminderId=baseId*2;
- const dueId=baseId*2+1;
+ return {advance:baseId*2,due:baseId*2+1,overdue:baseId*2+2};
+}
 
- FinUniQNotifications.cancelNotification(reminderId);
- FinUniQNotifications.cancelNotification(dueId);
+function getBillLocalDateTime(dateKey,hour=9,minute=0){
+ if(typeof dateKey!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateKey))return null;
+ const [year,month,day]=dateKey.split("-").map(Number);
+ const date=new Date(year,month-1,day,hour,minute,0,0);
+ if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day)return null;
+ return date;
+}
 
- if(!bill.date)return;
-
- const due=new Date(bill.date+"T09:00:00");
-
+function scheduleBillReminder(bill){
+ // Keep the automatic-payment alarm in sync with the same bill state.
+ scheduleBillAutoPayment(bill);
+ const ids=getBillReminderNotificationIds(bill);
+ if(!ids||!window.FinUniQNotifications)return;
+ // Replace all three stable IDs before scheduling. This makes repeated saves,
+ // edits and app-start synchronization idempotent instead of stacking alerts.
+ [ids.advance,ids.due,ids.overdue].forEach(id=>FinUniQNotifications.cancelNotification(id));
+ const amount=Math.max(0,Number(bill.amount)||0);
+ const paid=Math.max(0,Number(bill.paidAmount)||0);
+ const remaining=Math.max(0,amount-paid);
+ if(!Number.isFinite(amount)||remaining<=0||amount<=0)return;
+ const due=getBillLocalDateTime(String(bill.date||""));
+ if(!due)return;
+ const now=Date.now();
+ const dueKey=String(bill.date);
+ const todayKey=today();
  const advanceDays=Math.max(1,Math.min(14,Number(bill.reminderDays||2)));
- const advanceReminder=new Date(due);
- advanceReminder.setDate(advanceReminder.getDate()-advanceDays);
- if(advanceReminder.getTime()>Date.now()){
+ const advance=new Date(due);
+ advance.setDate(advance.getDate()-advanceDays);
+ if(dueKey>todayKey&&advance.getTime()>now){
   FinUniQNotifications.scheduleNotification(
-   reminderId,
+   ids.advance,
    "Fin UniQ Bill Reminder",
-   bill.name+" bill of ₹"+
-   Number(bill.amount).toLocaleString("en-IN")+
-   " is due in "+advanceDays+" day"+(advanceDays===1?"":"s")+".",
-   advanceReminder.getTime()
+   String(bill.name||"Bill")+" · ₹"+remaining.toLocaleString("en-IN")+
+   " remaining, due in "+advanceDays+" day"+(advanceDays===1?"":"s")+".",
+   advance.getTime()
   );
  }
-
- if(due.getTime()>Date.now()){
+ if(dueKey===todayKey){
+  const dueAlertTime=due.getTime()>now?due.getTime():now+60000;
   FinUniQNotifications.scheduleNotification(
-   dueId,
+   ids.due,
    "Fin UniQ Bill Due Today",
-   bill.name+" bill of ₹"+
-   Number(bill.amount).toLocaleString("en-IN")+
-   " is due today.",
-   due.getTime()
+   String(bill.name||"Bill")+" · ₹"+remaining.toLocaleString("en-IN")+" remaining is due today.",
+   dueAlertTime
+  );
+  return;
+ }
+ if(dueKey<todayKey){
+  const overdueDays=Math.max(1,Math.floor((getBillLocalDateTime(todayKey).getTime()-getBillLocalDateTime(dueKey).getTime())/86400000));
+  const nextReminder=new Date();
+  nextReminder.setHours(9,0,0,0);
+  if(nextReminder.getTime()<=now)nextReminder.setDate(nextReminder.getDate()+1);
+  FinUniQNotifications.scheduleNotification(
+   ids.overdue,
+   "Fin UniQ Overdue Bill",
+   String(bill.name||"Bill")+" is "+overdueDays+" day"+(overdueDays===1?"":"s")+
+   " overdue. ₹"+remaining.toLocaleString("en-IN")+" remains unpaid.",
+   nextReminder.getTime()
   );
  }
 }
@@ -15195,19 +15209,9 @@ function renderFinUniQPaymentCalendarV13(){
 }
 
 function cancelBillReminder(bill){
- if(!window.FinUniQNotifications||!bill.id)return;
-
- let hash=0;
- const key="bill-"+bill.id;
-
- for(let i=0;i<key.length;i++){
-  hash=((hash<<5)-hash+key.charCodeAt(i))|0;
- }
-
- const baseId=(hash&0x3fffffff)||1;
-
- FinUniQNotifications.cancelNotification(baseId*2);
- FinUniQNotifications.cancelNotification(baseId*2+1);
+ const ids=getBillReminderNotificationIds(bill);
+ if(!ids||!window.FinUniQNotifications)return;
+ [ids.advance,ids.due,ids.overdue].forEach(id=>FinUniQNotifications.cancelNotification(id));
 }
 
 function syncTransactionBillReminder(transaction, trackBill, dueDate) {

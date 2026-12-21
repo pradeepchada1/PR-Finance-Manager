@@ -3992,6 +3992,13 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   <input id="billProvider" placeholder="e.g. TSSPDCL / Consumer number">
   <label>Notes (optional)</label>
   <input id="billNotes" placeholder="Any details to remember">
+  <label>Repeat bill</label>
+  <select id="billRecurrence">
+   <option value="none">One-time bill</option><option value="weekly">Weekly</option>
+   <option value="fortnightly">Every 2 weeks</option><option value="monthly">Monthly</option>
+   <option value="quarterly">Quarterly</option><option value="yearly">Yearly</option>
+  </select>
+  <small class="muted" style="display:block;margin:4px 0 10px;">The next cycle is created after this bill is fully paid. No payment is made automatically.</small>
   <label>Advance reminder</label>
   <select id="billReminderDays">
    <option value="1">1 day before</option><option value="2" selected>2 days before</option>
@@ -6406,18 +6413,61 @@ function recalculateCardPayments(card){
 
 function recalculateBillPayments(bill){
  if(!bill || !bill.id) return;
-
- const payments=(data.transactions||[]).filter(t=>
-  t &&
-  t.paymentLinkType==="bill" &&
-  String(t.paymentLinkId)===String(bill.id)
- );
-
- bill.paidAmount=Number(
-  payments.reduce((sum,t)=>sum+Number(t.amount||0),0).toFixed(2)
- );
-
+ const payments=(data.transactions||[]).filter(t=>t && t.paymentLinkType==="bill" && String(t.paymentLinkId)===String(bill.id));
+ bill.paidAmount=Number(payments.reduce((sum,t)=>sum+Number(t.amount||0),0).toFixed(2));
  bill.isPaid=bill.paidAmount>=Number(bill.amount||0);
+ if(bill.isPaid && bill.recurrenceFrequency && bill.recurrenceFrequency!=="none") ensureNextRecurringBillCycle(bill);
+}
+
+function nextRecurringBillDate(dateString,frequency,anchorDay){
+ const parts=String(dateString||"").split("-").map(Number);
+ if(parts.length!==3||!parts.every(Number.isInteger))return "";
+ const [year,month,day]=parts,base=new Date(year,month-1,day);
+ if(base.getFullYear()!==year||base.getMonth()!==month-1||base.getDate()!==day)return "";
+ const anchor=Math.max(1,Math.min(31,Number(anchorDay)||day));
+ if(frequency==="weekly")base.setDate(base.getDate()+7);
+ else if(frequency==="fortnightly")base.setDate(base.getDate()+14);
+ else if(["monthly","quarterly","yearly"].includes(frequency)){
+  base.setDate(1);base.setMonth(base.getMonth()+(frequency==="monthly"?1:frequency==="quarterly"?3:12));
+  base.setDate(Math.min(anchor,new Date(base.getFullYear(),base.getMonth()+1,0).getDate()));
+ }else return "";
+ return [base.getFullYear(),String(base.getMonth()+1).padStart(2,"0"),String(base.getDate()).padStart(2,"0")].join("-");
+}
+
+function ensureNextRecurringBillCycle(bill){
+ if(!bill||!bill.id||!bill.recurrenceFrequency||bill.recurrenceFrequency==="none")return null;
+ const nextDate=nextRecurringBillDate(bill.date,bill.recurrenceFrequency,bill.recurrenceAnchorDay);
+ if(!nextDate)return null;
+ if(!Array.isArray(data.bills))data.bills=[];
+ const root=String(bill.recurrenceRootId||bill.id);
+ const existing=data.bills.find(item=>item&&String(item.recurrenceRootId||item.id)===root&&String(item.date)===nextDate);
+ if(existing)return existing;
+ const next={id:uid(),name:bill.name,amount:Number(bill.amount),date:nextDate,paidAmount:0,isPaid:false,autoPayEnabled:false,category:bill.category||"Other",provider:bill.provider||"",notes:bill.notes||"",reminderDays:Number(bill.reminderDays||2),recurrenceFrequency:bill.recurrenceFrequency,recurrenceRootId:root,recurrenceAnchorDay:Number(bill.recurrenceAnchorDay)||Number(String(bill.date).slice(-2)),recurrenceCycle:true};
+ FinUniQUpsertCentralRecord("bills",next);
+ scheduleBillReminder(next);
+ return next;
+}
+
+function recordBillPayment(id){
+ const bill=(data.bills||[]).find(item=>item&&String(item.id)===String(id));
+ if(!bill)return alert("Bill not found.");
+ const remaining=Math.max(0,Number(bill.amount||0)-Number(bill.paidAmount||0));
+ if(remaining<=0)return alert("This bill is already fully paid.");
+ cancelTransactionEdit();
+ showPage("transactions");
+ el("txName").value=bill.name||"Bill payment";
+ el("txAmount").value=remaining.toFixed(2);
+ el("txDate").value=today();
+ el("txType").value="Expense";
+ updateTransactionCategories("Bill");
+ updateTransactionSubcategories();
+ updateTransactionSubcategoryFields();
+ updateTransactionSelectionVisibility();
+ populateTransactionLinkedRecords();
+ if(el("txBillRecord"))el("txBillRecord").value=String(bill.id);
+ updateTransactionLinkedRecordDetails();
+ if(el("txDateBox"))el("txDateBox").style.display="block";
+ window.scrollTo(0,0);
 }
  
 
@@ -13279,6 +13329,7 @@ function saveBill(){
  const provider = val("billProvider").trim();
  const notes = val("billNotes").trim();
  const reminderDays = Math.max(1,Math.min(14,Number(val("billReminderDays")||2)));
+ const recurrenceFrequency = val("billRecurrence") || "none";
 
  if(!name) return alert("Enter bill name.");
  if(!Number.isFinite(amount) || amount <= 0){
@@ -13326,6 +13377,9 @@ function saveBill(){
   bill.provider = provider;
   bill.notes = notes;
   bill.reminderDays = reminderDays;
+  bill.recurrenceFrequency = recurrenceFrequency;
+  bill.recurrenceRootId = bill.recurrenceRootId || String(bill.id);
+  bill.recurrenceAnchorDay = bill.recurrenceAnchorDay || dueDay;
 
   FinUniQUpsertCentralRecord("bills",{
    ...bill
@@ -13351,8 +13405,11 @@ function saveBill(){
    category,
    provider,
    notes,
-   reminderDays
+   reminderDays,
+   recurrenceFrequency,
+   recurrenceAnchorDay: dueDay
   };
+  bill.recurrenceRootId = String(bill.id);
 
   FinUniQUpsertCentralRecord("bills",bill);
 
@@ -13370,6 +13427,7 @@ function saveBill(){
  el("billProvider").value = "";
  el("billNotes").value = "";
  el("billReminderDays").value = "2";
+ el("billRecurrence").value = "none";
 
  el("billSaveButton").textContent = "Save Bill";
  el("billCancelButton").style.display = "none";
@@ -13402,6 +13460,7 @@ function editBill(id){
  el("billProvider").value = b.provider || "";
  el("billNotes").value = b.notes || "";
  el("billReminderDays").value = String(b.reminderDays || 2);
+ el("billRecurrence").value = b.recurrenceFrequency || "none";
 
  el("billSaveButton").textContent = "Update Bill";
  el("billCancelButton").style.display = "inline-block";
@@ -13417,6 +13476,11 @@ function cancelBillEdit(){
  el("billAmount").value = "";
  el("billDate").value = "";
  el("billAutoPayEnabled").checked = false;
+ el("billCategory").value = "Utilities";
+ el("billProvider").value = "";
+ el("billNotes").value = "";
+ el("billReminderDays").value = "2";
+ el("billRecurrence").value = "none";
 
  el("billSaveButton").textContent = "Save Bill";
  el("billCancelButton").style.display = "none";
@@ -13492,9 +13556,11 @@ function renderBills(){
     ${b.provider?'<div class="fuq-bill-managed">Provider: '+safe(b.provider)+'</div>':""}
     ${b.notes?'<div class="fuq-bill-managed">'+safe(b.notes)+'</div>':""}
     ${renderLinkedTransactionHistory("Bill Transaction History",getBillLinkedTransactions(b),"bill")}
+    ${b.recurrenceFrequency && b.recurrenceFrequency!=="none" ? '<div class="fuq-bill-managed">Recurring · '+safe(b.recurrenceFrequency)+'</div>' : ""}
     ${b.isRechargeExpiry
       ? '<div class="fuq-bill-managed">Recharge renewal · Managed in Recharge Manager</div>'
       : `<div class="fuq-bill-actions">
+       ${remaining>0?'<button class="fuq-bill-edit" onclick="recordBillPayment(\''+safe(b.id)+'\')">Record Payment</button>':""}
        <button class="fuq-bill-edit" onclick="editBill('${safe(b.id)}')">Edit Bill</button>
        <button class="fuq-bill-delete" onclick="deleteItem('bills','${safe(b.id)}')">Delete</button>
       </div>`}

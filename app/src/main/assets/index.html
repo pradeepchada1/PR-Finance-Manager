@@ -6331,14 +6331,22 @@ function updateTransactionSelectionVisibility() {
     (!!subcategory && subcategoryOptions.includes(subcategory));
   const ready = categorySelected && subcategoryReady;
   const dateBox = el("txDateBox");
-  // Always expose the transaction date for credit-card activity, including
-  // purchase, payment and refund. Normalize labels to avoid case/spacing
-  // differences between dynamically populated category options.
+  // The compact layout hides the PARENT .tx-entry-optional with
+  // display:none!important. Showing only #txDateBox cannot reveal a child
+  // of that hidden parent, which caused the repeated credit-card date bug.
   const normalizedCategory = String(category || "").trim().toLowerCase();
-  const isCardEntry = type === "expense" &&
-    (normalizedCategory === "credit card" || normalizedCategory.includes("credit card"));
+  const isCardEntry = type === "expense" && normalizedCategory.includes("credit card");
+  const optionalSection = dateBox?.closest(".tx-entry-optional");
+  const isEditing = !!editingTransactionId;
+  if (optionalSection) {
+    if (isCardEntry || isEditing) {
+      optionalSection.style.setProperty("display", "block", "important");
+    } else {
+      optionalSection.style.removeProperty("display");
+    }
+  }
   if (dateBox) {
-    dateBox.style.display = (ready || isCardEntry) ? "block" : "none";
+    dateBox.style.display = (ready || isCardEntry || isEditing) ? "block" : "none";
     if (isCardEntry) {
       dateBox.style.setProperty("display", "block", "important");
       const dateInput = el("txDate");

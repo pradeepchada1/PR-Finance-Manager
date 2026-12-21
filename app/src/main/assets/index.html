@@ -13486,7 +13486,7 @@ function removeUntouchedNextRecurringBillCycle(bill, previous){
  const untouched=
   !hasPayments&&Number(next.paidAmount||0)===0&&
   String(next.name||"")===String(previous.name||"")&&
-  Number(next.amount||0)===Number(previous.amount||0)&&
+  (previous.variableAmount===true ? next.amountPending===true : Number(next.amount||0)===Number(previous.amount||0))&&
   String(next.category||"")===String(previous.category||"")&&
   String(next.provider||"")===String(previous.provider||"")&&
   String(next.notes||"")===String(previous.notes||"")&&
@@ -13551,6 +13551,7 @@ function saveBill(){
    anchorDay: bill.recurrenceAnchorDay || Number(String(bill.date||"").slice(-2)),
    name: bill.name,
    amount: bill.amount,
+   variableAmount: bill.amountType==="variable"||bill.variableAmount===true,
    category: bill.category || "Other",
    provider: bill.provider || "",
    notes: bill.notes || "",

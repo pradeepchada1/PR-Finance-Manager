@@ -4023,8 +4023,13 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    onclick="cancelBillEdit()" style="display:none">Cancel</button>
  </div>
 
+ <div class="card fuq-bill-dashboard" id="fuqBillDashboard">
+  <div class="fuq-bill-dashboard-head"><div><h3>Bill Status Overview</h3><small>Track upcoming payments and outstanding dues</small></div><strong id="fuqBillOutstandingTotal">₹0</strong></div>
+  <div class="fuq-bill-dashboard-grid" id="fuqBillStatusGrid"></div>
+  <button type="button" class="fuq-bill-filter-reset" onclick="setBillStatusFilter('all')">Show all bills</button>
+ </div>
  <div class="card">
-  <h3>Your Bills</h3>
+  <h3>Your Bills <small id="fuqBillListCount" class="muted"></small></h3>
   <div id="billList"></div>
  </div>
 </section>
@@ -13584,6 +13589,34 @@ function cancelBillEdit(){
 }
 
 
+let fuqBillStatusFilter="all";
+function getBillStatus(bill,now=today()){
+ const amount=Math.max(0,Number(bill&&bill.amount)||0);
+ const paid=Math.max(0,Number(bill&&bill.paidAmount)||0);
+ const remaining=Math.max(0,amount-paid);
+ if(amount>0&&remaining<=0)return "paid";
+ const due=String(bill&&bill.date||"");
+ if(/^\\d{4}-\\d{2}-\\d{2}$/.test(due)&&due<now)return "overdue";
+ if(due===now)return "today";
+ if(paid>0)return "partial";
+ return "upcoming";
+}
+function renderBillStatusDashboard(){
+ const grid=el("fuqBillStatusGrid");if(!grid)return;
+ const bills=Array.isArray(data.bills)?data.bills:[];
+ const totals={overdue:0,today:0,upcoming:0,partial:0,paid:0};
+ const counts={overdue:0,today:0,upcoming:0,partial:0,paid:0};
+ bills.forEach(b=>{const status=getBillStatus(b);counts[status]++;if(status!=="paid")totals[status]+=Math.max(0,(Number(b.amount)||0)-(Number(b.paidAmount)||0));});
+ const outstanding=Object.values(totals).reduce((a,b)=>a+b,0);
+ const total=el("fuqBillOutstandingTotal");if(total)total.textContent=money(outstanding);
+ const items=[["overdue","Overdue"],["today","Due Today"],["upcoming","Upcoming"],["partial","Partially Paid"],["paid","Paid"]];
+ grid.innerHTML=items.map(([key,label])=>'<button type="button" class="fuq-bill-status-tile '+key+(fuqBillStatusFilter===key?' active':'')+'" onclick="setBillStatusFilter(\''+key+'\')"><small>'+label+'</small><strong>'+counts[key]+'</strong><small>'+(key==="paid"?"Completed":money(totals[key])+" outstanding")+'</small></button>').join("");
+}
+function setBillStatusFilter(status){
+ fuqBillStatusFilter=["all","overdue","today","upcoming","partial","paid"].includes(status)?status:"all";
+ renderBills();
+}
+
 function renderBills(){
  const box=el("billList");
  if(!box) return;
@@ -13597,12 +13630,19 @@ function renderBills(){
   }
  });
 
+ renderBillStatusDashboard();
+ const visibleBills=fuqBillStatusFilter==="all"?data.bills:data.bills.filter(b=>getBillStatus(b)===fuqBillStatusFilter);
+ const countLabel=el("fuqBillListCount");if(countLabel)countLabel.textContent="("+visibleBills.length+")";
  if(!data.bills.length){
   box.innerHTML='<div class="empty">No bills added yet.</div>';
   return;
  }
+ if(!visibleBills.length){
+  box.innerHTML='<div class="empty">No bills in this status.</div>';
+  return;
+ }
 
- box.innerHTML=data.bills.map(b=>{
+ box.innerHTML=visibleBills.map(b=>{
   const amount=Number(b.amount||0);
   const paid=Number(b.paidAmount||0);
   const remaining=Math.max(0,amount-paid);
@@ -20551,6 +20591,22 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
   row-gap:1px!important;
 }
 </style>
+<style id="fuq-bill-status-dashboard">
+#fuqBillDashboard{padding:14px!important}
+#fuqBillDashboard .fuq-bill-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#fuqBillDashboard .fuq-bill-dashboard-head h3{margin:0 0 4px!important}
+#fuqBillDashboard .fuq-bill-dashboard-head small{color:#747D95;font-size:11px}
+#fuqBillOutstandingTotal{font-size:17px;color:#D95370;white-space:nowrap}
+.fuq-bill-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fuq-bill-status-tile{border:1px solid #E6E0EF;border-radius:12px;background:#FAF8FE;padding:10px;text-align:left;color:#172443;min-width:0}
+.fuq-bill-status-tile strong{display:block;font-size:18px;margin:5px 0 2px}
+.fuq-bill-status-tile small{display:block;color:#747D95;font-size:10px}
+.fuq-bill-status-tile.active{border:2px solid #7654C8;background:#F1EBFC;padding:9px}
+.fuq-bill-status-tile.overdue strong{color:#D95370}.fuq-bill-status-tile.partial strong{color:#B47A1B}.fuq-bill-status-tile.paid strong{color:#299B70}
+.fuq-bill-filter-reset{margin-top:10px;border:0;background:transparent;color:#7654C8;font-size:11px;font-weight:700;padding:5px 0}
+@media(min-width:560px){.fuq-bill-dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+
 
 </body>
 </html>

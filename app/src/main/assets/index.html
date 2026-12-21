@@ -6829,7 +6829,7 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
       ${parsed.recurrenceFrequency ? "Remind me before the next payment (one-time reminder)" : "Set an optional reminder for this entry"}
     </label>
     <div data-fuq-reminder-fields style="grid-column:1/-1;display:${previous.reminder ? "grid" : "none"};grid-template-columns:1fr 1fr;gap:8px;">
-      <label style="display:grid;gap:4px;font-size:11px;color:#514765;">${isRecharge && autoRechargeDate ? "Reminder date · automatic" : "${parsed.recurrenceFrequency ? "Next payment reminder date" : "Reminder date"}"}
+      <label style="display:grid;gap:4px;font-size:11px;color:#514765;">${isRecharge && autoRechargeDate ? "Reminder date · automatic" : (parsed.recurrenceFrequency ? "Next payment reminder date" : "Reminder date")}
         <input data-fuq-reminder-date type="date" value="${String(isRecharge && autoRechargeDate ? autoRechargeDate : previous.reminderDate).replace(/"/g,"&quot;")}" ${isRecharge && autoRechargeDate ? "readonly" : ""} style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
       </label>
       <label style="display:grid;gap:4px;font-size:11px;color:#514765;">Reminder time

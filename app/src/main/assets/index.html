@@ -6538,8 +6538,21 @@ function ensureNextRecurringBillCycle(bill){
  if(!Array.isArray(data.bills))data.bills=[];
  const root=String(bill.recurrenceRootId||bill.id);
  const existing=data.bills.find(item=>item&&String(item.recurrenceRootId||item.id)===root&&String(item.date)===nextDate);
- if(existing)return existing;
  const variable=bill.amountType==="variable"||bill.variableAmount===true;
+ if(existing){
+  if(variable&&existing.recurrenceCycle===true&&
+   String(existing.recurrenceGeneratedFromBillId||"")===String(bill.id)&&
+   existing.amountPending!==true&&Number(existing.paidAmount||0)===0&&
+   Number(existing.amount||0)===Number(bill.amount||0)&&
+   !(data.transactions||[]).some(t=>t&&t.paymentLinkType==="bill"&&String(t.paymentLinkId)===String(existing.id))){
+   existing.amount=0;existing.remainingAmount=0;existing.amountPending=true;
+   existing.amountType="variable";existing.variableAmount=true;existing.paymentStatus="amount_pending";
+   existing.autoPayEnabled=false;
+   FinUniQUpsertCentralRecord("bills",{...existing});
+   scheduleBillReminder(existing);
+  }
+  return existing;
+ }
  const next={id:uid(),name:bill.name,amount:variable?0:Number(bill.amount),amountPending:variable,amountType:variable?"variable":"fixed",variableAmount:variable,date:nextDate,paidAmount:0,remainingAmount:variable?0:Number(bill.amount),isPaid:false,paymentStatus:variable?"amount_pending":"unpaid",autoPayEnabled:false,category:bill.category||"Other",provider:bill.provider||"",notes:bill.notes||"",reminderDays:Number(bill.reminderDays||2),recurrenceFrequency:bill.recurrenceFrequency,recurrenceRootId:root,recurrenceAnchorDay:Number(bill.recurrenceAnchorDay)||Number(String(bill.date).slice(-2)),recurrenceCycle:true,recurrenceGeneratedFromBillId:String(bill.id),recurrenceGeneratedFromDueDate:String(bill.date)};
  FinUniQUpsertCentralRecord("bills",next);
  scheduleBillReminder(next);

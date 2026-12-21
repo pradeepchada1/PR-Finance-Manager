@@ -3975,8 +3975,11 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   <label>Bill Name</label>
   <input id="billName" placeholder="Electricity Bill">
 
+  <label>Amount type</label>
+  <select id="billAmountType" onchange="updateBillAmountMode()"><option value="fixed">Fixed amount</option><option value="variable">Variable amount</option></select>
   <label>Bill Amount (₹)</label>
-  <input id="billAmount" type="number" step="0.01" inputmode="decimal">
+  <input id="billAmount" type="number" step="0.01" inputmode="decimal" placeholder="Enter current bill amount">
+  <small id="billAmountModeHint" class="muted" style="display:block;margin:4px 0 10px;">For fixed bills, enter the amount expected each cycle.</small>
 
     <label>Due Date</label>
   <input id="billDate" type="date">
@@ -6536,7 +6539,8 @@ function ensureNextRecurringBillCycle(bill){
  const root=String(bill.recurrenceRootId||bill.id);
  const existing=data.bills.find(item=>item&&String(item.recurrenceRootId||item.id)===root&&String(item.date)===nextDate);
  if(existing)return existing;
- const next={id:uid(),name:bill.name,amount:Number(bill.amount),date:nextDate,paidAmount:0,remainingAmount:Number(bill.amount),isPaid:false,paymentStatus:"unpaid",autoPayEnabled:false,category:bill.category||"Other",provider:bill.provider||"",notes:bill.notes||"",reminderDays:Number(bill.reminderDays||2),recurrenceFrequency:bill.recurrenceFrequency,recurrenceRootId:root,recurrenceAnchorDay:Number(bill.recurrenceAnchorDay)||Number(String(bill.date).slice(-2)),recurrenceCycle:true,recurrenceGeneratedFromBillId:String(bill.id),recurrenceGeneratedFromDueDate:String(bill.date)};
+ const variable=bill.amountType==="variable"||bill.variableAmount===true;
+ const next={id:uid(),name:bill.name,amount:variable?0:Number(bill.amount),amountPending:variable,amountType:variable?"variable":"fixed",variableAmount:variable,date:nextDate,paidAmount:0,remainingAmount:variable?0:Number(bill.amount),isPaid:false,paymentStatus:variable?"amount_pending":"unpaid",autoPayEnabled:false,category:bill.category||"Other",provider:bill.provider||"",notes:bill.notes||"",reminderDays:Number(bill.reminderDays||2),recurrenceFrequency:bill.recurrenceFrequency,recurrenceRootId:root,recurrenceAnchorDay:Number(bill.recurrenceAnchorDay)||Number(String(bill.date).slice(-2)),recurrenceCycle:true,recurrenceGeneratedFromBillId:String(bill.id),recurrenceGeneratedFromDueDate:String(bill.date)};
  FinUniQUpsertCentralRecord("bills",next);
  scheduleBillReminder(next);
  return next;
@@ -6545,6 +6549,7 @@ function ensureNextRecurringBillCycle(bill){
 function recordBillPayment(id){
  const bill=(data.bills||[]).find(item=>item&&String(item.id)===String(id));
  if(!bill)return alert("Bill not found.");
+ if(bill.amountPending)return alert("Enter the actual bill amount before recording a payment.");
  const remaining=Math.max(0,Number(bill.amount||0)-Number(bill.paidAmount||0));
  if(remaining<=0)return alert("This bill is already fully paid.");
  cancelTransactionEdit();
@@ -13498,7 +13503,10 @@ function removeUntouchedNextRecurringBillCycle(bill, previous){
 function saveBill(){
 
  const name = val("billName").trim();
- const amount = num("billAmount");
+ const amountType = val("billAmountType") || "fixed";
+ const amountInput = val("billAmount").trim();
+ const amount = amountInput==="" ? 0 : Number(amountInput);
+ const amountPending = amountType==="variable" && amountInput==="";
  const date = val("billDate");
  const autoPayEnabled = el("billAutoPayEnabled").checked;
  const category = val("billCategory") || "Other";
@@ -13508,7 +13516,7 @@ function saveBill(){
  const recurrenceFrequency = val("billRecurrence") || "none";
 
  if(!name) return alert("Enter bill name.");
- if(!Number.isFinite(amount) || amount <= 0){
+ if(!amountPending && (!Number.isFinite(amount) || amount <= 0)){
   return alert("Enter a valid bill amount.");
  }
  if(!date) return alert("Select bill due date.");
@@ -13549,7 +13557,7 @@ function saveBill(){
    reminderDays: Number(bill.reminderDays || 2)
   };
 
-  if(amount < paid){
+  if(!amountPending && amount < paid){
    return alert(
     "Bill amount cannot be lower than payments already recorded (₹" +
     paid.toLocaleString("en-IN") + ")."
@@ -13557,9 +13565,14 @@ function saveBill(){
   }
 
   bill.name = name;
-  bill.amount = amount;
+  bill.amount = amountPending ? 0 : amount;
+  bill.amountType = amountType;
+  bill.variableAmount = amountType==="variable";
+  bill.amountPending = amountPending;
+  bill.remainingAmount = amountPending ? 0 : Math.max(0,amount-paid);
+  bill.paymentStatus = amountPending ? "amount_pending" : (paid>=amount?"paid":paid>0?"partial":"unpaid");
   bill.date = date;
-  bill.autoPayEnabled = autoPayEnabled;
+  bill.autoPayEnabled = amountPending || amountType==="variable" ? false : autoPayEnabled;
   bill.category = category;
   bill.provider = provider;
   bill.notes = notes;
@@ -13580,7 +13593,7 @@ function saveBill(){
    ...bill
   });
 
-  recalculateBillPayments(bill);
+  if(!amountPending) recalculateBillPayments(bill);
   scheduleBillReminder(bill);
 
   editingBillId = null;
@@ -13592,11 +13605,16 @@ function saveBill(){
   const bill = {
    id: uid(),
    name,
-   amount,
+   amount: amountPending ? 0 : amount,
+   amountType,
+   variableAmount: amountType==="variable",
+   amountPending,
+   remainingAmount: amountPending ? 0 : amount,
+   paymentStatus: amountPending ? "amount_pending" : "unpaid",
    date,
    paidAmount: 0,
    isPaid: false,
-   autoPayEnabled,
+   autoPayEnabled: amountPending || amountType==="variable" ? false : autoPayEnabled,
    category,
    provider,
    notes,
@@ -13608,14 +13626,16 @@ function saveBill(){
 
   FinUniQUpsertCentralRecord("bills",bill);
 
-  recalculateBillPayments(bill);
+  if(!amountPending) recalculateBillPayments(bill);
   scheduleBillReminder(bill);
 
-  alert("Bill saved.");
+  alert(amountPending ? "Variable bill reminder saved. Enter the actual amount when the bill arrives." : "Bill saved.");
  }
 
  el("billName").value = "";
  el("billAmount").value = "";
+ if(el("billAmountType"))el("billAmountType").value = "fixed";
+ updateBillAmountMode();
  el("billDate").value = "";
  el("billAutoPayEnabled").checked = false;
  el("billCategory").value = "Utilities";
@@ -13630,6 +13650,29 @@ function saveBill(){
  save();
 }
 
+function updateBillAmountMode(){
+ const variable=val("billAmountType")==="variable";
+ const hint=el("billAmountModeHint");
+ const amount=el("billAmount");
+ if(hint)hint.textContent=variable?"Variable bills: leave blank if the next bill amount is not known. Enter the actual amount when it arrives.":"Fixed bills: enter the amount expected each cycle.";
+ if(amount)amount.placeholder=variable?"Actual amount (optional until bill arrives)":"Expected bill amount";
+ if(variable&&el("billAutoPayEnabled")){el("billAutoPayEnabled").checked=false;el("billAutoPayEnabled").disabled=true;}
+ else if(el("billAutoPayEnabled"))el("billAutoPayEnabled").disabled=false;
+}
+function setVariableBillAmount(id){
+ const bill=(data.bills||[]).find(item=>item&&String(item.id)===String(id));
+ if(!bill)return alert("Bill not found.");
+ const raw=prompt("Enter the actual amount for "+(bill.name||"this bill")+" (₹):");
+ if(raw===null)return;
+ const amount=Number(String(raw).replace(/,/g,"").replace(/[₹\s]/g,""));
+ if(!Number.isFinite(amount)||amount<=0)return alert("Enter a valid bill amount greater than zero.");
+ if(Number(bill.paidAmount||0)>amount)return alert("The amount cannot be lower than payments already recorded.");
+ bill.amount=Number(amount.toFixed(2));bill.amountPending=false;bill.amountType="variable";bill.variableAmount=true;
+ bill.remainingAmount=Math.max(0,Number((bill.amount-Number(bill.paidAmount||0)).toFixed(2)));
+ bill.isPaid=bill.remainingAmount<=0;bill.paymentStatus=bill.isPaid?"paid":Number(bill.paidAmount||0)>0?"partial":"unpaid";
+ FinUniQUpsertCentralRecord("bills",{...bill});recalculateBillPayments(bill);scheduleBillReminder(bill);save();renderBills();
+ alert("Actual bill amount saved. You can now record full or partial payment.");
+}
 function editBill(id){
 
  const b = data.bills.find(
@@ -13647,7 +13690,9 @@ function editBill(id){
  editingBillId = String(id);
 
  el("billName").value = b.name || "";
- el("billAmount").value = b.amount || 0;
+ el("billAmountType").value = b.amountType || (b.variableAmount ? "variable" : "fixed");
+ el("billAmount").value = b.amountPending ? "" : (b.amount || 0);
+ updateBillAmountMode();
  el("billDate").value = b.date || "";
  el("billAutoPayEnabled").checked =
   b.autoPayEnabled === true;
@@ -13669,6 +13714,8 @@ function cancelBillEdit(){
 
  el("billName").value = "";
  el("billAmount").value = "";
+ if(el("billAmountType"))el("billAmountType").value = "fixed";
+ updateBillAmountMode();
  el("billDate").value = "";
  el("billAutoPayEnabled").checked = false;
  el("billCategory").value = "Utilities";

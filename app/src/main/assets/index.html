@@ -5477,7 +5477,7 @@ function drawChart(inc,exp,inv,allowIncomeFallback=true){
 function renderMonthlyOverviewForMonth(monthKey){
  const currentMonth=today().slice(0,7);
  const rows=(Array.isArray(data.transactions)?data.transactions:[])
-  .filter(t=>t&&typeof t==="object"&&!Array.isArray(t)&&new RegExp("^\\d{4}-\\d{2}-\\d{2}$").test(String(t.date||""))&&String(t.date).slice(0,7)===monthKey);
+  .filter(t=>t&&typeof t==="object"&&!Array.isArray(t)&&new RegExp("^\d{4}-\d{2}-\d{2}$").test(String(t.date||""))&&String(t.date).slice(0,7)===monthKey);
  const amountOf=t=>{const n=Number(t&&t.amount);return Number.isFinite(n)&&n>0?n:0;};
  const incomeRows=rows.filter(isIncomeTransaction);
  const recordedIncome=incomeRows.reduce((sum,t)=>sum+amountOf(t),0);
@@ -5510,7 +5510,7 @@ function renderMonthlyOverviewForMonth(monthKey){
   const monthSet=new Set([currentMonth,monthKey]);
   (Array.isArray(data.transactions)?data.transactions:[]).forEach(t=>{
    const date=String(t&&t.date||"");
-   if(new RegExp("^\\d{4}-\\d{2}-\\d{2}$").test(date))monthSet.add(date.slice(0,7));
+   if(new RegExp("^\d{4}-\d{2}-\d{2}$").test(date))monthSet.add(date.slice(0,7));
   });
   const options=Array.from(monthSet).sort((a,b)=>b.localeCompare(a)).map(key=>{
    const d=new Date(key+"-01T00:00:00");
@@ -5522,7 +5522,7 @@ function renderMonthlyOverviewForMonth(monthKey){
  }
 }
 function changeMonthlyOverviewMonth(value){
- if(!new RegExp("^\\d{4}-\\d{2}$").test(String(value||"")))return;
+ if(!new RegExp("^\d{4}-\d{2}$").test(String(value||"")))return;
  window.FinUniQSelectedOverviewMonth=value;
  renderMonthlyOverviewForMonth(value);
 }
@@ -7689,7 +7689,7 @@ let existingLoanTransactionSnapshot = null;
         const identifier = val("txCardRechargeIdentifier").trim();
         const operator = val("txCardRechargeOperator");
         if (!Number.isInteger(validity) || validity <= 0) return alert("Enter valid recharge validity days.");
-        if (identifier && serviceType === "Mobile Recharge" && !/^\\d{10}$/.test(identifier)) return alert("Enter a valid 10-digit mobile number, or leave it blank.");
+        if (identifier && serviceType === "Mobile Recharge" && !/^\d{10}$/.test(identifier)) return alert("Enter a valid 10-digit mobile number, or leave it blank.");
         const expiry = calculateRechargeExpiry(date, validity);
         if (!expiry) return alert("Unable to calculate recharge expiry.");
         const expiryDate = [expiry.getFullYear(),String(expiry.getMonth()+1).padStart(2,"0"),String(expiry.getDate()).padStart(2,"0")].join("-");
@@ -13340,7 +13340,7 @@ function saveBill(){
  const [dueYear,dueMonth,dueDay] = date.split("-").map(Number);
  const parsedDate = new Date(dueYear,dueMonth-1,dueDay);
  if(
-  !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) ||
+  !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
   !Number.isInteger(dueYear) || !Number.isInteger(dueMonth) || !Number.isInteger(dueDay) ||
   parsedDate.getFullYear()!==dueYear ||
   parsedDate.getMonth()!==dueMonth-1 ||
@@ -13510,7 +13510,7 @@ function renderBills(){
   const paid=Number(b.paidAmount||0);
   const remaining=Math.max(0,amount-paid);
   const dueKey=String(b.date||"");
-  const overdue=remaining>0 && /^\\d{4}-\\d{2}-\\d{2}$/.test(dueKey) && dueKey<today();
+  const overdue=remaining>0 && /^\d{4}-\d{2}-\d{2}$/.test(dueKey) && dueKey<today();
   const overdueDays=overdue?Math.floor((new Date(today()+"T00:00:00")-new Date(dueKey+"T00:00:00"))/86400000):0;
   const status=remaining<=0
    ? "PAID"
@@ -15016,7 +15016,7 @@ function renderFinUniQPaymentCalendarV13(){
  const base=today();
  const gap=date=>{
   const value=String(date||"");
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return null;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
   const parsed=new Date(value+"T00:00:00");
   if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==value)return null;
   return Math.round((parsed-new Date(base+"T00:00:00"))/86400000);
@@ -15044,7 +15044,7 @@ function renderFinUniQPaymentCalendarV13(){
   }
  });
  (Array.isArray(data.investments)?data.investments:[]).forEach(x=>{
-  if(x?.type!=="Mutual Fund"||x.sipEnabled!==true||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.sipDate||""))||Number(x.sipAmount)<=0)return;
+  if(x?.type!=="Mutual Fund"||x.sipEnabled!==true||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.sipDate||""))||Number(x.sipAmount)<=0)return;
   let due=x.sipDate;
   for(let k=0;k<240&&due&&due<base;k++)due=nextMonthlyDueDate(due);
   const n=gap(due),v=Number(x.sipAmount);

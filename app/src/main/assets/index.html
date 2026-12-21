@@ -13789,20 +13789,25 @@ function renderBills(){
   const dueKey=String(b.date||"");
   const overdue=remaining>0 && /^\d{4}-\d{2}-\d{2}$/.test(dueKey) && dueKey<today();
   const overdueDays=overdue?Math.floor((new Date(today()+"T00:00:00")-new Date(dueKey+"T00:00:00"))/86400000):0;
-  const status=remaining<=0
-   ? "PAID"
-   : overdue
-    ? "OVERDUE · "+overdueDays+"d"
-    : paid>0
-     ? "PARTIALLY PAID"
-     : "PENDING";
-  const statusClass=remaining<=0
-   ? "bill-status-paid"
-   : overdue
-    ? "bill-status-pending"
-    : paid>0
-     ? "bill-status-partial"
-     : "bill-status-pending";
+  const amountPending=b.amountPending===true;
+  const status=amountPending
+   ? (overdue?"AMOUNT NEEDED · OVERDUE":"AMOUNT NEEDED")
+   : remaining<=0
+    ? "PAID"
+    : overdue
+     ? "OVERDUE · "+overdueDays+"d"
+     : paid>0
+      ? "PARTIALLY PAID"
+      : "PENDING";
+  const statusClass=amountPending
+   ? "bill-status-partial"
+   : remaining<=0
+    ? "bill-status-paid"
+    : overdue
+     ? "bill-status-pending"
+     : paid>0
+      ? "bill-status-partial"
+      : "bill-status-pending";
   const dateText=b.date
    ? new Date(b.date+"T00:00:00").toLocaleDateString("en-IN")
    : "No due date";
@@ -13822,8 +13827,8 @@ function renderBills(){
      </div>
      <span class="fuq-bill-status ${statusClass}">${status}</span>
     </div>
-    <div class="fuq-bill-amount">${money(remaining)}
-     <small>remaining of ${money(amount)}</small>
+    <div class="fuq-bill-amount">${amountPending?"Amount not entered":money(remaining)}
+     <small>${amountPending?"Enter the actual bill amount when available":"remaining of "+money(amount)}</small>
     </div>
     <div class="fuq-bill-progress"><span style="width:${paidPercent}%"></span></div>
     <div class="fuq-bill-meta">
@@ -13837,7 +13842,7 @@ function renderBills(){
     ${b.isRechargeExpiry
       ? '<div class="fuq-bill-managed">Recharge renewal · Managed in Recharge Manager</div>'
       : `<div class="fuq-bill-actions">
-       ${remaining>0?'<button class="fuq-bill-edit" onclick="recordBillPayment(\''+safe(b.id)+'\')">Record Payment</button>':""}
+       ${amountPending?'<button class="fuq-bill-edit" onclick="setVariableBillAmount(\''+safe(b.id)+'\')">Enter Bill Amount</button>':(remaining>0?'<button class="fuq-bill-edit" onclick="recordBillPayment(\''+safe(b.id)+'\')">Record Payment</button>':"")}
        <button class="fuq-bill-edit" onclick="editBill('${safe(b.id)}')">Edit Bill</button>
        <button class="fuq-bill-delete" onclick="deleteItem('bills','${safe(b.id)}')">Delete</button>
       </div>`}
@@ -13867,59 +13872,39 @@ function getBillLocalDateTime(dateKey,hour=9,minute=0){
 }
 
 function scheduleBillReminder(bill){
- // Keep the automatic-payment alarm in sync with the same bill state.
  scheduleBillAutoPayment(bill);
  const ids=getBillReminderNotificationIds(bill);
  if(!ids||!window.FinUniQNotifications)return;
- // Replace all three stable IDs before scheduling. This makes repeated saves,
- // edits and app-start synchronization idempotent instead of stacking alerts.
  [ids.advance,ids.due,ids.overdue].forEach(id=>FinUniQNotifications.cancelNotification(id));
  const amount=Math.max(0,Number(bill.amount)||0);
  const paid=Math.max(0,Number(bill.paidAmount)||0);
+ const amountPending=bill.amountPending===true;
  const remaining=Math.max(0,amount-paid);
- if(!Number.isFinite(amount)||remaining<=0||amount<=0)return;
+ if(!amountPending&&(!Number.isFinite(amount)||remaining<=0||amount<=0))return;
  const due=getBillLocalDateTime(String(bill.date||""));
  if(!due)return;
- const now=Date.now();
- const dueKey=String(bill.date);
- const todayKey=today();
+ const now=Date.now(),dueKey=String(bill.date),todayKey=today();
  const advanceDays=Math.max(1,Math.min(14,Number(bill.reminderDays||2)));
- const advance=new Date(due);
- advance.setDate(advance.getDate()-advanceDays);
+ const amountText=amountPending?"amount not entered yet":"₹"+remaining.toLocaleString("en-IN")+" remaining";
+ const advance=new Date(due);advance.setDate(advance.getDate()-advanceDays);
  if(dueKey>todayKey&&advance.getTime()>now){
-  FinUniQNotifications.scheduleNotification(
-   ids.advance,
-   "Fin UniQ Bill Reminder",
-   String(bill.name||"Bill")+" · ₹"+remaining.toLocaleString("en-IN")+
-   " remaining, due in "+advanceDays+" day"+(advanceDays===1?"":"s")+".",
-   advance.getTime()
-  );
+  FinUniQNotifications.scheduleNotification(ids.advance,"Fin UniQ Bill Reminder",
+   String(bill.name||"Bill")+" · "+amountText+", due in "+advanceDays+" day"+(advanceDays===1?"":"s")+".",advance.getTime());
  }
  if(dueKey===todayKey){
   const dueAlertTime=due.getTime()>now?due.getTime():now+60000;
-  FinUniQNotifications.scheduleNotification(
-   ids.due,
-   "Fin UniQ Bill Due Today",
-   String(bill.name||"Bill")+" · ₹"+remaining.toLocaleString("en-IN")+" remaining is due today.",
-   dueAlertTime
-  );
+  FinUniQNotifications.scheduleNotification(ids.due,"Fin UniQ Bill Due Today",
+   String(bill.name||"Bill")+" · "+amountText+". Please check the latest bill.",dueAlertTime);
   return;
  }
  if(dueKey<todayKey){
   const overdueDays=Math.max(1,Math.floor((getBillLocalDateTime(todayKey).getTime()-getBillLocalDateTime(dueKey).getTime())/86400000));
-  const nextReminder=new Date();
-  nextReminder.setHours(9,0,0,0);
+  const nextReminder=new Date();nextReminder.setHours(9,0,0,0);
   if(nextReminder.getTime()<=now)nextReminder.setDate(nextReminder.getDate()+1);
-  FinUniQNotifications.scheduleNotification(
-   ids.overdue,
-   "Fin UniQ Overdue Bill",
-   String(bill.name||"Bill")+" is "+overdueDays+" day"+(overdueDays===1?"":"s")+
-   " overdue. ₹"+remaining.toLocaleString("en-IN")+" remains unpaid.",
-   nextReminder.getTime()
-  );
+  FinUniQNotifications.scheduleNotification(ids.overdue,"Fin UniQ Overdue Bill",
+   String(bill.name||"Bill")+" is "+overdueDays+" day"+(overdueDays===1?"":"s")+" overdue. "+amountText+".",nextReminder.getTime());
  }
 }
-
 function cancelBillAutoPayment(bill){
 
  if(

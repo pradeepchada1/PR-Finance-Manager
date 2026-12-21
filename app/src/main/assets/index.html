@@ -11455,65 +11455,15 @@ function drawMFInvestmentChart(canvasId,invested,profit,firstLabel="Invested Amo
  ctx.font="bold 16px Arial";
  ctx.fillText("ESTIMATED VALUE",cx,cy+33);
 
- // Top chart heading.
- ctx.fillStyle="#7654C8";
- ctx.font="bold 18px Arial";
- ctx.textAlign="center";
- ctx.fillText(heading,cx,28);
-
- ctx.fillStyle="#747D95";
- ctx.font="bold 14px Arial";
- ctx.fillText(subtitle,cx,50);
-
- // Legend row helper.
- function drawLegend(y,color,label,value,percentage){
-
-  ctx.beginPath();
-  ctx.arc(43,y,7,0,fullCircle);
-
-  ctx.fillStyle=color;
-  ctx.fill();
-
-  ctx.textAlign="left";
-  ctx.fillStyle="#172443";
-  ctx.font="bold 17px Arial";
-  ctx.fillText(label,61,y-5);
-
-  ctx.fillStyle="#747D95";
-  ctx.font="bold 14px Arial";
-  ctx.fillText(percentage,y?61:61,y+12);
-
-  ctx.textAlign="right";
-  ctx.fillStyle="#172443";
-  ctx.font="bold 14px Arial";
-  ctx.fillText(formatAmount(value),435,y+3);
+ // Investment values are displayed in the summary cards above the chart.
+ // Keep the chart itself clean so no labels or amounts overlap the graph.
+ const prefix=canvasId==="mfSipChart"?"mfSip":canvasId==="mfLumpChart"?"mfLump":null;
+ if(prefix){
+  const investedNode=el(prefix+"InvestedValue");
+  const profitNode=el(prefix+"ProfitValue");
+  if(investedNode)investedNode.textContent=formatAmount(invested);
+  if(profitNode)profitNode.textContent=formatAmount(profit);
  }
-
- // Bottom legend.
- drawLegend(
-  390,
-  "#7654C8",
-  firstLabel,
-  invested,
-  (investedRatio*100).toFixed(1)+"% of total"
- );
-
- drawLegend(
-  447,
-  "#83B5EA",
-  secondLabel,
-  profit,
-  (profitRatio*100).toFixed(1)+"% of total"
- );
-
- // Subtle bottom separator.
- ctx.beginPath();
- ctx.moveTo(42,420);
- ctx.lineTo(438,420);
-
- ctx.strokeStyle="rgba(160,190,225,.12)";
- ctx.lineWidth=1;
- ctx.stroke();
 }
 
 function calculateMFSIP(){
@@ -12003,6 +11953,17 @@ function showMFCalculator(mode){
       Investment Breakdown
      </h3>
 
+     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 6px;text-align:left;">
+      <div style="background:#FFFFFF;border:1px solid #E7E0F4;border-radius:12px;padding:11px 9px;">
+       <div style="font-size:11px;font-weight:700;color:#6E6A7B;">INVESTMENT AMOUNT</div>
+       <div id="mfSipInvestedValue" style="font-size:16px;font-weight:800;color:#6246A7;margin-top:5px;">₹0</div>
+      </div>
+      <div style="background:#FFFFFF;border:1px solid #DCE8F7;border-radius:12px;padding:11px 9px;">
+       <div style="font-size:11px;font-weight:700;color:#6E6A7B;">ESTIMATED RETURNS</div>
+       <div id="mfSipProfitValue" style="font-size:16px;font-weight:800;color:#397BBE;margin-top:5px;">₹0</div>
+      </div>
+     </div>
+
      <canvas id="mfSipChart"
       style="${chartStyle}"></canvas>
 
@@ -12103,6 +12064,17 @@ function showMFCalculator(mode){
      <h3 style="${chartHeading}">
       Investment Breakdown
      </h3>
+
+     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 6px;text-align:left;">
+      <div style="background:#FFFFFF;border:1px solid #E7E0F4;border-radius:12px;padding:11px 9px;">
+       <div style="font-size:11px;font-weight:700;color:#6E6A7B;">INVESTMENT AMOUNT</div>
+       <div id="mfLumpInvestedValue" style="font-size:16px;font-weight:800;color:#6246A7;margin-top:5px;">₹0</div>
+      </div>
+      <div style="background:#FFFFFF;border:1px solid #DCE8F7;border-radius:12px;padding:11px 9px;">
+       <div style="font-size:11px;font-weight:700;color:#6E6A7B;">ESTIMATED RETURNS</div>
+       <div id="mfLumpProfitValue" style="font-size:16px;font-weight:800;color:#397BBE;margin-top:5px;">₹0</div>
+      </div>
+     </div>
 
      <canvas id="mfLumpChart"
       style="${chartStyle}"></canvas>

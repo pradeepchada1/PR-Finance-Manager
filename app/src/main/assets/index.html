@@ -18334,6 +18334,30 @@ document.addEventListener("visibilitychange", () => {
 
 render();
 
+// The Dashboard is the initially active page in the HTML, so showPage() is
+// not called on a cold launch. Start the one-time Quick Add shine after the
+// first paint, once the card and its animation styles are available.
+const startInitialDashboardQuickAddShine = () => {
+  const dashboard = el("dashboard");
+  const quickAddCard = el("fuqDashboardQuickAdd");
+  if (!dashboard || !quickAddCard ||
+      !dashboard.classList.contains("active") ||
+      window.__fuqQuickAddShinePlayedThisLaunch) return;
+
+  window.__fuqQuickAddShinePlayedThisLaunch = true;
+  const finishQuickAddShine = event => {
+    if (event.animationName !== "fuqQuickAddBorderFade") return;
+    quickAddCard.classList.remove("fuq-quick-add-shine-active");
+    quickAddCard.removeEventListener("animationend", finishQuickAddShine);
+  };
+  quickAddCard.addEventListener("animationend", finishQuickAddShine);
+  quickAddCard.classList.remove("fuq-quick-add-shine-active");
+  void quickAddCard.offsetWidth;
+  quickAddCard.classList.add("fuq-quick-add-shine-active");
+};
+
+requestAnimationFrame(() => requestAnimationFrame(startInitialDashboardQuickAddShine));
+
  document.addEventListener("DOMContentLoaded", () => {
  const rechargeDate = el("rechargeDate");
  const rechargeValidity = el("rechargeValidity");

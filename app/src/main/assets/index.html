@@ -3981,6 +3981,24 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
     <label>Due Date</label>
   <input id="billDate" type="date">
 
+  <label>Bill Category</label>
+  <select id="billCategory">
+   <option value="Utilities">Utilities</option><option value="Housing">Housing / Rent</option>
+   <option value="Internet & Mobile">Internet & Mobile</option><option value="Insurance">Insurance</option>
+   <option value="Subscriptions">Subscriptions</option><option value="Education">Education</option>
+   <option value="Other">Other</option>
+  </select>
+  <label>Provider / Account reference (optional)</label>
+  <input id="billProvider" placeholder="e.g. TSSPDCL / Consumer number">
+  <label>Notes (optional)</label>
+  <input id="billNotes" placeholder="Any details to remember">
+  <label>Advance reminder</label>
+  <select id="billReminderDays">
+   <option value="1">1 day before</option><option value="2" selected>2 days before</option>
+   <option value="3">3 days before</option><option value="5">5 days before</option>
+   <option value="7">7 days before</option><option value="14">14 days before</option>
+  </select>
+
   <label style="display:flex;align-items:center;gap:9px;margin:12px 0;">
    <input id="billAutoPayEnabled" type="checkbox"
     style="width:18px;height:18px;">
@@ -13257,6 +13275,10 @@ function saveBill(){
  const amount = num("billAmount");
  const date = val("billDate");
  const autoPayEnabled = el("billAutoPayEnabled").checked;
+ const category = val("billCategory") || "Other";
+ const provider = val("billProvider").trim();
+ const notes = val("billNotes").trim();
+ const reminderDays = Math.max(1,Math.min(14,Number(val("billReminderDays")||2)));
 
  if(!name) return alert("Enter bill name.");
  if(!Number.isFinite(amount) || amount <= 0){
@@ -13264,11 +13286,14 @@ function saveBill(){
  }
  if(!date) return alert("Select bill due date.");
 
- const parsedDate = new Date(date + "T00:00:00");
-
+ const [dueYear,dueMonth,dueDay] = date.split("-").map(Number);
+ const parsedDate = new Date(dueYear,dueMonth-1,dueDay);
  if(
-  Number.isNaN(parsedDate.getTime()) ||
-  parsedDate.toISOString().slice(0,10) !== date
+  !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) ||
+  !Number.isInteger(dueYear) || !Number.isInteger(dueMonth) || !Number.isInteger(dueDay) ||
+  parsedDate.getFullYear()!==dueYear ||
+  parsedDate.getMonth()!==dueMonth-1 ||
+  parsedDate.getDate()!==dueDay
  ){
   return alert("Select a valid bill due date.");
  }
@@ -13297,6 +13322,10 @@ function saveBill(){
   bill.amount = amount;
   bill.date = date;
   bill.autoPayEnabled = autoPayEnabled;
+  bill.category = category;
+  bill.provider = provider;
+  bill.notes = notes;
+  bill.reminderDays = reminderDays;
 
   FinUniQUpsertCentralRecord("bills",{
    ...bill
@@ -13318,7 +13347,11 @@ function saveBill(){
    date,
    paidAmount: 0,
    isPaid: false,
-   autoPayEnabled
+   autoPayEnabled,
+   category,
+   provider,
+   notes,
+   reminderDays
   };
 
   FinUniQUpsertCentralRecord("bills",bill);
@@ -13333,6 +13366,10 @@ function saveBill(){
  el("billAmount").value = "";
  el("billDate").value = "";
  el("billAutoPayEnabled").checked = false;
+ el("billCategory").value = "Utilities";
+ el("billProvider").value = "";
+ el("billNotes").value = "";
+ el("billReminderDays").value = "2";
 
  el("billSaveButton").textContent = "Save Bill";
  el("billCancelButton").style.display = "none";
@@ -13361,6 +13398,10 @@ function editBill(id){
  el("billDate").value = b.date || "";
  el("billAutoPayEnabled").checked =
   b.autoPayEnabled === true;
+ el("billCategory").value = b.category || "Utilities";
+ el("billProvider").value = b.provider || "";
+ el("billNotes").value = b.notes || "";
+ el("billReminderDays").value = String(b.reminderDays || 2);
 
  el("billSaveButton").textContent = "Update Bill";
  el("billCancelButton").style.display = "inline-block";
@@ -13404,16 +13445,23 @@ function renderBills(){
   const amount=Number(b.amount||0);
   const paid=Number(b.paidAmount||0);
   const remaining=Math.max(0,amount-paid);
+  const dueKey=String(b.date||"");
+  const overdue=remaining>0 && /^\\d{4}-\\d{2}-\\d{2}$/.test(dueKey) && dueKey<today();
+  const overdueDays=overdue?Math.floor((new Date(today()+"T00:00:00")-new Date(dueKey+"T00:00:00"))/86400000):0;
   const status=remaining<=0
    ? "PAID"
-   : paid>0
-    ? "PARTIALLY PAID"
-    : "PENDING";
+   : overdue
+    ? "OVERDUE · "+overdueDays+"d"
+    : paid>0
+     ? "PARTIALLY PAID"
+     : "PENDING";
   const statusClass=remaining<=0
    ? "bill-status-paid"
-   : paid>0
-    ? "bill-status-partial"
-    : "bill-status-pending";
+   : overdue
+    ? "bill-status-pending"
+    : paid>0
+     ? "bill-status-partial"
+     : "bill-status-pending";
   const dateText=b.date
    ? new Date(b.date+"T00:00:00").toLocaleDateString("en-IN")
    : "No due date";
@@ -13428,7 +13476,7 @@ function renderBills(){
       <span class="fuq-bill-icon">▤</span>
       <div>
        <strong>${safe(b.name)}</strong>
-       <small>Due ${dateText}</small>
+       <small>Due ${dateText}${b.category?" · "+safe(b.category):""}</small>
       </div>
      </div>
      <span class="fuq-bill-status ${statusClass}">${status}</span>
@@ -13441,6 +13489,8 @@ function renderBills(){
      <span>Paid <b>${money(paid)}</b></span>
      <span>Total <b>${money(amount)}</b></span>
     </div>
+    ${b.provider?'<div class="fuq-bill-managed">Provider: '+safe(b.provider)+'</div>':""}
+    ${b.notes?'<div class="fuq-bill-managed">'+safe(b.notes)+'</div>':""}
     ${renderLinkedTransactionHistory("Bill Transaction History",getBillLinkedTransactions(b),"bill")}
     ${b.isRechargeExpiry
       ? '<div class="fuq-bill-managed">Recharge renewal · Managed in Recharge Manager</div>'
@@ -13487,17 +13537,17 @@ function scheduleBillReminder(bill){
 
  const due=new Date(bill.date+"T09:00:00");
 
- const twoDaysBefore=new Date(due);
- twoDaysBefore.setDate(twoDaysBefore.getDate()-2);
-
- if(twoDaysBefore.getTime()>Date.now()){
+ const advanceDays=Math.max(1,Math.min(14,Number(bill.reminderDays||2)));
+ const advanceReminder=new Date(due);
+ advanceReminder.setDate(advanceReminder.getDate()-advanceDays);
+ if(advanceReminder.getTime()>Date.now()){
   FinUniQNotifications.scheduleNotification(
    reminderId,
    "Fin UniQ Bill Reminder",
    bill.name+" bill of ₹"+
    Number(bill.amount).toLocaleString("en-IN")+
-   " is due in 2 days.",
-   twoDaysBefore.getTime()
+   " is due in "+advanceDays+" day"+(advanceDays===1?"":"s")+".",
+   advanceReminder.getTime()
   );
  }
 

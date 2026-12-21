@@ -6416,7 +6416,21 @@ function recalculateBillPayments(bill){
  const payments=(data.transactions||[]).filter(t=>t && t.paymentLinkType==="bill" && String(t.paymentLinkId)===String(bill.id));
  bill.paidAmount=Number(payments.reduce((sum,t)=>sum+Number(t.amount||0),0).toFixed(2));
  bill.isPaid=bill.paidAmount>=Number(bill.amount||0);
- if(bill.isPaid && bill.recurrenceFrequency && bill.recurrenceFrequency!=="none") ensureNextRecurringBillCycle(bill);
+ if(bill.isPaid && bill.recurrenceFrequency && bill.recurrenceFrequency!=="none"){
+  ensureNextRecurringBillCycle(bill);
+ }else if(!bill.isPaid && bill.recurrenceFrequency && bill.recurrenceFrequency!=="none"){
+  // If a payment is edited or deleted, retract only the untouched next
+  // cycle created by this bill. Never remove a cycle with payment history.
+  const root=String(bill.recurrenceRootId||bill.id);
+  const nextDate=nextRecurringBillDate(bill.date,bill.recurrenceFrequency,bill.recurrenceAnchorDay);
+  const next=(data.bills||[]).find(item=>item && item.recurrenceCycle===true &&
+   String(item.recurrenceRootId||item.id)===root && String(item.date)===nextDate);
+  if(next && Number(next.paidAmount||0)===0 &&
+   !(data.transactions||[]).some(t=>t && t.paymentLinkType==="bill" && String(t.paymentLinkId)===String(next.id))){
+   cancelBillReminder(next);
+   FinUniQDeleteCentralRecord("bills",next.id);
+  }
+ }
 }
 
 function nextRecurringBillDate(dateString,frequency,anchorDay){

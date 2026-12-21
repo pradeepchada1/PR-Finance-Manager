@@ -13787,9 +13787,9 @@ function renderBills(){
   const paid=Number(b.paidAmount||0);
   const remaining=Math.max(0,amount-paid);
   const dueKey=String(b.date||"");
-  const overdue=remaining>0 && /^\d{4}-\d{2}-\d{2}$/.test(dueKey) && dueKey<today();
-  const overdueDays=overdue?Math.floor((new Date(today()+"T00:00:00")-new Date(dueKey+"T00:00:00"))/86400000):0;
   const amountPending=b.amountPending===true;
+  const overdue=(amountPending||remaining>0) && /^\d{4}-\d{2}-\d{2}$/.test(dueKey) && dueKey<today();
+  const overdueDays=overdue?Math.floor((new Date(today()+"T00:00:00")-new Date(dueKey+"T00:00:00"))/86400000):0;
   const status=amountPending
    ? (overdue?"AMOUNT NEEDED · OVERDUE":"AMOUNT NEEDED")
    : remaining<=0
@@ -13833,7 +13833,7 @@ function renderBills(){
     <div class="fuq-bill-progress"><span style="width:${paidPercent}%"></span></div>
     <div class="fuq-bill-meta">
      <span>Paid <b>${money(paid)}</b></span>
-     <span>Total <b>${money(amount)}</b></span>
+     <span>Total <b>${amountPending?"Pending":money(amount)}</b></span>
     </div>
     ${b.provider?'<div class="fuq-bill-managed">Provider: '+safe(b.provider)+'</div>':""}
     ${b.notes?'<div class="fuq-bill-managed">'+safe(b.notes)+'</div>':""}

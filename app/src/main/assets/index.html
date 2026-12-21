@@ -9220,14 +9220,27 @@ function editTransaction(id) {
   // RESTORE LINKED RECORD DROPDOWNS
   populateTransactionLinkedRecords();
 
-  // RESTORE CREDIT CARD REFUND PURCHASE
+  // RESTORE CREDIT CARD PAYMENT CYCLE AND REFUND PURCHASE
+  if (t.paymentLinkType === "card") {
+    populateTransactionCardCycles();
+    if (el("txCardPaymentCycle")) el("txCardPaymentCycle").value = String(t.paymentCycleDate || "");
+  }
   if (t.paymentLinkType === "card_refund") {
     populateTransactionCardPurchases();
-
     const purchaseSelect = el("txCardOriginalPurchase");
+    if (purchaseSelect) purchaseSelect.value = String(t.refundOf || "");
+  }
 
-    if (purchaseSelect) {
-      purchaseSelect.value = String(t.refundOf || "");
+  // RESTORE CREDIT-CARD-FUNDED RECHARGE DETAILS
+  if (t.cardRecharge && t.rechargeId) {
+    const recharge = (data.recharges || []).find(r => String(r.id) === String(t.rechargeId));
+    if (recharge && el("txCardRechargeEnabled")) {
+      el("txCardRechargeEnabled").checked = true;
+      if (el("txCardRechargeService")) el("txCardRechargeService").value = recharge.serviceType || "Mobile Recharge";
+      if (el("txCardRechargeOperator")) el("txCardRechargeOperator").value = recharge.operator || "";
+      if (el("txCardRechargeIdentifier")) el("txCardRechargeIdentifier").value = recharge.mobile || recharge.accountNumber || "";
+      if (el("txCardRechargeValidity")) el("txCardRechargeValidity").value = recharge.validity || 84;
+      toggleCardRechargeFields();
     }
   }
 

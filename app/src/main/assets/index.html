@@ -13333,6 +13333,32 @@ function updateCreditCardCarousel(track){
 }
 let editingBillId = null;
 
+function removeUntouchedNextRecurringBillCycle(bill, previous){
+ if(!bill||!previous||!previous.frequency||previous.frequency==="none")return false;
+ const root=String(bill.recurrenceRootId||bill.id);
+ const nextDate=nextRecurringBillDate(previous.date,previous.frequency,previous.anchorDay);
+ if(!nextDate)return false;
+ const next=(data.bills||[]).find(item=>item&&item.recurrenceCycle===true&&
+  String(item.recurrenceRootId||item.id)===root&&String(item.date)===nextDate);
+ if(!next)return false;
+ const hasPayments=(data.transactions||[]).some(t=>t&&t.paymentLinkType==="bill"&&String(t.paymentLinkId)===String(next.id));
+ const untouched=
+  !hasPayments&&Number(next.paidAmount||0)===0&&
+  String(next.name||"")===String(previous.name||"")&&
+  Number(next.amount||0)===Number(previous.amount||0)&&
+  String(next.category||"")===String(previous.category||"")&&
+  String(next.provider||"")===String(previous.provider||"")&&
+  String(next.notes||"")===String(previous.notes||"")&&
+  Number(next.reminderDays||2)===Number(previous.reminderDays||2)&&
+  String(next.recurrenceFrequency||"")===String(previous.frequency||"")&&
+  Number(next.recurrenceAnchorDay||0)===Number(previous.anchorDay||0);
+ if(!untouched)return false;
+ cancelBillReminder(next);
+ cancelBillAutoPayment(next);
+ FinUniQDeleteCentralRecord("bills",next.id);
+ return true;
+}
+
 function saveBill(){
 
  const name = val("billName").trim();
@@ -13375,6 +13401,17 @@ function saveBill(){
   }
 
   const paid = Number(bill.paidAmount || 0);
+  const previousRecurring = {
+   date: bill.date,
+   frequency: bill.recurrenceFrequency || "none",
+   anchorDay: bill.recurrenceAnchorDay || Number(String(bill.date||"").slice(-2)),
+   name: bill.name,
+   amount: bill.amount,
+   category: bill.category || "Other",
+   provider: bill.provider || "",
+   notes: bill.notes || "",
+   reminderDays: Number(bill.reminderDays || 2)
+  };
 
   if(amount < paid){
    return alert(
@@ -13394,6 +13431,14 @@ function saveBill(){
   bill.recurrenceFrequency = recurrenceFrequency;
   bill.recurrenceRootId = bill.recurrenceRootId || String(bill.id);
   bill.recurrenceAnchorDay = bill.recurrenceAnchorDay || dueDay;
+
+  const recurrenceChanged =
+   String(previousRecurring.date||"") !== String(bill.date||"") ||
+   String(previousRecurring.frequency||"none") !== String(bill.recurrenceFrequency||"none") ||
+   Number(previousRecurring.anchorDay||0) !== Number(bill.recurrenceAnchorDay||0);
+  if(recurrenceChanged){
+   removeUntouchedNextRecurringBillCycle(bill,previousRecurring);
+  }
 
   FinUniQUpsertCentralRecord("bills",{
    ...bill

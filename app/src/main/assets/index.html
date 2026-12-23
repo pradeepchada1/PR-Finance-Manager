@@ -20783,5 +20783,93 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 </style>
 
 
+
+<script id="fuq-monthly-overview-all-four-amounts-final">
+/* Keep all four breakdown values visible beside the doughnut and label every
+   doughnut segment with its amount. This is display-only; finance totals and
+   stored records are not changed. */
+(function(){
+  const compactAmount = value => {
+    const n = Number(value) || 0;
+    const abs = Math.abs(n);
+    const sign = n < 0 ? "-" : "";
+    if (abs >= 10000000) return sign + "₹" + (abs / 10000000).toFixed(1).replace(/\.0$/,"") + "Cr";
+    if (abs >= 100000) return sign + "₹" + (abs / 100000).toFixed(1).replace(/\.0$/,"") + "L";
+    if (abs >= 1000) return sign + "₹" + (abs / 1000).toFixed(1).replace(/\.0$/,"") + "k";
+    return sign + "₹" + Math.round(abs).toLocaleString("en-IN");
+  };
+  const showLegendValues = () => {
+    const ids = ["overviewIncomeLegend","overviewExpenses","overviewInvestments","overviewRemaining"];
+    ids.forEach(id => {
+      const node = document.getElementById(id);
+      if (!node) return;
+      node.style.setProperty("display","block","important");
+      node.style.setProperty("visibility","visible","important");
+      node.style.setProperty("opacity","1","important");
+      node.style.setProperty("min-height","12px","important");
+    });
+  };
+  if (typeof window.drawChart === "function" && !window.drawChart.__fuqAmountLabels) {
+    const originalDrawChart = window.drawChart;
+    const labelledDrawChart = function(inc, exp, inv, allowIncomeFallback) {
+      originalDrawChart.apply(this, arguments);
+      const canvas = document.getElementById("chart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const income = Math.max(0, Number(inc || 0) > 0 ? Number(inc) :
+        (allowIncomeFallback === false ? 0 : Number((window.data || {}).income || 0)));
+      const expenses = Math.max(0, Number(exp || 0));
+      const investments = Math.max(0, Number(inv || 0));
+      const remaining = income - expenses - investments;
+      const values = [income, expenses, investments, Math.max(0,remaining)];
+      const colors = ["#4389D5","#D95370","#D5A12E","#299B70"];
+      const total = values.reduce((sum,v)=>sum+v,0);
+      const labels = values.map(compactAmount);
+      const spans = total > 0 ? values.map(v=>v/total*Math.PI*2) : [Math.PI/2,Math.PI/2,Math.PI/2,Math.PI/2];
+      let angle = -Math.PI/2;
+      ctx.save();
+      ctx.font = "bold 13px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      values.forEach((value,index) => {
+        const mid = angle + spans[index]/2;
+        const radius = 112;
+        const x = 160 + Math.cos(mid)*radius;
+        const y = 160 + Math.sin(mid)*radius;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(28,35,55,.78)";
+        ctx.strokeText(labels[index],x,y);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(labels[index],x,y);
+        angle += spans[index];
+      });
+      ctx.restore();
+      showLegendValues();
+    };
+    labelledDrawChart.__fuqAmountLabels = true;
+    window.drawChart = labelledDrawChart;
+  }
+  if (typeof window.renderMonthlyOverviewForMonth === "function" &&
+      !window.renderMonthlyOverviewForMonth.__fuqLegendRefresh) {
+    const originalRenderMonth = window.renderMonthlyOverviewForMonth;
+    const refreshedRenderMonth = function(monthKey) {
+      const result = originalRenderMonth.apply(this,arguments);
+      showLegendValues();
+      return result;
+    };
+    refreshedRenderMonth.__fuqLegendRefresh = true;
+    window.renderMonthlyOverviewForMonth = refreshedRenderMonth;
+  }
+  showLegendValues();
+  if (typeof window.renderMonthlyOverviewForMonth === "function") {
+    const selected = window.FinUniQSelectedOverviewMonth ||
+      (typeof window.today === "function" ? window.today().slice(0,7) : new Date().toISOString().slice(0,7));
+    window.renderMonthlyOverviewForMonth(selected);
+  }
+})();
+</script>
+
 </body>
 </html>

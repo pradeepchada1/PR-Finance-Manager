@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -43,6 +44,7 @@ class MainActivity : FragmentActivity() {
     private var needsReauthentication = false
     private var backgroundTimeMillis = 0L
     private var notificationPermissionRequested = false
+    private var financeAppFirstFrameShown = false
 
     companion object {
         private const val FILE_PICKER_REQUEST = 1001
@@ -53,6 +55,13 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Keep the native window on Fin UniQ's lavender surface during biometric and WebView startup.
+        val launchSurface = Color.rgb(243, 239, 251)
+        window.setBackgroundDrawable(ColorDrawable(launchSurface))
+        window.decorView.setBackgroundColor(launchSurface)
+        window.statusBarColor = launchSurface
+        window.navigationBarColor = launchSurface
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -267,8 +276,21 @@ class MainActivity : FragmentActivity() {
         url: String?
     ) {
         super.onPageFinished(view, url)
-        webView.visibility = View.VISIBLE
-        requestNotificationPermissionIfNeeded()
+
+        // Reveal only the completed local app document, and only once.
+        // This prevents repeated WebView callbacks from flashing another frame.
+        if (
+            !financeAppFirstFrameShown &&
+            url == "file:///android_asset/index.html" &&
+            view === webView
+        ) {
+            webView.postOnAnimation {
+                if (isFinishing || isDestroyed || financeAppFirstFrameShown) return@postOnAnimation
+                financeAppFirstFrameShown = true
+                webView.visibility = View.VISIBLE
+                requestNotificationPermissionIfNeeded()
+            }
+        }
     }
         }
 

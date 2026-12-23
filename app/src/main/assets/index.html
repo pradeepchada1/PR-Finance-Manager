@@ -5492,7 +5492,7 @@ function drawChart(inc,exp,inv,allowIncomeFallback=true){
 function renderMonthlyOverviewForMonth(monthKey){
  const currentMonth=today().slice(0,7);
  const rows=(Array.isArray(data.transactions)?data.transactions:[])
-  .filter(t=>t&&typeof t==="object"&&!Array.isArray(t)&&new RegExp("^\d{4}-\d{2}-\d{2}$").test(String(t.date||""))&&String(t.date).slice(0,7)===monthKey);
+  .filter(t=>t&&typeof t==="object"&&!Array.isArray(t)&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||""))&&String(t.date).slice(0,7)===monthKey);
  const amountOf=t=>{const n=Number(t&&t.amount);return Number.isFinite(n)&&n>0?n:0;};
  const incomeRows=rows.filter(isIncomeTransaction);
  const recordedIncome=incomeRows.reduce((sum,t)=>sum+amountOf(t),0);
@@ -5525,7 +5525,7 @@ function renderMonthlyOverviewForMonth(monthKey){
   const monthSet=new Set([currentMonth,monthKey]);
   (Array.isArray(data.transactions)?data.transactions:[]).forEach(t=>{
    const date=String(t&&t.date||"");
-   if(new RegExp("^\d{4}-\d{2}-\d{2}$").test(date))monthSet.add(date.slice(0,7));
+   if(/^\d{4}-\d{2}-\d{2}$/.test(date))monthSet.add(date.slice(0,7));
   });
   const options=Array.from(monthSet).sort((a,b)=>b.localeCompare(a)).map(key=>{
    const d=new Date(key+"-01T00:00:00");
@@ -5537,7 +5537,7 @@ function renderMonthlyOverviewForMonth(monthKey){
  }
 }
 function changeMonthlyOverviewMonth(value){
- if(!new RegExp("^\d{4}-\d{2}$").test(String(value||"")))return;
+ if(!/^\d{4}-\d{2}$/.test(String(value||"")))return;
  window.FinUniQSelectedOverviewMonth=value;
  renderMonthlyOverviewForMonth(value);
 }
@@ -20784,61 +20784,7 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 
 
 
-<script id="fuq-monthly-overview-all-four-amounts-final">
-(function(){
-  const compactAmount=value=>{
-    const n=Number(value)||0,abs=Math.abs(n),sign=n<0?"-":"";
-    if(abs>=10000000)return sign+"₹"+(abs/10000000).toFixed(1).replace(/\.0$/,"")+"Cr";
-    if(abs>=100000)return sign+"₹"+(abs/100000).toFixed(1).replace(/\.0$/,"")+"L";
-    if(abs>=1000)return sign+"₹"+(abs/1000).toFixed(1).replace(/\.0$/,"")+"k";
-    return sign+"₹"+Math.round(abs).toLocaleString("en-IN");
-  };
-  const showLegendValues=()=>{
-    ["overviewIncomeLegend","overviewExpenses","overviewInvestments","overviewRemaining"].forEach(id=>{
-      const node=document.getElementById(id);
-      if(!node)return;
-      node.style.setProperty("display","block","important");
-      node.style.setProperty("visibility","visible","important");
-      node.style.setProperty("opacity","1","important");
-      node.style.setProperty("min-height","12px","important");
-    });
-  };
-  if(typeof window.drawChart==="function"&&!window.drawChart.__fuqAmountLabels){
-    const originalDrawChart=window.drawChart;
-    const labelledDrawChart=function(inc,exp,inv,allowIncomeFallback){
-      originalDrawChart.apply(this,arguments);
-      const canvas=document.getElementById("chart"),ctx=canvas&&canvas.getContext("2d");
-      if(!ctx)return;
-      const income=Math.max(0,Number(inc||0)>0?Number(inc):
-        (allowIncomeFallback===false?0:Number((window.data||{}).income||0)));
-      const expenses=Math.max(0,Number(exp||0)),investments=Math.max(0,Number(inv||0));
-      const remaining=income-expenses-investments;
-      const labels=[compactAmount(income),compactAmount(expenses),compactAmount(investments),compactAmount(remaining)];
-      const positions=[{x:160,y:43},{x:277,y:160},{x:160,y:277},{x:43,y:160}];
-      ctx.save();ctx.font="bold 19px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";
-      labels.forEach((label,index)=>{
-        const p=positions[index];ctx.lineWidth=4;ctx.strokeStyle="rgba(28,35,55,.88)";
-        ctx.strokeText(label,p.x,p.y);ctx.fillStyle="#FFFFFF";ctx.fillText(label,p.x,p.y);
-      });
-      ctx.restore();showLegendValues();
-    };
-    labelledDrawChart.__fuqAmountLabels=true;window.drawChart=labelledDrawChart;
-  }
-  if(typeof window.renderMonthlyOverviewForMonth==="function"&&!window.renderMonthlyOverviewForMonth.__fuqLegendRefresh){
-    const originalRenderMonth=window.renderMonthlyOverviewForMonth;
-    const refreshedRenderMonth=function(monthKey){
-      const result=originalRenderMonth.apply(this,arguments);showLegendValues();return result;
-    };
-    refreshedRenderMonth.__fuqLegendRefresh=true;window.renderMonthlyOverviewForMonth=refreshedRenderMonth;
-  }
-  showLegendValues();
-  if(typeof window.renderMonthlyOverviewForMonth==="function"){
-    const selected=window.FinUniQSelectedOverviewMonth||
-      (typeof window.today==="function"?window.today().slice(0,7):new Date().toISOString().slice(0,7));
-    window.renderMonthlyOverviewForMonth(selected);
-  }
-})();
-</script>
+
 
 </body>
 </html>

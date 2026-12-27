@@ -284,8 +284,11 @@ class MainActivity : FragmentActivity() {
             url == "file:///android_asset/index.html" &&
             view === webView
         ) {
-            webView.postOnAnimation {
-                if (isFinishing || isDestroyed || financeAppFirstFrameShown) return@postOnAnimation
+            // Wait for WebView's compositor to have a complete visual state before
+            // revealing the page. onPageFinished alone can run before the first
+            // dashboard frame is ready, which may expose a partially painted frame.
+            webView.postVisualStateCallback(SystemClock.uptimeMillis()) {
+                if (isFinishing || isDestroyed || financeAppFirstFrameShown) return@postVisualStateCallback
                 financeAppFirstFrameShown = true
                 webView.visibility = View.VISIBLE
                 requestNotificationPermissionIfNeeded()

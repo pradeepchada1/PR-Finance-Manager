@@ -6339,18 +6339,25 @@ function updateTransactionSelectionVisibility() {
   const optionalSection = dateBox?.closest(".tx-entry-optional");
   const isEditing = !!editingTransactionId;
   if (optionalSection) {
-    if (isCardEntry || isEditing) {
+    // The compact Add Transaction CSS hides this entire parent section.
+    // Transaction date is required for every saved transaction, not only
+    // credit-card entries, so reveal it once a valid category/subcategory
+    // selection is made (and whenever an existing transaction is edited).
+    if (ready || isCardEntry || isEditing) {
       optionalSection.style.setProperty("display", "block", "important");
     } else {
       optionalSection.style.removeProperty("display");
     }
   }
   if (dateBox) {
-    dateBox.style.display = (ready || isCardEntry || isEditing) ? "block" : "none";
-    if (isCardEntry) {
+    const showTransactionDate = ready || isCardEntry || isEditing;
+    dateBox.style.display = showTransactionDate ? "block" : "none";
+    if (showTransactionDate) {
       dateBox.style.setProperty("display", "block", "important");
       const dateInput = el("txDate");
       if (dateInput && !dateInput.value) dateInput.value = today();
+    } else {
+      dateBox.style.removeProperty("display");
     }
   }
 

@@ -287,12 +287,17 @@ class MainActivity : FragmentActivity() {
             // Wait for WebView's compositor to have a complete visual state before
             // revealing the page. onPageFinished alone can run before the first
             // dashboard frame is ready, which may expose a partially painted frame.
-            webView.postVisualStateCallback(SystemClock.uptimeMillis()) {
-                if (isFinishing || isDestroyed || financeAppFirstFrameShown) return@postVisualStateCallback
-                financeAppFirstFrameShown = true
-                webView.visibility = View.VISIBLE
-                requestNotificationPermissionIfNeeded()
-            }
+            webView.postVisualStateCallback(
+                SystemClock.uptimeMillis(),
+                object : WebView.VisualStateCallback() {
+                    override fun onComplete(requestId: Long) {
+                        if (isFinishing || isDestroyed || financeAppFirstFrameShown) return
+                        financeAppFirstFrameShown = true
+                        webView.visibility = View.VISIBLE
+                        requestNotificationPermissionIfNeeded()
+                    }
+                }
+            )
         }
     }
         }

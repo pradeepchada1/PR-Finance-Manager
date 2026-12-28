@@ -20793,5 +20793,54 @@ main > .page.active:not([hidden]){display:block!important;visibility:visible!imp
 
 
 
+
+<!-- Keep the navigation drawer deterministically closed during the first WebView paint. -->
+<style id="fuq-drawer-startup-closed">
+html:not(.fuq-drawer-ready) #fuq-navigation-drawer{
+  transform:translateX(-105%)!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transition:none!important;
+}
+html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transition:none!important;
+}
+</style>
+<script id="fuq-drawer-startup-state">
+(function(){
+  function initializeDrawerClosed(){
+    const drawer=document.getElementById('fuq-navigation-drawer');
+    const backdrop=document.getElementById('fuq-navigation-backdrop');
+    const trigger=document.getElementById('fuq-hamburger-button');
+    if(drawer){
+      drawer.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden','true');
+    }
+    if(backdrop){
+      backdrop.classList.remove('is-open');
+      backdrop.setAttribute('aria-hidden','true');
+    }
+    if(trigger){
+      trigger.classList.remove('is-active');
+      trigger.setAttribute('aria-expanded','false');
+    }
+    if(document.body) document.body.classList.remove('fuq-drawer-open');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        document.documentElement.classList.add('fuq-drawer-ready');
+      });
+    });
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',initializeDrawerClosed,{once:true});
+  }else{
+    initializeDrawerClosed();
+  }
+})();
+</script>
+
 </body>
 </html>

@@ -347,16 +347,15 @@ class MainActivity : FragmentActivity() {
             override fun onConsoleMessage(
                 consoleMessage: ConsoleMessage
             ): Boolean {
-
-                val error =
+                // Keep WebView diagnostics in Logcat. Showing every JavaScript
+                // warning/error as a Toast causes repeated overlays during startup.
+                val message =
                     "${consoleMessage.message()} (Line ${consoleMessage.lineNumber()})"
 
-                runOnUiThread {
-                    Toast.makeText(
-                        this@MainActivity,
-                        error,
-                        Toast.LENGTH_LONG
-                    ).show()
+                if (consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                    android.util.Log.e("FinUniQWebView", message)
+                } else {
+                    android.util.Log.d("FinUniQWebView", message)
                 }
 
                 return true

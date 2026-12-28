@@ -23,6 +23,11 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebResourceRequest
 import android.widget.Toast
+import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -56,12 +61,18 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Keep the native window on Fin UniQ's lavender surface during biometric and WebView startup.
+        // Draw edge-to-edge, but keep the WebView content inside the system-bar
+        // safe area so Android's real time, battery and network indicators remain visible.
         val launchSurface = Color.rgb(243, 239, 251)
         window.setBackgroundDrawable(ColorDrawable(launchSurface))
         window.decorView.setBackgroundColor(launchSurface)
-        window.statusBarColor = launchSurface
-        window.navigationBarColor = launchSurface
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -374,7 +385,35 @@ class MainActivity : FragmentActivity() {
 
         PaymentNotificationReceiver.createChannel(this)
 
-        setContentView(webView)
+        // A padded native root handles Android 15/16 enforced edge-to-edge insets.
+        // This prevents the HTML header and fixed bottom controls from drawing
+        // underneath the status and navigation bars.
+        val appRoot = FrameLayout(this).apply {
+            setBackgroundColor(Color.rgb(243, 239, 251))
+            ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+                val systemBars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() or
+                        WindowInsetsCompat.Type.displayCutout()
+                )
+                view.setPadding(
+                    systemBars.left,
+                    systemBars.top,
+                    systemBars.right,
+                    systemBars.bottom
+                )
+                insets
+            }
+            addView(
+                webView,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            )
+        }
+
+        setContentView(appRoot)
+        ViewCompat.requestApplyInsets(appRoot)
 
         webView.loadUrl(
             "file:///android_asset/index.html"

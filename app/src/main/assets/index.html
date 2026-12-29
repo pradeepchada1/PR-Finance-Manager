@@ -3513,6 +3513,19 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 
 
 
+  <!-- Recent transaction history: latest 10 saved transactions only -->
+  <section class="fuq-recent-transactions-card" id="fuqRecentTransactionsCard" aria-labelledby="fuqRecentTransactionsTitle">
+    <div class="fuq-recent-heading">
+      <div>
+        <h3 id="fuqRecentTransactionsTitle">Recent Transactions</h3>
+        <p>Your latest 10 recorded entries</p>
+      </div>
+      <button type="button" class="fuq-recent-view-all" onclick="showPage('transactions')">View all <span aria-hidden="true">›</span></button>
+    </div>
+    <div id="fuqRecentTransactionsList" class="fuq-recent-list" aria-live="polite"></div>
+  </section>
+
+
 </section>
 
 <section id="transactions" class="page">
@@ -5203,7 +5216,58 @@ function getMonthlyLoanTotals(month, monthlyTransactions) {
  return {recordedEmis,scheduledEmis,emis:recordedEmis+scheduledEmis,partPayments};
 }
 
+
+function renderRecentTransactions(){
+ const host=el("fuqRecentTransactionsList");
+ if(!host)return;
+ const recent=(Array.isArray(data.transactions)?data.transactions:[])
+  .filter(t=>t && typeof t==="object" && !Array.isArray(t))
+  .slice()
+  .sort((a,b)=>{
+   const da=String(a.date||"");
+   const db=String(b.date||"");
+   if(da!==db)return db.localeCompare(da);
+   const ia=Number(a.id)||0,ib=Number(b.id)||0;
+   return ib-ia;
+  })
+  .slice(0,10);
+ host.replaceChildren();
+ if(!recent.length){
+  const empty=document.createElement("div");
+  empty.className="fuq-recent-empty";
+  empty.textContent="No transactions recorded yet. Add your first transaction using Quick Add.";
+  host.appendChild(empty);
+  return;
+ }
+ recent.forEach(t=>{
+  const row=document.createElement("div");
+  row.className="fuq-recent-row";
+  const icon=document.createElement("span");
+  icon.className="fuq-recent-type-icon "+(isIncomeTransaction(t)?"income":isSpendingExpense(t)?"expense":"other");
+  icon.textContent=isIncomeTransaction(t)?"↙":isSpendingExpense(t)?"↗":"•";
+  const detail=document.createElement("div");
+  detail.className="fuq-recent-detail";
+  const name=document.createElement("strong");
+  name.textContent=String(t.name||t.description||t.category||"Transaction");
+  const meta=document.createElement("small");
+  const dateText=String(t.date||"");
+  let formattedDate=dateText;
+  if(/^\\d{4}-\\d{2}-\\d{2}$/.test(dateText)){
+   const parts=dateText.split("-");
+   formattedDate=parts[2]+"/"+parts[1]+"/"+parts[0];
+  }
+  meta.textContent=[formattedDate,String(t.category||t.type||"")].filter(Boolean).join(" · ");
+  detail.append(name,meta);
+  const amount=document.createElement("strong");
+  amount.className="fuq-recent-amount "+(isIncomeTransaction(t)?"income":isSpendingExpense(t)?"expense":"other");
+  const n=Number(t.amount)||0;
+  amount.textContent=(isIncomeTransaction(t)?"+":isSpendingExpense(t)?"−":"")+money(Math.abs(n));
+  row.append(icon,detail,amount);
+  host.appendChild(row);
+ });
+}
 function render(){
+  renderRecentTransactions();
   const userName =
  typeof data.userName === "string"
   ? data.userName.trim()
@@ -21008,6 +21072,31 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
     bottom:calc(66px + var(--fuq-android-bottom-inset))!important;
   }
 }
+</style>
+
+
+<style id="fuq-dashboard-recent-10-transactions">
+.fuq-recent-transactions-card{
+ margin:12px 0 18px;padding:15px;background:linear-gradient(145deg,#fff,#f8f5fc);
+ border:1px solid #e4dcee;border-radius:16px;box-shadow:0 4px 16px rgba(48,35,75,.055)
+}
+.fuq-recent-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.fuq-recent-heading h3{margin:0;color:#172443;font-size:15px}
+.fuq-recent-heading p{margin:4px 0 0;color:#747d95;font-size:11px}
+.fuq-recent-view-all{border:0;background:#f0ebfc;color:#65409a;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+.fuq-recent-list{display:grid}
+.fuq-recent-row{display:flex;align-items:center;gap:10px;padding:10px 1px;border-bottom:1px solid #eee9f4;min-width:0}
+.fuq-recent-row:last-child{border-bottom:0}
+.fuq-recent-type-icon{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;background:#f0ebfc;color:#7654c8}
+.fuq-recent-type-icon.income{background:#e8f6ee;color:#19865c}
+.fuq-recent-type-icon.expense{background:#fceef1;color:#d95370}
+.fuq-recent-detail{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.fuq-recent-detail strong{font-size:12px;color:#172443;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fuq-recent-detail small{font-size:10px;color:#747d95}
+.fuq-recent-amount{font-size:12px;font-weight:800;white-space:nowrap;color:#65409a}
+.fuq-recent-amount.income{color:#19865c}.fuq-recent-amount.expense{color:#d95370}
+.fuq-recent-empty{padding:17px 8px;text-align:center;color:#747d95;font-size:12px;line-height:1.5}
+@media(max-width:599px){.fuq-recent-transactions-card{padding:11px;margin:8px 0 14px}.fuq-recent-row{padding:8px 0}.fuq-recent-type-icon{width:30px;height:30px;flex-basis:30px}.fuq-recent-detail strong,.fuq-recent-amount{font-size:11px}}
 </style>
 
 </body>

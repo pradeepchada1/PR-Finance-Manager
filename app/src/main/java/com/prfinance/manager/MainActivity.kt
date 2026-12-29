@@ -50,6 +50,7 @@ class MainActivity : FragmentActivity() {
     private var backgroundTimeMillis = 0L
     private var notificationPermissionRequested = false
     private var financeAppFirstFrameShown = false
+    private var androidBottomInsetDp = 0
 
     companion object {
         private const val FILE_PICKER_REQUEST = 1001
@@ -304,6 +305,10 @@ class MainActivity : FragmentActivity() {
                     override fun onComplete(requestId: Long) {
                         if (isFinishing || isDestroyed || financeAppFirstFrameShown) return
                         financeAppFirstFrameShown = true
+                        webView.evaluateJavascript(
+                            "document.documentElement.style.setProperty('--fuq-android-bottom-inset', '${androidBottomInsetDp}px')",
+                            null
+                        )
                         webView.visibility = View.VISIBLE
                         requestNotificationPermissionIfNeeded()
                     }
@@ -395,12 +400,16 @@ class MainActivity : FragmentActivity() {
                     WindowInsetsCompat.Type.systemBars() or
                         WindowInsetsCompat.Type.displayCutout()
                 )
-                view.setPadding(
-                    systemBars.left,
-                    systemBars.top,
-                    systemBars.right,
-                    systemBars.bottom
-                )
+                // Let the WebView extend to the physical bottom edge. The HTML
+                // navigation uses this inset for safe button placement.
+                androidBottomInsetDp = (systemBars.bottom / resources.displayMetrics.density).toInt()
+                view.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+                if (::webView.isInitialized) {
+                    webView.evaluateJavascript(
+                        "document.documentElement.style.setProperty('--fuq-android-bottom-inset', '${androidBottomInsetDp}px')",
+                        null
+                    )
+                }
                 insets
             }
             addView(

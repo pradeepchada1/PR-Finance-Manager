@@ -3237,6 +3237,26 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   }
 }
 </style>
+
+<style id="fuq-premium-dialog-styles">
+#fuqDialogLayer{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(23,28,48,.42);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
+#fuqDialogLayer.is-visible{opacity:1;visibility:visible}
+#fuqDialogCard{width:min(100%,390px);max-height:min(82vh,620px);overflow:auto;background:linear-gradient(155deg,#fff 0%,#faf8ff 100%);border:1px solid #e7def3;border-radius:24px;padding:23px 20px 18px;box-shadow:0 22px 70px rgba(30,22,54,.25);color:#172443;transform:translateY(10px) scale(.98);transition:transform .18s ease}
+#fuqDialogLayer.is-visible #fuqDialogCard{transform:translateY(0) scale(1)}
+#fuqDialogIcon{width:52px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;background:#f0ebfc;color:#7654c8;font-size:25px;font-weight:800}
+#fuqDialogIcon[data-kind="error"]{background:#fcecef;color:#c34c65}
+#fuqDialogIcon[data-kind="warning"]{background:#fff4df;color:#a66b13}
+#fuqDialogIcon[data-kind="success"]{background:#e7f6ee;color:#19865c}
+#fuqDialogTitle{text-align:center;font-size:18px;font-weight:800;margin:0 0 9px;color:#172443}
+#fuqDialogMessage{font-size:13px;line-height:1.65;color:#5c6880;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px}
+#fuqDialogInput{display:none;width:100%;min-height:45px;margin:0 0 15px;padding:11px 13px;border:1px solid #d9cfe8;border-radius:12px;background:#fff;color:#172443;font-size:15px;outline:none}
+#fuqDialogInput:focus{border-color:#8968c1;box-shadow:0 0 0 3px rgba(137,104,193,.14)}
+#fuqDialogActions{display:flex;gap:9px}
+#fuqDialogActions button{flex:1;min-height:44px;border:0;border-radius:12px;padding:10px 13px;font-size:13px;font-weight:750}
+#fuqDialogCancel{background:#f0ebf7;color:#594477}
+#fuqDialogOk{background:linear-gradient(135deg,#8060b0,#65409a);color:#fff;box-shadow:0 5px 12px rgba(101,64,154,.2)}
+@media(prefers-reduced-motion:reduce){#fuqDialogLayer,#fuqDialogCard{transition:none}}
+</style>
 </head>
 <body>
 
@@ -6246,10 +6266,10 @@ function updateTransactionCategories(
 }
 
  
-function createHistoricalCardPaymentCycle() {
+async function createHistoricalCardPaymentCycle() {
  const card=(data.cards||[]).find(c=>String(c.id)===String(val("txCardRecord")));
  if(!card)return alert("Select a credit card first.");
- const statementDateRaw=prompt("Enter the previous statement date (YYYY-MM-DD):");
+ const statementDateRaw=await fuqPrompt("Enter the previous statement date (YYYY-MM-DD):");
  if(statementDateRaw===null)return;
  const statementDate=String(statementDateRaw).trim();
  const parts=statementDate.split("-").map(Number);
@@ -6267,7 +6287,7 @@ function createHistoricalCardPaymentCycle() {
   updateTransactionLinkedRecordDetails();
   return alert("This statement cycle already exists and has been selected.");
  }
- const raw=prompt("Enter the statement amount for this previous cycle (₹):");
+ const raw=await fuqPrompt("Enter the statement amount for this previous cycle (₹):");
  if(raw===null)return;
  const statementAmount=Number(String(raw).replace(/[,₹\\s]/g,""));
  if(!Number.isFinite(statementAmount)||statementAmount<0)return alert("Enter a valid statement amount.");
@@ -7322,7 +7342,7 @@ function fuqUndoLastQuickAdd(expectedTransactionId) {
   }
 }
 
-function fuqQuickSave(sourceId) {
+async function fuqQuickSave(sourceId) {
   const smartText = el("fuqSmartEntry")?.value || "";
   if (smartText.trim() && smartText !== fuqQuickAppliedText) fuqSmartPreview();
   const parsed = fuqQuickParsedMeta;
@@ -7495,7 +7515,7 @@ function fuqQuickSave(sourceId) {
       : billSensitive
         ? "A bill or payment with the same details, amount and date may already be recorded."
         : "This exact entry was just saved. It may have been submitted twice by mistake.";
-    if (!window.confirm("Possible duplicate detected\n\n" + duplicateNote +
+    if (!window.await fuqConfirm("Possible duplicate detected\n\n" + duplicateNote +
       "\n\n" + name + " — " + money(amount) +
       "\nDate: " + duplicateDate + "\n\nSave this transaction anyway?")) return;
   }
@@ -7572,7 +7592,7 @@ function fuqQuickSave(sourceId) {
 
 fuqQuickSetType("Expense");
 
-function addTransaction() {
+async function addTransaction() {
   const name = val("txName").trim();
   const amount = num("txAmount");
   const type = val("txType");
@@ -7957,7 +7977,7 @@ if (
     // Ask before applying it again to avoid double-counting.
     const historicalPaymentOnly =
       String(date) < String(today()) &&
-      confirm(
+      await fuqConfirm(
         "This loan payment is dated before today (" + date + ").\n\n" +
         "Is the outstanding balance entered in Loan Manager already AFTER this payment?\n\n" +
         "OK = Record this payment in history only; do not reduce the balance again.\n" +
@@ -10474,7 +10494,7 @@ function calculateLoanEmiForTenure(balance, annualRate, months) {
 }
 
 
-function saveLoan() {
+async function saveLoan() {
   const name = val("loanName").trim();
   const balance = num("loanBalance");
   const rate = num("loanRate");
@@ -10648,7 +10668,7 @@ else if (
           "2. Keep existing tenure and calculate the required EMI.";
       }
 
-      const choice = prompt(question + "\n\nEnter 1 or 2:");
+      const choice = await fuqPrompt(question + "\n\nEnter 1 or 2:");
 
       if (choice === null) return;
 
@@ -10797,7 +10817,7 @@ else if (
   cancelLoanEdit();
 }
 
- function reconcileLoanBalance(id) {
+ async function reconcileLoanBalance(id) {
 
   const loan = (data.loans || []).find(
     item => String(item.id) === String(id)
@@ -10807,7 +10827,7 @@ else if (
     return alert("Loan record not found.");
   }
 
-  const balanceText = prompt(
+  const balanceText = await fuqPrompt(
     "Enter outstanding principal as shown in your latest bank statement (₹):",
     loan.bankVerifiedBalance != null
       ? String(loan.bankVerifiedBalance)
@@ -10824,7 +10844,7 @@ else if (
     return alert("Enter a valid bank outstanding balance.");
   }
 
-  const statementDate = prompt(
+  const statementDate = await fuqPrompt(
     "Enter bank statement date (YYYY-MM-DD):",
     today()
   );
@@ -10966,7 +10986,7 @@ function renderLoans() {
    '<div class="fuq-loan-footer"><button onclick="editLoan(\''+id+'\')">Edit loan</button><button class="delete" onclick="deleteItem(\'loans\',\''+id+'\')">Delete</button></div></article>';
  }).join(""):'<div class="fuq-loan-empty"><div>♧</div><b>No loans added yet</b><span>Add your home, personal, soft, gold or other loan to track them separately.</span></div>';
 }
-function recordLoanPartPayment(id) {
+async function recordLoanPartPayment(id) {
 
   const loan = (data.loans || []).find(
     item => String(item.id) === String(id)
@@ -11046,7 +11066,7 @@ function recordLoanPartPayment(id) {
     );
   }
 
-  const amountText = prompt(
+  const amountText = await fuqPrompt(
     "Enter part-payment amount (₹). No charges will be added:",
     ""
   );
@@ -11115,7 +11135,7 @@ if (amount > availableBalance) {
     JSON.stringify(loan)
   );
 
-  function rollbackPartPayment() {
+  async function rollbackPartPayment() {
     Object.assign(loan, partPaymentSnapshot);
 
     FinUniQDeleteCentralRecord(
@@ -11171,7 +11191,7 @@ if (amount > availableBalance) {
         " months) and calculate a lower EMI.";
     }
 
-    const choice = prompt(
+    const choice = await fuqPrompt(
       question + "\n\nEnter your choice:"
     );
 
@@ -12745,7 +12765,7 @@ function editInvestment(id) {
     });
 }
 
-function deleteInvestment(id) {
+async function deleteInvestment(id) {
 
     if (!Array.isArray(data.investments)) {
         alert("Unable to find investments.");
@@ -12776,7 +12796,7 @@ function deleteInvestment(id) {
           " linked contribution transaction(s) will remain in Transactions as historical records."
         : "Delete this investment?";
 
-    if (!confirm(confirmMessage)) return;
+    if (!await fuqConfirm(confirmMessage)) return;
 
     linkedContributions.forEach(transaction => {
         delete transaction.investmentId;
@@ -13235,17 +13255,17 @@ function cancelCardEdit(){
 }
 
 
-function recordCardPurchase(cardId){
+async function recordCardPurchase(cardId){
  const card=data.cards.find(c=>String(c.id)===String(cardId));
  if(!card)return alert("Credit card not found.");
- const description=prompt("Purchase description:");
+ const description=await fuqPrompt("Purchase description:");
  if(description===null)return;
  if(!description.trim())return alert("Enter a purchase description.");
- const raw=prompt("Purchase amount (₹):");
+ const raw=await fuqPrompt("Purchase amount (₹):");
  if(raw===null)return;
  const amount=Number(String(raw).replace(/[,₹\\s]/g,""));
  if(!Number.isFinite(amount)||amount<=0)return alert("Enter a valid purchase amount.");
- const enteredDate=prompt("Purchase date (YYYY-MM-DD):",today());
+ const enteredDate=await fuqPrompt("Purchase date (YYYY-MM-DD):",today());
  if(enteredDate===null)return;
  const purchaseDate=String(enteredDate).trim();
  const dateParts=purchaseDate.split("-").map(Number);
@@ -13264,7 +13284,7 @@ function recordCardPurchase(cardId){
  alert("Card purchase added to Transactions and card outstanding.");
 }
 
-function recordCardRefund(cardId){
+async function recordCardRefund(cardId){
  const card=data.cards.find(c=>String(c.id)===String(cardId));
  if(!card)return alert("Credit card not found.");
 
@@ -13291,7 +13311,7 @@ function recordCardRefund(cardId){
    const purchase=item.purchase;
    return `${index+1}. ${purchase.name||"Card purchase"} — ₹${item.refundable.toLocaleString("en-IN")} refundable (${purchase.date||"No date"})`;
   }).join("\n");
-  const selected=prompt("Choose the purchase to refund by entering its number:\n\n"+choices);
+  const selected=await fuqPrompt("Choose the purchase to refund by entering its number:\n\n"+choices);
   if(selected===null)return;
   const choice=String(selected).trim();
   const numericChoice=Number(choice);
@@ -13303,7 +13323,7 @@ function recordCardRefund(cardId){
 
  const purchase=selectedPurchase.purchase;
  const refundable=selectedPurchase.refundable;
- const raw=prompt(`Enter refund amount in ₹ (maximum ₹${refundable.toLocaleString("en-IN")}):`);
+ const raw=await fuqPrompt(`Enter refund amount in ₹ (maximum ₹${refundable.toLocaleString("en-IN")}):`);
  if(raw===null)return;
  const amount=Number(String(raw).replace(/[,₹\\s]/g,""));
  if(!Number.isFinite(amount)||amount<=0||amount>refundable)
@@ -13692,10 +13712,10 @@ function updateBillAmountMode(){
  if(variable&&el("billAutoPayEnabled")){el("billAutoPayEnabled").checked=false;el("billAutoPayEnabled").disabled=true;}
  else if(el("billAutoPayEnabled"))el("billAutoPayEnabled").disabled=false;
 }
-function setVariableBillAmount(id){
+async function setVariableBillAmount(id){
  const bill=(data.bills||[]).find(item=>item&&String(item.id)===String(id));
  if(!bill)return alert("Bill not found.");
- const raw=prompt("Enter the actual amount for "+(bill.name||"this bill")+" (₹):");
+ const raw=await fuqPrompt("Enter the actual amount for "+(bill.name||"this bill")+" (₹):");
  if(raw===null)return;
  const amount=Number(String(raw).replace(/,/g,"").replace(/[₹\s]/g,""));
  if(!Number.isFinite(amount)||amount<=0)return alert("Enter a valid bill amount greater than zero.");
@@ -14241,9 +14261,9 @@ function renderGoals() {
  el("goalCancelButton").style.display="none";
  }
  
-function updateGoal(id){
+async function updateGoal(id){
  const g=data.goals.find(x=>x.id===id);if(!g)return;
- const v=prompt("Enter updated total savings",g.saved);
+ const v=await fuqPrompt("Enter updated total savings",g.saved);
  if(v===null||!Number.isFinite(Number(v))||Number(v)<0)return;
  g.saved=Number(v);save();
 }
@@ -15507,7 +15527,7 @@ function syncTransactionBillReminder(transaction, trackBill, dueDate) {
   return {success: true};
 }
 
-function deleteItem(group, id) {
+async function deleteItem(group, id) {
 
   const allowedGroups = [
     "transactions", "loans", "investments", "cards",
@@ -15816,7 +15836,7 @@ function deleteItem(group, id) {
       "Only the recharge expiry tracker and its reminders will be removed."
     : "Delete this record?";
 
-  if (!confirm(deleteMessage)) return;
+  if (!await fuqConfirm(deleteMessage)) return;
 
   // Snapshot linked collections before any deletion side effects.
   const deleteCollections = [
@@ -16222,7 +16242,7 @@ function handleRestoreFileSelection(input) {
  if (restoreButton) restoreButton.style.display = "block";
 }
 
-function restoreBackup() {
+async function restoreBackup() {
 
  const fileInput = el("restoreFile");
  const file = fileInput && fileInput.files
@@ -16499,7 +16519,7 @@ function restoreBackup() {
     "",
     "Continue with restore?"
    ].join("\n");
-   if (!confirm(restorePreview)) {
+   if (!await fuqConfirm(restorePreview)) {
     return;
    }
 
@@ -16708,8 +16728,8 @@ function restoreBackup() {
  }
 }
 
-function resetData(){
- if(!confirm("This permanently clears data of this version on this device. Export a backup first. Continue?"))return;
+async function resetData(){
+ if(!await fuqConfirm("This permanently clears data of this version on this device. Export a backup first. Continue?"))return;
  
  // Cancel all existing loan reminders.
  if(Array.isArray(data.loans)){
@@ -18476,7 +18496,7 @@ requestAnimationFrame(() => requestAnimationFrame(startInitialDashboardQuickAddS
   host.innerHTML=rows.length?rows.map((x,i)=>'<button class="calc-history-item" onclick="reuseCalcHistory('+i+')"><span>'+String(x.expression).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</span><b>'+String(x.result).replace(/[&<>"]/g,"")+'</b><small>'+new Date(x.time).toLocaleString()+'</small></button>').join(""):'<div class="empty">No calculations yet. Your completed calculations will appear here.</div>';
  };
  window.reuseCalcHistory=function(i){let rows=[];try{rows=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){}if(rows[i]){current=String(rows[i].result);lastExpression=rows[i].expression+" =";stored=null;operator=null;replaceNext=true;paint();showPage("simpleCalculator",null);}};
- window.clearCalcHistory=function(){if(!confirm("Clear all calculator history on this device?"))return;localStorage.removeItem(HISTORY_KEY);renderCalcHistory();};
+ window.clearCalcHistory=async function(){if(!await fuqConfirm("Clear all calculator history on this device?"))return;localStorage.removeItem(HISTORY_KEY);renderCalcHistory();};
  const unitData={
   Length:{Meter:1,Kilometer:1000,Centimeter:.01,Millimeter:.001,Mile:1609.344,Yard:.9144,Foot:.3048,Inch:.0254},
   Weight:{Kilogram:1,Gram:.001,Milligram:.000001,Tonne:1000,Pound:.45359237,Ounce:.028349523125},
@@ -20846,5 +20866,65 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
 })();
 </script>
 
+
+<div id="fuqDialogLayer" aria-hidden="true">
+ <section id="fuqDialogCard" role="dialog" aria-modal="true" aria-labelledby="fuqDialogTitle" aria-describedby="fuqDialogMessage">
+  <div id="fuqDialogIcon" aria-hidden="true">i</div>
+  <h2 id="fuqDialogTitle">Fin UniQ</h2>
+  <p id="fuqDialogMessage"></p>
+  <input id="fuqDialogInput" type="text" autocomplete="off">
+  <div id="fuqDialogActions">
+   <button id="fuqDialogCancel" type="button">Cancel</button>
+   <button id="fuqDialogOk" type="button">OK</button>
+  </div>
+ </section>
+</div>
+<script id="fuq-premium-dialog-controller">
+(function(){
+ const layer=document.getElementById('fuqDialogLayer');
+ if(!layer)return;
+ const title=document.getElementById('fuqDialogTitle'),message=document.getElementById('fuqDialogMessage');
+ const icon=document.getElementById('fuqDialogIcon'),input=document.getElementById('fuqDialogInput');
+ const ok=document.getElementById('fuqDialogOk'),cancel=document.getElementById('fuqDialogCancel');
+ let queue=Promise.resolve();
+ function show(options){
+  return new Promise(resolve=>{
+   const kind=options.kind||'info', mode=options.mode||'alert';
+   title.textContent=options.title||(kind==='error'?'Unable to complete':kind==='success'?'Completed':kind==='warning'?'Please review':'Fin UniQ');
+   message.textContent=String(options.message??'');
+   icon.dataset.kind=kind;
+   icon.textContent=kind==='success'?'✓':kind==='error'?'!':kind==='warning'?'!':'i';
+   input.style.display=mode==='prompt'?'block':'none';
+   input.value=options.value??'';
+   input.placeholder=options.placeholder||'Enter a value';
+   cancel.style.display=mode==='alert'?'none':'block';
+   cancel.textContent=mode==='prompt'?'Cancel':'Cancel';
+   ok.textContent=mode==='alert'?'Got it':mode==='confirm'?'Continue':'Save';
+   layer.classList.add('is-visible');layer.setAttribute('aria-hidden','false');
+   document.body.style.overflow='hidden';
+   if(mode==='prompt')setTimeout(()=>input.focus(),40);else ok.focus();
+   let settled=false;
+   function finish(value){
+    if(settled)return;settled=true;
+    layer.classList.remove('is-visible');layer.setAttribute('aria-hidden','true');
+    document.body.style.overflow='';
+    ok.removeEventListener('click',onOk);cancel.removeEventListener('click',onCancel);
+    layer.removeEventListener('click',onBackdrop);document.removeEventListener('keydown',onKey);
+    resolve(value);
+   }
+   function onOk(){finish(mode==='prompt'?input.value:mode==='confirm'?true:true)}
+   function onCancel(){finish(mode==='prompt'?null:false)}
+   function onBackdrop(e){if(e.target===layer)onCancel()}
+   function onKey(e){if(e.key==='Escape'&&mode!=='alert'){e.preventDefault();onCancel()}else if(e.key==='Enter'&&mode==='prompt'){e.preventDefault();onOk()}}
+   ok.addEventListener('click',onOk);cancel.addEventListener('click',onCancel);
+   layer.addEventListener('click',onBackdrop);document.addEventListener('keydown',onKey);
+  });
+ }
+ function enqueue(options){const task=queue.then(()=>show(options));queue=task.then(()=>undefined,()=>undefined);return task}
+ window.fuqConfirm=function(text){return enqueue({mode:'confirm',kind:'warning',title:'Please confirm',message:text})};
+ window.fuqPrompt=function(text,value){return enqueue({mode:'prompt',kind:'info',title:'Enter details',message:text,value:value??''})};
+ window.alert=function(text){enqueue({mode:'alert',kind:'info',message:text});};
+})();
+</script>
 </body>
 </html>

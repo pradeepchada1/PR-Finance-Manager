@@ -20951,5 +20951,47 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
  window.alert=function(text){enqueue({mode:'alert',kind:'info',message:text});};
 })();
 </script>
+
+<style id="fuq-dashboard-quick-actions-scroll-safe-fix">
+/* Keep every dashboard shortcut reachable above the fixed bottom navigation.
+   The dashboard content scrolls as one page on phones instead of being clipped. */
+@media(max-width:599px){
+  main:has(#dashboard.active){
+    position:fixed!important;
+    top:58px!important;
+    left:0!important;
+    right:0!important;
+    bottom:calc(66px + env(safe-area-inset-bottom))!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    box-sizing:border-box!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-y:contain!important;
+    padding:6px 8px calc(20px + env(safe-area-inset-bottom))!important;
+  }
+  #dashboard.active{
+    display:block!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding:0 0 8px!important;
+  }
+  #dashboard.active > .fuq-quick-card{
+    margin-bottom:8px!important;
+  }
+  body > nav{
+    position:fixed!important;
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    z-index:1300!important;
+  }
+}
+</style>
+
 </body>
 </html>

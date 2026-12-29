@@ -21253,5 +21253,28 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
 }
 </style>
 
+
+<style id="fuq-dashboard-header-specificity-fix">
+/* Match the specificity of the older dashboard header rule so the fixed
+   header cannot be reverted to relative positioning on mobile. */
+@media(max-width:599px){
+  body:has(#dashboard.active) > header{
+    display:flex!important;
+    position:fixed!important;
+    top:0!important;
+    left:0!important;
+    right:0!important;
+    bottom:auto!important;
+    width:100%!important;
+    height:60px!important;
+    min-height:60px!important;
+    max-height:60px!important;
+    margin:0!important;
+    transform:none!important;
+    z-index:1600!important;
+  }
+}
+</style>
+
 </body>
 </html>

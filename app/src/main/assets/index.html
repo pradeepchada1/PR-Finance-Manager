@@ -21099,5 +21099,67 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
 @media(max-width:599px){.fuq-recent-transactions-card{padding:11px;margin:8px 0 14px}.fuq-recent-row{padding:8px 0}.fuq-recent-type-icon{width:30px;height:30px;flex-basis:30px}.fuq-recent-detail strong,.fuq-recent-amount{font-size:11px}}
 </style>
 
+
+<style id="fuq-dashboard-document-scroll-final">
+/* Final dashboard scrolling model: scroll the document, not a nested fixed main.
+   Older fit-to-screen rules disabled html/body scrolling and clipped main. */
+@media(max-width:599px){
+  html:has(#dashboard.active){
+    height:auto!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:auto!important;
+  }
+  body:has(#dashboard.active){
+    position:relative!important;
+    height:auto!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:visible!important;
+    overscroll-behavior-y:auto!important;
+    padding:60px 0 calc(90px + var(--fuq-android-bottom-inset, 0px))!important;
+    touch-action:pan-y!important;
+  }
+  main:has(#dashboard.active){
+    position:relative!important;
+    top:auto!important;
+    right:auto!important;
+    bottom:auto!important;
+    left:auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0 auto!important;
+    padding:8px 9px 20px!important;
+    overflow:visible!important;
+    touch-action:pan-y!important;
+    -webkit-overflow-scrolling:auto!important;
+  }
+  #dashboard.active{
+    display:block!important;
+    position:relative!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0 0 12px!important;
+    overflow:visible!important;
+    touch-action:pan-y!important;
+  }
+  body > nav{
+    position:fixed!important;
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    z-index:1300!important;
+  }
+}
+</style>
+
 </body>
 </html>

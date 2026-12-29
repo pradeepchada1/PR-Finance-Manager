@@ -21161,5 +21161,97 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
 }
 </style>
 
+
+<style id="fuq-dashboard-layout-unified-fix">
+/* Single, consistent mobile layout: fixed top app bar, naturally scrolling
+   document content, and fixed bottom navigation. Overrides legacy flex,
+   fixed-height and nested-scroll dashboard rules above. */
+@media(max-width:599px){
+  html,html:has(#dashboard.active){
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-y:auto!important;
+  }
+  body,body:has(#dashboard.active){
+    display:block!important;
+    position:static!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:100%!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:60px 0 calc(90px + var(--fuq-android-bottom-inset, 0px))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-y:auto!important;
+    touch-action:pan-y!important;
+  }
+  body > header{
+    display:flex!important;
+    position:fixed!important;
+    top:0!important;
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    height:60px!important;
+    min-height:60px!important;
+    max-height:60px!important;
+    z-index:1400!important;
+  }
+  body > main,
+  body:has(#dashboard.active) > main,
+  main:has(#dashboard.active){
+    display:block!important;
+    position:static!important;
+    inset:auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:8px 9px 20px!important;
+    overflow:visible!important;
+    transform:none!important;
+    flex:none!important;
+    touch-action:pan-y!important;
+  }
+  body > main > #dashboard,
+  body > main > #dashboard.active,
+  #dashboard.active{
+    display:block!important;
+    position:static!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0 0 14px!important;
+    overflow:visible!important;
+    transform:none!important;
+    flex:none!important;
+    touch-action:pan-y!important;
+  }
+  body > nav{
+    display:flex!important;
+    position:fixed!important;
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    height:auto!important;
+    min-height:60px!important;
+    max-height:none!important;
+    z-index:1500!important;
+    padding:6px 3px calc(6px + var(--fuq-android-bottom-inset, 0px))!important;
+  }
+}
+</style>
+
 </body>
 </html>

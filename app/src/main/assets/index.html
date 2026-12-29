@@ -7515,7 +7515,7 @@ async function fuqQuickSave(sourceId) {
       : billSensitive
         ? "A bill or payment with the same details, amount and date may already be recorded."
         : "This exact entry was just saved. It may have been submitted twice by mistake.";
-    if (!window.await fuqConfirm("Possible duplicate detected\n\n" + duplicateNote +
+    if (!await fuqConfirm("Possible duplicate detected\n\n" + duplicateNote +
       "\n\n" + name + " — " + money(amount) +
       "\nDate: " + duplicateDate + "\n\nSave this transaction anyway?")) return;
   }
@@ -16265,7 +16265,7 @@ async function restoreBackup() {
 
  const reader = new FileReader();
 
- reader.onload = () => {
+ reader.onload = async () => {
 
   try {
 

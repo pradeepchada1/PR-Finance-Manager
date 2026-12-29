@@ -20993,5 +20993,22 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
 }
 </style>
 
+
+<style id="fuq-native-bottom-inset-alignment">
+/* Android owns the system navigation inset. Keep the app bar flush to the
+   physical screen bottom and reserve that inset only inside the bar. */
+:root{--fuq-android-bottom-inset:0px}
+@media(max-width:599px){
+  body > nav{
+    bottom:0!important;
+    padding:8px 2px calc(8px + var(--fuq-android-bottom-inset))!important;
+    box-sizing:border-box!important;
+  }
+  main:has(#dashboard.active){
+    bottom:calc(66px + var(--fuq-android-bottom-inset))!important;
+  }
+}
+</style>
+
 </body>
 </html>

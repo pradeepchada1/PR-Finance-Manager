@@ -6853,7 +6853,10 @@ function fuqParseSmartEntry(raw) {
   const fuel = /\b(petrol|diesel|fuel)\b/i.test(normalized);
   const travel = /\b(auto|cab|taxi|bus|metro|train|travel|uber|ola|rapido)\b/i.test(normalized);
   const internet = /\b(internet|broadband|wifi|wi-fi)\b/i.test(normalized);
+  // A plain "water 20" entry is usually a small drinking-water purchase,
+  // not a water utility bill. Keep explicit bill wording on the Bill path.
   const water = /\b(water bill|water charges)\b/i.test(normalized);
+  const drinkingWater = /\b(drinking water|mineral water|water bottle|water)\b/i.test(normalized) && !water;
   const gas = /\b(gas bill|cylinder|lpg)\b/i.test(normalized);
   const insurance = /\b(insurance|premium)\b/i.test(normalized);
   const rent = /\b(rent|house rent)\b/i.test(normalized);
@@ -6867,6 +6870,7 @@ function fuqParseSmartEntry(raw) {
   if (electricity) return {amount,description:"Electricity Bill",type:"Expense",category:"Bill",subcategory:"Electricity Bill",date:detectedDate};
   if (internet) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Internet Bill",date:detectedDate};
   if (water) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Water Bill",date:detectedDate};
+  if (drinkingWater) return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category:"Daily Expenses",subcategory:"Food",date:detectedDate};
   if (gas) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Gas Bill",date:detectedDate};
   if (insurance && /\b(bill|premium|paid)\b/i.test(normalized)) return {amount,description:label,type:"Expense",category:"Bill",subcategory:"Insurance Bill",date:detectedDate};
 

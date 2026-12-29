@@ -6905,12 +6905,12 @@ function fuqParseSmartEntry(raw) {
   const merchant = merchantRules.find(rule => rule.pattern.test(normalized));
   if (merchant) return {amount,description:merchant.name,type:"Expense",category:"Daily Expenses",subcategory:merchant.subcategory,merchantSuggestion:true,date:detectedDate,recurrenceFrequency};
   if (myntra) return {amount,description:"Myntra",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,date:detectedDate,recurrenceFrequency};
-  if (amazon) return {amount,description:"Amazon",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,categoryReview:true,categorySuggestions:["Shopping","Household"],date:detectedDate,recurrenceFrequency};
+  if (amazon) return {amount,description:"Amazon",type:"Expense",category:"Daily Expenses",subcategory:"Shopping",merchantSuggestion:true,date:detectedDate,recurrenceFrequency};
   const matchedSubcategories = [rent&&"Rent",insurance&&"Insurance",medical&&"Medical",education&&"Education",shopping&&"Shopping",grocery&&"Household",entertainment&&"Entertainment",food&&"Food",fuel&&"Fuel",travel&&"Transportation",utilities&&"Utilities"].filter(Boolean);
   const subcategory = matchedSubcategories[0] || "Other";
-  const categoryReview = matchedSubcategories.length > 1 || subcategory === "Other";
-  const categorySuggestions = matchedSubcategories.length > 1 ? [...new Set(matchedSubcategories)] : ["Household","Shopping","Food","Transportation","Utilities","Other"];
-  return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category:"Daily Expenses",subcategory,categoryReview,categorySuggestions,date:detectedDate,recurrenceFrequency};
+  // Use the best matching category automatically. Unmatched descriptions default to Other;
+  // category confirmation must not block saving an otherwise valid transaction.
+  return {amount,description:label.charAt(0).toUpperCase()+label.slice(1),type:"Expense",category:"Daily Expenses",subcategory,date:detectedDate,recurrenceFrequency};
 }
 function fuqSmartPreview() {
   const raw = el("fuqSmartEntry")?.value || "";

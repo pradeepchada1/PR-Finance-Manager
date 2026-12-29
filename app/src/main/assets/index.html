@@ -7554,7 +7554,7 @@ async function fuqQuickSave(sourceId) {
     undoBefore[key] = Array.isArray(data[key]) ? JSON.parse(JSON.stringify(data[key])) : [];
   });
   const beforeIds = new Set((undoBefore.transactions || []).map(t => String(t.id)));
-  addTransaction();
+  await addTransaction();
   // Quick Add Undo is available only for a newly-created transaction.
   const savedTransaction = !wasEditing && Array.isArray(data.transactions)
     ? data.transactions.find(t => t && !beforeIds.has(String(t.id)))

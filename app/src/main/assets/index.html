@@ -5266,6 +5266,8 @@ function renderRecentTransactions(){
  });
 }
 function render(){
+  // Keep the Monthly Overview graph hidden while dashboard data/widgets refresh.
+  document.documentElement.classList.remove("fuq-dashboard-render-ready");
   renderRecentTransactions();
   const userName =
  typeof data.userName === "string"
@@ -5359,7 +5361,6 @@ if (healthRing) {
     el("health").style.setProperty("color",healthColor,"important");
 }
  const renderTasks = [
-  () => drawChart(monthlyIncome, exp, inv),
   () => renderTransactions(),
   () => renderLoans(),
   () => renderInvestments(),
@@ -5406,6 +5407,8 @@ renderTasks.forEach((task, index) => {
  if(el("settingIncome"))el("settingIncome").value=data.income;
  if(el("settingName"))el("settingName").value=data.userName||"";
  if(el("settingDateOfBirth"))el("settingDateOfBirth").value=data.dateOfBirth||"";
+ // Monthly Overview is drawn once, after the rest of the dashboard is ready.
+ document.documentElement.classList.add("fuq-dashboard-render-ready");
 }
 
 
@@ -21275,5 +21278,13 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
 }
 </style>
 
+
+<style id="fuq-monthly-chart-render-gate">
+/* Prevent the Monthly Overview canvas from appearing before the dashboard
+   has populated its values and completed the initial render pass. */
+html:not(.fuq-dashboard-render-ready) #dashboard .fuq-chart-container{
+  visibility:hidden!important;
+}
+</style>
 </body>
 </html>

@@ -143,7 +143,11 @@ class MainActivity : FragmentActivity() {
                     hasAuthenticated = true
                     needsReauthentication = false
 
-                    openFinanceApp()
+                    if (::webView.isInitialized) {
+                        refreshAndRevealExistingWebView()
+                    } else {
+                        openFinanceApp()
+                    }
                 }
 
                 override fun onAuthenticationError(
@@ -191,6 +195,11 @@ class MainActivity : FragmentActivity() {
 
         if (isAuthenticating) return
 
+        // Never leave a stale WebView frame visible behind the biometric prompt.
+        if (::webView.isInitialized) {
+            webView.visibility = View.INVISIBLE
+        }
+
         val authenticators =
             BiometricManager.Authenticators.BIOMETRIC_WEAK or
                 BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -215,9 +224,38 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    private fun refreshAndRevealExistingWebView() {
+        if (!::webView.isInitialized || isFinishing || isDestroyed) return
+
+        // Rebuild the dashboard synchronously while the WebView is still hidden.
+        // Reveal it only after two compositor frames, so the chart cannot flash
+        // before the rest of the dashboard has finished updating.
+        webView.evaluateJavascript(
+            """
+            (function() {
+                try {
+                    if (typeof render === "function") render();
+                } catch (error) {
+                    console.error("Fin UniQ resume render failed:", error);
+                }
+                requestAnimationFrame(function() {
+                    requestAnimationFrame(function() {
+                        if (window.Android &&
+                            typeof Android.onResumeRenderReady === "function") {
+                            Android.onResumeRenderReady();
+                        }
+                    });
+                });
+            })();
+            """.trimIndent(),
+            null
+        )
+    }
+
     private fun openFinanceApp() {
 
         if (::webView.isInitialized) {
+            refreshAndRevealExistingWebView()
             return
         }
 
@@ -657,6 +695,15 @@ fun acknowledgeBillAutoPayment(eventId: String) {
 
     
 inner class DownloadBridge {
+
+    @JavascriptInterface
+    fun onResumeRenderReady() {
+        runOnUiThread {
+            if (::webView.isInitialized && !isFinishing && !isDestroyed) {
+                webView.visibility = View.VISIBLE
+            }
+        }
+    }
 
     @JavascriptInterface
     fun saveBackup(content: String) {

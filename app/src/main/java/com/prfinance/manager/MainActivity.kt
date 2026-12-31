@@ -227,10 +227,9 @@ class MainActivity : FragmentActivity() {
     private fun refreshAndRevealExistingWebView() {
         if (!::webView.isInitialized || isFinishing || isDestroyed) return
 
-        // Keep the WebView hidden until the same strict readiness conditions
-        // used for the first launch are true again after biometric unlock.
-        // A few animation frames alone are not proof that dashboard boot work
-        // (including the chart and deferred scripts) has finished.
+        // Keep the existing WebView hidden while its resumed dashboard is
+        // normalized and freshly rendered. Do not trust readiness flags left
+        // over from the previous foreground session.
         webView.alpha = 0f
         webView.visibility = View.VISIBLE
         webView.evaluateJavascript(
@@ -240,6 +239,33 @@ class MainActivity : FragmentActivity() {
                 var stableFrames = 0;
                 var maxAttempts = 240;
 
+                function closeDrawer() {
+                    if (typeof window.toggleFinUniQDrawer === 'function') {
+                        window.toggleFinUniQDrawer(false);
+                        return;
+                    }
+
+                    var drawer = document.getElementById('fuq-navigation-drawer');
+                    var backdrop = document.getElementById('fuq-navigation-backdrop');
+                    var trigger = document.getElementById('fuq-hamburger-button');
+
+                    if (drawer) {
+                        drawer.classList.remove('is-open');
+                        drawer.setAttribute('aria-hidden', 'true');
+                    }
+                    if (backdrop) {
+                        backdrop.classList.remove('is-open');
+                        backdrop.setAttribute('aria-hidden', 'true');
+                    }
+                    if (trigger) {
+                        trigger.classList.remove('is-active');
+                        trigger.setAttribute('aria-expanded', 'false');
+                    }
+                    if (document.body) {
+                        document.body.classList.remove('fuq-drawer-open');
+                    }
+                }
+
                 function dashboardIsReady() {
                     return document.documentElement.classList.contains('fuq-dashboard-render-ready') &&
                         window.__fuqDashboardRenderCompleted === true &&
@@ -247,30 +273,44 @@ class MainActivity : FragmentActivity() {
                         window.__fuqDashboardRenderInProgress !== true;
                 }
 
-                function waitForDashboard() {
+                // Reset any drawer state that may have been left open when
+                // Android sent the app to the background for authentication.
+                closeDrawer();
+
+                // The previous session's ready flag is stale after background
+                // activity. Invalidate it and run a fresh synchronous dashboard
+                // render before allowing any frame to become visible.
+                document.documentElement.classList.remove('fuq-dashboard-render-ready');
+                window.__fuqDashboardRenderCompleted = false;
+
+                try {
+                    if (typeof window.render !== 'function') {
+                        throw new Error('Dashboard renderer is unavailable');
+                    }
+                    window.render();
+                } catch (error) {
+                    console.error('Fin UniQ dashboard resume render failed:', error);
+                }
+
+                function revealWhenStable() {
                     if (dashboardIsReady()) {
-                        stableFrames = 0;
-                        requestAnimationFrame(function confirmStableFrame() {
-                            if (!dashboardIsReady()) {
-                                waitForDashboard();
-                                return;
-                            }
-                            stableFrames += 1;
-                            if (stableFrames < 3) {
-                                requestAnimationFrame(confirmStableFrame);
-                                return;
-                            }
+                        stableFrames += 1;
+                        if (stableFrames >= 3) {
+                            closeDrawer();
                             if (window.Android &&
                                 typeof window.Android.onResumeRenderReady === 'function') {
                                 window.Android.onResumeRenderReady();
                             }
-                        });
+                            return;
+                        }
+                        requestAnimationFrame(revealWhenStable);
                         return;
                     }
 
+                    stableFrames = 0;
                     attempts += 1;
                     if (attempts < maxAttempts) {
-                        window.setTimeout(waitForDashboard, 50);
+                        window.setTimeout(revealWhenStable, 50);
                     } else {
                         console.error(
                             'Fin UniQ dashboard did not become ready after biometric unlock; keeping the incomplete frame hidden.'
@@ -278,7 +318,7 @@ class MainActivity : FragmentActivity() {
                     }
                 }
 
-                waitForDashboard();
+                revealWhenStable();
             })();
             """.trimIndent(),
             null

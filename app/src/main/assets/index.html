@@ -10,7 +10,7 @@
 html:not(.fuq-dashboard-render-ready) #dashboard .fuq-chart-container{visibility:hidden!important;}
 /* Settings accordion sections: collapsed by default, preserving existing actions */
 #settings details.settings-accordion{
- padding:0!important;overflow:hidden;
+ padding:0!important;overflow:hidden;margin-top:9px!important;
 }
 #settings .settings-accordion-summary{
  display:flex;align-items:center;gap:9px;
@@ -4467,9 +4467,9 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
    Select your Fin UniQ JSON backup file, then choose Restore Backup.
    Keep a backup of your financial records regularly.
   </p>
- </div>
 
- <!-- PRIVACY & SUPPORT -->
+  <!-- PRIVACY & SUPPORT: grouped under DATA VAULT -->
+
  <details class="settings-panel settings-accordion" style="padding:0;">
   <summary class="settings-accordion-summary">
    <span class="settings-icon">🛡️</span>
@@ -4558,6 +4558,7 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
   </div>
   </div>
  </details>
+ </div><!-- End DATA VAULT group -->
 
  <p style="text-align:center;color:#7892b2;
            font-size:9px;margin:2px 0 5px;">

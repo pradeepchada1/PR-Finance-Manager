@@ -227,20 +227,35 @@ class MainActivity : FragmentActivity() {
     private fun refreshAndRevealExistingWebView() {
         if (!::webView.isInitialized || isFinishing || isDestroyed) return
 
-        // The WebView and its JavaScript document remain alive while the
-        // biometric prompt is shown. Do not call render() here: rebuilding
-        // every dashboard widget on each unlock causes avoidable work and can
-        // expose intermediate states (including the Monthly Overview chart).
-        // Reuse the already-rendered page and reveal its retained visual state.
-        webView.postVisualStateCallback(
-            SystemClock.uptimeMillis(),
-            object : WebView.VisualStateCallback() {
-                override fun onComplete(requestId: Long) {
-                    if (isFinishing || isDestroyed || !::webView.isInitialized) return
-                    webView.visibility = View.VISIBLE
-                }
-            }
+        // Keep the retained page composited but transparent while it settles.
+        // A WebView can resume with its canvas layer ready before the rest of
+        // the dashboard has completed its first resumed frame. Waiting for
+        // JavaScript render-idle plus multiple animation frames prevents that
+        // intermediate canvas-only frame from being exposed.
+        webView.alpha = 0f
+        webView.visibility = View.VISIBLE
+        webView.evaluateJavascript(
+            "(function(){var frames=0;function settle(){if(window.__fuqDashboardRenderInProgress){requestAnimationFrame(settle);return;}if(frames++<3){requestAnimationFrame(settle);return;}if(window.Android&&typeof window.Android.onResumeRenderReady==='function'){window.Android.onResumeRenderReady();}}requestAnimationFrame(settle);})()",
+            null
         )
+
+        // Safety fallback: if the renderer does not deliver animation frames,
+        // request a native visual-state barrier rather than leaving the app
+        // permanently transparent.
+        webView.postDelayed({
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized && webView.alpha == 0f) {
+                webView.postVisualStateCallback(
+                    SystemClock.uptimeMillis(),
+                    object : WebView.VisualStateCallback() {
+                        override fun onComplete(requestId: Long) {
+                            if (!isFinishing && !isDestroyed && ::webView.isInitialized && webView.alpha == 0f) {
+                                webView.alpha = 1f
+                            }
+                        }
+                    }
+                )
+            }
+        }, 2500L)
     }
 
     private fun openFinanceApp() {
@@ -713,9 +728,17 @@ inner class DownloadBridge {
     @JavascriptInterface
     fun onResumeRenderReady() {
         runOnUiThread {
-            if (::webView.isInitialized && !isFinishing && !isDestroyed) {
-                webView.visibility = View.VISIBLE
-            }
+            if (!::webView.isInitialized || isFinishing || isDestroyed) return@runOnUiThread
+            webView.postVisualStateCallback(
+                SystemClock.uptimeMillis(),
+                object : WebView.VisualStateCallback() {
+                    override fun onComplete(requestId: Long) {
+                        if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                            webView.alpha = 1f
+                        }
+                    }
+                }
+            )
         }
     }
 

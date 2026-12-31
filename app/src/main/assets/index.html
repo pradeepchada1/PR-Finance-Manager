@@ -4424,12 +4424,16 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
  </div>
 
  <!-- PRIVACY & SUPPORT -->
- <div class="settings-panel" style="padding:10px;">
-  <div class="settings-heading">
+ <details class="settings-panel settings-accordion" style="padding:0;">
+  <summary class="settings-accordion-summary">
    <span class="settings-icon">🛡️</span>
-   PRIVACY & SUPPORT
-  </div>
-
+   <span class="settings-accordion-title">
+    <span class="settings-heading">PRIVACY & SUPPORT</span>
+    <span class="settings-accordion-subtitle">Privacy information and help</span>
+   </span>
+   <span class="settings-accordion-chevron" aria-hidden="true">⌄</span>
+  </summary>
+  <div class="settings-accordion-content">
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch;">
    <div style="min-width:0;display:flex;flex-direction:column;gap:7px;padding:2px;">
     <div style="display:flex;align-items:center;gap:6px;min-width:0;">
@@ -4463,16 +4467,20 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
     </a>
    </div>
   </div>
-
- 
- </div>
+  </div>
+ </details>
 
  <!-- ABOUT & DATA MANAGEMENT: separate section below Privacy & Support -->
- <div class="settings-panel" style="padding:10px;margin-top:10px;">
-  <div class="settings-heading">
+ <details class="settings-panel settings-accordion" style="padding:0;margin-top:0;">
+  <summary class="settings-accordion-summary">
    <span class="settings-icon">🗂️</span>
-   ABOUT &amp; DATA MANAGEMENT
-  </div>
+   <span class="settings-accordion-title">
+    <span class="settings-heading">ABOUT &amp; DATA MANAGEMENT</span>
+    <span class="settings-accordion-subtitle">App details, backup and data tools</span>
+   </span>
+   <span class="settings-accordion-chevron" aria-hidden="true">⌄</span>
+  </summary>
+  <div class="settings-accordion-content">
   <div class="settings-about-reset-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;">
    <!-- ABOUT FIN UNIQ -->
    <div class="settings-panel" style="min-width:0;margin:0;padding:12px 10px;display:flex;flex-direction:column;">
@@ -4502,7 +4510,8 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
     </button>
    </div>
   </div>
- </div>
+  </div>
+ </details>
 
  <p style="text-align:center;color:#7892b2;
            font-size:9px;margin:2px 0 5px;">
@@ -4511,6 +4520,53 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 
 </div>
 </section>
+
+
+/* Settings accordion sections: collapsed by default, preserving existing actions */
+#settings details.settings-accordion{
+ padding:0!important;overflow:hidden;
+}
+#settings .settings-accordion-summary{
+ display:flex;align-items:center;gap:9px;
+ list-style:none;cursor:pointer;min-height:58px;
+ padding:10px 11px;user-select:none;
+}
+#settings .settings-accordion-summary::-webkit-details-marker{display:none}
+#settings .settings-accordion-summary::marker{content:""}
+#settings .settings-accordion-summary .settings-icon{
+ flex:0 0 30px;width:30px!important;height:30px!important;
+ min-width:30px!important;font-size:16px!important;
+}
+#settings .settings-accordion-title{
+ display:flex;flex:1;min-width:0;flex-direction:column;gap:3px;
+}
+#settings .settings-accordion-title .settings-heading{
+ display:block!important;margin:0!important;
+ font-size:13px!important;line-height:1.3!important;
+}
+#settings .settings-accordion-subtitle{
+ color:#747D95;font-size:10px;line-height:1.35;
+}
+#settings .settings-accordion-chevron{
+ color:#7654C8;font-size:20px;line-height:1;
+ transition:transform .2s ease;margin-right:3px;
+}
+#settings details.settings-accordion[open] .settings-accordion-chevron{
+ transform:rotate(180deg);
+}
+#settings .settings-accordion-content{
+ padding:0 10px 11px;
+ animation:fuqSettingsAccordionIn .18s ease-out;
+}
+@keyframes fuqSettingsAccordionIn{
+ from{opacity:.65;transform:translateY(-3px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:360px){
+ #settings .settings-accordion-summary{padding:9px;gap:7px}
+ #settings .settings-accordion-title .settings-heading{font-size:12px!important}
+ #settings .settings-accordion-subtitle{font-size:9px}
+}
 
 <!-- HOW TO USE GUIDE -->
 <section id="howToUse" class="page">

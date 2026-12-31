@@ -37,6 +37,7 @@ import androidx.fragment.app.FragmentActivity
 class MainActivity : FragmentActivity() {
 
     private lateinit var webView: WebView
+    private lateinit var loadingCover: View
     private lateinit var biometricPrompt: BiometricPrompt
     private lateinit var promptInfo: BiometricPrompt.PromptInfo
 
@@ -232,6 +233,7 @@ class MainActivity : FragmentActivity() {
         // the dashboard has completed its first resumed frame. Waiting for
         // JavaScript render-idle plus multiple animation frames prevents that
         // intermediate canvas-only frame from being exposed.
+        if (::loadingCover.isInitialized) loadingCover.visibility = View.VISIBLE
         webView.alpha = 0f
         webView.visibility = View.VISIBLE
         webView.evaluateJavascript(
@@ -250,6 +252,11 @@ class MainActivity : FragmentActivity() {
                         override fun onComplete(requestId: Long) {
                             if (!isFinishing && !isDestroyed && ::webView.isInitialized && webView.alpha == 0f) {
                                 webView.alpha = 1f
+                                if (::loadingCover.isInitialized) {
+                                    webView.postDelayed({
+                                        if (!isFinishing && !isDestroyed) loadingCover.visibility = View.GONE
+                                    }, 450L)
+                                }
                             }
                         }
                     }
@@ -266,6 +273,11 @@ class MainActivity : FragmentActivity() {
         }
 
         webView = WebView(this)
+        loadingCover = View(this).apply {
+            setBackgroundColor(Color.rgb(243, 239, 251))
+            isClickable = false
+            isFocusable = false
+        }
         // Keep the launch transition on the app's lavender surface until local HTML is ready.
         webView.setBackgroundColor(Color.rgb(243, 239, 251))
         webView.visibility = View.INVISIBLE
@@ -353,6 +365,13 @@ class MainActivity : FragmentActivity() {
                                 null
                             )
                             webView.visibility = View.VISIBLE
+                            // Keep an opaque native cover over the WebView briefly after
+                            // Chromium reports its visual state. The callback can arrive
+                            // before the resumed GPU surface has finished painting all
+                            // dashboard layers on some Android devices.
+                            webView.postDelayed({
+                                if (!isFinishing && !isDestroyed) loadingCover.visibility = View.GONE
+                            }, 450L)
                             requestNotificationPermissionIfNeeded()
                         }
                     }
@@ -481,6 +500,13 @@ class MainActivity : FragmentActivity() {
             }
             addView(
                 webView,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            )
+            addView(
+                loadingCover,
                 FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
                     FrameLayout.LayoutParams.MATCH_PARENT
@@ -735,6 +761,11 @@ inner class DownloadBridge {
                     override fun onComplete(requestId: Long) {
                         if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
                             webView.alpha = 1f
+                            if (::loadingCover.isInitialized) {
+                                webView.postDelayed({
+                                    if (!isFinishing && !isDestroyed) loadingCover.visibility = View.GONE
+                                }, 450L)
+                            }
                         }
                     }
                 }

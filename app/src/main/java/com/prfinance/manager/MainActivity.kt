@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
@@ -19,6 +20,10 @@ import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.view.View
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebResourceRequest
@@ -37,6 +42,8 @@ import androidx.fragment.app.FragmentActivity
 class MainActivity : FragmentActivity() {
 
     private lateinit var webView: WebView
+    private var appRootContainer: FrameLayout? = null
+    private var unlockSplashView: View? = null
     private lateinit var biometricPrompt: BiometricPrompt
     private lateinit var promptInfo: BiometricPrompt.PromptInfo
 
@@ -230,6 +237,7 @@ class MainActivity : FragmentActivity() {
         // Keep the already-loaded WebView hidden until its existing dashboard
         // frame is ready to be shown. Biometric success is not a reason to
         // rebuild every dashboard widget or chart.
+        showUnlockSplash()
         webView.alpha = 0f
         webView.visibility = View.VISIBLE
 
@@ -380,6 +388,7 @@ class MainActivity : FragmentActivity() {
                                 null
                             )
                             webView.visibility = View.VISIBLE
+                            dismissUnlockSplash()
                             requestNotificationPermissionIfNeeded()
                         }
                     }
@@ -515,12 +524,203 @@ class MainActivity : FragmentActivity() {
             )
         }
 
+        appRootContainer = appRoot
         setContentView(appRoot)
         ViewCompat.requestApplyInsets(appRoot)
+        showUnlockSplash()
 
         webView.loadUrl(
             "file:///android_asset/index.html"
         )
+    }
+
+
+    /**
+     * Native cover used only while the authenticated WebView is becoming
+     * visually ready. It prevents partially-rendered HTML from flashing
+     * through during biometric resume.
+     */
+    private fun showUnlockSplash() {
+        val root = appRootContainer ?: return
+        if (unlockSplashView?.parent === root) {
+            unlockSplashView?.alpha = 1f
+            unlockSplashView?.visibility = View.VISIBLE
+            return
+        }
+
+        val splash = FrameLayout(this).apply {
+            alpha = 1f
+            isClickable = true
+            isFocusable = true
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.rgb(247, 243, 255),
+                    Color.rgb(235, 226, 255),
+                    Color.rgb(218, 205, 250)
+                )
+            )
+        }
+
+        val glow = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                gradientType = GradientDrawable.RADIAL_GRADIENT
+                gradientRadius = 190f
+                setColors(
+                    intArrayOf(
+                        Color.argb(125, 255, 255, 255),
+                        Color.argb(75, 177, 151, 235),
+                        Color.TRANSPARENT
+                    )
+                )
+            }
+        }
+        splash.addView(
+            glow,
+            FrameLayout.LayoutParams(300, 300, Gravity.CENTER)
+        )
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+
+        val logoHalo = FrameLayout(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(45, 255, 255, 255))
+                setStroke(2, Color.argb(110, 255, 255, 255))
+            }
+            elevation = 10f
+        }
+        val logo = TextView(this).apply {
+            text = "F"
+            gravity = Gravity.CENTER
+            textSize = 38f
+            setTextColor(Color.rgb(105, 79, 183))
+            typeface = android.graphics.Typeface.create(
+                "sans-serif", android.graphics.Typeface.BOLD
+            )
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.WHITE, Color.rgb(244, 239, 255))
+            ).apply {
+                cornerRadius = 25f
+            }
+            elevation = 14f
+        }
+        logoHalo.addView(
+            logo,
+            FrameLayout.LayoutParams(76, 76, Gravity.CENTER)
+        )
+        content.addView(
+            logoHalo,
+            LinearLayout.LayoutParams(112, 112).apply {
+                bottomMargin = 24
+            }
+        )
+
+        val brand = TextView(this).apply {
+            text = "Fin UniQ"
+            textSize = 29f
+            setTextColor(Color.rgb(48, 38, 83))
+            typeface = android.graphics.Typeface.create(
+                "sans-serif", android.graphics.Typeface.BOLD
+            )
+            gravity = Gravity.CENTER
+            letterSpacing = -0.025f
+        }
+        content.addView(brand)
+
+        val tagline = TextView(this).apply {
+            text = "A clearer view of your finances."
+            textSize = 13f
+            setTextColor(Color.rgb(105, 91, 139))
+            gravity = Gravity.CENTER
+            setPadding(0, 8, 0, 0)
+        }
+        content.addView(tagline)
+
+        val loading = TextView(this).apply {
+            text = "Getting your finances ready"
+            textSize = 12f
+            setTextColor(Color.rgb(111, 94, 151))
+            gravity = Gravity.CENTER
+            setPadding(0, 34, 0, 0)
+        }
+        content.addView(loading)
+
+        val progress = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 8f
+                setColor(Color.argb(105, 255, 255, 255))
+            }
+        }
+        content.addView(
+            progress,
+            LinearLayout.LayoutParams(42, 4).apply {
+                topMargin = 15
+            }
+        )
+
+        splash.addView(
+            content,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER
+            )
+        )
+
+        val footer = TextView(this).apply {
+            text = "SMART OFFLINE FINANCE MANAGER"
+            textSize = 9f
+            letterSpacing = 0.16f
+            setTextColor(Color.argb(145, 91, 77, 126))
+            gravity = Gravity.CENTER
+        }
+        splash.addView(
+            footer,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            ).apply {
+                bottomMargin = 28
+                leftMargin = 20
+                rightMargin = 20
+            }
+        )
+
+        root.addView(
+            splash,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        splash.bringToFront()
+        unlockSplashView = splash
+    }
+
+    private fun dismissUnlockSplash() {
+        val splash = unlockSplashView ?: return
+        if (splash.parent == null) {
+            unlockSplashView = null
+            return
+        }
+        splash.animate()
+            .alpha(0f)
+            .setDuration(240L)
+            .withEndAction {
+                (splash.parent as? ViewGroup)?.removeView(splash)
+                if (unlockSplashView === splash) {
+                    unlockSplashView = null
+                }
+            }
+            .start()
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -762,6 +962,7 @@ inner class DownloadBridge {
                     override fun onComplete(requestId: Long) {
                         if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
                             webView.alpha = 1f
+                            dismissUnlockSplash()
                         }
                     }
                 }

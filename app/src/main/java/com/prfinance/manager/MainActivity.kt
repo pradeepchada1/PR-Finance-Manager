@@ -227,28 +227,19 @@ class MainActivity : FragmentActivity() {
     private fun refreshAndRevealExistingWebView() {
         if (!::webView.isInitialized || isFinishing || isDestroyed) return
 
-        // Rebuild the dashboard synchronously while the WebView is still hidden.
-        // Reveal it only after two compositor frames, so the chart cannot flash
-        // before the rest of the dashboard has finished updating.
-        webView.evaluateJavascript(
-            """
-            (function() {
-                try {
-                    if (typeof render === "function") render();
-                } catch (error) {
-                    console.error("Fin UniQ resume render failed:", error);
+        // The WebView and its JavaScript document remain alive while the
+        // biometric prompt is shown. Do not call render() here: rebuilding
+        // every dashboard widget on each unlock causes avoidable work and can
+        // expose intermediate states (including the Monthly Overview chart).
+        // Reuse the already-rendered page and reveal its retained visual state.
+        webView.postVisualStateCallback(
+            SystemClock.uptimeMillis(),
+            object : WebView.VisualStateCallback() {
+                override fun onComplete(requestId: Long) {
+                    if (isFinishing || isDestroyed || !::webView.isInitialized) return
+                    webView.visibility = View.VISIBLE
                 }
-                requestAnimationFrame(function() {
-                    requestAnimationFrame(function() {
-                        if (window.Android &&
-                            typeof Android.onResumeRenderReady === "function") {
-                            Android.onResumeRenderReady();
-                        }
-                    });
-                });
-            })();
-            """.trimIndent(),
-            null
+            }
         )
     }
 

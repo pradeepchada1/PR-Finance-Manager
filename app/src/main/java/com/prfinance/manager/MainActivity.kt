@@ -312,37 +312,60 @@ class MainActivity : FragmentActivity() {
         return openExternalLink(uri)
     }
 
+    private var dashboardReadyPollAttempts = 0
+
+    private fun waitForDashboardReadyThenReveal() {
+        if (isFinishing || isDestroyed || financeAppFirstFrameShown || !::webView.isInitialized) return
+
+        // onPageFinished means HTML parsing ended; it does NOT mean the app's
+        // final data-driven dashboard render and chart gate have completed.
+        // Keep the entire WebView covered until the HTML explicitly confirms
+        // both the final render and the final boot script are complete.
+        webView.evaluateJavascript(
+            "(function(){return document.documentElement.classList.contains('fuq-dashboard-render-ready') && window.__fuqDashboardRenderCompleted === true && window.__fuqBootScriptsPending === false;})()"
+        ) { result ->
+            if (isFinishing || isDestroyed || financeAppFirstFrameShown) return@evaluateJavascript
+
+            if (result == "true") {
+                webView.postVisualStateCallback(
+                    SystemClock.uptimeMillis(),
+                    object : WebView.VisualStateCallback() {
+                        override fun onComplete(requestId: Long) {
+                            if (isFinishing || isDestroyed || financeAppFirstFrameShown) return
+                            financeAppFirstFrameShown = true
+                            webView.evaluateJavascript(
+                                "document.documentElement.style.setProperty('--fuq-android-bottom-inset', '${androidBottomInsetDp}px')",
+                                null
+                            )
+                            webView.visibility = View.VISIBLE
+                            requestNotificationPermissionIfNeeded()
+                        }
+                    }
+                )
+            } else if (dashboardReadyPollAttempts++ < 160) {
+                webView.postDelayed({ waitForDashboardReadyThenReveal() }, 50L)
+            } else {
+                android.util.Log.e(
+                    "FinUniQWebView",
+                    "Dashboard boot did not report ready; keeping incomplete UI hidden."
+                )
+            }
+        }
+    }
+
     override fun onPageFinished(
         view: WebView?,
         url: String?
     ) {
         super.onPageFinished(view, url)
 
-        // Reveal only the completed local app document, and only once.
-        // This prevents repeated WebView callbacks from flashing another frame.
         if (
             !financeAppFirstFrameShown &&
             url == "file:///android_asset/index.html" &&
             view === webView
         ) {
-            // Wait for WebView's compositor to have a complete visual state before
-            // revealing the page. onPageFinished alone can run before the first
-            // dashboard frame is ready, which may expose a partially painted frame.
-            webView.postVisualStateCallback(
-                SystemClock.uptimeMillis(),
-                object : WebView.VisualStateCallback() {
-                    override fun onComplete(requestId: Long) {
-                        if (isFinishing || isDestroyed || financeAppFirstFrameShown) return
-                        financeAppFirstFrameShown = true
-                        webView.evaluateJavascript(
-                            "document.documentElement.style.setProperty('--fuq-android-bottom-inset', '${androidBottomInsetDp}px')",
-                            null
-                        )
-                        webView.visibility = View.VISIBLE
-                        requestNotificationPermissionIfNeeded()
-                    }
-                }
-            )
+            dashboardReadyPollAttempts = 0
+            waitForDashboardReadyThenReveal()
         }
     }
         }

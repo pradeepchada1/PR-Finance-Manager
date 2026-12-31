@@ -227,98 +227,58 @@ class MainActivity : FragmentActivity() {
     private fun refreshAndRevealExistingWebView() {
         if (!::webView.isInitialized || isFinishing || isDestroyed) return
 
-        // Keep the existing WebView hidden while its resumed dashboard is
-        // normalized and freshly rendered. Do not trust readiness flags left
-        // over from the previous foreground session.
+        // Keep the already-loaded WebView hidden until its existing dashboard
+        // frame is ready to be shown. Biometric success is not a reason to
+        // rebuild every dashboard widget or chart.
         webView.alpha = 0f
         webView.visibility = View.VISIBLE
+
         webView.evaluateJavascript(
             """
             (function() {
-                var attempts = 0;
-                var stableFrames = 0;
-                var maxAttempts = 240;
+                var drawer = document.getElementById('fuq-navigation-drawer');
+                var backdrop = document.getElementById('fuq-navigation-backdrop');
+                var trigger = document.getElementById('fuq-hamburger-button');
 
-                function closeDrawer() {
-                    if (typeof window.toggleFinUniQDrawer === 'function') {
-                        window.toggleFinUniQDrawer(false);
-                        return;
-                    }
+                // Close any stale drawer state without allowing its CSS
+                // transform/backdrop transitions to appear during unlock.
+                if (drawer) drawer.style.transition = 'none';
+                if (backdrop) backdrop.style.transition = 'none';
 
-                    var drawer = document.getElementById('fuq-navigation-drawer');
-                    var backdrop = document.getElementById('fuq-navigation-backdrop');
-                    var trigger = document.getElementById('fuq-hamburger-button');
-
-                    if (drawer) {
-                        drawer.classList.remove('is-open');
-                        drawer.setAttribute('aria-hidden', 'true');
-                    }
-                    if (backdrop) {
-                        backdrop.classList.remove('is-open');
-                        backdrop.setAttribute('aria-hidden', 'true');
-                    }
-                    if (trigger) {
-                        trigger.classList.remove('is-active');
-                        trigger.setAttribute('aria-expanded', 'false');
-                    }
-                    if (document.body) {
-                        document.body.classList.remove('fuq-drawer-open');
-                    }
+                if (drawer) {
+                    drawer.classList.remove('is-open');
+                    drawer.setAttribute('aria-hidden', 'true');
+                }
+                if (backdrop) {
+                    backdrop.classList.remove('is-open');
+                    backdrop.setAttribute('aria-hidden', 'true');
+                }
+                if (trigger) {
+                    trigger.classList.remove('is-active');
+                    trigger.setAttribute('aria-expanded', 'false');
+                }
+                if (document.body) {
+                    document.body.classList.remove('fuq-drawer-open');
                 }
 
-                function dashboardIsReady() {
-                    return document.documentElement.classList.contains('fuq-dashboard-render-ready') &&
-                        window.__fuqDashboardRenderCompleted === true &&
-                        window.__fuqBootScriptsPending === false &&
-                        window.__fuqDashboardRenderInProgress !== true;
-                }
+                // Commit the closed state while transitions are disabled,
+                // then restore the original stylesheet-controlled behavior.
+                if (drawer) drawer.getBoundingClientRect();
+                if (drawer) drawer.style.removeProperty('transition');
+                if (backdrop) backdrop.style.removeProperty('transition');
 
-                // Reset any drawer state that may have been left open when
-                // Android sent the app to the background for authentication.
-                closeDrawer();
-
-                // The previous session's ready flag is stale after background
-                // activity. Invalidate it and run a fresh synchronous dashboard
-                // render before allowing any frame to become visible.
-                document.documentElement.classList.remove('fuq-dashboard-render-ready');
-                window.__fuqDashboardRenderCompleted = false;
-
-                try {
-                    if (typeof window.render !== 'function') {
-                        throw new Error('Dashboard renderer is unavailable');
-                    }
-                    window.render();
-                } catch (error) {
-                    console.error('Fin UniQ dashboard resume render failed:', error);
-                }
-
-                function revealWhenStable() {
-                    if (dashboardIsReady()) {
-                        stableFrames += 1;
-                        if (stableFrames >= 3) {
-                            closeDrawer();
-                            if (window.Android &&
-                                typeof window.Android.onResumeRenderReady === 'function') {
-                                window.Android.onResumeRenderReady();
-                            }
-                            return;
+                // Wait for the closed drawer state to reach the rendered
+                // frame before asking Android to reveal the existing page.
+                requestAnimationFrame(function() {
+                    requestAnimationFrame(function() {
+                        if (window.Android &&
+                            typeof window.Android.onResumeRenderReady === 'function') {
+                            window.Android.onResumeRenderReady();
+                        } else {
+                            console.error('Fin UniQ resume reveal bridge is unavailable.');
                         }
-                        requestAnimationFrame(revealWhenStable);
-                        return;
-                    }
-
-                    stableFrames = 0;
-                    attempts += 1;
-                    if (attempts < maxAttempts) {
-                        window.setTimeout(revealWhenStable, 50);
-                    } else {
-                        console.error(
-                            'Fin UniQ dashboard did not become ready after biometric unlock; keeping the incomplete frame hidden.'
-                        );
-                    }
-                }
-
-                revealWhenStable();
+                    });
+                });
             })();
             """.trimIndent(),
             null

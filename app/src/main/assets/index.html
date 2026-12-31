@@ -5271,6 +5271,8 @@ function renderRecentTransactions(){
  });
 }
 function render(){
+  window.__fuqDashboardRenderInProgress = true;
+  try {
   // Keep the Monthly Overview graph hidden while dashboard data/widgets refresh.
   document.documentElement.classList.remove("fuq-dashboard-render-ready");
   renderRecentTransactions();
@@ -5417,6 +5419,9 @@ renderTasks.forEach((task, index) => {
  if (!window.__fuqBootScriptsPending) {
    document.documentElement.classList.add("fuq-dashboard-render-ready");
  }
+  } finally {
+    window.__fuqDashboardRenderInProgress = false;
+  }
 }
 
 

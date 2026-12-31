@@ -5,6 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#F3EFFB">
+<style id="fuq-monthly-chart-render-gate">
+/* Install the chart gate before any inline application script can draw the canvas. */
+html:not(.fuq-dashboard-render-ready) #dashboard .fuq-chart-container{visibility:hidden!important;}
+</style>
+<script id="fuq-dashboard-boot-state">window.__fuqBootScriptsPending = true;</script>
 <title>Fin UniQ</title>
 
 <!-- Fin UniQ unified premium lavender interface -->
@@ -5407,8 +5412,11 @@ renderTasks.forEach((task, index) => {
  if(el("settingIncome"))el("settingIncome").value=data.income;
  if(el("settingName"))el("settingName").value=data.userName||"";
  if(el("settingDateOfBirth"))el("settingDateOfBirth").value=data.dateOfBirth||"";
- // Monthly Overview is drawn once, after the rest of the dashboard is ready.
- document.documentElement.classList.add("fuq-dashboard-render-ready");
+ // Keep the chart gated until every startup script below has completed parsing.
+ window.__fuqDashboardRenderCompleted = true;
+ if (!window.__fuqBootScriptsPending) {
+   document.documentElement.classList.add("fuq-dashboard-render-ready");
+ }
 }
 
 
@@ -21279,12 +21287,20 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
 </style>
 
 
-<style id="fuq-monthly-chart-render-gate">
-/* Prevent the Monthly Overview canvas from appearing before the dashboard
-   has populated its values and completed the initial render pass. */
-html:not(.fuq-dashboard-render-ready) #dashboard .fuq-chart-container{
-  visibility:hidden!important;
-}
-</style>
+
+<script id="fuq-dashboard-boot-complete">
+(function(){
+  // The initial render() runs before later feature scripts are parsed. Only
+  // release the chart after the final startup script has executed.
+  if (!window.__fuqDashboardRenderCompleted && typeof render === "function") {
+    try { render(); }
+    catch (error) { console.error("Fin UniQ final startup render failed:", error); }
+  }
+  window.__fuqBootScriptsPending = false;
+  requestAnimationFrame(function(){
+    document.documentElement.classList.add("fuq-dashboard-render-ready");
+  });
+})();
+</script>
 </body>
 </html>

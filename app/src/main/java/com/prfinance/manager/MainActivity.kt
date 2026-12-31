@@ -37,7 +37,6 @@ import androidx.fragment.app.FragmentActivity
 class MainActivity : FragmentActivity() {
 
     private lateinit var webView: WebView
-    private lateinit var loadingCover: View
     private lateinit var biometricPrompt: BiometricPrompt
     private lateinit var promptInfo: BiometricPrompt.PromptInfo
 
@@ -65,7 +64,7 @@ class MainActivity : FragmentActivity() {
 
         // Draw edge-to-edge, but keep the WebView content inside the system-bar
         // safe area so Android's real time, battery and network indicators remain visible.
-        val launchSurface = Color.rgb(243, 239, 251)
+        val launchSurface = Color.WHITE
         window.setBackgroundDrawable(ColorDrawable(launchSurface))
         window.decorView.setBackgroundColor(launchSurface)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -228,41 +227,15 @@ class MainActivity : FragmentActivity() {
     private fun refreshAndRevealExistingWebView() {
         if (!::webView.isInitialized || isFinishing || isDestroyed) return
 
-        // Keep the retained page composited but transparent while it settles.
-        // A WebView can resume with its canvas layer ready before the rest of
-        // the dashboard has completed its first resumed frame. Waiting for
-        // JavaScript render-idle plus multiple animation frames prevents that
-        // intermediate canvas-only frame from being exposed.
-        if (::loadingCover.isInitialized) loadingCover.visibility = View.VISIBLE
+        // No splash/cover view: keep the WebView itself hidden until the
+        // resumed dashboard has completed its render and Chromium confirms
+        // that the complete frame is ready to present.
         webView.alpha = 0f
         webView.visibility = View.VISIBLE
         webView.evaluateJavascript(
             "(function(){var frames=0;function settle(){if(window.__fuqDashboardRenderInProgress){requestAnimationFrame(settle);return;}if(frames++<3){requestAnimationFrame(settle);return;}if(window.Android&&typeof window.Android.onResumeRenderReady==='function'){window.Android.onResumeRenderReady();}}requestAnimationFrame(settle);})()",
             null
         )
-
-        // Safety fallback: if the renderer does not deliver animation frames,
-        // request a native visual-state barrier rather than leaving the app
-        // permanently transparent.
-        webView.postDelayed({
-            if (!isFinishing && !isDestroyed && ::webView.isInitialized && webView.alpha == 0f) {
-                webView.postVisualStateCallback(
-                    SystemClock.uptimeMillis(),
-                    object : WebView.VisualStateCallback() {
-                        override fun onComplete(requestId: Long) {
-                            if (!isFinishing && !isDestroyed && ::webView.isInitialized && webView.alpha == 0f) {
-                                webView.alpha = 1f
-                                if (::loadingCover.isInitialized) {
-                                    webView.postDelayed({
-                                        if (!isFinishing && !isDestroyed) loadingCover.visibility = View.GONE
-                                    }, 450L)
-                                }
-                            }
-                        }
-                    }
-                )
-            }
-        }, 2500L)
     }
 
     private fun openFinanceApp() {
@@ -273,13 +246,8 @@ class MainActivity : FragmentActivity() {
         }
 
         webView = WebView(this)
-        loadingCover = View(this).apply {
-            setBackgroundColor(Color.rgb(243, 239, 251))
-            isClickable = false
-            isFocusable = false
-        }
-        // Keep the launch transition on the app's lavender surface until local HTML is ready.
-        webView.setBackgroundColor(Color.rgb(243, 239, 251))
+        // No native splash or loading-cover view is created.
+        webView.setBackgroundColor(Color.WHITE)
         webView.visibility = View.INVISIBLE
 
         webView.settings.javaScriptEnabled = true
@@ -346,8 +314,8 @@ class MainActivity : FragmentActivity() {
 
         // onPageFinished means HTML parsing ended; it does NOT mean the app's
         // final data-driven dashboard render and chart gate have completed.
-        // Keep the entire WebView covered until the HTML explicitly confirms
-        // both the final render and the final boot script are complete.
+        // Keep the WebView itself invisible until the HTML explicitly confirms
+        // the final render and boot scripts are complete.
         webView.evaluateJavascript(
             "(function(){return document.documentElement.classList.contains('fuq-dashboard-render-ready') && window.__fuqDashboardRenderCompleted === true && window.__fuqBootScriptsPending === false;})()"
         ) { result ->
@@ -365,13 +333,6 @@ class MainActivity : FragmentActivity() {
                                 null
                             )
                             webView.visibility = View.VISIBLE
-                            // Keep an opaque native cover over the WebView briefly after
-                            // Chromium reports its visual state. The callback can arrive
-                            // before the resumed GPU surface has finished painting all
-                            // dashboard layers on some Android devices.
-                            webView.postDelayed({
-                                if (!isFinishing && !isDestroyed) loadingCover.visibility = View.GONE
-                            }, 450L)
                             requestNotificationPermissionIfNeeded()
                         }
                     }
@@ -480,7 +441,7 @@ class MainActivity : FragmentActivity() {
         // This prevents the HTML header and fixed bottom controls from drawing
         // underneath the status and navigation bars.
         val appRoot = FrameLayout(this).apply {
-            setBackgroundColor(Color.rgb(243, 239, 251))
+            setBackgroundColor(Color.WHITE)
             ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
                 val systemBars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() or
@@ -500,13 +461,6 @@ class MainActivity : FragmentActivity() {
             }
             addView(
                 webView,
-                FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT
-                )
-            )
-            addView(
-                loadingCover,
                 FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
                     FrameLayout.LayoutParams.MATCH_PARENT
@@ -761,11 +715,6 @@ inner class DownloadBridge {
                     override fun onComplete(requestId: Long) {
                         if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
                             webView.alpha = 1f
-                            if (::loadingCover.isInitialized) {
-                                webView.postDelayed({
-                                    if (!isFinishing && !isDestroyed) loadingCover.visibility = View.GONE
-                                }, 450L)
-                            }
                         }
                     }
                 }

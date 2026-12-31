@@ -21295,16 +21295,34 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
 
 <script id="fuq-dashboard-boot-complete">
 (function(){
-  // The initial render() runs before later feature scripts are parsed. Only
-  // release the chart after the final startup script has executed.
+  // The first dashboard render is synchronous, but keep the initial frame
+  // covered until all feature scripts are parsed and the renderer is idle.
   if (!window.__fuqDashboardRenderCompleted && typeof render === "function") {
     try { render(); }
     catch (error) { console.error("Fin UniQ final startup render failed:", error); }
   }
+
   window.__fuqBootScriptsPending = false;
-  requestAnimationFrame(function(){
+
+  if (window.__fuqDashboardRenderCompleted !== true) {
+    console.error("Fin UniQ dashboard did not complete its initial render; keeping the chart hidden.");
+    return;
+  }
+
+  var stableFrames = 0;
+  function revealAfterStableFrames() {
+    if (window.__fuqDashboardRenderInProgress) {
+      requestAnimationFrame(revealAfterStableFrames);
+      return;
+    }
+    stableFrames += 1;
+    if (stableFrames < 3) {
+      requestAnimationFrame(revealAfterStableFrames);
+      return;
+    }
     document.documentElement.classList.add("fuq-dashboard-render-ready");
-  });
+  }
+  requestAnimationFrame(revealAfterStableFrames);
 })();
 </script>
 </body>

@@ -540,11 +540,15 @@ class MainActivity : FragmentActivity() {
      * visually ready. It prevents partially-rendered HTML from flashing
      * through during biometric resume.
      */
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density + 0.5f).toInt()
+
     private fun showUnlockSplash() {
         val root = appRootContainer ?: return
         if (unlockSplashView?.parent === root) {
             unlockSplashView?.alpha = 1f
             unlockSplashView?.visibility = View.VISIBLE
+            unlockSplashView?.bringToFront()
             return
         }
 
@@ -555,9 +559,9 @@ class MainActivity : FragmentActivity() {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(
-                    Color.rgb(247, 243, 255),
-                    Color.rgb(235, 226, 255),
-                    Color.rgb(218, 205, 250)
+                    Color.rgb(250, 247, 255),
+                    Color.rgb(239, 231, 255),
+                    Color.rgb(222, 208, 250)
                 )
             )
         }
@@ -566,11 +570,11 @@ class MainActivity : FragmentActivity() {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 gradientType = GradientDrawable.RADIAL_GRADIENT
-                gradientRadius = 190f
+                gradientRadius = dp(190).toFloat()
                 setColors(
                     intArrayOf(
-                        Color.argb(125, 255, 255, 255),
-                        Color.argb(75, 177, 151, 235),
+                        Color.argb(145, 255, 255, 255),
+                        Color.argb(85, 177, 151, 235),
                         Color.TRANSPARENT
                     )
                 )
@@ -578,26 +582,28 @@ class MainActivity : FragmentActivity() {
         }
         splash.addView(
             glow,
-            FrameLayout.LayoutParams(300, 300, Gravity.CENTER)
+            FrameLayout.LayoutParams(dp(380), dp(380), Gravity.CENTER)
         )
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(24), 0, dp(24), 0)
         }
 
         val logoHalo = FrameLayout(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.argb(45, 255, 255, 255))
-                setStroke(2, Color.argb(110, 255, 255, 255))
+                setColor(Color.argb(55, 255, 255, 255))
+                setStroke(dp(2), Color.argb(125, 255, 255, 255))
             }
-            elevation = 10f
+            elevation = dp(10).toFloat()
         }
         val logo = TextView(this).apply {
             text = "F"
             gravity = Gravity.CENTER
-            textSize = 38f
+            includeFontPadding = true
+            textSize = 42f
             setTextColor(Color.rgb(105, 79, 183))
             typeface = android.graphics.Typeface.create(
                 "sans-serif", android.graphics.Typeface.BOLD
@@ -606,69 +612,93 @@ class MainActivity : FragmentActivity() {
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.WHITE, Color.rgb(244, 239, 255))
             ).apply {
-                cornerRadius = 25f
+                cornerRadius = dp(27).toFloat()
             }
-            elevation = 14f
+            elevation = dp(14).toFloat()
         }
         logoHalo.addView(
             logo,
-            FrameLayout.LayoutParams(76, 76, Gravity.CENTER)
+            FrameLayout.LayoutParams(dp(84), dp(84), Gravity.CENTER)
         )
         content.addView(
             logoHalo,
-            LinearLayout.LayoutParams(112, 112).apply {
-                bottomMargin = 24
+            LinearLayout.LayoutParams(dp(124), dp(124)).apply {
+                bottomMargin = dp(25)
             }
         )
 
         val brand = TextView(this).apply {
             text = "Fin UniQ"
-            textSize = 29f
+            textSize = 30f
             setTextColor(Color.rgb(48, 38, 83))
             typeface = android.graphics.Typeface.create(
                 "sans-serif", android.graphics.Typeface.BOLD
             )
             gravity = Gravity.CENTER
-            letterSpacing = -0.025f
+            includeFontPadding = true
+            letterSpacing = -0.02f
+            maxLines = 1
         }
-        content.addView(brand)
+        content.addView(
+            brand,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
 
         val tagline = TextView(this).apply {
             text = "A clearer view of your finances."
-            textSize = 13f
+            textSize = 14f
             setTextColor(Color.rgb(105, 91, 139))
             gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 0)
+            includeFontPadding = true
+            setPadding(0, dp(8), 0, 0)
+            maxLines = 2
         }
-        content.addView(tagline)
+        content.addView(
+            tagline,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
 
         val loading = TextView(this).apply {
             text = "Getting your finances ready"
-            textSize = 12f
+            textSize = 13f
             setTextColor(Color.rgb(111, 94, 151))
             gravity = Gravity.CENTER
-            setPadding(0, 34, 0, 0)
+            includeFontPadding = true
+            setPadding(0, dp(34), 0, 0)
+            maxLines = 1
         }
-        content.addView(loading)
+        content.addView(
+            loading,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
 
         val progress = View(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = 8f
-                setColor(Color.argb(105, 255, 255, 255))
+                cornerRadius = dp(8).toFloat()
+                setColor(Color.argb(115, 255, 255, 255))
             }
         }
         content.addView(
             progress,
-            LinearLayout.LayoutParams(42, 4).apply {
-                topMargin = 15
+            LinearLayout.LayoutParams(dp(48), dp(4)).apply {
+                topMargin = dp(16)
             }
         )
 
         splash.addView(
             content,
             FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER
             )
@@ -676,10 +706,11 @@ class MainActivity : FragmentActivity() {
 
         val footer = TextView(this).apply {
             text = "SMART OFFLINE FINANCE MANAGER"
-            textSize = 9f
-            letterSpacing = 0.16f
+            textSize = 10f
+            letterSpacing = 0.13f
             setTextColor(Color.argb(145, 91, 77, 126))
             gravity = Gravity.CENTER
+            includeFontPadding = true
         }
         splash.addView(
             footer,
@@ -688,9 +719,9 @@ class MainActivity : FragmentActivity() {
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             ).apply {
-                bottomMargin = 28
-                leftMargin = 20
-                rightMargin = 20
+                bottomMargin = dp(28)
+                leftMargin = dp(20)
+                rightMargin = dp(20)
             }
         )
 

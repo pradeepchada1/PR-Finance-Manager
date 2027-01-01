@@ -5624,9 +5624,11 @@ function renderFinUniQDashboardV13(monthlyIncome, regularExpenses, loanTotals, i
   let payoffText="";
   if(homeLoan){
    const principal=amount(homeLoan.balance);
-   const rate=Number(homeLoan.rate||0)/1200;
+   const hasRate=homeLoan.rate!==undefined&&String(homeLoan.rate).trim()!==""&&Number.isFinite(Number(homeLoan.rate))&&Number(homeLoan.rate)>=0;
+   const rate=hasRate?Number(homeLoan.rate)/1200:null;
    const emi=amount(homeLoan.payment);
-   if(Number.isFinite(rate)&&rate>=0&&emi>0){
+   if(!hasRate)payoffText=" · Add the current home-loan interest rate to estimate the payoff date.";
+   else if(emi>0){
     if(rate>0&&emi<=principal*rate)payoffText=" · Home-loan EMI does not cover the estimated monthly interest; review the entered rate and EMI.";
     else{
      const months=rate===0?Math.ceil(principal/emi):Math.ceil(-Math.log(1-principal*rate/emi)/Math.log(1+rate));

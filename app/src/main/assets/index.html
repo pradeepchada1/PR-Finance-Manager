@@ -16523,7 +16523,12 @@ function exportBackup() {
   // Export a Version 1.3 schema snapshot without mutating live financial data.
   const backupSnapshot = {
    ...data,
-   schemaVersion: 3
+   schemaVersion: 3,
+   backupMetadata: {
+    format: "FinUniQ",
+    createdAt: new Date().toISOString(),
+    appVersion: "1.5"
+   }
   };
   const content = JSON.stringify(backupSnapshot, null, 2);
 
@@ -16600,12 +16605,12 @@ async function restoreBackup() {
   return;
  }
 
- if (
-  file.type &&
-  file.type !== "application/json" &&
-  !/\.json$/i.test(file.name || "")
- ) {
-  alert("Please select a valid Fin UniQ JSON backup file.");
+ const hasJsonExtension = /\.json$/i.test(file.name || "");
+ const hasJsonMime = !file.type || file.type === "application/json" ||
+  file.type === "text/json" || file.type === "application/octet-stream";
+
+ if (!hasJsonExtension || !hasJsonMime) {
+  alert("Please select a valid Fin UniQ JSON backup file (.json).");
   return;
  }
 
@@ -16626,6 +16631,19 @@ async function restoreBackup() {
     !Array.isArray(incoming.loans)
    ) {
     throw Error("Invalid backup format.");
+   }
+
+   // If present, validate the export marker while retaining compatibility
+   // with older schema-1/2/3 backups that predate backupMetadata.
+   if (
+    incoming.backupMetadata !== undefined &&
+    (
+     !incoming.backupMetadata ||
+     typeof incoming.backupMetadata !== "object" ||
+     incoming.backupMetadata.format !== "FinUniQ"
+    )
+   ) {
+    throw Error("This file is not a valid Fin UniQ backup.");
    }
 
    // Prevent an older app build from silently restoring a future backup schema.
@@ -16856,6 +16874,11 @@ async function restoreBackup() {
     "FIN UNIQ BACKUP RESTORE",
     "",
     "Backup schema: "+(incoming.schemaVersion||"Legacy / unspecified"),
+    "Backup created: "+(
+     incoming.backupMetadata && incoming.backupMetadata.createdAt
+      ? new Date(incoming.backupMetadata.createdAt).toLocaleString()
+      : "Date not available (older backup)"
+    ),
     "Transactions: "+countRecords("transactions"),
     "Loans: "+countRecords("loans"),
     "Investments: "+countRecords("investments"),
@@ -21535,6 +21558,43 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
     transform:none!important;
     z-index:1600!important;
   }
+}
+
+/* Version 1.5 polish: accessible focus, comfortable touch targets and
+   resilient narrow-screen layouts without changing the established theme. */
+:where(button,[role="button"],input,select,textarea):focus-visible{
+ outline:3px solid rgba(111,145,238,.72)!important;
+ outline-offset:2px!important;
+}
+:where(button,[role="button"]){
+ -webkit-tap-highlight-color:transparent;
+ touch-action:manipulation;
+}
+:where(input,select,textarea){
+ min-width:0;
+ max-width:100%;
+}
+:where(.card,.panel,.section-card,.form-card){
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+:where(table,.table-wrap,.transaction-table){
+ max-width:100%;
+}
+@media(max-width:380px){
+ main{padding-left:10px!important;padding-right:10px!important}
+ :where(.grid,.form-grid,.summary-grid){
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ :where(input,select,textarea){font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  scroll-behavior:auto!important;
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important;
+ }
 }
 </style>
 

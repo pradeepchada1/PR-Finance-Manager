@@ -5620,7 +5620,7 @@ function renderFinUniQDashboardV13(monthlyIncome, regularExpenses, loanTotals, i
  if(loans.length){
   const debtBalance=loans.reduce((sum,l)=>sum+amount(l.balance),0);
   const monthlyEmi=loans.reduce((sum,l)=>sum+amount(l.payment),0);
-  const homeLoan=loans.find(l=>/home\\s*loan/i.test(String(l.name||""))&&amount(l.balance)>0);
+  const homeLoan=loans.find(l=>/home\s*loan/i.test(String(l.name||""))&&amount(l.balance)>0);
   let payoffText="";
   if(homeLoan){
    const principal=amount(homeLoan.balance);

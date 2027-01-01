@@ -1090,9 +1090,21 @@ override fun onActivityResult(
                 val content = pendingBackupContent
                     ?: throw Exception("Backup data unavailable")
 
-                contentResolver.openOutputStream(selectedUri)?.use {
-                    it.write(content.toByteArray(Charsets.UTF_8))
+                val backupBytes = content.toByteArray(Charsets.UTF_8)
+                contentResolver.openOutputStream(selectedUri)?.use { output ->
+                    output.write(backupBytes)
+                    output.flush()
                 } ?: throw Exception("Could not write backup")
+
+                // Read the created document back and compare every byte so a
+                // provider/storage failure is not reported as a successful export.
+                val savedBytes = contentResolver.openInputStream(selectedUri)?.use {
+                    it.readBytes()
+                } ?: throw Exception("Could not verify the saved backup")
+
+                if (!backupBytes.contentEquals(savedBytes)) {
+                    throw Exception("Backup verification failed: saved file does not match the exported data")
+                }
 
                 Toast.makeText(
                     this@MainActivity,

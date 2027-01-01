@@ -13568,7 +13568,20 @@ async function recordCardRefund(cardId){
  const amount=Number(String(raw).replace(/[,₹\\s]/g,""));
  if(!Number.isFinite(amount)||amount<=0||amount>refundable)
   return alert("Enter a valid refund amount within the refundable balance.");
- const record={id:uid(),name:"Refund: "+String(purchase.name||"Card purchase"),amount,type:"Income",category:"Other",date:today(),transactionRole:"card_refund",paymentLinkType:"card_refund",paymentLinkId:String(card.id),paymentCycleDate:purchase.paymentCycleDate||card.date||today(),refundOf:String(purchase.id)};
+
+ const enteredDate=await fuqPrompt("Refund credited date (YYYY-MM-DD):",today());
+ if(enteredDate===null)return;
+ const refundDate=String(enteredDate).trim();
+ const dateParts=refundDate.split("-").map(Number);
+ const parsedDate=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(refundDate)||dateParts.length!==3||!dateParts.every(Number.isInteger)||parsedDate.getFullYear()!==dateParts[0]||parsedDate.getMonth()!==dateParts[1]-1||parsedDate.getDate()!==dateParts[2])
+  return alert("Enter a valid refund date in YYYY-MM-DD format.");
+
+ // A refund belongs to the statement cycle in which the refund was credited,
+ // not automatically to the cycle containing the original purchase.
+ const refundCycle=getCreditCardCycleForPurchase(card,refundDate);
+ const refundCycleDate=refundCycle?.dueDate||purchase.paymentCycleDate||card.date||refundDate;
+ const record={id:uid(),name:"Refund: "+String(purchase.name||"Card purchase"),amount,type:"Income",category:"Other",date:refundDate,transactionRole:"card_refund",paymentLinkType:"card_refund",paymentLinkId:String(card.id),paymentCycleDate:refundCycleDate,refundOf:String(purchase.id)};
  FinUniQSaveTransactionRecord(record, true);
  recalculateCardPayments(card);
  save();

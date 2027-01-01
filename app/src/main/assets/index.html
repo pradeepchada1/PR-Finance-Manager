@@ -5543,7 +5543,9 @@ function renderFinUniQDashboardV13(monthlyIncome, regularExpenses, loanTotals, i
     const spent=tx.filter(t=>isSpendingExpense(t)&&t.category===b.category&&String(t.date||"").slice(0,7)===month).reduce((a,t)=>a+getSpendingExpenseAmount(t),0);
     totalBudget+=limit;totalSpent+=spent;
     const pct=limit>0?Math.min(100,spent/limit*100):0;
-    return '<div class="fuq-dash-budget-row"><div class="fuq-dash-budget-meta"><b>'+safe(b.category||"Other")+'</b><span>'+money(spent)+' / '+money(limit)+'</span></div><div class="fuq-dash-progress"><span style="width:'+pct.toFixed(1)+'%;'+(pct>=100?'background:linear-gradient(90deg,#d95370,#e58b9d)':'')+'"></span></div><div class="fuq-dash-submeta"><span>'+Math.round(pct)+'% used</span><span>'+money(Math.max(0,limit-spent))+' remaining</span></div></div>';
+    const status=pct>=100?'Limit reached':pct>=80?'Near limit':'On track';
+    const statusColor=pct>=100?'#c94d68':pct>=80?'#b47a28':'#299b70';
+    return '<div class="fuq-dash-budget-row"><div class="fuq-dash-budget-meta"><b>'+safe(b.category||"Other")+'</b><span>'+money(spent)+' / '+money(limit)+'</span></div><div class="fuq-dash-progress"><span style="width:'+pct.toFixed(1)+'%;background:'+statusColor+'"></span></div><div class="fuq-dash-submeta"><span>'+Math.round(spent/Math.max(1,limit)*100)+'% used · '+status+'</span><span>'+money(Math.max(0,limit-spent))+' remaining</span></div></div>';
    });
    const pct=totalBudget>0?Math.min(100,totalSpent/totalBudget*100):0;
    budgetHost.innerHTML='<div class="fuq-dash-summary"><div class="fuq-dash-mini"><small>Total budget</small><b>'+money(totalBudget)+'</b></div><div class="fuq-dash-mini"><small>Spent</small><b>'+money(totalSpent)+'</b></div><div class="fuq-dash-mini"><small>Remaining</small><b>'+money(Math.max(0,totalBudget-totalSpent))+'</b></div></div><div class="fuq-dash-progress"><span style="width:'+pct.toFixed(1)+'%"></span></div>'+rows.join("");

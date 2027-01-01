@@ -13897,7 +13897,13 @@ function saveBill(){
   bill.reminderDays = reminderDays;
   bill.recurrenceFrequency = recurrenceFrequency;
   bill.recurrenceRootId = bill.recurrenceRootId || String(bill.id);
-  bill.recurrenceAnchorDay = bill.recurrenceAnchorDay || dueDay;
+  // When the user changes the bill's due date, move the recurring anchor too.
+  // Otherwise a bill moved from (for example) the 5th to the 10th would keep
+  // generating future cycles on the old day.
+  bill.recurrenceAnchorDay =
+   String(previousRecurring.date || "") !== String(date)
+    ? dueDay
+    : (Number(bill.recurrenceAnchorDay) || dueDay);
 
   const recurrenceChanged =
    String(previousRecurring.date||"") !== String(bill.date||"") ||
@@ -16664,6 +16670,11 @@ async function restoreBackup() {
 
      const amount = Number(bill.amount);
      const paidAmount = Number(bill.paidAmount || 0);
+     const pendingVariableAmount =
+      bill.amountPending === true &&
+      (bill.amountType === "variable" || bill.variableAmount === true) &&
+      Number.isFinite(amount) && amount === 0 &&
+      Number.isFinite(paidAmount) && paidAmount === 0;
 
      if (
       typeof bill.id !== "string" ||
@@ -16671,7 +16682,7 @@ async function restoreBackup() {
       typeof bill.name !== "string" ||
       !bill.name.trim() ||
       !Number.isFinite(amount) ||
-      amount <= 0 ||
+      (amount <= 0 && !pendingVariableAmount) ||
       !Number.isFinite(paidAmount) ||
       paidAmount < 0 ||
       paidAmount > amount ||

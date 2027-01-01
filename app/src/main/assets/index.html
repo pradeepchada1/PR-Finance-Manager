@@ -7820,6 +7820,24 @@ async function addTransaction() {
     return alert("Enter a description and valid amount.");
   }
 
+  // Validate the selected transaction date as a real calendar date.
+  // This is especially important for historical card purchases because the
+  // date determines the statement cycle to which the purchase is assigned.
+  const dateParts = String(date).split("-").map(Number);
+  if (
+    !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(date)) ||
+    dateParts.length !== 3 ||
+    dateParts.some(part => !Number.isInteger(part)) ||
+    (() => {
+      const check = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+      return check.getFullYear() !== dateParts[0] ||
+        check.getMonth() !== dateParts[1] - 1 ||
+        check.getDate() !== dateParts[2];
+    })()
+  ) {
+    return alert("Choose a valid transaction date.");
+  }
+
   // Require a valid category for the selected transaction type.
   const allowedCategories = transactionCategories[type.toLowerCase()];
   if (

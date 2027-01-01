@@ -16520,16 +16520,24 @@ function exportBackup() {
 
  try {
 
-  // Export a Version 1.3 schema snapshot without mutating live financial data.
-  const backupSnapshot = {
+  // Refuse to create a backup if core collections are damaged in memory.
+  ["transactions", "loans"].forEach(key => {
+   if (!Array.isArray(data[key])) {
+    throw new Error("Cannot back up because the " + key + " collection is invalid.");
+   }
+  });
+
+  // Serialize a detached snapshot so the exported file cannot mutate live data.
+  const backupCreatedAt = new Date();
+  const backupSnapshot = JSON.parse(JSON.stringify({
    ...data,
    schemaVersion: 3,
    backupMetadata: {
     format: "FinUniQ",
-    createdAt: new Date().toISOString(),
+    createdAt: backupCreatedAt.toISOString(),
     appVersion: "1.5"
    }
-  };
+  }));
   const content = JSON.stringify(backupSnapshot, null, 2);
 
   if (!content) {
@@ -16555,7 +16563,15 @@ function exportBackup() {
   const a = document.createElement("a");
 
   a.href = url;
-  a.download = "Fin-UniQ-Backup.json";
+  const backupFileStamp = [
+   backupCreatedAt.getFullYear(),
+   String(backupCreatedAt.getMonth() + 1).padStart(2, "0"),
+   String(backupCreatedAt.getDate()).padStart(2, "0"),
+   "-",
+   String(backupCreatedAt.getHours()).padStart(2, "0"),
+   String(backupCreatedAt.getMinutes()).padStart(2, "0")
+  ].join("");
+  a.download = "Fin-UniQ-Backup-" + backupFileStamp + ".json";
 
   document.body.appendChild(a);
   a.click();
@@ -16640,7 +16656,10 @@ async function restoreBackup() {
     (
      !incoming.backupMetadata ||
      typeof incoming.backupMetadata !== "object" ||
-     incoming.backupMetadata.format !== "FinUniQ"
+     Array.isArray(incoming.backupMetadata) ||
+     incoming.backupMetadata.format !== "FinUniQ" ||
+     typeof incoming.backupMetadata.createdAt !== "string" ||
+     !Number.isFinite(Date.parse(incoming.backupMetadata.createdAt))
     )
    ) {
     throw Error("This file is not a valid Fin UniQ backup.");

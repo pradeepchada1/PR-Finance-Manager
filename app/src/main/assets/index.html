@@ -3348,6 +3348,21 @@ table {
   }
 }
 </style>
+
+<style id="fuq-v15-navigation-touch-targets">
+/* Keep bottom navigation comfortable to tap on compact phones. */
+body > nav[aria-label="Main navigation"] button{
+  flex:1 1 0;
+  min-width:44px;
+  min-height:44px;
+  justify-content:center;
+  padding:5px 2px;
+  line-height:1.2;
+}
+body > nav[aria-label="Main navigation"] button b{
+  line-height:1;
+}
+</style>
 </head>
 <body>
 

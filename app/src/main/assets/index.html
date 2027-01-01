@@ -16595,6 +16595,17 @@ function exportBackup() {
    throw new Error("Unable to create backup data.");
   }
 
+  // Verify that the generated JSON can be parsed and retains every core
+  // collection before handing it to Android's document picker or download.
+  const verifiedBackup = JSON.parse(content);
+  if (
+   !Array.isArray(verifiedBackup.transactions) ||
+   !Array.isArray(verifiedBackup.loans) ||
+   JSON.stringify(verifiedBackup) !== JSON.stringify(backupSnapshot)
+  ) {
+   throw new Error("Backup integrity verification failed. No file was exported.");
+  }
+
   // Use Android backup function when available.
   if (
    window.Android &&
@@ -17097,10 +17108,25 @@ async function restoreBackup() {
     schemaVersion: 3
    };
 
-   // Save first. Existing data remains untouched if saving fails.
-   localStorage.setItem(KEY, JSON.stringify(restoredData));
+   // Persist and verify the complete replacement before touching reminders
+   // or the in-memory model. Keep the previous value for rollback if storage
+   // reports success but the saved payload cannot be read back exactly.
+   const previousStoredData = localStorage.getItem(KEY);
+   const serializedRestoredData = JSON.stringify(restoredData);
+   localStorage.setItem(KEY, serializedRestoredData);
+   const persistedRestoredData = localStorage.getItem(KEY);
 
-   // Cancel previous SIP reminders after successful saving.
+   if (persistedRestoredData !== serializedRestoredData) {
+    try {
+     if (previousStoredData === null) localStorage.removeItem(KEY);
+     else localStorage.setItem(KEY, previousStoredData);
+    } catch (rollbackError) {
+     console.error("Fin UniQ backup restore storage rollback failed:", rollbackError);
+    }
+    throw Error("Restored data could not be verified in device storage. Existing records were kept wherever storage allowed.");
+   }
+
+   // Cancel previous SIP reminders only after the new data is verified.
    
    // Cancel previous loan reminders.
    if (Array.isArray(data.loans)) {

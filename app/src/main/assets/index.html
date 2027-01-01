@@ -7015,7 +7015,7 @@ function fuqParseSmartEntry(raw) {
   const amountMatches = Array.from(amountScanText.matchAll(amountPattern));
   const amountMatch = amountMatches.length ? amountMatches[amountMatches.length - 1] : null;
   if (!amountMatch) return null;
-  const amount = Number(amountMatch[1].replace(/[,\s]/g, ""));
+  let amount = Number(amountMatch[1].replace(/[,\s]/g, ""));
   const amountUnit = String(amountMatch[2] || "").toLowerCase();
   if (amountUnit === "k" || amountUnit === "thousand") amount *= 1000;
   if (["lakh","lakhs","lac","lacs"].includes(amountUnit)) amount *= 100000;

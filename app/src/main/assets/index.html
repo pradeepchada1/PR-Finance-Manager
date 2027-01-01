@@ -21356,6 +21356,7 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
 (function(){
  const layer=document.getElementById('fuqDialogLayer');
  if(!layer)return;
+ const card=document.getElementById('fuqDialogCard');
  const title=document.getElementById('fuqDialogTitle'),message=document.getElementById('fuqDialogMessage');
  const icon=document.getElementById('fuqDialogIcon'),input=document.getElementById('fuqDialogInput');
  const ok=document.getElementById('fuqDialogOk'),cancel=document.getElementById('fuqDialogCancel');
@@ -21363,6 +21364,8 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
  function show(options){
   return new Promise(resolve=>{
    const kind=options.kind||'info', mode=options.mode||'alert';
+   const opener=document.activeElement;
+   const previousOverflow=document.body.style.overflow;
    title.textContent=options.title||(kind==='error'?'Unable to complete':kind==='success'?'Completed':kind==='warning'?'Please review':'Fin UniQ');
    message.textContent=String(options.message??'');
    icon.dataset.kind=kind;
@@ -21371,24 +21374,36 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
    input.value=options.value??'';
    input.placeholder=options.placeholder||'Enter a value';
    cancel.style.display=mode==='alert'?'none':'block';
-   cancel.textContent=mode==='prompt'?'Cancel':'Cancel';
+   cancel.textContent='Cancel';
    ok.textContent=mode==='alert'?'Got it':mode==='confirm'?'Continue':'Save';
    layer.classList.add('is-visible');layer.setAttribute('aria-hidden','false');
    document.body.style.overflow='hidden';
-   if(mode==='prompt')setTimeout(()=>input.focus(),40);else ok.focus();
+   if(mode==='prompt')input.focus();else ok.focus();
    let settled=false;
    function finish(value){
     if(settled)return;settled=true;
     layer.classList.remove('is-visible');layer.setAttribute('aria-hidden','true');
-    document.body.style.overflow='';
+    document.body.style.overflow=previousOverflow;
     ok.removeEventListener('click',onOk);cancel.removeEventListener('click',onCancel);
     layer.removeEventListener('click',onBackdrop);document.removeEventListener('keydown',onKey);
+    if(opener&&typeof opener.focus==='function')opener.focus();
     resolve(value);
    }
-   function onOk(){finish(mode==='prompt'?input.value:mode==='confirm'?true:true)}
+   function onOk(){finish(mode==='prompt'?input.value:true)}
    function onCancel(){finish(mode==='prompt'?null:false)}
-   function onBackdrop(e){if(e.target===layer)onCancel()}
-   function onKey(e){if(e.key==='Escape'&&mode!=='alert'){e.preventDefault();onCancel()}else if(e.key==='Enter'&&mode==='prompt'){e.preventDefault();onOk()}}
+   function onBackdrop(e){if(e.target===layer&&mode!=='alert')onCancel()}
+   function onKey(e){
+    if(e.key==='Escape'&&mode!=='alert'){e.preventDefault();onCancel();return}
+    if(e.key==='Enter'&&mode==='prompt'&&document.activeElement===input){e.preventDefault();onOk();return}
+    if(e.key==='Tab'){
+     const focusable=Array.from(card.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[href],[tabindex]:not([tabindex="-1"])'))
+      .filter(el=>el.offsetWidth||el.offsetHeight||el===document.activeElement);
+     if(!focusable.length){e.preventDefault();card.focus();return}
+     const first=focusable[0],last=focusable[focusable.length-1];
+     if(e.shiftKey&&(document.activeElement===first||!card.contains(document.activeElement))){e.preventDefault();last.focus()}
+     else if(!e.shiftKey&&(document.activeElement===last||!card.contains(document.activeElement))){e.preventDefault();first.focus()}
+    }
+   }
    ok.addEventListener('click',onOk);cancel.addEventListener('click',onCancel);
    layer.addEventListener('click',onBackdrop);document.addEventListener('keydown',onKey);
   });

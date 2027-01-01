@@ -14335,6 +14335,24 @@ function saveBudget(){
 
 function renderBudgets() {
 
+ const categorySelect=el("budgetCategory");
+ if(categorySelect){
+  const defaults=["Household","Food","Travel","Utilities","Shopping","Other"];
+  const observed=(Array.isArray(data.transactions)?data.transactions:[])
+   .filter(t=>t&&isSpendingExpense(t)&&typeof t.category==="string")
+   .map(t=>t.category.trim()).filter(Boolean);
+  const existing=(Array.isArray(data.budgets)?data.budgets:[])
+   .map(b=>String(b&&b.category||"").trim()).filter(Boolean);
+  const selected=categorySelect.value;
+  const categories=Array.from(new Set([...defaults,...observed,...existing])).sort((a,b)=>{
+   const ai=defaults.indexOf(a),bi=defaults.indexOf(b);
+   if(ai>=0||bi>=0)return (ai<0?999:ai)-(bi<0?999:bi);
+   return a.localeCompare(b);
+  });
+  categorySelect.innerHTML=categories.map(c=>'<option value="'+safe(c)+'">'+safe(c)+'</option>').join("");
+  if(categories.includes(selected))categorySelect.value=selected;
+ }
+
  const month = today().slice(0, 7);
 
  const transactions = Array.isArray(data.transactions)

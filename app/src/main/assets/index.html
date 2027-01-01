@@ -13892,10 +13892,21 @@ async function setVariableBillAmount(id){
  if(raw===null)return;
  const amount=Number(String(raw).replace(/,/g,"").replace(/[₹\s]/g,""));
  if(!Number.isFinite(amount)||amount<=0)return alert("Enter a valid bill amount greater than zero.");
- if(Number(bill.paidAmount||0)>amount)return alert("The amount cannot be lower than payments already recorded.");
+
+ // Validate against the source transactions, not the cached bill summary.
+ // This also protects bills restored from backup or edited before a refresh.
+ const linkedPayments=(data.transactions||[]).filter(t=>
+  t&&t.paymentLinkType==="bill"&&String(t.paymentLinkId)===String(bill.id)
+ );
+ const invalidPayment=linkedPayments.find(t=>!Number.isFinite(Number(t.amount))||Number(t.amount)<=0);
+ if(invalidPayment)return alert("A linked bill payment has an invalid amount. The bill amount was not changed.");
+ const linkedPaid=Number(linkedPayments.reduce((sum,t)=>sum+Number(t.amount||0),0).toFixed(2));
+ if(linkedPaid>amount)return alert("The amount cannot be lower than linked payments already recorded (₹"+linkedPaid.toLocaleString("en-IN")+").");
+
  bill.amount=Number(amount.toFixed(2));bill.amountPending=false;bill.amountType="variable";bill.variableAmount=true;
- bill.remainingAmount=Math.max(0,Number((bill.amount-Number(bill.paidAmount||0)).toFixed(2)));
- bill.isPaid=bill.remainingAmount<=0;bill.paymentStatus=bill.isPaid?"paid":Number(bill.paidAmount||0)>0?"partial":"unpaid";
+ bill.paidAmount=linkedPaid;
+ bill.remainingAmount=Math.max(0,Number((bill.amount-linkedPaid).toFixed(2)));
+ bill.isPaid=bill.remainingAmount<=0;bill.paymentStatus=bill.isPaid?"paid":linkedPaid>0?"partial":"unpaid";
  FinUniQUpsertCentralRecord("bills",{...bill});recalculateBillPayments(bill);scheduleBillReminder(bill);save();renderBills();
  alert("Actual bill amount saved. You can now record full or partial payment.");
 }

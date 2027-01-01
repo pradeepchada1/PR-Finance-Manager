@@ -4718,12 +4718,12 @@ table {
 
 </main>
 
-<nav>
- <button class="active" onclick="showPage('dashboard',this)"><b>⌂</b>Home</button>
- <button onclick="showPage('transactions',this)"><b>⇄</b>Transactions</button>
- <button onclick="showPage('reports',this)"><b>▥</b>Reports</button>
- <button onclick="showPage('loans',this)"><b>▤</b>Loan Manager</button>
- <button onclick="showPage('settings',this)"><b>⚙</b>Settings</button>
+<nav aria-label="Main navigation">
+ <button type="button" class="active" aria-current="page" onclick="showPage('dashboard',this)"><b aria-hidden="true">⌂</b>Home</button>
+ <button type="button" onclick="showPage('transactions',this)"><b aria-hidden="true">⇄</b>Transactions</button>
+ <button type="button" onclick="showPage('reports',this)"><b aria-hidden="true">▥</b>Reports</button>
+ <button type="button" onclick="showPage('loans',this)"><b aria-hidden="true">▤</b>Loan Manager</button>
+ <button type="button" onclick="showPage('settings',this)"><b aria-hidden="true">⚙</b>Settings</button>
 </nav>
 
 <script>
@@ -5185,6 +5185,7 @@ function showPage(id, button, fromBack = false) {
     // Update bottom navigation.
     document.querySelectorAll("nav button").forEach(b => {
         b.classList.remove("active");
+        b.removeAttribute("aria-current");
     });
 
     const parentId = window.FinUniQPageParents[id];
@@ -5199,6 +5200,7 @@ function showPage(id, button, fromBack = false) {
 
     if (navButton) {
         navButton.classList.add("active");
+        navButton.setAttribute("aria-current", "page");
     }
 
     render();

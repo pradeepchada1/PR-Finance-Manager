@@ -7729,6 +7729,8 @@ async function fuqQuickSave(sourceId) {
   });
   const beforeIds = new Set((undoBefore.transactions || []).map(t => String(t.id)));
   await addTransaction();
+  // Keep Quick Add payment selection scoped to this save attempt only.
+  window.fuqQuickPaymentMethodDraft = "";
   // Quick Add Undo is available only for a newly-created transaction.
   const savedTransaction = !wasEditing && Array.isArray(data.transactions)
     ? data.transactions.find(t => t && !beforeIds.has(String(t.id)))
@@ -7885,7 +7887,7 @@ if (
   quickReminder: window.fuqQuickReminderDraft
     ? {...window.fuqQuickReminderDraft}
     : transactionQuickReminder,
-  ...(window.fuqQuickPaymentMethodDraft ? {paymentMethod:window.fuqQuickPaymentMethodDraft} : {})
+  ...((window.fuqQuickPaymentMethodDraft || existing?.paymentMethod) ? {paymentMethod:window.fuqQuickPaymentMethodDraft || existing.paymentMethod} : {})
 };
 
 let rechargeRecord = null;
@@ -9984,7 +9986,7 @@ function renderTransactions(){
       font-size:10px;
       margin-top:2px;
      ">
-      ${safe(t.category||"Other")} · <span class="tx-date">${safe(t.date||"")}</span>
+      ${safe(t.category||"Other")} · <span class="tx-date">${safe(t.date||"")}</span>${!t.scheduled && t.paymentMethod ? ` · <span style="color:#d6c8f2;">${safe(t.paymentMethod)}</span>` : ""}
      </small>
      </div>
     </div>

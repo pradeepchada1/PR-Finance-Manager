@@ -5617,10 +5617,28 @@ function renderFinUniQDashboardV13(monthlyIncome, regularExpenses, loanTotals, i
   const direction=change>1?"higher":change< -1?"lower":"about the same";
   insight.push("<b>Monthly spending comparison:</b> Recorded spending is "+Math.abs(change).toFixed(0)+"% "+direction+" than last month.");
  }
- if(loans.length)insight.push("<b>Debt tracking:</b> Your loan balances and scheduled EMIs are included in the dashboard summary.");
+ if(loans.length){
+  const debtBalance=loans.reduce((sum,l)=>sum+amount(l.balance),0);
+  const monthlyEmi=loans.reduce((sum,l)=>sum+amount(l.payment),0);
+  const homeLoan=loans.find(l=>/home\\s*loan/i.test(String(l.name||""))&&amount(l.balance)>0);
+  let payoffText="";
+  if(homeLoan){
+   const principal=amount(homeLoan.balance);
+   const rate=Number(homeLoan.rate||0)/1200;
+   const emi=amount(homeLoan.payment);
+   if(Number.isFinite(rate)&&rate>=0&&emi>0){
+    if(rate>0&&emi<=principal*rate)payoffText=" · Home-loan EMI does not cover the estimated monthly interest; review the entered rate and EMI.";
+    else{
+     const months=rate===0?Math.ceil(principal/emi):Math.ceil(-Math.log(1-principal*rate/emi)/Math.log(1+rate));
+     if(Number.isFinite(months)&&months>0&&months<=1200)payoffText=" · Home loan estimated to finish in about "+Math.floor(months/12)+"y "+(months%12)+"m at the current EMI.";
+    }
+   }
+  }
+  insight.push("<b>Debt overview:</b> Recorded loan balances total "+money(debtBalance)+" with monthly EMIs of "+money(monthlyEmi)+payoffText+" Estimates assume the entered interest rate and EMI stay unchanged, without extra prepayments.");
+ }
  if(!goals.length)insight.push("<b>Build a savings habit:</b> Add a financial goal to measure progress towards your next milestone.");
  const insightHost=host("fuqDashInsightList");
- if(insightHost)insightHost.innerHTML=insight.slice(0,3).map(x=>'<div class="fuq-dash-insight">'+x+'</div>').join("");
+ if(insightHost)insightHost.innerHTML=insight.slice(0,4).map(x=>'<div class="fuq-dash-insight">'+x+'</div>').join("");
 }
 
 
@@ -15517,12 +15535,17 @@ function renderReminders() {
   ) return;
 
   if (bill.date) {
+   const amountPending=bill.amountPending===true;
+   const remaining=Math.max(0,Number(bill.amount||0)-Number(bill.paidAmount||0));
+   const status=amountPending?"Amount pending":remaining<=0?"Paid":Number(bill.paidAmount||0)>0?"Partially paid":"Due";
+   const displayAmount=amountPending?"Enter bill amount":money(remaining)+" remaining";
    items.push(`
-    <div class="list-item row">
-     <span>
-      ${safe(bill.name)} • ${safe(bill.date)}
-     </span>
-     <b>${money(bill.amount)}</b>
+    <div class="list-item">
+     <div class="row">
+      <span>${safe(bill.name)} • ${safe(bill.date)}</span>
+      <b>${safe(displayAmount)}</b>
+     </div>
+     <small class="muted">${status}</small>
     </div>
    `);
   }

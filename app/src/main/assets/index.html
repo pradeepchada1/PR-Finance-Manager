@@ -6910,11 +6910,11 @@ function fuqRememberQuickAddCorrection(keyword, type, category, subcategory) {
 function fuqDetectQuickPaymentMethod(raw) {
   const text = String(raw || "").toLowerCase();
   // Require explicit payment wording to avoid guessing from merchant names.
-  if (/\\b(credit\\s*card|creditcard|cc payment|paid by card|using card)\\b/i.test(text)) return "Credit Card";
-  if (/\\b(upi|gpay|google pay|phonepe|paytm|bhim|qr payment|upi payment)\\b/i.test(text)) return "UPI";
-  if (/\\b(debit\\s*card|visa debit|mastercard debit|rupay debit)\\b/i.test(text)) return "Debit Card";
-  if (/\\b(bank transfer|neft|rtgs|imps|wire transfer)\\b/i.test(text)) return "Bank Transfer";
-  if (/\\b(cash|cash payment|paid in cash)\\b/i.test(text)) return "Cash";
+  if (/\b(credit\s*card|creditcard|cc payment|paid by card|using card)\b/i.test(text)) return "Credit Card";
+  if (/\b(upi|gpay|google pay|phonepe|paytm|bhim|qr payment|upi payment)\b/i.test(text)) return "UPI";
+  if (/\b(debit\s*card|visa debit|mastercard debit|rupay debit)\b/i.test(text)) return "Debit Card";
+  if (/\b(bank transfer|neft|rtgs|imps|wire transfer)\b/i.test(text)) return "Bank Transfer";
+  if (/\b(cash|cash payment|paid in cash)\b/i.test(text)) return "Cash";
   return "";
 }
 

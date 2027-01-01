@@ -6907,6 +6907,17 @@ function fuqRememberQuickAddCorrection(keyword, type, category, subcategory) {
   return true;
 }
 
+function fuqDetectQuickPaymentMethod(raw) {
+  const text = String(raw || "").toLowerCase();
+  // Require explicit payment wording to avoid guessing from merchant names.
+  if (/\\b(credit\\s*card|creditcard|cc payment|paid by card|using card)\\b/i.test(text)) return "Credit Card";
+  if (/\\b(upi|gpay|google pay|phonepe|paytm|bhim|qr payment|upi payment)\\b/i.test(text)) return "UPI";
+  if (/\\b(debit\\s*card|visa debit|mastercard debit|rupay debit)\\b/i.test(text)) return "Debit Card";
+  if (/\\b(bank transfer|neft|rtgs|imps|wire transfer)\\b/i.test(text)) return "Bank Transfer";
+  if (/\\b(cash|cash payment|paid in cash)\\b/i.test(text)) return "Cash";
+  return "";
+}
+
 function fuqParseSmartEntry(raw) {
   // Accept Indian comma grouping and shorthand amounts such as 1.5k or 2 lakh.
   const text = String(raw || "").trim();
@@ -7086,6 +7097,7 @@ function fuqParseSmartEntry(raw) {
 function fuqSmartPreview() {
   const raw = el("fuqSmartEntry")?.value || "";
   const parsed = fuqParseSmartEntry(raw);
+  if (parsed && parsed.type === "Expense" && parsed.category !== "Credit Card") parsed.paymentMethod = fuqDetectQuickPaymentMethod(raw);
   const preview = el("fuqSmartPreview");
   if (!preview) return;
   if (raw !== fuqQuickAppliedText) {
@@ -7185,7 +7197,8 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
     contributionType: old?.querySelector("[data-fuq-investment-contribution]")?.value || parsed?.contributionType || "lumpsum",
     reminder: old?.querySelector("[data-fuq-reminder-enabled]")?.checked || false,
     reminderDate: old?.querySelector("[data-fuq-reminder-date]")?.value || "",
-    reminderTime: old?.querySelector("[data-fuq-reminder-time]")?.value || "09:00"
+    reminderTime: old?.querySelector("[data-fuq-reminder-time]")?.value || "09:00",
+    paymentMethod: old?.querySelector("[data-fuq-payment-method]")?.value || parsed?.paymentMethod || ""
   };
   const recurrenceBase = document.getElementById("fuqQuickDate")?.value || parsed?.date || (typeof today === "function" ? today() : "");
   const nextRecurringDate = (() => { if (!parsed?.recurrenceFrequency || !recurrenceBase) return ""; const d = new Date(recurrenceBase+"T12:00:00"); if (!Number.isFinite(d.getTime())) return ""; const day = d.getDate(); if (parsed.recurrenceFrequency === "weekly") d.setDate(d.getDate()+7); else if (parsed.recurrenceFrequency === "fortnightly") d.setDate(d.getDate()+14); else if (parsed.recurrenceFrequency === "quarterly") d.setMonth(d.getMonth()+3); else if (parsed.recurrenceFrequency === "yearly") d.setFullYear(d.getFullYear()+1); else { d.setDate(1); d.setMonth(d.getMonth()+1); const last = new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); d.setDate(Math.min(day,last)); } return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); })();
@@ -7205,6 +7218,15 @@ function fuqRenderQuickRechargeFields(sourceId, output) {
   panel.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;padding:10px;border:1px solid #d9cbed;border-radius:10px;background:#faf8ff;text-align:left;";
   panel.innerHTML = `
     ${parsed.recurrenceFrequency ? `<strong style="grid-column:1/-1;font-size:12px;color:#49366f;">Recurring payment detected · ${parsed.recurrenceFrequency}</strong><small style="grid-column:1/-1;color:#6b607b;font-size:10px;">This records one payment only; it does not automatically create future transactions.</small>` : ""}
+    ${parsed.type === "Expense" && parsed.category !== "Credit Card" ? `
+      <label style="grid-column:1/-1;display:grid;gap:4px;font-size:11px;color:#514765;">Payment method · ${parsed.paymentMethod ? "detected" : "optional"}
+        <select data-fuq-payment-method style="width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #d8d0e4;border-radius:7px;background:#fff;">
+          <option value="">Not specified</option>
+          ${["UPI","Cash","Debit Card","Bank Transfer","Credit Card","Other"].map(method=>`<option value="${method}" ${previous.paymentMethod===method?"selected":""}>${method}</option>`).join("")}
+        </select>
+      </label>
+    ` : ""}
+
     ${isLoanPayment ? `
       <strong style="grid-column:1/-1;font-size:12px;color:#49366f;">${parsed.loanPaymentType === "partial_prepayment" ? "Loan part-payment" : "Loan EMI payment"}</strong>
       <label style="grid-column:1/-1;display:grid;gap:4px;font-size:11px;color:#514765;">Select loan
@@ -7579,6 +7601,7 @@ async function fuqQuickSave(sourceId) {
     }
   }
 
+  window.fuqQuickPaymentMethodDraft = quickOptions?.querySelector("[data-fuq-payment-method]")?.value || "";
   const reminderEnabled = !!quickOptions?.querySelector("[data-fuq-reminder-enabled]")?.checked;
   const rechargeValidityForReminder = parsed && parsed.category === "Recharge"
     ? Number(quickOptions?.querySelector("[data-fuq-recharge-validity]")?.value || parsed.validity || 0)
@@ -7746,6 +7769,7 @@ async function fuqQuickSave(sourceId) {
     if (preview) { preview.style.display = "none"; preview.textContent = ""; }
     if (compactPreview) { compactPreview.style.display = "none"; compactPreview.textContent = ""; }
     window.fuqQuickReminderDraft = null;
+    window.fuqQuickPaymentMethodDraft = "";
     if (el("fuqQuickDate")) el("fuqQuickDate").value = today();
     if (el("fuqReminderEnabled")) el("fuqReminderEnabled").checked = false;
     if (el("fuqReminderDate")) el("fuqReminderDate").value = "";
@@ -7860,7 +7884,8 @@ if (
   transactionSubcategory: subcategory,
   quickReminder: window.fuqQuickReminderDraft
     ? {...window.fuqQuickReminderDraft}
-    : transactionQuickReminder
+    : transactionQuickReminder,
+  ...(window.fuqQuickPaymentMethodDraft ? {paymentMethod:window.fuqQuickPaymentMethodDraft} : {})
 };
 
 let rechargeRecord = null;

@@ -13495,7 +13495,7 @@ function cancelCardEdit(){
 }
 
 
-async function recordCardPurchase(cardId){
+async async function recordCardPurchase(cardId){
  const card=data.cards.find(c=>String(c.id)===String(cardId));
  if(!card)return alert("Credit card not found.");
  const description=await fuqPrompt("Purchase description:");

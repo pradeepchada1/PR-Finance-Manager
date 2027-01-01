@@ -16809,6 +16809,52 @@ async function restoreBackup() {
       seenRecordIds.add(recordId);
      }
 
+     // Transaction records are kept permissive for legacy backups, but any
+     // supplied amount/date/payment method must still be structurally valid.
+     if (key === "transactions") {
+      if (
+       record.amount !== undefined &&
+       (!Number.isFinite(Number(record.amount)) || Number(record.amount) <= 0)
+      ) {
+       throw Error(
+        "Invalid transaction amount at position " + (index + 1)
+       );
+      }
+
+      if (record.date !== undefined && record.date !== null && record.date !== "") {
+       const transactionDate = String(record.date);
+       const [year, month, day] = transactionDate.split("-").map(Number);
+       const validTransactionDate =
+        /^\\d{4}-\\d{2}-\\d{2}$/.test(transactionDate) &&
+        Number.isInteger(year) && year >= 1000 &&
+        Number.isInteger(month) && month >= 1 && month <= 12 &&
+        Number.isInteger(day) && day >= 1 && day <= 31 &&
+        (() => {
+         const parsed = new Date(0);
+         parsed.setFullYear(year, month - 1, day);
+         return parsed.getFullYear() === year &&
+          parsed.getMonth() === month - 1 &&
+          parsed.getDate() === day;
+        })();
+
+       if (!validTransactionDate) {
+        throw Error(
+         "Invalid transaction date at position " + (index + 1)
+        );
+       }
+      }
+
+      if (
+       record.paymentMethod !== undefined &&
+       record.paymentMethod !== null &&
+       typeof record.paymentMethod !== "string"
+      ) {
+       throw Error(
+        "Invalid payment method in transaction at position " + (index + 1)
+       );
+      }
+     }
+
     });
 
    });

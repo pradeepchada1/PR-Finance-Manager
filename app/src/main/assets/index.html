@@ -5320,7 +5320,7 @@ function renderRecentTransactions(){
   const meta=document.createElement("small");
   const dateText=String(t.date||"");
   let formattedDate=dateText;
-  if(/^\d{4}-\d{2}-\d{2}$/.test(dateText)){
+  if(/^\\d{4}-\\d{2}-\\d{2}$/.test(dateText)){
    const parts=dateText.split("-");
    formattedDate=parts[2]+"/"+parts[1]+"/"+parts[0];
   }
@@ -6449,7 +6449,7 @@ async function createHistoricalCardPaymentCycle() {
  const statementDate=String(statementDateRaw).trim();
  const parts=statementDate.split("-").map(Number);
  const parsed=new Date(parts[0],parts[1]-1,parts[2]);
- if(!/^\d{4}-\d{2}-\d{2}$/.test(statementDate)||parts.length!==3||!parts.every(Number.isInteger)||parsed.getFullYear()!==parts[0]||parsed.getMonth()!==parts[1]-1||parsed.getDate()!==parts[2])return alert("Enter a valid statement date in YYYY-MM-DD format.");
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(statementDate)||parts.length!==3||!parts.every(Number.isInteger)||parsed.getFullYear()!==parts[0]||parsed.getMonth()!==parts[1]-1||parsed.getDate()!==parts[2])return alert("Enter a valid statement date in YYYY-MM-DD format.");
  const dueDay=Number(card.dueDay||0);
  if(!dueDay)return alert("Set the card payment due day in Edit Credit Card first.");
  const dueDate=creditCardDueDateFromCycle(statementDate,dueDay);
@@ -7857,7 +7857,7 @@ async function addTransaction() {
   // date determines the statement cycle to which the purchase is assigned.
   const dateParts = String(date).split("-").map(Number);
   if (
-    !/^\d{4}-\d{2}-\d{2}$/.test(String(date)) ||
+    !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(date)) ||
     dateParts.length !== 3 ||
     dateParts.some(part => !Number.isInteger(part)) ||
     (() => {
@@ -13542,7 +13542,7 @@ async async function recordCardPurchase(cardId){
  const purchaseDate=String(enteredDate).trim();
  const dateParts=purchaseDate.split("-").map(Number);
  const parsedDate=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
- if(!/^\d{4}-\d{2}-\d{2}$/.test(purchaseDate)||dateParts.length!==3||!dateParts.every(Number.isInteger)||parsedDate.getFullYear()!==dateParts[0]||parsedDate.getMonth()!==dateParts[1]-1||parsedDate.getDate()!==dateParts[2])return alert("Enter a valid purchase date in YYYY-MM-DD format.");
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(purchaseDate)||dateParts.length!==3||!dateParts.every(Number.isInteger)||parsedDate.getFullYear()!==dateParts[0]||parsedDate.getMonth()!==dateParts[1]-1||parsedDate.getDate()!==dateParts[2])return alert("Enter a valid purchase date in YYYY-MM-DD format.");
  recalculateCardPayments(card);
  const available=Number(card.limit||0)>0?Math.max(0,Number(card.limit||0)-getCreditCardTotalOutstanding(card)):Infinity;
  if(Number(card.limit||0)>0 && amount>available)
@@ -13606,7 +13606,7 @@ async function recordCardRefund(cardId){
  const refundDate=String(enteredDate).trim();
  const dateParts=refundDate.split("-").map(Number);
  const parsedDate=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
- if(!/^\d{4}-\d{2}-\d{2}$/.test(refundDate)||dateParts.length!==3||!dateParts.every(Number.isInteger)||parsedDate.getFullYear()!==dateParts[0]||parsedDate.getMonth()!==dateParts[1]-1||parsedDate.getDate()!==dateParts[2])
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(refundDate)||dateParts.length!==3||!dateParts.every(Number.isInteger)||parsedDate.getFullYear()!==dateParts[0]||parsedDate.getMonth()!==dateParts[1]-1||parsedDate.getDate()!==dateParts[2])
   return alert("Enter a valid refund date in YYYY-MM-DD format.");
 
  // A refund belongs to the statement cycle in which the refund was credited,
@@ -14091,7 +14091,7 @@ function getBillStatus(bill,now=today()){
  const remaining=Math.max(0,amount-paid);
  if(amount>0&&remaining<=0)return "paid";
  const due=String(bill&&bill.date||"");
- if(/^\d{4}-\d{2}-\d{2}$/.test(due)&&due<now)return "overdue";
+ if(/^\\d{4}-\\d{2}-\\d{2}$/.test(due)&&due<now)return "overdue";
  if(due===now)return "today";
  if(paid>0)return "partial";
  return "upcoming";
@@ -14525,7 +14525,7 @@ function renderGoals() {
     : 0;
    const remaining = Math.max(0, safeTarget - safeSaved);
    let planText = "Add a target date to calculate a monthly savings pace.";
-   if(g.date && /^\d{4}-\d{2}-\d{2}$/.test(String(g.date))){
+   if(g.date && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(g.date))){
     const targetDate=new Date(g.date+"T00:00:00");
     const nowDate=new Date(today()+"T00:00:00");
     const daysLeft=Math.ceil((targetDate-nowDate)/86400000);

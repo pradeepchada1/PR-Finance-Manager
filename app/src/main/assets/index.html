@@ -16910,6 +16910,83 @@ async function restoreBackup() {
 
    });
 
+   // Validate financial records that were previously only checked as arrays.
+   // Optional legacy fields remain optional; validate them only when supplied.
+   const validBackupDate = value => {
+    if (value === undefined || value === null || value === "") return true;
+    if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const parsed = new Date(0);
+    parsed.setFullYear(year, month - 1, day);
+    return year >= 1000 && parsed.getFullYear() === year &&
+     parsed.getMonth() === month - 1 && parsed.getDate() === day;
+   };
+   const validOptionalAmount = (record, field, allowZero = true) => {
+    if (record[field] === undefined || record[field] === null || record[field] === "") return true;
+    const amount = Number(record[field]);
+    return Number.isFinite(amount) && (allowZero ? amount >= 0 : amount > 0);
+   };
+
+   (incoming.loans || []).forEach((loan, index) => {
+    if (
+     (loan.name !== undefined && (typeof loan.name !== "string" || !loan.name.trim())) ||
+     !["balance", "rate", "payment", "months", "principal", "interestRate", "emi"].every(field => validOptionalAmount(loan, field, true))
+    ) {
+     throw Error("Invalid loan details at position " + (index + 1));
+    }
+   });
+
+   (incoming.cards || []).forEach((card, index) => {
+    if (
+     (card.name !== undefined && (typeof card.name !== "string" || !card.name.trim())) ||
+     !["limit", "due", "points", "statementDay", "dueDay", "reminderDays"].every(field => validOptionalAmount(card, field, true)) ||
+     !validBackupDate(card.date)
+    ) {
+     throw Error("Invalid credit card details at position " + (index + 1));
+    }
+    if (card.paymentCycles !== undefined && !Array.isArray(card.paymentCycles)) {
+     throw Error("Invalid payment cycle history on credit card at position " + (index + 1));
+    }
+    (card.paymentCycles || []).forEach((cycle, cycleIndex) => {
+     if (!cycle || typeof cycle !== "object" || Array.isArray(cycle) ||
+      !["baseDue", "openingBaseDue", "paidAmount", "remaining", "statementAmount"].every(field => validOptionalAmount(cycle, field, true)) ||
+      !validBackupDate(cycle.dueDate) || !validBackupDate(cycle.statementDate)) {
+      throw Error("Invalid credit card cycle at card " + (index + 1) + ", cycle " + (cycleIndex + 1));
+     }
+    });
+   });
+
+   (incoming.budgets || []).forEach((budget, index) => {
+    if (
+     (budget.category !== undefined && (typeof budget.category !== "string" || !budget.category.trim())) ||
+     (budget.amount !== undefined && !validOptionalAmount(budget, "amount", false))
+    ) {
+     throw Error("Invalid budget at position " + (index + 1));
+    }
+   });
+
+   (incoming.goals || []).forEach((goal, index) => {
+    if (
+     (goal.name !== undefined && (typeof goal.name !== "string" || !goal.name.trim())) ||
+     !validOptionalAmount(goal, "target", false) ||
+     !validOptionalAmount(goal, "saved", true) ||
+     !validBackupDate(goal.date)
+    ) {
+     throw Error("Invalid financial goal at position " + (index + 1));
+    }
+   });
+
+   (incoming.recharges || []).forEach((recharge, index) => {
+    if (
+     !validOptionalAmount(recharge, "amount", false) ||
+     !validOptionalAmount(recharge, "validity", false) ||
+     !validBackupDate(recharge.rechargeDate) ||
+     !validBackupDate(recharge.expiryDate)
+    ) {
+     throw Error("Invalid recharge details at position " + (index + 1));
+    }
+   });
+
    // Validate investment records.
    if (Array.isArray(incoming.investments)) {
 

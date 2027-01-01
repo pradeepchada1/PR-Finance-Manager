@@ -5596,15 +5596,25 @@ function renderFinUniQDashboardV13(monthlyIncome, regularExpenses, loanTotals, i
 
  // Explainable, rule-based offline observations; no invented AI-generated financial facts.
  const balance=Number(monthlyIncome||0)-Number(regularExpenses||0)-Number(loanTotals?.emis||0)-Number(loanTotals?.partPayments||0)-Number(investmentOutflow||0);
- const budgetOver=budgets.some(b=>{
+ const budgetStates=budgets.map(b=>{
   const limit=amount(b.amount);
   const spent=tx.filter(t=>isSpendingExpense(t)&&t.category===b.category&&String(t.date||"").slice(0,7)===month).reduce((a,t)=>a+getSpendingExpenseAmount(t),0);
-  return limit>0&&spent>limit;
+  return {limit,spent,pct:limit>0?spent/limit*100:0,category:b.category||"Other"};
  });
+ const budgetOver=budgetStates.some(b=>b.limit>0&&b.pct>=100);
+ const budgetNear=budgetStates.some(b=>b.limit>0&&b.pct>=80&&b.pct<100);
  const insight=[];
  if(balance<0)insight.push("<b>Cash flow needs attention:</b> Recorded monthly outflow is higher than income. Review discretionary spending and upcoming commitments.");
  else insight.push("<b>Positive monthly balance:</b> Your recorded income is currently above monthly outflow. Consider assigning part of the surplus to a savings goal.");
- if(budgetOver)insight.push("<b>Budget alert:</b> At least one category has exceeded its monthly budget.");
+ if(budgetOver)insight.push("<b>Budget limit reached:</b> One or more categories have reached or exceeded their monthly limit. Review those categories before adding more spending.");
+ else if(budgetNear)insight.push("<b>Budget warning:</b> One or more categories have used at least 80% of their monthly limit.");
+ const previousMonth=monthKeys.length>1?cash[cash.length-2]:null;
+ const currentCash=cash[cash.length-1];
+ if(previousMonth&&currentCash&&previousMonth.expenses>0){
+  const change=((currentCash.expenses-previousMonth.expenses)/previousMonth.expenses)*100;
+  const direction=change>1?"higher":change< -1?"lower":"about the same";
+  insight.push("<b>Monthly spending comparison:</b> Recorded spending is "+Math.abs(change).toFixed(0)+"% "+direction+" than last month.");
+ }
  if(loans.length)insight.push("<b>Debt tracking:</b> Your loan balances and scheduled EMIs are included in the dashboard summary.");
  if(!goals.length)insight.push("<b>Build a savings habit:</b> Add a financial goal to measure progress towards your next milestone.");
  const insightHost=host("fuqDashInsightList");
@@ -14363,9 +14373,16 @@ function renderBudgets() {
 
    }, 0);
 
-   const pct = Number.isFinite(budgetAmount) && budgetAmount > 0
-    ? Math.min(100, spent / budgetAmount * 100)
+   const rawPct = Number.isFinite(budgetAmount) && budgetAmount > 0
+    ? spent / budgetAmount * 100
     : 0;
+   const pct = Math.min(100, rawPct);
+   const alertText = rawPct >= 100
+    ? "Budget exceeded"
+    : rawPct >= 80
+     ? "Near limit · 80% used"
+     : "Within budget";
+   const alertColor = rawPct >= 100 ? "#c94d68" : rawPct >= 80 ? "#b47a28" : "#299b70";
 
    return `
     <div class="list-item">
@@ -14374,9 +14391,9 @@ function renderBudgets() {
       <span>${money(spent)} / ${money(budgetAmount)}</span>
      </div>
      <div class="barline">
-      <div style="width:${pct}%"></div>
+      <div style="width:${pct}%;background:${alertColor}"></div>
      </div>
-     <div class="muted">${Math.round(pct)}% used</div>
+     <div class="row muted"><span>${Math.round(rawPct)}% used</span><b style="color:${alertColor}">${alertText}</b></div>
     </div>
    `;
 

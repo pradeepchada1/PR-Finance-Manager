@@ -3314,6 +3314,40 @@ header .header-actions button[aria-label="Fin UniQ AI"] .header-ai-label{
 #fuqDialogOk{background:linear-gradient(135deg,#8060b0,#65409a);color:#fff;box-shadow:0 5px 12px rgba(101,64,154,.2)}
 @media(prefers-reduced-motion:reduce){#fuqDialogLayer,#fuqDialogCard{transition:none}}
 </style>
+
+<style id="fuq-v15-responsive-forms-tables">
+/* Version 1.5: prevent narrow-screen form and table overflow without
+   changing the desktop layout or transaction data. */
+.formgrid,
+.formgrid > *,
+form,
+form > * {
+  min-width:0;
+}
+table {
+  max-width:100%;
+}
+@media(max-width:380px){
+  .formgrid {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .formgrid > * {
+    width:100%;
+    min-width:0;
+  }
+  table {
+    display:block;
+    width:100%;
+    max-width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  table th,
+  table td {
+    white-space:nowrap;
+  }
+}
+</style>
 </head>
 <body>
 

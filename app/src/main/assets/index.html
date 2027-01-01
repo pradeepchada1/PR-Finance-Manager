@@ -7975,6 +7975,11 @@ let existingLoanTransactionSnapshot = null;
       }];
     }
 
+    // Rebuild each statement cycle from its linked purchases, refunds and
+    // payments before validating a settlement. Cached remaining values can
+    // become stale after historical transactions or backup restoration.
+    recalculateCardPayments(card);
+
     const selectedCycleDate = subcategory === "Credit Card Payment" ? String(val("txCardPaymentCycle") || "") : "";
     const cycle = selectedCycleDate
       ? card.paymentCycles.find(item => String(item.dueDate || "") === selectedCycleDate)

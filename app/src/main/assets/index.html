@@ -3445,6 +3445,72 @@ body > nav[aria-label="Main navigation"] button b{
 #howToUse .fuq-guide-back{background:#F1ECFA!important;color:#49336F!important;border-color:#D8CBEF!important}
 #howToUse .fuq-guide-back-settings{background:#EEE8FA!important;color:#49336F!important;border-color:#D4C5EC!important}
 </style>
+
+<style id="fuq-dashboard-welcome-health-side-by-side-final">
+/* Keep Welcome back and the wider Financial Health card side by side. */
+#dashboard .fuq-welcome{
+  display:grid!important;
+  grid-template-columns:minmax(0,0.78fr) minmax(0,1.22fr)!important;
+  grid-template-rows:auto!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  column-gap:8px!important;
+  row-gap:0!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:2px 0 7px!important;
+}
+#dashboard .fuq-welcome-copy{
+  grid-column:1!important;
+  grid-row:1!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#dashboard .fuq-welcome-copy h2{
+  max-width:100%!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+#dashboard .fuq-health{
+  grid-column:2!important;
+  grid-row:1!important;
+  justify-self:stretch!important;
+  align-self:center!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  flex:none!important;
+  margin:0!important;
+  /* Preserve the compact card height; use the extra space horizontally. */
+  min-height:68px!important;
+  padding:7px 9px!important;
+}
+#dashboard .fuq-health-heading{
+  min-width:0!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+#dashboard .fuq-health-content{
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  gap:7px!important;
+}
+#dashboard .fuq-health-ring{flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
+#dashboard .fuq-health-rating-block{min-width:0!important}
+@media(max-width:380px){
+  #dashboard .fuq-welcome{
+    grid-template-columns:minmax(0,0.72fr) minmax(0,1.28fr)!important;
+    column-gap:6px!important;
+  }
+  #dashboard .fuq-health{padding:6px 7px!important}
+  #dashboard .fuq-health-ring{flex-basis:38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
+}
+</style>
+
 </head>
 <body>
 

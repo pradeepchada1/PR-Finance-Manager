@@ -57,6 +57,7 @@ class MainActivity : FragmentActivity() {
     private var backgroundTimeMillis = 0L
     private var notificationPermissionRequested = false
     private var financeAppFirstFrameShown = false
+    private var resumeRevealGeneration = 0
     private var androidBottomInsetDp = 0
 
     companion object {
@@ -291,6 +292,28 @@ class MainActivity : FragmentActivity() {
             """.trimIndent(),
             null
         )
+
+        // A WebView can occasionally fail to deliver the JavaScript animation-frame
+        // callback after Android resumes from the biometric prompt. Never leave the
+        // native unlock cover permanently blocking the already-loaded finance app.
+        val revealGeneration = ++resumeRevealGeneration
+        webView.postDelayed({
+            if (
+                revealGeneration == resumeRevealGeneration &&
+                !isFinishing &&
+                !isDestroyed &&
+                ::webView.isInitialized &&
+                unlockSplashView?.parent != null
+            ) {
+                android.util.Log.w(
+                    "FinUniQWebView",
+                    "Resume render callback timed out; revealing the existing WebView."
+                )
+                webView.alpha = 1f
+                webView.visibility = View.VISIBLE
+                dismissUnlockSplash()
+            }
+        }, 2500L)
     }
 
     private fun openFinanceApp() {

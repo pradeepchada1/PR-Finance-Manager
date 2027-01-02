@@ -19172,7 +19172,25 @@ requestAnimationFrame(() => requestAnimationFrame(startInitialDashboardQuickAddS
   timeNode.textContent=timeFormat.format(now);
  }
  updateFinUniQLiveDateTime();
- window.setInterval(updateFinUniQLiveDateTime,1000);
+
+ // Avoid waking the WebView every second while the app is backgrounded.
+ // Refresh immediately when it becomes visible so the clock never appears stale.
+ let clockInterval=null;
+ function startClock(){
+  if(clockInterval!==null)return;
+  updateFinUniQLiveDateTime();
+  clockInterval=window.setInterval(updateFinUniQLiveDateTime,1000);
+ }
+ function stopClock(){
+  if(clockInterval===null)return;
+  window.clearInterval(clockInterval);
+  clockInterval=null;
+ }
+ document.addEventListener("visibilitychange",function(){
+  if(document.hidden)stopClock();
+  else startClock();
+ });
+ if(!document.hidden)startClock();
 })();
 </script>
 

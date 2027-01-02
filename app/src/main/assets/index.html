@@ -3511,6 +3511,20 @@ body > nav[aria-label="Main navigation"] button b{
 }
 </style>
 
+
+<style id="fuq-header-settings-button-polish">
+.header-actions .header-settings-button{
+ width:38px!important;height:38px!important;min-width:38px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ padding:0!important;margin-left:2px!important;border-radius:12px!important;
+ background:#F2EEFC!important;border:1px solid #E5DCF7!important;
+ box-shadow:0 2px 6px rgba(92,68,151,.07)!important;
+ color:#34415F!important;
+}
+.header-actions .header-settings-button svg{display:block!important;width:22px!important;height:22px!important}
+.header-actions .header-settings-button:active{background:#E9E1F8!important;transform:scale(.96)}
+</style>
+
 </head>
 <body>
 
@@ -3554,10 +3568,10 @@ body > nav[aria-label="Main navigation"] button b{
   </button>
 
   <!-- Direct Settings shortcut beside Search -->
-  <button type="button" onclick="openHeaderPage('settings')" aria-label="Settings">
-    <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3"/>
-      <path d="M12 2.8v2M12 19.2v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2.8 12h2m14.4 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M9.2 3.4a9 9 0 0 1 5.6 0l.4 2a7 7 0 0 1 1.8 1l1.9-.6a9 9 0 0 1 2.8 4.8l-1.5 1.4a7 7 0 0 1 0 2.1l1.5 1.4a9 9 0 0 1-2.8 4.8l-1.9-.6a7 7 0 0 1-1.8 1l-.4 2a9 9 0 0 1-5.6 0l-.4-2a7 7 0 0 1-1.8-1l-1.9.6a9 9 0 0 1-2.8-4.8l1.5-1.4a7 7 0 0 1 0-2.1L2.3 10a9 9 0 0 1 2.8-4.8l1.9.6a7 7 0 0 1 1.8-1z"/>
+  <button class="header-settings-button" type="button" onclick="openHeaderPage('settings')" aria-label="Settings" title="Settings">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34415F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>
+      <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.82.57l-.05.07h-3.4l-.05-.07a1.7 1.7 0 0 0-1.82-.57l-.08.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 9.5 15l-.08-.04v-3.4l.08-.04a1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.7-2.94.08.02a1.7 1.7 0 0 0 1.82-.57l.05-.07h3.4l.05.07a1.7 1.7 0 0 0 1.82.57l.08-.02 1.7 2.94-.06.06A1.7 1.7 0 0 0 19.5 11.5l.08.04v3.4z"/>
     </svg>
   </button>
 

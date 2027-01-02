@@ -5197,26 +5197,36 @@ function showPage(id, button, fromBack = false) {
         updateTransactionCategories();
     }
 
-    // Update bottom navigation.
-    document.querySelectorAll("nav button").forEach(b => {
+    // Update only the bottom navigation; the drawer has its own active state.
+    const bottomNav = document.querySelector("main + nav, .bottom-nav, nav[aria-label='Bottom navigation']");
+    const bottomNavButtons = bottomNav ? Array.from(bottomNav.querySelectorAll("button")) : [];
+    bottomNavButtons.forEach(b => {
         b.classList.remove("active");
         b.removeAttribute("aria-current");
     });
 
     const parentId = window.FinUniQPageParents[id];
-
-    const navButton = button || Array.from(
-        document.querySelectorAll("nav button")
-    ).find(b =>
+    const selectedPage = parentId || id;
+    const navButton = button || bottomNavButtons.find(b =>
         b.getAttribute("onclick")?.includes(
-            "showPage('" + (parentId || id) + "'"
+            "showPage('" + selectedPage + "'"
         )
     );
 
-    if (navButton) {
+    if (navButton && bottomNavButtons.includes(navButton)) {
         navButton.classList.add("active");
         navButton.setAttribute("aria-current", "page");
     }
+
+    // Keep the drawer highlight synchronized even when a screen is opened
+    // from a dashboard shortcut, a nested screen, or Android Back.
+    const drawerPage = id === "howToUse" ? "settings" : id;
+    document.querySelectorAll("#fuq-navigation-drawer [data-page]").forEach(item => {
+        const isCurrent = item.getAttribute("data-page") === drawerPage;
+        item.classList.toggle("is-current", isCurrent);
+        if (isCurrent) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+    });
 
     render();
     window.scrollTo(0, 0);

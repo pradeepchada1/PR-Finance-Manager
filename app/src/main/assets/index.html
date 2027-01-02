@@ -14244,6 +14244,7 @@ function saveBill(){
  el("billNotes").value = "";
  el("billReminderDays").value = "2";
  el("billRecurrence").value = "none";
+ if(el("billAdvancedOptions"))el("billAdvancedOptions").open=false;
 
  el("billSaveButton").textContent = "Save Bill";
  el("billCancelButton").style.display = "none";
@@ -14300,6 +14301,8 @@ function editBill(id){
  }
 
  editingBillId = String(id);
+ const advancedOptions=el("billAdvancedOptions");
+ if(advancedOptions)advancedOptions.open=true;
 
  el("billName").value = b.name || "";
  el("billAmountType").value = b.amountType || (b.variableAmount ? "variable" : "fixed");
@@ -14323,6 +14326,8 @@ function editBill(id){
 function cancelBillEdit(){
 
  editingBillId = null;
+ const advancedOptions=el("billAdvancedOptions");
+ if(advancedOptions)advancedOptions.open=false;
 
  el("billName").value = "";
  el("billAmount").value = "";

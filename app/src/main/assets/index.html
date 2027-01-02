@@ -21834,6 +21834,116 @@ html:not(.fuq-drawer-ready) #fuq-navigation-backdrop{
 
 
 
+
+<style id="fuq-v15-premium-uiux-pass-01">
+/* Version 1.5 — app-wide polish. Presentation-only: preserve existing
+   screen markup, financial calculations, navigation handlers and workflows. */
+:root{
+ --fuq-surface-soft:#FAF8FE;
+ --fuq-line-strong:#DED5ED;
+ --fuq-focus:rgba(118,84,200,.18);
+ --fuq-shadow-card:0 5px 18px rgba(55,42,91,.055);
+}
+.page{
+ min-width:0!important;
+ overflow-wrap:anywhere;
+}
+:where(.page h1,.page h2,.page h3,.page h4){
+ letter-spacing:-.22px;
+ text-wrap:pretty;
+}
+:where(.page .card,.page .panel,.page .section-card,.page .form-card,.page .settings-panel){
+ min-width:0!important;
+ border-color:var(--fuq-line-strong)!important;
+ border-radius:16px!important;
+ box-shadow:var(--fuq-shadow-card)!important;
+}
+:where(.page .card h3,.page .panel h3,.page .section-card h3,.page .form-card h3){
+ line-height:1.3;
+}
+:where(.page input:not([type="checkbox"]):not([type="radio"]),.page select,.page textarea){
+ min-width:0!important;
+ max-width:100%!important;
+ border-radius:11px!important;
+}
+:where(.page input:not([type="checkbox"]):not([type="radio"]),.page select){
+ min-height:43px;
+}
+:where(.page textarea){
+ min-height:88px;
+ line-height:1.5;
+}
+:where(.page input[type="checkbox"],.page input[type="radio"]){
+ accent-color:#7654C8;
+}
+:where(.page button,.page [role="button"]){
+ -webkit-tap-highlight-color:transparent;
+ touch-action:manipulation;
+}
+:where(.page button:focus-visible,.page [role="button"]:focus-visible,
+ .page input:focus-visible,.page select:focus-visible,.page textarea:focus-visible){
+ outline:3px solid rgba(118,84,200,.34)!important;
+ outline-offset:2px!important;
+}
+:where(.page .btn,.page .settings-btn){
+ min-height:40px;
+ font-weight:750;
+ letter-spacing:.05px;
+}
+:where(.page .btn:not(.secondary):not(.danger),.page .settings-btn:not(.secondary)){
+ box-shadow:0 3px 9px rgba(98,70,167,.14)!important;
+}
+:where(.page .list-item,.page .settings-list-item){
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+:where(.page .table-wrap,.page .transaction-table,.page .table-responsive){
+ max-width:100%;
+ overflow-x:auto;
+ -webkit-overflow-scrolling:touch;
+ overscroll-behavior-x:contain;
+}
+:where(.page table){
+ width:100%;
+ border-collapse:separate;
+ border-spacing:0;
+}
+:where(.page th){
+ font-weight:750;
+}
+:where(.page td,.page th){
+ vertical-align:middle;
+}
+@media(hover:hover) and (pointer:fine){
+ :where(.page .card,.page .panel,.page .section-card,.page .form-card){
+  transition:box-shadow .18s ease,border-color .18s ease;
+ }
+ :where(.page .card,.page .panel,.page .section-card,.page .form-card):hover{
+  border-color:#D4C7E9!important;
+  box-shadow:0 8px 22px rgba(55,42,91,.075)!important;
+ }
+}
+@media(max-width:420px){
+ main{padding-left:10px!important;padding-right:10px!important}
+ :where(.page .card,.page .panel,.page .section-card,.page .form-card){
+  border-radius:14px!important;
+ }
+ :where(.page .actions,.page .form-actions){
+  gap:7px;
+ }
+ :where(.page .actions button,.page .form-actions button){
+  min-width:0;
+  max-width:100%;
+ }
+ :where(.page table){font-size:11px}
+ :where(.page td,.page th){padding:8px 4px}
+}
+@media(prefers-reduced-motion:reduce){
+ :where(.page .card,.page .panel,.page .section-card,.page .form-card,
+ .page button,.page [role="button"]){transition:none!important}
+}
+</style>
+
 <script id="fuq-dashboard-boot-complete">
 (function(){
   // The first dashboard render is synchronous, but keep the initial frame

@@ -4330,10 +4330,9 @@ body > nav[aria-label="Main navigation"] button b{
      <option value="7">7 days before</option><option value="14">14 days before</option>
     </select>
 
-    <label>Provider / Account reference (optional)</label>
-    <input id="billProvider" placeholder="e.g. TSSPDCL / Consumer number">
-    <label>Notes (optional)</label>
-    <input id="billNotes" placeholder="Any details to remember">
+    <!-- Retained as hidden fields for backward-compatible editing and saved bill data. -->
+    <input id="billProvider" type="hidden" value="">
+    <input id="billNotes" type="hidden" value="">
 
     <label style="display:flex;align-items:center;gap:9px;margin:12px 0;">
      <input id="billAutoPayEnabled" type="checkbox" style="width:18px;height:18px;">

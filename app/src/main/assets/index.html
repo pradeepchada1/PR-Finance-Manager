@@ -19780,6 +19780,8 @@ header .fuq-hamburger-button.is-active svg{stroke:#9876D5!important}
 header .header-actions button.is-active[aria-label="Notifications"] svg,
 header .header-actions button.is-active[aria-label="Notifications"] svg path{fill:#9876D5!important}
 header .header-actions button.is-active[aria-label="Search Fin UniQ"] svg{stroke:#9876D5!important}
+header .header-actions button.is-active[aria-label="Settings"]{background:#E9E1F8!important;border-color:#CDBBEF!important;box-shadow:0 2px 8px rgba(119,83,190,.16)!important}
+header .header-actions button.is-active[aria-label="Settings"] svg{stroke:#9876D5!important}
 header .header-actions button.is-active[aria-label="Fin UniQ AI"] .header-ai-label{color:#9876D5!important}
 header .header-actions button.is-active[aria-label="Fin UniQ AI"] svg>path,
 header .header-actions button.is-active[aria-label="Fin UniQ AI"] svg>rect{fill:#9876D5!important}
@@ -19792,7 +19794,8 @@ function syncFinUniQHeaderActiveState(pageId){
  const activeMap={
   assistant:'[aria-label="Fin UniQ AI"]',
   reminders:'[aria-label="Notifications"]',
-  globalSearch:'[aria-label="Search Fin UniQ"]'
+  globalSearch:'[aria-label="Search Fin UniQ"]',
+  settings:'[aria-label="Settings"]'
  };
  document.querySelectorAll('header .header-actions button').forEach(button=>{
   button.classList.remove('is-active');

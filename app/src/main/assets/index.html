@@ -56,6 +56,56 @@ html:not(.fuq-dashboard-render-ready) #dashboard .fuq-chart-container{visibility
 
 </style>
 <script id="fuq-dashboard-boot-state">window.__fuqBootScriptsPending = true;</script>
+<script id="fuq-v15-startup-diagnostics">
+(function () {
+  window.__fuqStartupDiagnostics = {
+    errors: [],
+    dataLoadFailed: false,
+    storageKey: "pr_finance_data_v3"
+  };
+
+  function showStartupIssue(message, detail) {
+    var state = window.__fuqStartupDiagnostics;
+    if (!state) return;
+    var safeMessage = String(message || "An unexpected startup error occurred.").slice(0, 220);
+    state.errors.push({ message: safeMessage, detail: String(detail || "").slice(0, 220) });
+    if (state.errors.length > 5) state.errors.shift();
+
+    function show() {
+      if (!document.body || document.getElementById("fuq-v15-startup-error")) return;
+      var panel = document.createElement("section");
+      panel.id = "fuq-v15-startup-error";
+      panel.setAttribute("role", "alert");
+      panel.style.cssText = "position:fixed;z-index:2147483647;left:12px;right:12px;top:12px;padding:14px 16px;border:1px solid #D97706;border-radius:14px;background:#FFF7ED;color:#7C2D12;box-shadow:0 8px 28px rgba(30,20,50,.22);font:14px/1.45 Arial,sans-serif;max-height:45vh;overflow:auto";
+      var title = document.createElement("strong");
+      title.textContent = "Fin UniQ needs a startup repair";
+      var body = document.createElement("div");
+      body.style.marginTop = "6px";
+      body.textContent = safeMessage + (detail ? " (" + String(detail).slice(0, 120) + ")" : "");
+      var note = document.createElement("div");
+      note.style.cssText = "margin-top:8px;font-size:12px";
+      note.textContent = "Your saved finance data has been protected from automatic overwrite. Do not clear app storage or reinstall.";
+      panel.append(title, body, note);
+      document.body.appendChild(panel);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", show, { once: true });
+    } else {
+      show();
+    }
+  }
+
+  window.__fuqReportStartupIssue = showStartupIssue;
+  window.addEventListener("error", function (event) {
+    showStartupIssue("JavaScript startup error", (event && event.message ? event.message : "Unknown script error") + (event && event.lineno ? " at line " + event.lineno : ""));
+  });
+  window.addEventListener("unhandledrejection", function (event) {
+    var reason = event && event.reason;
+    showStartupIssue("An asynchronous startup operation failed", reason && reason.message ? reason.message : String(reason || "Unknown rejection"));
+  });
+})();
+</script>
 <title>Fin UniQ</title>
 
 <!-- Fin UniQ unified premium lavender interface -->
@@ -4789,8 +4839,19 @@ try {
   }
 
 } catch (error) {
+  // Keep the app shell alive for diagnosis, but never let the fallback profile
+  // overwrite a saved record that failed to load or parse.
+  window.__fuqDataLoadFailed = true;
+  if (window.__fuqStartupDiagnostics) {
+    window.__fuqStartupDiagnostics.dataLoadFailed = true;
+  }
   console.error("Fin UniQ data loading error:", error);
-
+  if (typeof window.__fuqReportStartupIssue === "function") {
+    window.__fuqReportStartupIssue(
+      "Saved finance data could not be read. It has NOT been replaced.",
+      error && error.message ? error.message : "Storage or JSON read failure"
+    );
+  }
   data = JSON.parse(JSON.stringify(defaults));
 }
 
@@ -5088,6 +5149,18 @@ function FinUniQDeleteCentralRecord(collection, id) {
 };
 
 function save(){
+
+ // Never persist a fallback/empty profile after a failed read of existing data.
+ if (window.__fuqDataLoadFailed === true) {
+  console.error("Fin UniQ save blocked: existing finance data failed to load; preserving storage.");
+  if (typeof window.__fuqReportStartupIssue === "function") {
+   window.__fuqReportStartupIssue(
+    "Saving is temporarily disabled because existing finance data could not be loaded.",
+    "Your previous data has not been intentionally overwritten."
+   );
+  }
+  return false;
+ }
 
  // Save data first. Storage errors will be reported to the caller.
  localStorage.setItem(KEY, JSON.stringify(data));

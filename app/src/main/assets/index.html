@@ -3663,9 +3663,9 @@ body > nav[aria-label="Main navigation"] button b{
 
   <!-- Direct Settings shortcut beside Search -->
   <button class="header-settings-button" type="button" onclick="openHeaderPage('settings')" aria-label="Settings" title="Settings">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6246A7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="3"/>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.7 2.94-.08-.02a1.65 1.65 0 0 0-1.82.57l-.05.07h-3.4l-.05-.07a1.65 1.65 0 0 0-1.82-.57l-.08.02-1.7-2.94.06-.06A1.65 1.65 0 0 0 9.5 15l-.08-.04v-3.4l.08-.04a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.7-2.94.08.02a1.65 1.65 0 0 0 1.82-.57l.05-.07h3.4l.05.07a1.65 1.65 0 0 0 1.82.57l.08-.02 1.7 2.94-.06.06A1.65 1.65 0 0 0 19.5 11.5l.08.04v3.4z"/>
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="display:block;width:24px;height:24px;fill:none!important;stroke:#6748A8!important;stroke-width:1.9!important;stroke-linecap:round;stroke-linejoin:round">
+      <circle cx="12" cy="12" r="3.5" fill="none" stroke="#6748A8"/>
+      <path d="M12 2.7v2.1 M12 19.2v2.1 M2.7 12h2.1 M19.2 12h2.1 M5.43 5.43l1.49 1.49 M17.08 17.08l1.49 1.49 M18.57 5.43l-1.49 1.49 M6.92 17.08l-1.49 1.49" fill="none" stroke="#6748A8"/>
     </svg>
   </button>
 
@@ -22308,5 +22308,66 @@ header .header-actions .header-settings-button:active,header .header-actions .he
 @media(max-width:380px){#dashboard .fuq-welcome{grid-template-columns:minmax(0,0.68fr) minmax(0,1.32fr)!important;gap:7px!important}#dashboard .fuq-health{padding:7px 8px!important;min-height:64px!important}#dashboard .fuq-health-heading{font-size:9px!important}#dashboard .fuq-health-content{gap:6px!important}#dashboard .fuq-health-ring{flex-basis:36px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}#dashboard .fuq-health-rating{font-size:11px!important}}
 </style>
 
+<style id="fuq-v15-final-settings-and-half-width-health">
+/* Final authoritative header icon: drawn from a centre ring and eight separate teeth. */
+header .header-actions button.header-settings-button{
+ box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;flex:0 0 40px!important;
+ padding:0!important;margin-left:3px!important;border:1px solid #DED3F1!important;border-radius:12px!important;
+ background:#F1ECFA!important;color:#6748A8!important;box-shadow:0 2px 7px rgba(92,68,151,.10)!important;
+}
+header .header-actions button.header-settings-button svg,
+header .header-actions button.header-settings-button svg *{
+ fill:none!important;stroke:#6748A8!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+header .header-actions button.header-settings-button:active,
+header .header-actions button.header-settings-button.is-active{
+ background:#E5D9F7!important;border-color:#CDBBEA!important;
+}
+header .header-actions button.header-settings-button:active svg *,
+header .header-actions button.header-settings-button.is-active svg *{stroke:#8B68C8!important;fill:none!important}
+
+/* Exactly half of the welcome row for each side; health card does not span the page. */
+#dashboard .fuq-welcome{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ grid-template-rows:auto!important;align-items:center!important;justify-content:stretch!important;
+ column-gap:10px!important;row-gap:0!important;width:100%!important;min-width:0!important;
+ margin:3px 0 9px!important;box-sizing:border-box!important;
+}
+#dashboard .fuq-welcome-copy{
+ grid-column:1!important;grid-row:1!important;display:block!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+}
+#dashboard .fuq-welcome-copy h2{white-space:nowrap!important}
+#dashboard .fuq-health{
+ grid-column:2!important;grid-row:1!important;justify-self:stretch!important;align-self:center!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+ height:auto!important;min-height:66px!important;max-height:none!important;margin:0!important;
+ padding:8px 7px!important;overflow:visible!important;
+}
+#dashboard .fuq-health-heading{
+ display:block!important;width:100%!important;text-align:center!important;white-space:nowrap!important;
+ font-size:clamp(8px,2.2vw,10px)!important;line-height:1.2!important;margin:0 0 5px!important;
+}
+#dashboard .fuq-health-content{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;width:100%!important;min-width:0!important;
+}
+#dashboard .fuq-health-ring{
+ flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;
+ min-height:38px!important;max-width:38px!important;max-height:38px!important;
+}
+#dashboard .fuq-health-rating-block{min-width:0!important;flex:0 1 auto!important}
+#dashboard .fuq-health-rating{font-size:clamp(10px,2.7vw,12px)!important;line-height:1.2!important;white-space:nowrap!important}
+#dashboard .fuq-health-rating-block small{font-size:9px!important;white-space:nowrap!important}
+@media(max-width:380px){
+ #dashboard .fuq-welcome{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:7px!important}
+ #dashboard .fuq-welcome-copy h2{font-size:clamp(16px,4.5vw,18px)!important}
+ #dashboard .fuq-health{padding:7px 5px!important;min-height:62px!important}
+ #dashboard .fuq-health-content{gap:5px!important}
+ #dashboard .fuq-health-ring{flex-basis:34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}
+}
+</style>
 </body>
 </html>

@@ -3525,6 +3525,20 @@ body > nav[aria-label="Main navigation"] button b{
 .header-actions .header-settings-button:active{background:#E9E1F8!important;transform:scale(.96)}
 </style>
 
+
+<style id="fuq-simple-bill-form-style">
+.fuq-simple-bill-form>label{display:block;margin:12px 0 6px;font-weight:650;color:#34415F}
+.fuq-simple-bill-form>label span{color:#9876D5}
+.fuq-simple-bill-form>input{width:100%;box-sizing:border-box}
+.fuq-bill-advanced{margin:16px 0 14px;border:1px solid #E5DCF7;border-radius:12px;background:#FAF8FE;overflow:hidden}
+.fuq-bill-advanced>summary{padding:12px 13px;cursor:pointer;list-style:none;color:#624A91;font-weight:700;display:flex;flex-direction:column;gap:3px}
+.fuq-bill-advanced>summary::-webkit-details-marker{display:none}
+.fuq-bill-advanced>summary:after{content:"＋";position:absolute;right:28px;color:#9876D5}
+.fuq-bill-advanced[open]>summary:after{content:"−"}
+.fuq-bill-advanced>summary span{font-size:11px;color:#68748D;font-weight:500}
+.fuq-bill-advanced-content{padding:2px 13px 13px;border-top:1px solid #EDE7F6}
+.fuq-bill-advanced-content label{display:block;margin:12px 0 6px;color:#34415F;font-weight:600}
+</style>
 </head>
 <body>
 
@@ -4273,62 +4287,65 @@ body > nav[aria-label="Main navigation"] button b{
 <section id="bills" class="page">
  <h2>Bills Manager</h2>
 
- <div class="card">
+ <div class="card fuq-simple-bill-form">
   <h3>Add Bill</h3>
+  <p class="muted" style="margin:0 0 14px;font-size:12px;">Just enter the bill name, amount and due date. Other settings are optional.</p>
 
-  <label>Bill Name</label>
-  <input id="billName" placeholder="Electricity Bill">
+  <label for="billName">Bill Name <span aria-hidden="true">*</span></label>
+  <input id="billName" placeholder="e.g. Electricity Bill" autocomplete="off">
 
-  <label>Amount type</label>
-  <select id="billAmountType" onchange="updateBillAmountMode()"><option value="fixed">Fixed amount</option><option value="variable">Variable amount</option></select>
-  <label>Bill Amount (₹)</label>
-  <input id="billAmount" type="number" step="0.01" inputmode="decimal" placeholder="Enter current bill amount">
-  <small id="billAmountModeHint" class="muted" style="display:block;margin:4px 0 10px;">For fixed bills, enter the amount expected each cycle.</small>
+  <label for="billAmount">Bill Amount (₹) <span aria-hidden="true">*</span></label>
+  <input id="billAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Enter bill amount">
 
-    <label>Due Date</label>
+  <label for="billDate">Due Date <span aria-hidden="true">*</span></label>
   <input id="billDate" type="date">
 
-  <label>Bill Category</label>
-  <select id="billCategory">
-   <option value="Utilities">Utilities</option><option value="Housing">Housing / Rent</option>
-   <option value="Internet & Mobile">Internet & Mobile</option><option value="Insurance">Insurance</option>
-   <option value="Subscriptions">Subscriptions</option><option value="Education">Education</option>
-   <option value="Other">Other</option>
-  </select>
-  <label>Provider / Account reference (optional)</label>
-  <input id="billProvider" placeholder="e.g. TSSPDCL / Consumer number">
-  <label>Notes (optional)</label>
-  <input id="billNotes" placeholder="Any details to remember">
-  <label>Repeat bill</label>
-  <select id="billRecurrence">
-   <option value="none">One-time bill</option><option value="weekly">Weekly</option>
-   <option value="fortnightly">Every 2 weeks</option><option value="monthly">Monthly</option>
-   <option value="quarterly">Quarterly</option><option value="yearly">Yearly</option>
-  </select>
-  <small class="muted" style="display:block;margin:4px 0 10px;">The next cycle is created after this bill is fully paid. No payment is made automatically.</small>
-  <label>Advance reminder</label>
-  <select id="billReminderDays">
-   <option value="1">1 day before</option><option value="2" selected>2 days before</option>
-   <option value="3">3 days before</option><option value="5">5 days before</option>
-   <option value="7">7 days before</option><option value="14">14 days before</option>
-  </select>
+  <details id="billAdvancedOptions" class="fuq-bill-advanced">
+   <summary>More options <span>Category, repeat, reminders and other details</span></summary>
+   <div class="fuq-bill-advanced-content">
+    <label>Amount type</label>
+    <select id="billAmountType" onchange="updateBillAmountMode()"><option value="fixed">Fixed amount</option><option value="variable">Variable amount</option></select>
+    <small id="billAmountModeHint" class="muted" style="display:block;margin:4px 0 10px;">For fixed bills, enter the amount expected each cycle.</small>
 
-  <label style="display:flex;align-items:center;gap:9px;margin:12px 0;">
-   <input id="billAutoPayEnabled" type="checkbox"
-    style="width:18px;height:18px;">
-   Enable automatic bill payment recording
-  </label>
+    <label>Bill Category</label>
+    <select id="billCategory">
+     <option value="Utilities">Utilities</option><option value="Housing">Housing / Rent</option>
+     <option value="Internet & Mobile">Internet & Mobile</option><option value="Insurance">Insurance</option>
+     <option value="Subscriptions">Subscriptions</option><option value="Education">Education</option>
+     <option value="Other">Other</option>
+    </select>
 
-  <p class="muted" style="font-size:12px;">
-   Records the bill as paid in Fin UniQ on its due date.
-   No actual bank payment is made.
-  </p>
+    <label>Repeat bill</label>
+    <select id="billRecurrence">
+     <option value="none">One-time bill</option><option value="weekly">Weekly</option>
+     <option value="fortnightly">Every 2 weeks</option><option value="monthly">Monthly</option>
+     <option value="quarterly">Quarterly</option><option value="yearly">Yearly</option>
+    </select>
+    <small class="muted" style="display:block;margin:4px 0 10px;">The next cycle is created after this bill is fully paid. No payment is made automatically.</small>
+
+    <label>Advance reminder</label>
+    <select id="billReminderDays">
+     <option value="1">1 day before</option><option value="2" selected>2 days before</option>
+     <option value="3">3 days before</option><option value="5">5 days before</option>
+     <option value="7">7 days before</option><option value="14">14 days before</option>
+    </select>
+
+    <label>Provider / Account reference (optional)</label>
+    <input id="billProvider" placeholder="e.g. TSSPDCL / Consumer number">
+    <label>Notes (optional)</label>
+    <input id="billNotes" placeholder="Any details to remember">
+
+    <label style="display:flex;align-items:center;gap:9px;margin:12px 0;">
+     <input id="billAutoPayEnabled" type="checkbox" style="width:18px;height:18px;">
+     Enable automatic bill payment recording
+    </label>
+    <p class="muted" style="font-size:12px;margin:0;">Records the bill as paid in Fin UniQ on its due date. No actual bank payment is made.</p>
+   </div>
+  </details>
 
   <button class="btn" id="billSaveButton" onclick="saveBill()">Save Bill</button>
-
-  <button class="btn secondary" id="billCancelButton"
-   onclick="cancelBillEdit()" style="display:none">Cancel</button>
- </div>
+  <button class="btn secondary" id="billCancelButton" onclick="cancelBillEdit()" style="display:none">Cancel</button>
+ </div>>
 
  <div class="card fuq-bill-dashboard" id="fuqBillDashboard">
   <div class="fuq-bill-dashboard-head"><div><h3>Bill Status Overview</h3><small>Track upcoming payments and outstanding dues</small></div><strong id="fuqBillOutstandingTotal">₹0</strong></div>

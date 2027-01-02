@@ -14363,14 +14363,14 @@ function scheduleBillReminder(bill){
  [ids.advance,ids.due,ids.overdue].forEach(id=>FinUniQNotifications.cancelNotification(id));
  const amount=Math.max(0,Number(bill.amount)||0);
  const paid=Math.max(0,Number(bill.paidAmount)||0);
- const amountPending=bill.amountPending===true;
+ const amountPending=bill.amountPending===true&&!(Number.isFinite(amount)&&amount>0);
  const remaining=Math.max(0,amount-paid);
  if(!amountPending&&(!Number.isFinite(amount)||remaining<=0||amount<=0))return;
  const due=getBillLocalDateTime(String(bill.date||""));
  if(!due)return;
  const now=Date.now(),dueKey=String(bill.date),todayKey=today();
  const advanceDays=Math.max(1,Math.min(14,Number(bill.reminderDays||2)));
- const amountText=amountPending?"amount not entered yet":"₹"+remaining.toLocaleString("en-IN")+" remaining";
+ const amountText=amountPending?"amount not entered yet":"bill amount ₹"+amount.toLocaleString("en-IN")+(paid>0?", paid ₹"+paid.toLocaleString("en-IN"):"")+", ₹"+remaining.toLocaleString("en-IN")+" remaining";
  const advance=new Date(due);advance.setDate(advance.getDate()-advanceDays);
  if(dueKey>todayKey&&advance.getTime()>now){
   FinUniQNotifications.scheduleNotification(ids.advance,"Fin UniQ Bill Reminder",
@@ -15667,10 +15667,12 @@ function renderReminders() {
   ) return;
 
   if (bill.date) {
-   const amountPending=bill.amountPending===true;
-   const remaining=Math.max(0,Number(bill.amount||0)-Number(bill.paidAmount||0));
+   const billAmount=Number(bill.amount||0);
+   const paidAmount=Math.max(0,Number(bill.paidAmount||0));
+   const amountPending=bill.amountPending===true&&!(Number.isFinite(billAmount)&&billAmount>0);
+   const remaining=Math.max(0,billAmount-paidAmount);
    const status=amountPending?"Amount pending":remaining<=0?"Paid":Number(bill.paidAmount||0)>0?"Partially paid":"Due";
-   const displayAmount=amountPending?"Enter bill amount":money(remaining)+" remaining";
+   const displayAmount=amountPending?"Enter bill amount":money(billAmount)+" total · "+money(remaining)+" remaining";
    items.push(`
     <div class="list-item">
      <div class="row">

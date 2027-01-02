@@ -419,11 +419,51 @@ class MainActivity : FragmentActivity() {
             } else if (dashboardReadyPollAttempts++ < 160) {
                 webView.postDelayed({ waitForDashboardReadyThenReveal() }, 50L)
             } else {
+                // Do not trap the user behind the native splash if an optional
+                // dashboard readiness flag was missed by a slow/failed JS boot.
                 android.util.Log.e(
                     "FinUniQWebView",
-                    "Dashboard boot did not report ready; keeping incomplete UI hidden."
+                    "Dashboard readiness timed out; revealing loaded WebView as a recovery path."
                 )
+                financeAppFirstFrameShown = true
+                webView.evaluateJavascript(
+                    "document.documentElement.style.setProperty('--fuq-android-bottom-inset', '${androidBottomInsetDp}px')",
+                    null
+                )
+                webView.alpha = 1f
+                webView.visibility = View.VISIBLE
+                dismissUnlockSplash()
+                requestNotificationPermissionIfNeeded()
             }
+        }
+    }
+
+    override fun onReceivedError(
+        view: WebView?,
+        request: WebResourceRequest?,
+        error: android.webkit.WebResourceError?
+    ) {
+        super.onReceivedError(view, request, error)
+        if (
+            request?.isForMainFrame == true &&
+            view === webView &&
+            !financeAppFirstFrameShown &&
+            !isFinishing &&
+            !isDestroyed
+        ) {
+            android.util.Log.e(
+                "FinUniQWebView",
+                "Main document failed to load: ${error?.description}"
+            )
+            financeAppFirstFrameShown = true
+            webView.alpha = 1f
+            webView.visibility = View.VISIBLE
+            dismissUnlockSplash()
+            Toast.makeText(
+                this@MainActivity,
+                "Fin UniQ could not finish loading. Please close and reopen the app.",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
